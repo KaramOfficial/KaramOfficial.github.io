@@ -131,7 +131,7 @@ function follow(b) {
   b.appendChild(line("Faster speeds and more fonts", sw(settings.advanced, v => setSetting("advanced", v), "Advanced"), "Up to 4×, and seven Ek Type faces"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
-$("speedBtn").onclick = $("speedMini").onclick = openListen;
+$("speedBtn").onclick = openListen;
 
 /* ---------- one pankti: read it large, its meaning, keep it ---------- */
 export function openPankti() {

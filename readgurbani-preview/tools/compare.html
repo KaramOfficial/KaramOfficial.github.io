@@ -36,6 +36,7 @@ async function boot(app, keep) {
   a.press = async function (what) { var was = a.head(); await (what === "undo" ? (a.E.app, d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "z", ctrlKey: true, bubbles: true }))) : d.dispatchEvent(new w.KeyboardEvent("keydown", { key: "y", ctrlKey: true, bubbles: true }))); await wait(1700); return a.head() + (was === a.head() ? " (stayed)" : ""); };
   return a;
 }
+var d2 = function (a, k) { a.d.dispatchEvent(new a.w.KeyboardEvent("keydown", { key: k, ctrlKey: true, bubbles: true })); };
 var CHECKS = {
   jumps: async function (a, say) {
     await a.E.openTarget("a:100", 3); await a.read(); for (var k of ["a:200", "a:300", "a:400"]) { await a.E.gotoItem(k); await wait(900); }
@@ -54,8 +55,16 @@ var CHECKS = {
   banis: async function (a, say) {
     await a.E.openBani("japji"); await a.read(); await wait(900); var n = 0, j = 0;
     while (n++ < 260 && j < 5) { a.by(a.w.innerHeight * .9); await wait(n % 5 ? 120 : 900); var e = a.St.lineAtY(a.E.readingY()); if (e && e.key === "b:jaap" && n % 5 === 0) j++; }
-    await wait(1200); say("on the page", a.eye()); say("the place kept", a.head(), 1); say("history", a.stack(), 1);
+    await wait(1200); say("on the page", a.eye(), 1); say("the place kept", a.head(), 1); say("history", a.stack(), 1);
     for (var i = 1; i <= 4; i++) say("undo " + i, await a.press("undo"), 1); for (i = 1; i <= 4; i++) say("redo " + i, await a.press("redo"), 1);
+  },
+  fast: async function (a, say) {
+    await a.E.openTarget("a:100", 3); await a.read(); for (var k of ["a:200", "a:300", "a:400"]) { await a.E.gotoItem(k); await wait(900); }
+    for (var i = 0; i < 3; i++) d2(a, "z"); await wait(3500); say("undo three times at once", a.head(), 1); for (i = 0; i < 3; i++) d2(a, "y"); await wait(3500); say("redo three times at once", a.head(), 1);
+  },
+  speed: async function (a, say) {
+    await a.E.openTarget("a:26", 3); await a.read(); a.E.playFrom("a:26", 3, 0); await wait(2000); var b = a.d.getElementById("speedMini") || a.d.getElementById("qSpeed"), L = []; if (!b) { say("speeds", "no button found", 1); return; }
+    for (var i = 0; i < 9; i++) { b.click(); await wait(250); L.push(b.textContent.trim() + " (" + a.P.el.playbackRate + ")"); } say("speeds", L.join(" "), 1); a.P.pause();
   },
   taps: async function (a, say) {
     await a.E.openTarget("a:26", 3); await a.read(); await a.tap(a.word("a:26", 6, 1), 2); say("two taps on a word", (a.P.paused ? "silent " : "plays ") + a.P.key + " " + a.head());
