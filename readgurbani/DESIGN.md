@@ -109,34 +109,46 @@ colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less bl
 
 ## 5. Screens
 
-- **Home** opens on one pankti: the line where you stopped, on blue, and one
-  button, Continue. Swipe for where you left your other readings, and last a
-  pankti from anywhere in Sri Guru Granth Sahib Ji. Left alone it turns by
-  itself every 5 to 14 seconds, by the length of the pankti; a touch holds it. Scroll and it recedes: your Nitnem (5a),
-  your Sehaj Paaths by Ang, Review, then your week.
+- **Home** opens on one pankti, alone on blue with air above and below it: the
+  line where you stopped, its place under it, and one button. Nothing stands over
+  the pankti. The button says what it opens, in a word or three, and keeps its
+  width: Continue, Begin, Go to Review, Open this hukam. Swipe for where you left your other readings, and last a
+  personal hukam. Left alone it turns by itself every 5 to 14 seconds, by the
+  length of the pankti; a touch holds it. Scroll and it recedes: your Nitnem (5a),
+  your Sehaj Paaths, each with the pankti it stands at, Review, then your week.
 - **Library:** every way in. Drag through all 1430 Angs with the raag named as
   you go, or open a raag, a Bani, a Granth.
 - **Search:** by words, by voice, by meaning.
-- **Yours:** Review, folders, History.
+- **Yours:** Review, folders, the whole of your Nitnem, History.
 - **Reading:** nothing but Gurbani. A tap brings the title bar and the dock.
 - The last pankti Home offers, and a row in Search, is a **personal hukam**: a
   whole shabad opened at random, named as that and never as the hukamnama.
 
 ### 5a. Nitnem
 
+On Home it is two rows, as in the first build: the Bani that comes first now, large,
+and the others beside each other in a row that slides, each with its tick or its
+circle and percentage. What is read goes to the end. The circle of the first one
+ticks it when it was read elsewhere, and the next Bani takes its place. The full
+list, by the part of the day, with a tick for each and which Banis are yours, folds
+out in Yours.
+
 What comes first is decided by the time of day and by what is done, together
-(`js/today.js`): a Bani half read, then the part of the day it is now, then what
-is still open from earlier, then what is ahead. A part all read folds into one
-line at the end.
+(`js/today.js`): a Bani half read (of two, the one read last), then the part of the
+day it is now, then what is still open from earlier, then what is ahead.
 
 - Morning runs to noon, afternoon to 5, evening to 9, then night. The day starts
   at 2 in the morning, so Sohila at half past midnight belongs to the day before.
-- Reading ticks a Bani by itself (95% of it, or 80% with its end reached, over
-  any number of sittings). A press on the circle ticks one read elsewhere, and
-  takes the tick back.
-- Nothing read by the afternoon: it asks once whether the morning was read.
-- The words invite. Nothing is missed, late or lost; it is "still open".
-- Whose Nitnem it is can be changed under the pencil.
+- **Finished** (Karam, 26 December: Japji Sahib read to its end said 40%): 95% of it;
+  or 80% with its end reached; or read on over its end into the next Bani with a
+  quarter or more recorded. Any number of sittings count, and what was read in the
+  Gurbani Reader on the same phone, what passed under the eye quicker than History takes it (up to three panktis a second), and
+  what was heard with the screen off. Stretches gone
+  over fast between two that were read are closed, up to a tenth of the Bani. A jump
+  straight to the end is not reading it.
+- **A place moves only by reading or by a press that goes somewhere.** A Bani opens
+  where it was left. It opens at its beginning only when it was read to the end.
+- The words invite. Nothing is missed, late or lost.
 
 ### 5b. The dock
 
@@ -182,11 +194,33 @@ while listening only a touch on a word itself, or within 9 px of it, counts as o
 - Home's pankti arrives a word at a time, once. By itself it changes with a fade;
   under a finger it slides.
 - Home recedes under what follows as you scroll; nothing else is tied to scroll.
-- Continue carries the pankti from Home to its place on the page.
+- **One way in.** A pankti that is pressed, on Home, on a Sehaj Paath's card or in
+  Review, travels to its own line on the page while Home fades: half a second, every
+  time. The place is made ready before the move starts, so there is always a line to
+  travel to. Anything else that opens the page fades in the same way.
+- A sheet leaves the way it came. Its height, and the clear page behind Settings,
+  stay as they are until it is down.
 - The page glides to a new pankti; the ink changes in 0.45 s.
 - With reduced motion asked for, all of it is still.
 
-## 8. Never
+## 8. Adding without spoiling (after r1.5)
+
+By r1.5 Home had got worse, one good reason at a time: a label over the pankti saying
+what the button could say, so the wordmark, the label and the lines crowded each
+other; a list of seven rows where one row and a row of chips had done; a question in a
+box; the gold place name turned white to make way for the label. Each was checked by
+itself, and nobody looked at the whole screen beside the first build.
+
+1. **What is new goes into what is there.** A state goes on the chip, the card or the
+   button that already stands for the thing. A new section is the last resort.
+2. **No label where a control can say it.**
+3. **One lead to a section.** One thing large, the rest beside it. The full list lives
+   one step away.
+4. **The whole screen, beside r1.1**, at phone size, day and night, before it goes live.
+   If the older one is calmer, the new one is not done.
+5. **Count what is on the screen.** More than before means something else has to go.
+
+## 9. Never
 
 A gradient. A box around Gurbani. A control on top of a line you are reading.
 Two ways to do one thing on one screen. A Bani name shortened or coined.

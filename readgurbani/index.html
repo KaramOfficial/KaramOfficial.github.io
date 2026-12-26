@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.5 -->
+<!-- readgurbani:r1.6 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -20,7 +20,7 @@
 /* 1. Its own storage. This app shares an address with the reader, and runs the
    reader's own engine, which saves under "gurbani-reader:". Here every such
    name is read and written as "readgurbani:" instead, and the reader's own
-   keys cannot be reached at all, so nothing done here can touch the reader's
+   keys cannot be written at all, so nothing done here can touch the reader's
    places, Review, History or settings. The first visit takes a copy of them
    (not the sign-in, nor the Follow me log). */
 (function () {
@@ -40,6 +40,8 @@
   S.setItem = function (k, v) { return set.call(this, to(k), v); };
   S.removeItem = function (k) { return del.call(this, to(k)); };
   S.key = function (i) { var k = key.call(this, i); return k === null ? null : k.indexOf(NEW) === 0 ? OLD + k.slice(NEW.length) : k.indexOf(OLD) === 0 ? "reader-own/" + k : k; };
+  /* the one look back: what was read in the reader today counts for the Nitnem here too (today.js). It is never written */
+  window.readerHistory = function () { try { return JSON.parse(get.call(localStorage, OLD + "history-v1")); } catch (e) { return null; } };
   if (window.IDBFactory) {
     var names = { "gurbani-reader": "readgurbani", "firebaseLocalStorageDb": "readgurbani-sign-in" }, open = IDBFactory.prototype.open;
     IDBFactory.prototype.open = function (n, v) { n = names[n] || n; return v === undefined ? open.call(this, n) : open.call(this, n, v); };
@@ -64,7 +66,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.5" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.6" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -172,7 +174,7 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.5", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.6", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;

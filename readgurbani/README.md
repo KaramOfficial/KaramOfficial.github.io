@@ -31,9 +31,9 @@ with nothing to do.
 
 Both apps live on one address, so they would share one `localStorage`. The
 guard at the top of `index.html` stores every `gurbani-reader:` key as
-`readgurbani:`, and renames the engine's databases, so this app can neither
-read nor write the reader's places, Paaths, folders, Review, History or
-settings. The database of English meanings is the one thing shared: it is a
+`readgurbani:`, and renames the engine's databases, so this app cannot
+write the reader's places, Paaths, folders, Review, History or settings. It reads one
+thing of the reader's: today's History, so a Bani read in the reader counts for the Nitnem here. The database of English meanings is the one thing shared: it is a
 download, the same for both.
 
 On the first visit the reader's places, Paaths, folders, Review, History and
@@ -48,13 +48,13 @@ this address when it updates, so an offline cache here would not last.
 
 - **Home:** a row of panktis to swipe, or left to turn by itself: where each
   reading was left (the last six), then a personal hukam:
-  a shabad from anywhere in Sri Guru Granth Sahib Ji. Continue opens the one shown. Under it your
-  Nitnem, by the time of day and what is done (DESIGN 5a), the Sehaj Paaths, Review, and the
+  a shabad from anywhere in Sri Guru Granth Sahib Ji. The button opens the one shown and says what it is. Under it your
+  Nitnem, by the time of day and what is done (DESIGN 5a), the Sehaj Paaths with the pankti each stands at, Review, and the
   last seven days.
 - **Library:** any Ang by dragging, with its raag named; the 31 raags; Banis;
   Dasam Granth, Bhai Gurdas Ji, Bhai Nand Lal Ji.
 - **Search:** by words, by voice, by meaning. The reader's own search.
-- **Yours:** Review, folders, History.
+- **Yours:** Review, folders, your Nitnem in full, History.
 - **The page:** tap for the controls, tap again and they go. Tap a word to
   hear it and add its pankti to Review. Double tap a word to play from it.
   While it plays, one tap plays from a word (and adds it to
