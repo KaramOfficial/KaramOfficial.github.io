@@ -207,7 +207,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 /* ---------- Home and the other screens ---------- */
 #screens{position:fixed;inset:0;z-index:50;background:var(--ground)}
 [data-screen=read] #screens,[data-screen=boot] #screens{display:none}
-.screen{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;display:none;padding-bottom:calc(84px + var(--safe-b));scrollbar-width:none}
+.screen{position:absolute;inset:0;isolation:isolate;overflow:hidden auto;overscroll-behavior:contain;display:none;padding-bottom:calc(84px + var(--safe-b));scrollbar-width:none}
 .screen::-webkit-scrollbar{display:none}
 .has-mini .screen{padding-bottom:calc(148px + var(--safe-b))}
 .screen.on{display:block}
