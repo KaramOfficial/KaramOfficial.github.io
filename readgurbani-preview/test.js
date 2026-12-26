@@ -2,7 +2,7 @@
 (function () {
   var t = new URLSearchParams(location.search).get("t"); if (!t) return;
   var log = [], box = document.createElement("div"); box.id = "log"; box.setAttribute("role", "log"); box.style.cssText = "position:fixed;z-index:999;left:0;bottom:0;width:1px;height:1px;overflow:hidden";
-  var out = function (k, v) { log.push(k + ": " + (typeof v === "string" ? v : JSON.stringify(v))); box.textContent = "LOG " + log.join(" | "); };
+  var out = function (k, v) { v = typeof v === "string" ? v : JSON.stringify(v); for (var c = 0; c < v.length || !c; c += 380) { var p = document.createElement("p"); p.textContent = "LOG " + k + ": " + v.slice(c, c + 380); box.appendChild(p); } };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   addEventListener("load", async function () {
     document.body.appendChild(box); out("start", t);
