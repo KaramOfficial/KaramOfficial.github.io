@@ -1,0 +1,22 @@
+{
+  "id": "/readgurbani-r2/",
+  "name": "ReadGurbani r2",
+  "short_name": "ReadGurbani r2",
+  "description": "Read, hear and recite Gurbani, a little every day.",
+  "lang": "en",
+  "start_url": "/readgurbani-r2/",
+  "scope": "/readgurbani-r2/",
+  "display": "standalone",
+  "background_color": "#F6F7F5",
+  "theme_color": "#F6F7F5",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Japji Sahib", "url": "/readgurbani-r2/?bani=japji" },
+    { "name": "Rehraas Sahib", "url": "/readgurbani-r2/?bani=rehraas" },
+    { "name": "Kirtan Sohila", "url": "/readgurbani-r2/?bani=sohila" }
+  ]
+}

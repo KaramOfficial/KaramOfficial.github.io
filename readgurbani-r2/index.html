@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pa">
+<head>
+<meta charset="utf-8" />
+<base href="/gurbani-reader/" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#F6F7F5" />
+<title>ReadGurbani</title>
+<meta name="description" content="Read, hear and recite Gurbani, a little every day." />
+<link rel="icon" type="image/png" href="/readgurbani-r2/icon-192.png" />
+<link rel="apple-touch-icon" href="/readgurbani-r2/icon-192.png" />
+<link rel="manifest" href="/readgurbani-r2/manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="ReadGurbani" />
+<!-- build:r2.1 -->
+<script src="/readgurbani-r2/boot.js?v=r2.1"></script>
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani-r2/fonts/SantLipi-VF.woff2" />
+<link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani-r2/fonts/anek-gurmukhi-latin-wght-normal.woff2" />
+<link rel="stylesheet" href="/readgurbani-r2/app.css?v=r2.1" />
+</head>
+<body class="at-home sheet-open bars-hidden">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M14.5 5 7.5 12l7 7"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9.5 5 7 7-7 7"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.6"/></symbol>
+  <symbol id="i-prevsec" viewBox="0 0 24 24"><path d="M6 6v12M18 6.5 10 12l8 5.5z" stroke-linejoin="round"/></symbol>
+  <symbol id="i-nextsec" viewBox="0 0 24 24"><path d="M18 6v12M6 6.5 14 12l-8 5.5z" stroke-linejoin="round"/></symbol>
+  <symbol id="i-keep" viewBox="0 0 24 24"><path d="M4 19.5h16M7 15.5 16.5 6a1.8 1.8 0 0 1 2.6 2.6L9.6 18l-3.4.8z" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.5V4M8 7.5 12 3.6l4 3.9M6 11.5H5V20h14v-8.5h-1"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.7v4.6h3.4l4.6 3.9V5.8L7.4 9.7zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.7v4.6h3.4l4.6 3.9V5.8L7.4 9.7zM16 9.8l4.6 4.6M20.6 9.8 16 14.4"/></symbol>
+  <symbol id="i-loop" viewBox="0 0 24 24"><path d="m17 3 3.2 3L17 9M4 11V9.5A3.5 3.5 0 0 1 7.5 6h12.6M7 21l-3.2-3L7 15M20 13v1.5a3.5 3.5 0 0 1-3.5 3.5H4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7.5 11 12 15.4 16.5 11M5 20h14"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7.500h9M17.5 7.500H20M4 16.500h2.500M11 16.500h9"/><circle cx="15.2" cy="7.5" r="2.2"/><circle cx="8.8" cy="16.5" r="2.2"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M5 19h3.600L18.7 8.900a2 2 0 0 0-2.8-2.800L5.8 16.200z" stroke-linejoin="round"/></symbol>
+  <symbol id="i-fold-in" viewBox="0 0 24 24"><path d="m7 20 5-5 5 5M7 4l5 5 5-5"/></symbol>
+  <symbol id="i-fold-out" viewBox="0 0 24 24"><path d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
+</defs></svg>
+
+<main id="content"><div id="stream"></div><div id="streamStatus" class="status" hidden></div></main>
+<div class="veil top"></div><div class="veil bot"></div>
+
+<div id="edge" aria-label="Your place on this page"><div class="rail"></div><div class="ticks"></div><div class="fill"></div><div class="dot"></div></div>
+<div id="bubble" role="status"><span class="pk"></span><span class="nt"></span></div>
+
+<header id="head">
+  <button class="ic" id="backBtn" aria-label="Back"><svg><use href="#i-back"/></svg></button>
+  <button id="whereBtn"><b></b><span></span></button>
+  <button class="ic" id="prevItem" aria-label="Previous"><svg><use href="#i-chev-l"/></svg></button>
+  <button class="ic" id="nextItem" aria-label="Next"><svg><use href="#i-chev-r"/></svg></button>
+  <button class="ic" id="searchBtn" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+</header>
+
+<div id="chip"><button id="undoBtn"></button><button id="recenterBtn"></button><button id="redoBtn" aria-label="Forward again">Forward</button></div>
+
+<footer id="dock">
+  <div class="tools">
+    <button id="keepBtn">Keep</button>
+    <button id="speedBtn">1×</button>
+    <button id="followBtn"><i class="live-dot"></i><span class="off">Follow me</span><span class="fm-label">Listening</span><b class="stop">Stop</b></button>
+    <button id="textBtn">Text</button>
+  </div>
+  <div class="player">
+    <button class="ic" id="back5" aria-label="Back 5 seconds"><b>−5</b></button>
+    <button class="ic" id="prevSecBtn" aria-label="Previous shabad"><svg><use href="#i-prevsec"/></svg></button>
+    <button id="playBtn" aria-label="Listen"><svg><use href="#i-play"/></svg></button>
+    <button class="ic" id="nextSecBtn" aria-label="Next shabad"><svg><use href="#i-nextsec"/></svg></button>
+    <button class="ic" id="fwd5" aria-label="Forward 5 seconds"><b>+5</b></button>
+  </div>
+</footer>
+
+<section id="home">
+  <div class="tab" id="t-today"></div>
+  <div class="tab" id="t-feed" hidden></div>
+  <div class="tab" id="t-find" hidden></div>
+  <div class="tab" id="t-kept" hidden></div>
+  <button id="mini"></button>
+  <nav id="tabs"><button data-t="today">Today</button><button data-t="feed">Panktis</button><button data-t="find">Find</button><button data-t="kept">Kept</button></nav>
+</section>
+
+<section id="full" aria-modal="true" role="dialog"></section>
+<div id="scrim"></div>
+<section id="sheet" aria-modal="true" role="dialog"></section>
+<div id="float" role="status"></div>
+<div id="toast" role="status"></div>
+<div id="pvPill" role="status"></div>
+<div id="wait"></div>
+<script>R2.start()</script>
+</body>
+</html>
