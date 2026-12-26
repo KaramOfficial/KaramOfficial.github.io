@@ -50,7 +50,8 @@ var CHECKS = {
   scrolled: async function (a, say) {
     await a.E.openTarget("a:802", 0); await a.read(); await a.E.gotoItem("a:1000"); await wait(900);
     for (var i = 0; i < 4; i++) await a.fling(4);
-    say("after four flings", a.head()); say("history", a.stack(), 1); for (i = 1; i <= 4; i++) say("undo " + i, await a.press("undo")); for (i = 1; i <= 4; i++) say("redo " + i, await a.press("redo"));
+    var end = a.head(), at = function (x) { return x.replace(end, "where the scroll ended"); };   // the letters differ, so the same scroll ends a line or two apart
+    say("after four flings", end, 1); say("history", a.stack(), 1); for (i = 1; i <= 4; i++) say("undo " + i, at(await a.press("undo"))); for (i = 1; i <= 4; i++) say("redo " + i, at(await a.press("redo")));
   },
   banis: async function (a, say) {
     await a.E.openBani("japji"); await a.read(); await wait(900); var n = 0, j = 0;
