@@ -393,7 +393,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .see-through #sheet{max-height:58dvh}
 #shGrab{height:22px;display:grid;place-items:center;touch-action:none;cursor:grab}#shGrab::after{content:"";width:40px;height:5px;border-radius:9px;background:var(--ink-3);opacity:.5}
 #sheet>header{display:flex;align-items:center;justify-content:space-between;padding:0 10px 4px 22px;touch-action:none}
-#shTitle{font-size:26px;font-weight:800;font-stretch:112%;line-height:1.25}
+#shTitle{font-size:clamp(20px,6.4vw,26px);font-weight:800;font-stretch:112%;line-height:1.25}
 #shBody{overflow:hidden auto;overscroll-behavior:contain;padding:4px 22px calc(26px + var(--safe-b))}
 #shBody h3{font-size:15px;font-weight:600;color:var(--ink-2);margin:28px 0 10px}
 .sh-sub{color:var(--ink-2);font-size:14.5px;line-height:1.5;margin-bottom:10px}
