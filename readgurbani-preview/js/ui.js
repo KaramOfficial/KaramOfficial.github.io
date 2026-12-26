@@ -88,11 +88,14 @@ function handOn(at) {
   if (it && BANI_CHAIN.indexOf(to) > BANI_CHAIN.indexOf(was)) setHead(from, headOf("b:" + was, it.lines.length - 1), { follow: true });
   clearView(from); setActiveCtx("bani:" + to); setHead("bani:" + to, here, { follow: true });
 }
-const atEye = () => E.handReading() && stream.sections.length ? lineAtY(E.readingY()) : null;
+/* paused, the place is where the voice stopped, until a hand moves the page: just
+   over a Bani's end the page still shows the last lines of the one before */
+let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); });
+const atEye = () => E.handReading() && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye()); E.takeReadingNow(); }
 bus.on("fm:at", handOn);
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
-bus.on("landed", (key, idx) => handOn({ key, idx }));
+bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
 
 /* ---------- where am I ---------- */
 export function placeName(key) {
