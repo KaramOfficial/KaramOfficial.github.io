@@ -15,7 +15,7 @@ import * as E from "gr/engine.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
-const UI_SEL = "#themeBar, #top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
+const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /* ---------- this app's own choices, beside the reader's settings ---------- */
@@ -400,27 +400,20 @@ export function setTheme(t) { setOwn("dark", t === "dark"); setSetting("appearan
 export const THEME_NAME = { auto: "Auto", light: "Light", dark: "Dark", night: "Night" };
 export const themeIcon = () => ({ light: "sun", dark: "moon", night: "night" })[themeShown()];
 
-/* one button, wherever it stands: Light, Dark, Night; in Night each press is the
-   next of its three levels and never leaves it, so a dark room is not lit up by
-   a press too many. Each press shows the three themes for a few seconds, the
-   one that is on lit, and any of them is one tap away. */
+/* one button, wherever it stands, and nothing else comes up (Karam, r1.7): each press
+   is the next look, Light, Dark, Night dim, medium, bright, and Light again. Its
+   icon, with three dots in Night, says which one is on. Auto looks like one of
+   them, so it is in Settings only. */
 export const LEVELS = ["Dim", "Medium", "Bright"];
 const dots = () => `<span class="lv-dots" aria-hidden="true">${LEVELS.map((_, i) => `<i class="${i === settings.nightLift ? "on" : ""}"></i>`).join("")}</span>`;
 export function nextTheme() {
-  const t = themeShown();
-  if (t === "night") setSetting("nightLift", (settings.nightLift + 1) % 3); else setTheme(t === "light" ? "dark" : "night");
-  showThemes();
+  const t = themeShown(), l = settings.nightLift;
+  if (t === "light") setTheme("dark"); else if (t === "dark") { setSetting("nightLift", 0); setTheme("night"); } else if (l < 2) setSetting("nightLift", l + 1); else setTheme("light");
+  if (body.dataset.screen === "read" && !hidden) setBars(true, { full: full_() });
 }
-const bar = document.createElement("div"); bar.id = "themeBar"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Theme"); body.append(bar);
-let barT = 0;
-function paintThemes() {
-  const now = themeShown();
-  bar.innerHTML = [["light", "sun"], ["dark", "moon"], ["night", "night"]].map(([t, i]) => `<button data-th="${t}" class="${t === now ? "on" : ""}" aria-pressed="${t === now}">${ico(i)}${t === "night" && t === now ? LEVELS[settings.nightLift] + dots() : THEME_NAME[t]}</button>`).join("");
-  document.querySelectorAll(".theme-btn").forEach(paintThemeBtn);
-}
-export function paintThemeBtn(b) { const n = themeShown() === "night"; b.innerHTML = ico(themeIcon()) + (n ? dots() : ""); b.setAttribute("aria-label", n ? "Night, " + LEVELS[settings.nightLift].toLowerCase() + ". Next level" : "Theme: " + THEME_NAME[themeShown()] + ". Change it"); }
-function showThemes() { bar.classList.add("on"); clearTimeout(barT); barT = setTimeout(() => bar.classList.remove("on"), 4500); if (body.dataset.screen === "read" && !hidden) setBars(true, { full: full_() }); }
-bar.onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; if (b.dataset.th === themeShown()) { if (themeShown() === "night") nextTheme(); return showThemes(); } setTheme(b.dataset.th); showThemes(); };
+const paintThemes = () => document.querySelectorAll(".theme-btn").forEach(paintThemeBtn);
+const LOOK = () => themeShown() === "night" ? "Night, " + LEVELS[settings.nightLift].toLowerCase() : THEME_NAME[themeShown()];
+export function paintThemeBtn(b) { b.innerHTML = ico(themeIcon()) + (themeShown() === "night" ? dots() : ""); b.setAttribute("aria-label", "Theme: " + LOOK() + ". Next one"); }
 $("themeBtn").onclick = nextTheme;
 export function applyAppearance() {
   const now = themeShown(), night = now === "night", lift = night ? settings.nightLift : 0;

@@ -42,13 +42,11 @@ none.
 | `voice` | #BCCAE4 | rgba(150,178,232,.34) | bone at .2 | the word being sung |
 
 - One control, the same everywhere: Auto, Light, Dark, Night, for the whole app.
-  Auto follows the phone between Light and Dark, and says so. The button on every
-  screen, and in the pill, goes Light, Dark, Night; **in Night each press is the
-  next of its three levels** (Dim, Medium, Bright, three dots under the moon) and
-  never leaves Night, so a press too many does not light up a dark room. After
-  each press the three themes stand over the dock for 4.5 s, the one that is on
-  lit: that is the way out of Night, and the way back from a wrong press.
-  Settings shows all four and the levels.
+  Auto follows the phone between Light and Dark. The button on every screen, and in
+  the pill, is one tap to the next look and nothing comes up: Light, Dark, Night dim,
+  medium, bright, and Light again. The icon says which is on: sun, moon, or moon and
+  star with three dots, one lit (Karam, r1.7). Auto and a direct choice of any are in
+  Settings.
 - Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
   mauve, `,` gold, `.` clay.
 

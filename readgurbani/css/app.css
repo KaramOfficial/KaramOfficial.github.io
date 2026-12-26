@@ -228,14 +228,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .theme-btn .lv-dots{position:absolute;bottom:6px;left:50%;translate:-50% 0}
 .night .theme-btn svg{transform:translateY(-4px) scale(.88)}
 .lv-dots{display:flex;gap:4px}.lv-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.32}.lv-dots i.on{opacity:1}
-/* after a press: where that landed, and one tap to any other */
-#themeBar{position:fixed;z-index:82;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,10px);display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--note);color:#fff;box-shadow:var(--float);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
-#themeBar.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
-#themeBar button{display:flex;align-items:center;gap:7px;height:48px;padding:0 14px;border-radius:99px;font-weight:600;font-size:14.5px;white-space:nowrap}
-#themeBar svg{width:19px;height:19px}#themeBar button.on{background:rgba(255,255,255,.16);color:#f8d340}
-.night #themeBar{color:var(--ink);border:1px solid var(--rule)}.night #themeBar button.on{background:var(--wash);color:var(--mark)}
-.dock-full #themeBar{bottom:calc(162px + var(--safe-b))}body:not([data-screen=read]) #themeBar{bottom:calc(92px + var(--safe-b))}
-@media (max-width:350px){body:not(.dock-full) .dk-row .ic{width:46px}body:not(.dock-full) #speedMini{min-width:46px}#themeBar button{padding:0 11px}}
+@media (max-width:350px){body:not(.dock-full) .dk-row .ic{width:46px}body:not(.dock-full) #speedMini{min-width:46px}}
 #playBtn{width:64px;height:64px;border-radius:50%;background:var(--act);color:var(--on-act);display:grid;place-items:center;transition:transform .15s}
 #playBtn:active{transform:scale(.94)}
 #playBtn svg{width:32px;height:32px}
