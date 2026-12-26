@@ -43,7 +43,7 @@ export function noted() { book().asked = 1; keep(); }
    passed over, or ticked by hand. A tick taken back starts that Bani again */
 export function today(list = sessions(), now = Date.now()) {
   const d0 = dayStart(now), b = book(), got = {}, out = {};
-  list.filter(s => (s.start + s.end) / 2 >= d0).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
+  list.filter(s => s.start + (s.act || 0) / 2 >= d0).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
     const id = k.slice(2); if (!k.startsWith("b:") || !it.r.length || b.off[id] && s.start <= b.off[id]) return;
     const g = got[id] || (got[id] = { n: 0, r: [], at: 0 }); g.n = Math.max(g.n, it.n || 0); g.at = Math.max(g.at, s.end);
     it.r.forEach(([x, y]) => { g.r = addRange(g.r, x, y); });
