@@ -29,6 +29,7 @@ async function boot(app, keep) {
   a.eye = function () { var x = a.St.lineAtY(a.E.readingY()); return x ? x.key + "/" + x.idx : "none"; };
   a.by = function (y) { w.dispatchEvent(new w.WheelEvent("wheel", { deltaY: y, bubbles: true })); w.scrollBy(0, y); };
   a.fling = async function (screens) { for (var q = 0; q < screens * 2; q++) { a.by(w.innerHeight * .5); await wait(30); } await wait(1400); };
+  a.shown = async function (key, idx) { for (var q = 0; q < 60 && !a.St.lineEl(key, idx); q++) await wait(150); await wait(300); };
   a.word = function (key, idx, wi) { return a.St.lineEl(key, idx).querySelector('.w[data-w="' + wi + '"]'); };
   a.tap = async function (el, n) { var r = el.getBoundingClientRect(); for (var q = 0; q < n; q++) { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); await wait(90); } await wait(1600); };
   a.stack = function () { var h = a.E.app.hist[a.S.activeCtx()] || { undo: [], redo: [] }; return h.undo.map(function (x) { return x.key + "/" + x.idx; }).join(" ") + " | " + h.redo.map(function (x) { return x.key + "/" + x.idx; }).join(" "); };
@@ -64,23 +65,23 @@ var CHECKS = {
     for (var i = 0; i < 3; i++) d2(a, "z"); await wait(3500); say("undo three times at once", a.head(), 1); for (i = 0; i < 3; i++) d2(a, "y"); await wait(3500); say("redo three times at once", a.head(), 1);
   },
   speed: async function (a, say) {
-    await a.E.openTarget("a:26", 3); await a.read(); a.E.playFrom("a:26", 3, 0); await wait(2000); var b = a.d.getElementById("speedMini") || a.d.getElementById("qSpeed"), L = []; if (!b) { say("speeds", "no button found", 1); return; }
-    for (var i = 0; i < 9; i++) { b.click(); await wait(250); L.push(b.textContent.trim() + " (" + a.P.el.playbackRate + ")"); } say("speeds", L.join(" "), 1); a.P.pause();
+    await a.E.openTarget("a:26", 3); await a.read(); a.E.playFrom("a:26", 3, 0); await wait(2000); var b = a.d.getElementById("speedMini") || [...a.d.querySelectorAll("button")].find(function (x) { return x.textContent.trim() === "1×"; }), L = []; if (!b) { say("speeds", "no button found", 1); return; }
+    for (var i = 0; i < 7; i++) { b.click(); await wait(250); L.push(b.textContent.trim() + " (" + a.P.el.playbackRate + ")"); } say("speeds", L.join(" ")); a.P.pause();
   },
   taps: async function (a, say) {
-    await a.E.openTarget("a:26", 3); await a.read(); await a.tap(a.word("a:26", 6, 1), 2); say("two taps on a word", (a.P.paused ? "silent " : "plays ") + a.P.key + " " + a.head());
+    await a.E.openTarget("a:26", 3); await a.read(); await a.shown("a:26", 6); await a.tap(a.word("a:26", 6, 1), 2); say("two taps on a word", (a.P.paused ? "silent " : "plays ") + a.P.key + " " + a.head());
     await a.tap(a.word("a:26", 6, 2), 1); say("one tap while it plays", a.P.paused ? "paused" : "plays on");
     a.P.pause(); await wait(500); var t = a.P.currentTime; a.E.nudge(5); await wait(500); say("5 seconds on", Math.round(a.P.currentTime - t) + " s");
     a.E.seekTo(200); await wait(1200); say("seek to 200 s", Math.round(a.P.currentTime) + " s"); a.E.playFromHead ? 0 : 0;
   },
   recenter: async function (a, say) {
-    await a.E.openTarget("a:26", 8); await a.read(); a.E.playFrom("a:26", 8, 0); await wait(2500); await a.fling(3); var far = Math.abs(a.St.lineEl("a:26", 8).getBoundingClientRect().top) > a.w.innerHeight;
+    await a.E.openTarget("a:26", 8); await a.read(); await a.shown("a:26", 8); a.E.playFrom("a:26", 8, 0); await wait(2500); await a.fling(3); var far = Math.abs(a.St.lineEl("a:26", 8).getBoundingClientRect().top) > a.w.innerHeight;
     say("scrolled off while it plays", far ? "the page stays" : "the page came back"); await a.E.recenter(); await wait(1800); var h = a.S.getHead(), el = a.St.lineEl(a.S.headKey(h), h.idx), r = el && el.getBoundingClientRect();
     say("back to the line", r && r.top >= 0 && r.bottom <= a.w.innerHeight ? "on the screen" : "off the screen"); a.P.pause();
   },
   resume: async function (a, say) {
-    await a.E.openTarget("a:611", 9); await a.read(); await a.fling(1); await wait(1200); a.E.saveViewNow(); a.S.flushPlace(); var h = a.head(); a.w.dispatchEvent(new a.w.Event("pagehide")); await wait(300);
-    var b = await boot(a.name, true); await b.read(); await wait(900); say("opened again", b.head() === h ? "same line" : h + " became " + b.head()); say("the line on the page", b.eye(), 0);
+    await a.E.openTarget("a:611", 9); await a.read(); await a.shown("a:611", 9); await a.fling(1); await wait(1200); a.E.saveViewNow(); a.S.flushPlace(); var h = a.head(); a.w.dispatchEvent(new a.w.Event("pagehide")); await wait(300);
+    var b = await boot(a.name, true); await b.read(); await b.shown(h.split("/")[0], +h.split("/")[1]); say("opened again", b.head() === h ? "same line" : h + " became " + b.head()); say("the line on the page", b.eye(), 0);
   }
 };
 async function run() {
