@@ -63,6 +63,12 @@ this address when it updates, so an offline cache here would not last.
   the speeds; the full bar's opens Listening. Two taps on an empty spot are full
   screen.
 
+- **Volume:** 0 to 200% as in VLC, in the full bar and in Listening
+  (`js/volume.js`). To 100% it is the player's own volume. Above that the sound
+  goes through a gain and a limiter: measured on a minute of Ang 26, 200% is 1.94
+  times the level of 100% with nothing over the top. A single tapped word plays at
+  the phone's volume.
+
 Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 
 ## In the reader and not here
@@ -86,7 +92,7 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 ## Changing it
 
 1. Change the files.
-2. Raise the version (`r1.3`) in `index.html`: the `readgurbani:` comment, `V`,
+2. Raise the version (`r1.4`) in `index.html`: the `readgurbani:` comment, `V`,
    and the stylesheet's `?v=`.
 3. `node tools/check-engine.mjs <gurbani-reader checkout>` follows every import
    into the reader and back, and names anything missing. It is worth running

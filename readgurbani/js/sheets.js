@@ -2,6 +2,7 @@
    a folder's contents, a name, settings. One at a time; Back, a pull down or
    a press outside puts it away. */
 
+import { volumeRow } from "rg/volume.js";
 import { $, bus, esc, paNum, cleanText } from "gr/util.js";
 import { angKey, peekItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
 import { usesMse } from "gr/audio.js";
@@ -119,7 +120,7 @@ $("topAa").onclick = openLook;
 function listen(b) {
   const sp = h("div", { class: "speeds" }), L = speedLadder().slice(); if (!L.includes(settings.speed)) { L.push(settings.speed); L.sort((x, y) => x - y); }
   L.forEach(s => sp.appendChild(btn(s === settings.speed ? "on" : "", s + "×", () => { setSetting("speed", s); redo(); }, { "aria-pressed": s === settings.speed ? "true" : "false" })));
-  b.appendChild(sp);
+  b.appendChild(sp); b.appendChild(volumeRow());
   const n = h("div", { class: "pair" }); n.append(btn("chip", ico("back5") + "5 seconds back", () => E.nudge(-5)), btn("chip", ico("fwd5") + "5 seconds on", () => E.nudge(5))); b.appendChild(n);
   follow(b);
   const id = folderOfCtx(); if (id) b.appendChild(line("Loop this folder", sw(folderLoops(id), v => setFolderLoop(id, v), "Loop")));
@@ -131,7 +132,7 @@ function follow(b) {
   b.appendChild(line("Faster speeds and more fonts", sw(settings.advanced, v => setSetting("advanced", v), "Advanced"), "Up to 4×, and seven Ek Type faces"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
-$("speedBtn").onclick = openListen;
+$("speedBtn").onclick = openListen; $("dkVol").appendChild(volumeRow());
 
 /* ---------- one pankti: read it large, its meaning, keep it ---------- */
 export function openPankti() {

@@ -15,7 +15,7 @@ var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); 
 async function boot(app, keep) {
   var mine = app === "/gurbani-reader/" ? "gurbani-reader:" : app.replace(/\//g, "") + ":";
   if (!keep) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(mine) === 0) localStorage.removeItem(k); });
-  $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; f.src = app; $("f").append(f);
+  $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; f.src = app + "?fresh=" + Date.now(); $("f").append(f);
   await new Promise(function (r) { f.onload = r; });
   var w = f.contentWindow, d = w.document, orig = app === "/gurbani-reader/";
   var html = await fetch("/gurbani-reader/index.html", { cache: "no-store" }).then(function (r) { return r.text(); }), v = /reader-build:([\w.-]+)/.exec(html)[1];
@@ -68,6 +68,17 @@ var CHECKS = {
     await a.E.openTarget("a:26", 3); await a.read(); a.E.playFrom("a:26", 3, 0); await wait(2000); var b = a.d.getElementById("speedMini") || [...a.d.querySelectorAll("button")].find(function (x) { return x.textContent.trim() === "1×"; }), L = []; if (!b) { say("speeds", "no button found", 1); return; } a.S.setSetting("speed", 1); await wait(300);
     for (var i = 0; i < 7; i++) { b.click(); await wait(250); L.push(b.textContent.trim() + " (" + a.P.el.playbackRate + ")"); } say("speeds", L.join(" ")); a.P.pause();
   },
+  volume: async function (a, say) {                                 // this app's own: louder than 100%, really, and without breaking up
+    if (a.orig) return; var V = await a.w.eval('import("rg/volume.js")'); V.setVolume(100); await a.E.openTarget("a:26", 3); await a.read(); a.E.playFrom("a:26", 3, 0); await wait(2500);
+    say("at 100%", "through the gain: " + V.state().led + ", " + (a.P.paused ? "silent" : "plays"), 1);
+    var level = async function () { var n = V.state().node, c = n.context, an = c.createAnalyser(), b = new Float32Array(an.fftSize = 8192), e = 0, k = 0; n.connect(an); for (var i = 0; i < 24; i++) { await wait(90); an.getFloatTimeDomainData(b); for (var x of b) { e += x * x; k++; } } n.disconnect(an); return Math.sqrt(e / k); };
+    V.setVolume(200); await wait(600); var t0 = a.P.currentTime, hi = await level(), s = V.state(); say("at 200%", "through the gain: " + s.led + ", " + s.ctx + ", moved on " + (a.P.currentTime - t0).toFixed(1) + " s, level " + hi.toFixed(3), 1);
+    a.E.playFrom("a:27", 2, 0); await wait(3000); say("the next Ang at 200%", (a.P.paused ? "silent" : "plays") + " " + a.head() + ", level " + (await level()).toFixed(3), 1);
+    V.setVolume(50); await wait(500); say("down to 50%", (a.P.paused ? "silent" : "plays") + ", level " + (await level()).toFixed(3), 1); V.setVolume(100);
+    var ab = await fetch("https://karamofficial.github.io/gurbani-audio-1/ang26.mp3").then(function (r) { return r.arrayBuffer(); }), buf = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(ab);
+    var run = async function (v) { var o = new OfflineAudioContext(1, 44100 * 60, 44100), src = o.createBufferSource(), c = V.chain(o, o.destination); c.input.gain.value = 0; c.set(v); src.buffer = buf; src.connect(c.input); src.start(0, 20); var d = (await o.startRendering()).getChannelData(0), e = 0, p = 0, clip = 0; for (var i = 22050; i < d.length; i++) { var x = Math.abs(d[i]); e += x * x; if (x > p) p = x; if (x >= 1) clip++; } return { rms: Math.sqrt(e / d.length), peak: p, clip: clip }; };
+    var one = await run(1), two = await run(2), r = function (x) { return x.toFixed(3); }; say("a minute of Ang 26", "200% is " + (two.rms / one.rms).toFixed(2) + " times 100% (" + (20 * Math.log10(two.rms / one.rms)).toFixed(1) + " dB); highest peak " + r(one.peak) + " then " + r(two.peak) + "; samples over the top " + one.clip + " then " + two.clip, 1);
+  },
   taps: async function (a, say) {
     await a.E.openTarget("a:26", 3); await a.read(); await a.shown("a:26", 6); await a.tap(a.word("a:26", 6, 1), 2); say("two taps on a word", (a.P.paused ? "silent " : "plays ") + a.P.key + " " + a.head());
     await a.tap(a.word("a:26", 6, 2), 1); say("one tap while it plays", a.P.paused ? "paused" : "plays on");
@@ -89,7 +100,7 @@ async function run() {
   var R = {}, bad = 0; $("go").disabled = true;
   try {
     for (var c of Object.keys(CHECKS)) { if (ONLY.length && ONLY.indexOf(c) < 0) continue;
-      for (var app of APPS) { $("now").textContent = c + " in " + app; var got = {}; try { var a = await boot(app); await CHECKS[c](a, function (k, v, own) { got[k] = { v: v, own: own }; }); a.P.pause(); } catch (e) { got.error = { v: String(e) }; } R[app] = got; }
+      for (var app of APPS) { $("now").textContent = c + " in " + app; var got = {}; try { var a = await boot(app); await CHECKS[c](a, function (k, v, own) { got[k] = { v: v, own: own }; }); a.P.pause(); } catch (e) { got.error = { v: String(e) }; bad++; } R[app] = got; }
       var rows = []; APPS.forEach(function (x) { Object.keys(R[x]).forEach(function (k) { if (rows.indexOf(k) < 0) rows.push(k); }); });
       $("t").insertAdjacentHTML("beforeend", "<tr><th>" + c + "</th>" + APPS.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "<th></th></tr>" + rows.map(function (k) { var V = APPS.map(function (x) { return R[x][k] ? R[x][k].v : ""; }), own = APPS.some(function (x) { return R[x][k] && R[x][k].own; }), same = V.every(function (v) { return v === V[0]; }); if (!same && !own) bad++; return "<tr class=" + (own ? "" : same ? "ok" : "no") + "><td>" + k + "</td>" + V.map(function (v) { return "<td>" + v + "</td>"; }).join("") + "<td>" + (own ? "differs by design" : same ? "same" : "DIFFERENT") + "</td></tr>"; }).join(""));
     }

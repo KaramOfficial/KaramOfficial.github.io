@@ -107,7 +107,7 @@ line at the end.
 ### 5b. The dock
 
 A small pill. By hand: Follow me, Listen, save, more. While it plays: previous,
-pause, next, speed, more. More opens the full bar with the seek bar. The pill's
+pause, next, speed, more. More opens the full bar with the seek bar and the volume (0 to 200%, a notch at 100%). The pill's
 speed steps to the next speed; the full bar's opens Listening. It leaves with the
 first scroll or after a few seconds, and a tap brings it back; in full screen the
 same. The tabs, the pill and the bar never move with the page.
