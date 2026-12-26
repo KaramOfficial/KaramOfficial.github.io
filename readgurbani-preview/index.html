@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.3 -->
+<!-- readgurbani:r1.4 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -64,7 +64,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani-preview/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani-preview/css/app.css?v=1798321840" />
+<link rel="stylesheet" href="/readgurbani-preview/css/app.css?v=1798322265" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -97,6 +97,8 @@ try {
   <symbol id="i-unfull" viewBox="0 0 24 24"><path class="s" d="M4 8.500h4.500V4M20 8.500h-4.500V4M4 15.500h4.500V20M20 15.500h-4.500V20"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path class="s" d="M5.500 14.500 12 8l6.500 6.500"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24"><path class="s" d="M12 16.200a4.200 4.200 0 1 0 0-8.400 4.200 4.200 0 0 0 0 8.400zM12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M5.500 18.500l1.400-1.400M17.100 6.900l1.400-1.400"/></symbol>
+  <symbol id="i-vol" viewBox="0 0 24 24"><path class="s" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path class="s" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path class="s" d="M20 14.200A8.300 8.300 0 0 1 9.800 4a8.300 8.300 0 1 0 10.200 10.200z"/></symbol>
   <symbol id="i-night" viewBox="0 0 24 24"><path class="s" d="M18.500 15A7.600 7.600 0 0 1 9.200 5.600 7.600 7.600 0 1 0 18.500 15zM17 3.500v4M15 5.500h4M20.500 9.500v2.400M19.300 10.700h2.400"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path class="s" d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
@@ -128,6 +130,7 @@ try {
     <span class="tm" id="tDur">0:00</span>
     <button id="speedBtn" aria-label="Speed and listening">1×</button>
   </div>
+  <div class="dk-vol" id="dkVol"></div>
   <div class="dk-row">
     <button id="followBtn" class="ic" aria-pressed="false" aria-label="Follow me"><svg><use href="#i-mic"/></svg><i class="fm-dot" aria-hidden="true"></i><span class="fm-label">Listening</span><svg class="fm-x" aria-hidden="true"><use href="#i-close"/></svg></button>
     <button id="prevSecBtn" class="ic" aria-label="Previous shabad"><svg><use href="#i-prev"/></svg></button>
@@ -169,13 +172,13 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.3-1798321839", E = "/gurbani-reader/js/", M = "/readgurbani-preview/js/", K = "gurbani-reader:engine";
+  var V = "r1.4-1798322265", E = "/gurbani-reader/js/", M = "/readgurbani-preview/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;
     var im = {}, q = "?v=" + t, v = "?v=" + V;
     "util config data stream store engine camera audio followme history historyview search sync texts sources fmlog ascii download followcore meaning".split(" ").forEach(function (n) { im["gr/" + n + ".js"] = E + n + ".js" + q; });
-    "main ui sheets screens nav raags meanings install today".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
+    "main ui sheets screens nav raags meanings install today volume".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
     ["ui", "sheets", "nav", "install"].forEach(function (n) { im[E + n + ".js" + q] = M + n + ".js" + v; });
     var s = document.createElement("script"); s.type = "importmap"; s.textContent = JSON.stringify({ imports: im }); document.head.appendChild(s);
     var m = document.createElement("script"); m.type = "module"; m.textContent = 'import "rg/main.js";'; document.body.appendChild(m);
@@ -189,5 +192,5 @@ try {
   setTimeout(function () { if (document.body.dataset.screen === "boot") document.getElementById("bootMsg").hidden = false; }, 20000);
 })();
 </script>
-<script src="/readgurbani-preview/test.js?15270"></script></body>
+<script src="/readgurbani-preview/test.js?31718"></script></body>
 </html>
