@@ -30,6 +30,9 @@ async function boot(app, keep) {
   a.by = function (y) { w.dispatchEvent(new w.WheelEvent("wheel", { deltaY: y, bubbles: true })); w.scrollBy(0, y); };
   a.fling = async function (screens) { for (var q = 0; q < screens * 2; q++) { a.by(w.innerHeight * .5); await wait(30); } await wait(1400); };
   a.shown = async function (key, idx) { for (var q = 0; q < 60 && !a.St.lineEl(key, idx); q++) await wait(150); await wait(300); };
+  /* Review starts empty, whatever the phone's own backup brought back */
+  a.empty = function () { var f = a.S.favById(a.S.REVIEW); (f ? f.items.slice() : []).forEach(function (e) { a.S.removeFav(a.S.REVIEW, e.id); }); };
+  a.rev = function () { var f = a.S.favById(a.S.REVIEW); return f ? f.items.length : 0; };
   a.word = function (key, idx, wi) { return a.St.lineEl(key, idx).querySelector('.w[data-w="' + wi + '"]'); };
   a.tap = async function (el, n) { var r = el.getBoundingClientRect(); for (var q = 0; q < n; q++) { el.dispatchEvent(new w.MouseEvent("click", { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); await wait(90); } await wait(1600); };
   a.stack = function () { var h = a.E.app.hist[a.S.activeCtx()] || { undo: [], redo: [] }; return h.undo.map(function (x) { return x.key + "/" + x.idx; }).join(" ") + " | " + h.redo.map(function (x) { return x.key + "/" + x.idx; }).join(" "); };
@@ -81,9 +84,20 @@ var CHECKS = {
   },
   taps: async function (a, say) {
     await a.E.openTarget("a:26", 3); await a.read(); await a.shown("a:26", 6); await a.tap(a.word("a:26", 6, 1), 2); say("two taps on a word", (a.P.paused ? "silent " : "plays ") + a.P.key + " " + a.head());
-    await a.tap(a.word("a:26", 6, 2), 1); say("one tap while it plays", a.P.paused ? "paused" : "plays on");
-    a.P.pause(); await wait(500); var t = a.P.currentTime; a.E.nudge(5); await wait(500); say("5 seconds on", Math.round(a.P.currentTime - t) + " s");
+    
+    a.P.pause(); await wait(600); a.empty(); await a.tap(a.word("a:26", 7, 1), 1); say("one tap while paused", (a.P.paused ? "silent" : "plays") + ", in Review " + a.rev() + ", " + a.head());
+    await a.tap(a.word("a:26", 8, 1), 2); say("two taps while paused", (a.P.paused ? "silent" : "plays from ") + a.head() + ", in Review " + a.rev()); a.P.pause(); await wait(500); var t = a.P.currentTime; a.E.nudge(5); await wait(500); say("5 seconds on", Math.round(a.P.currentTime - t) + " s");
     a.E.seekTo(200); await wait(1200); say("seek to 200 s", Math.round(a.P.currentTime) + " s"); a.E.playFromHead ? 0 : 0;
+  },
+  listening: async function (a, say) {                              // meant to differ: while it plays, one tap plays from the word and two mark it
+    if (a.orig) return; a.empty(); await a.E.openTarget("a:26", 3); await a.read(); await a.shown("a:26", 10); a.E.playFrom("a:26", 4, 0); await wait(3500); var rev = a.rev, btn = a.d.getElementById("undoBtn"), up = function () { return btn.hidden || btn.classList.contains("out") ? "no Undo" : "Undo offered"; };
+    var t0 = a.P.currentTime, h0 = a.stack(); await a.tap(a.word("a:26", 8, 2), 1); say("one tap, four lines on", (a.P.paused ? "silent" : "plays") + " from " + a.head() + ", " + up() + ", in Review " + rev(), 1); say("history", h0 + " became " + a.stack(), 1);
+    btn.click(); await wait(1500); say("Undo", (a.P.paused ? "silent" : "plays") + " at " + a.head() + ", " + (a.P.currentTime - t0).toFixed(1) + " s from where it was", 1);
+    t0 = a.P.currentTime; await a.tap(a.word("a:26", +a.head().split("/")[1], 0), 1); say("one tap on the same line", a.head() + ", " + up(), 1); btn.click(); await wait(600); say("Undo there", (a.P.currentTime - t0).toFixed(1) + " s from where it was", 1);
+    h0 = a.stack().split(" | ")[0].split(" ").filter(Boolean).length; await a.tap(a.word("a:26", 10, 1), 2); say("two taps", (a.P.paused ? "silent" : "plays") + " " + a.head() + " at " + a.P.el.playbackRate + "×, in Review " + rev() + ", places added " + (a.stack().split(" | ")[0].split(" ").filter(Boolean).length - h0), 1);
+    var q0 = rev(), h1 = a.head(); await a.tap(a.word("a:26", 6, 1), 1); say("one tap on a word already sung", "plays from " + a.head() + ", in Review " + (rev() - q0) + " more, " + up(), 1); btn.click(); await wait(1500); say("Undo takes both back", a.head() + ", in Review " + (rev() - q0) + " more", 1);
+    await wait(7000); say("Undo a while later", up(), 1);
+    var n = a.head(), w = a.word("a:26", 14, 1); a.by(60); await wait(40); w.dispatchEvent(new a.w.PointerEvent("pointerdown", { bubbles: true })); var r = w.getBoundingClientRect(); w.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true, clientX: r.left + 5, clientY: r.top + 5 })); await wait(900); say("a finger that stops a running page", a.head() === "a:26/14" ? "moved the audio" : "left the audio alone", 1);
   },
   recenter: async function (a, say) {
     await a.E.openTarget("a:26", 8); await a.read(); await a.shown("a:26", 8); a.E.playFrom("a:26", 8, 0); await wait(2500); await a.fling(3); var far = Math.abs(a.St.lineEl("a:26", 8).getBoundingClientRect().top) > a.w.innerHeight;

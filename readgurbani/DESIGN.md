@@ -33,29 +33,59 @@ none.
 | Token | Day | Dark | Night | Use |
 |---|---|---|---|---|
 | `ground`, `paper` | #E8E8E8 | #0A1326, #0C1730 | #000 | lists, the reading page |
-| `tile` | #FFFFFF | #152649 | #000 | cards |
+| `tile` | #FFFFFF | #152649 | #060505 | cards |
 | `ink` | #17428E | #E6EBF6 | #39352D | Gurbani, titles |
 | `text`, `ink-2` | #2B2F38, #4F5665 | #D5DBE8, #A7B4CF | as ink | English, secondary words |
 | `bar` | #17428E | #143372 | #000 | title bar, dock, tabs, now playing |
-| `gold` | #F8D340 | #F8D340 | slate blue | press on blue, the place on Home |
+| `gold` | #F8D340 | #F8D340 | bone | press on blue, the place on Home |
 | `hero` | #2352A0 | #17428E | #000 | the Continue screen |
-| `voice` | #BCCAE4 | rgba(150,178,232,.34) | slate blue | the word being sung |
+| `voice` | #BCCAE4 | rgba(150,178,232,.34) | bone at .2 | the word being sung |
 
 - One control, the same everywhere: Auto, Light, Dark, Night, for the whole app.
   Auto follows the phone between Light and Dark, and says so. The button on every
-  screen steps through them; Aa shows all four.
-- Night is true black with exactly the inks Karam tuned, at three levels on one
-  slider (Dim, Medium, Bright). What can be pressed is slate blue, not gold
-  (Karam, r1.2: gold did not sit with grey and black).
+  screen, and in the pill, goes Light, Dark, Night; **in Night each press is the
+  next of its three levels** (Dim, Medium, Bright, three dots under the moon) and
+  never leaves Night, so a press too many does not light up a dark room. After
+  each press the three themes stand over the dock for 4.5 s, the one that is on
+  lit: that is the way out of Night, and the way back from a wrong press.
+  Settings shows all four and the levels.
 - Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
-  mauve, `,` gold, `.` clay, shades of the ink at Night.
+  mauve, `,` gold, `.` clay.
+
+### 2a. Night (r1.5)
+
+Karam's order of importance: the least light from the screen, words that read,
+vishraams that can be seen. So:
+
+- **Black everywhere**, the bars too. The inks are the ones he tuned, untouched.
+- **Colour belongs to the vishraams and to nothing else.** They had been shades of
+  the ink and hard to tell apart. Now `;` is rose, `,` olive, `.` rust: at one
+  lightness, a hair over the words, so they are told by colour, not by light.
+- **What is lit has no colour**: the word being sung, buttons and titles are the
+  same warm grey, a few steps paler ("bone"). Slate blue (r1.2) was cold here.
+  Tried beside it, in pictures: copper, too close to the rust vishraam; straw, too
+  close to the olive one and to the old gold.
+
+| Level | Words on black | Vishraams on black | Word to vishraam, before and now | Vishraam to vishraam, before and now | Lit word on black | Lit to nearest vishraam |
+|---|---|---|---|---|---|---|
+| Dim | 1.7 : 1 | 1.9 to 2.0 | .024, .069 | .026, .075 | 3.5 : 1 | .149 |
+| Medium | 2.9 : 1 | 3.2 to 3.4 | .031, .076 | .036, .086 | 6.0 : 1 | .153 |
+| Bright | 5.5 : 1 | 5.7 to 6.1 | .040, .075 | .028, .093 | 10.5 : 1 | .165 |
+
+The distances are the smallest of each kind, in OKLab, where about .02 is the
+least an eye tells apart. Light from the whole
+screen, measured on the same page (Ang 26, reading, controls up) against r1.4's
+colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less blue.
 - No gradients. Shadow only under what floats: the dock, a sheet, a notice.
 
 ## 3. Type
 
 - **Gurbani:** Noto Sans Gurmukhi, semibold, which is Learn Shudh Gurbani's
   letter (identified by eye against its screenshots). Every other font stays
-  under Aa, each at one visual size.
+  in Settings, each at one visual size.
+- **Small numbers below the line** (ਪੰਚਪਦੇ₂) are the font's own Gurmukhi number made
+  smaller, never another font's. Hardly any of the fonts holds them, Likhti included,
+  so `tools/small-numbers.py` makes them from each font's own numbers.
 - **Everything else:** the same Gurmukhi, with the phone's own letter for
   English, as that app does.
 - Sizes: 64 numerals, 34 screen titles, 22 rows, 16 text, 13 notes. Nothing
@@ -71,7 +101,11 @@ none.
   clear space comes after it. A short verse number (॥੧॥) never splits.
 - Radius 28 for what floats, 20 for tiles, full for pills. Rows have no boxes:
   a hairline and space separate them.
-- Press targets are 48 px or more.
+- Press targets are 48 px or more (46 in the pill on a phone under 350 px).
+- **Under a camera or the phone's clock** the title bar's row starts 12 px inside
+  that strip, since a button carries that much air of its own; nothing you can see
+  goes into it. A notice covers the title row exactly.
+- In a list, a lit row is a rounded tile with 16 px of air above the first.
 
 ## 5. Screens
 
@@ -106,26 +140,42 @@ line at the end.
 
 ### 5b. The dock
 
-A small pill. By hand: Follow me, Listen, save, more. While it plays: previous,
-pause, next, speed, more. More opens the full bar with the seek bar and the volume (0 to 200%, a notch at 100%). The pill's
+A small pill, 24 px over the bottom edge (12 until r1.5; it sat too low). By hand: Follow me, Listen, save, theme, more. While it plays:
+previous, pause, next, speed, theme, more. More opens the full bar with the seek bar.
+One slider to a bar: the volume (0 to 200%, a notch at 100%) is set once and left,
+so it is in Settings, under Listening (Karam, r1.5). The pill's
 speed steps to the next speed; the full bar's opens Listening. It leaves with the
 first scroll or after a few seconds, and a tap brings it back; in full screen the
 same. The tabs, the pill and the bar never move with the page.
+
+### 5c. Settings
+
+One button, the reader's own sliders, at the top right of the page and of every
+screen, and one sheet with everything in it: text size, theme, font, layout,
+vishraams; then volume and how the page follows; then the app and the account. Over
+the reading page it takes up the lower half, so a change shows on the text as it is made.
+
+### 5d. The way back
 
 Back to the line, Undo and Redo stand over it. Undo and Redo come only after a
 real jump, never after a scroll, and leave by themselves, with a scroll or with a
 swipe. One press is always one move.
 
-## 6. Reading gestures (the reader's own; the empty spot is this app's)
+## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |
 |---|---|
 | once on a word, reading by hand or with Follow me | hear that word, mark it in Review |
-| twice on a word | play from there, the page follows |
-| three times | the same words again, slower |
-| once anywhere else, or on a word while listening | show or hide the controls |
+| twice on a word, by hand | play from there, the page follows |
+| three times, by hand | the same words again, slower |
+| **once on a word while listening** | play from there at once. Undo stands for 6 s and goes back to the very moment. A word the audio has already sung goes into Review too, and that Undo takes the mark back with it |
+| **twice on a word while listening** | those words slower, and into Review |
+| once anywhere else | show or hide the controls |
 | twice on an empty spot | full screen, and out of it |
 | pinch | larger or smaller text |
+
+Since one tap moves the audio, a finger that stops a running page is no tap, and
+while listening only a touch on a word itself, or within 9 px of it, counts as one.
 
 ## 7. Motion
 

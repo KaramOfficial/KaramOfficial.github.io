@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.4 -->
+<!-- readgurbani:r1.5 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -51,7 +51,7 @@
 try {
   var R = document.documentElement, L = function (k) { return localStorage.getItem("gurbani-reader:" + k); };
   var ap = L("appearance-v1"), nl = L("nightlift-v1"), fs = parseInt(L("fontsize-v1"), 10), S = [20, 22, 24, 26, 29, 32, 36, 40, 44, 48, 53, 58, 64, 70, 77], gf = L("gurfont-v1");
-  /* since r1.1: once, every phone starts on Learn Shudh Gurbani's letter; the other fonts stay under Aa */
+  /* since r1.1: once, every phone starts on Learn Shudh Gurbani's letter; the other fonts stay in Settings */
   var me = {}; try { me = JSON.parse(L("rg-own")) || {}; } catch (e) {}
   if (me.look !== 2) { me.look = 2; me.serif = false; gf = "noto"; localStorage.setItem("gurbani-reader:gurfont-v1", gf); localStorage.setItem("gurbani-reader:rg-own", JSON.stringify(me)); }
   if (me.serif && (!gf || gf === "noto")) R.classList.add("gf-notoserif");
@@ -64,7 +64,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.4" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.5" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -112,7 +112,7 @@ try {
   <button id="topTitle" aria-label="Go to another place"><b id="ttPlace"></b><span id="ttName"></span></button>
   <button class="ic" id="topSearch" aria-label="Search"><svg><use href="#i-search"/></svg></button>
   <button class="ic" id="topFull" aria-label="Full screen"><svg class="go"><use href="#i-full"/></svg><svg class="out"><use href="#i-unfull"/></svg></button>
-  <button class="ic aa" id="topAa" aria-label="Text and appearance">Aa</button>
+  <button class="ic" id="topSet" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
 </header>
 <div id="whisper" aria-hidden="true"></div>
 <main id="content"><div id="stream"></div><div id="streamStatus" class="stream-status" hidden></div></main>
@@ -130,7 +130,6 @@ try {
     <span class="tm" id="tDur">0:00</span>
     <button id="speedBtn" aria-label="Speed and listening">1×</button>
   </div>
-  <div class="dk-vol" id="dkVol"></div>
   <div class="dk-row">
     <button id="followBtn" class="ic" aria-pressed="false" aria-label="Follow me"><svg><use href="#i-mic"/></svg><i class="fm-dot" aria-hidden="true"></i><span class="fm-label">Listening</span><svg class="fm-x" aria-hidden="true"><use href="#i-close"/></svg></button>
     <button id="prevSecBtn" class="ic" aria-label="Previous shabad"><svg><use href="#i-prev"/></svg></button>
@@ -139,6 +138,7 @@ try {
     <button id="saveBtn" class="ic" aria-label="Save this pankti"><svg><use href="#i-yours"/></svg></button>
     <button id="loopBtn" class="ic" aria-label="Loop" aria-pressed="true" hidden><svg><use href="#i-loop"/></svg></button>
     <button id="speedMini" aria-label="Speed and listening">1×</button>
+    <button id="themeBtn" class="ic theme-btn" aria-label="Theme"></button>
     <button id="moreBtn" class="ic" aria-label="All the audio controls"><svg><use href="#i-up"/></svg></button>
   </div>
 </div>
@@ -172,7 +172,7 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.4", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.5", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;

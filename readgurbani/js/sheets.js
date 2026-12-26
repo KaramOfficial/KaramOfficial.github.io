@@ -13,7 +13,7 @@ import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, theme, setTheme, themeShown, THEME_NAME, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, theme, setTheme, themeShown, THEME_NAME, LEVELS, lastJump } from "rg/ui.js";
 import { h, angPicker, show, read, screen, cover, rename, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
@@ -85,23 +85,20 @@ export function openJump() {
 $("topTitle").onclick = openJump;
 
 /* ---------- how it looks: changes show on the page behind, live ---------- */
-const THEMES = ["auto", "light", "dark", "night"], LEVELS = ["Dim", "Medium", "Bright"];
+const THEMES = ["auto", "light", "dark", "night"];
 const THEME_NOTE = {
   auto: () => `Follows your phone, which is ${themeShown()} now.`, light: () => "The whole app, light at all hours.",
   dark: () => "The whole app, deep blue at all hours.", night: () => "Black, with dim letters, for a dark room.",
 };
 function look(b) {
   const size = h("div", { class: "sizes" });
-  size.append(btn("ic", "<span style='font-size:15px'>Aa</span>", () => stepFont(-1), { "aria-label": "Smaller text" }), h("span", {}, "Pinch the page, or press"), btn("ic", "<span style='font-size:24px'>Aa</span>", () => stepFont(1), { "aria-label": "Larger text" }));
+  size.append(btn("ic", "<span style='font-size:15px'>Aa</span>", () => stepFont(-1), { "aria-label": "Smaller text" }), h("span", {}, "Text size"), btn("ic", "<span style='font-size:24px'>Aa</span>", () => stepFont(1), { "aria-label": "Larger text" }));
   b.appendChild(size);
   const th = h("div", { class: "themes" }), now = theme();
   THEMES.forEach(t => th.appendChild(btn("theme t-" + t + (t === now ? " on" : ""), `<i class="gb">ਸਤਿ</i><span>${THEME_NAME[t]}</span>`, () => { setTheme(t); redo(); }, { "aria-pressed": t === now ? "true" : "false" })));
   b.append(th, h("p", { class: "sh-sub theme-note" }, THEME_NOTE[now]()));
   if (now === "night") {
-    const r = h("input", { type: "range", min: "0", max: "2", step: "1", "aria-label": "Night brightness", "aria-valuetext": LEVELS[settings.nightLift] }); r.value = settings.nightLift; r.style.setProperty("--p", settings.nightLift * 50 + "%");
-    const n = h("span", { class: "lv" }, LEVELS[settings.nightLift]);
-    r.addEventListener("input", () => { const v = +r.value; r.style.setProperty("--p", v * 50 + "%"); n.textContent = LEVELS[v]; r.setAttribute("aria-valuetext", LEVELS[v]); setSetting("nightLift", v); });
-    const w = h("div", { class: "level" }); w.append(r, n); b.appendChild(line("Brightness", w));
+    b.appendChild(line("Level", seg(LEVELS.map((n, i) => [i, n]), settings.nightLift, v => setSetting("nightLift", v), "Night level")));
   }
   const fonts = h("div", { class: "fonts" });
   [["noto", "Noto Sans"], ["notoserif", "Noto Serif"]].concat(GUR_FONTS.filter(f => f[0] !== "noto"), settings.advanced ? GUR_FONTS_ADV : []).forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
@@ -113,14 +110,13 @@ function look(b) {
   if (settings.appearance === "night") b.appendChild(line("Dim outside the line", seg([["none", "Off"], ["partial", "Below"], ["full", "Both"]], settings.falloff, v => setSetting("falloff", v), "Dim outside the line")));
   if (canFull) b.appendChild(line("Full screen", btn("chip", ico("full") + "Turn on or off", () => { shut(); toggleFull(); })));
 }
-export function openLook() { open("look", "Text and appearance", look, { clear: true }); }
-$("topAa").onclick = openLook;
+$("topSet").onclick = () => openSettings();
 
 /* ---------- listening ---------- */
 function listen(b) {
   const sp = h("div", { class: "speeds" }), L = speedLadder().slice(); if (!L.includes(settings.speed)) { L.push(settings.speed); L.sort((x, y) => x - y); }
   L.forEach(s => sp.appendChild(btn(s === settings.speed ? "on" : "", s + "×", () => { setSetting("speed", s); redo(); }, { "aria-pressed": s === settings.speed ? "true" : "false" })));
-  b.appendChild(sp); b.appendChild(volumeRow());
+  b.appendChild(sp);
   const n = h("div", { class: "pair" }); n.append(btn("chip", ico("back5") + "5 seconds back", () => E.nudge(-5)), btn("chip", ico("fwd5") + "5 seconds on", () => E.nudge(5))); b.appendChild(n);
   follow(b);
   const id = folderOfCtx(); if (id) b.appendChild(line("Loop this folder", sw(folderLoops(id), v => setFolderLoop(id, v), "Loop")));
@@ -132,7 +128,7 @@ function follow(b) {
   b.appendChild(line("Faster speeds and more fonts", sw(settings.advanced, v => setSetting("advanced", v), "Advanced"), "Up to 4×, and seven Ek Type faces"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
-$("speedBtn").onclick = openListen; $("dkVol").appendChild(volumeRow());
+$("speedBtn").onclick = openListen;
 
 /* ---------- one pankti: read it large, its meaning, keep it ---------- */
 export function openPankti() {
@@ -215,11 +211,12 @@ export function openName(value, label, save, { remove } = {}) {
 
 /* ---------- settings ---------- */
 export function openSettings() {
+  /* everything in one place, as in the reader's Menu; over the reading page it leaves the page in view, so a change shows as it is made */
   open("settings", "Settings", b => {
     const k = installKind();
-    if (k) b.appendChild(btn("row big", `<span class="r-t"><b>${k === "ios" ? "Add to Home Screen" : "Install the app"}</b><span>Its own icon and window</span></span>${ico("chev-r")}`, async () => { if (k === "ios") toast("In Safari, tap Share, then “Add to Home Screen”.", 7000); else { await promptInstall(); redo(); } }));
-    b.appendChild(btn("row big", `<span class="r-t"><b>Text and appearance</b><span>Size, font, light, dark and night</span></span>${ico("chev-r")}`, () => open("look", "Text and appearance", look)));
-    b.appendChild(h("h3", {}, "Listening")); follow(b);
+    if (k && screen() !== "read") b.appendChild(btn("row big", `<span class="r-t"><b>${k === "ios" ? "Add to Home Screen" : "Install the app"}</b><span>Its own icon and window</span></span>${ico("chev-r")}`, async () => { if (k === "ios") toast("In Safari, tap Share, then “Add to Home Screen”.", 7000); else { await promptInstall(); redo(); } }));
+    look(b);
+    b.appendChild(h("h3", {}, "Listening")); b.appendChild(line("Volume", volumeRow())); follow(b);
     b.appendChild(h("h3", {}, "Opening the app"));
     b.appendChild(line("Start on", seg([["home", "Home"], ["read", "The page"]], own.openTo, v => setOwn("openTo", v), "Start on")));
     b.appendChild(h("h3", {}, "Your devices"));
@@ -231,6 +228,7 @@ export function openSettings() {
     if (src) b.appendChild(h("p", { class: "sh-sub" }, `${esc(sourceLine(key))} · <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`));
     b.appendChild(h("p", { class: "sh-sub" }, `ReadGurbani ${esc(RG.version)}, on Gurbani Reader ${esc(RG.engine)} · audio ${usesMse() ? "exact" : "decoded"}`));
     const p = h("div", { class: "pair" }); p.append(btn("chip", "Get the latest", () => location.reload()), h("a", { class: "chip", href: "/gurbani-reader/" }, "Open the Gurbani Reader")); b.appendChild(p);
-  });
+  }, { clear: screen() === "read" });
+  const f = $("shBody").querySelector(".fonts"), on = f && f.querySelector(".on"); if (on) f.scrollLeft = on.offsetLeft - f.offsetLeft - 60;
 }
 bus.on("install", () => { if (kind === "settings") redo(); });

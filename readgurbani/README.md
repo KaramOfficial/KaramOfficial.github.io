@@ -57,13 +57,15 @@ this address when it updates, so an offline cache here would not last.
 - **Yours:** Review, folders, History.
 - **The page:** tap for the controls, tap again and they go. Tap a word to
   hear it and add its pankti to Review. Double tap a word to play from it.
+  While it plays, one tap plays from a word (and adds it to
+  Review if it was already sung) and two play it slower and add it (DESIGN 6).
   Pinch for text size. The place in the header opens the way to another
   shabad or Ang. The bookmark opens the pankti large, with its meaning, to
   copy, share, save or make a Sehaj Paath's place. The pill's speed steps through
   the speeds; the full bar's opens Listening. Two taps on an empty spot are full
   screen.
 
-- **Volume:** 0 to 200% as in VLC, in the full bar and in Listening
+- **Volume:** 0 to 200% as in VLC, in Settings under Listening
   (`js/volume.js`). To 100% it is the player's own volume. Above that the sound
   goes through a gain and a limiter: measured on a minute of Ang 26, 200% is 1.94
   times the level of 100% with nothing over the top. A single tapped word plays at
@@ -74,7 +76,7 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 ## In the reader and not here
 
 - The floating buttons on the page (speed, 5 seconds, follow, theme, font) and
-  arranging them. They are in the Listening and Aa sheets.
+  arranging them. They are in the pill, Listening and Settings.
 - The built-in self-check page.
 
 ## Where it differs from the reader on purpose
@@ -89,10 +91,17 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 - **Undo and Redo** are the engine's own, offered only after a real jump, one at
   a time when pressed fast, and never spent on the line already on the page.
 
+- **Taps while it plays** (Karam, 26 Dec 2026): one tap on a word plays from it, two
+  play it slower and add it to Review; in the reader those are two and three.
+- **Night** has its own vishraam colours and accent (DESIGN 2a).
+- **Small numbers** below the line are Gurmukhi, in the font's own letters.
+- Everything in the reader's Menu is in Settings here, but for one line: the source
+  of a folder's panktis, which the reader names and this app does not.
+
 ## Changing it
 
 1. Change the files.
-2. Raise the version (`r1.4`) in `index.html`: the `readgurbani:` comment, `V`,
+2. Raise the version (`r1.5`) in `index.html`: the `readgurbani:` comment, `V`,
    and the stylesheet's `?v=`.
 3. `node tools/check-engine.mjs <gurbani-reader checkout>` follows every import
    into the reader and back, and names anything missing. It is worth running
@@ -102,6 +111,9 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
    by side: jumps, Undo and Redo, scrolling, one Bani into the next, taps, seek,
    Back to the line, opening again. Nothing may be red.
 5. Open it at phone size before pushing.
+
+The small numbers: `python3 tools/small-numbers.py <gurbani-reader checkout>` (fontTools)
+writes `fonts/sub-*.woff2` from each font's own numbers.
 
 Fonts: Noto Sans Gurmukhi (the default since r1.1), Noto Serif Gurmukhi and Mukta
 Mahee are in `fonts/` with their Open Font Licences; every other font is the

@@ -15,7 +15,7 @@ import * as E from "gr/engine.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
-const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
+const UI_SEL = "#themeBar, #top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /* ---------- this app's own choices, beside the reader's settings ---------- */
@@ -130,7 +130,9 @@ bus.on("arrive", k => { viewed = null; trackView(); paintTitle(k); });
 const NEAR = 12, OFFER = 6000;
 let rec = { show: false }, called = false, calledT = 0, offer = false, offerT = 0, byScroll = 0;
 function call() { called = true; clearTimeout(calledT); calledT = setTimeout(() => { called = false; paintWay(); }, STAY); }
-function setOffer(on) { clearTimeout(offerT); offer = on; if (on) offerT = setTimeout(() => setOffer(false), OFFER); paintWay(); }
+/* a tap that moved the audio: Undo goes back to the very moment it was at, on the same line too */
+let wayBack = null, ownJump = false;
+function setOffer(on) { clearTimeout(offerT); offer = on; if (!on) wayBack = null; if (on) offerT = setTimeout(() => setOffer(false), OFFER); paintWay(); }
 /* how far the last jump went, once the place has settled */
 export function lastJump() {
   const h = E.app.hist[activeCtx()], from = h && h.undo[h.undo.length - 1], to = E.headRef(); if (!from || !to) return null;
@@ -139,13 +141,14 @@ export function lastJump() {
 bus.on("recenter", r => { if (r.show && !rec.show) call(); rec = r; paintWay(); paintFocus(); });
 bus.on("hand:jump", () => { byScroll = Date.now(); });
 bus.on("hist", () => {
+  if (!ownJump) wayBack = null;
   if (E.walking()) { setOffer(true); return; }
   if (!["read", "search"].includes(body.dataset.screen)) return;        // opened from Home or the Library: nothing was lost
   const t = Date.now(); setTimeout(() => { if (byScroll < t && lastJump()) setOffer(true); }, 900);
 });
 function paintWay() {
   const on = !covered(), fm = fmOn(), far = rec.show && (!hidden || called || fm);
-  const u = on && !fm && offer && E.canUndo(), r = on && !fm && offer && E.canRedo(), c = on && far;
+  const u = on && !fm && offer && (E.canUndo() || !!wayBack), r = on && !fm && offer && E.canRedo(), c = on && far;
   if ($("undoBtn").hidden === u) $("undoBtn").hidden = !u;
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;
@@ -163,7 +166,12 @@ export function step(back) {
   }).catch(() => {});
   return stepping;
 }
-$("undoBtn").onclick = () => step(true);
+$("undoBtn").onclick = async () => {
+  const b = wayBack; wayBack = null; if (!b) return step(true);
+  clearTimeout(markT); if (b.unmark) { b.unmark(); dropReviewNote(); }
+  if (b.pushed) await step(true); else setOffer(false);
+  if (player.key === b.key && !player.paused) E.seekTo(b.t, { jump: false });
+};
 $("redoBtn").onclick = () => step(false);
 { let x0 = null, dx = 0; const w = $("way");
   const end = () => { if (x0 == null) return; x0 = null; w.style.translate = ""; w.classList.remove("held"); if (Math.abs(dx) > 44) { called = false; setOffer(false); if (!hidden) setBars(false); } };
@@ -197,8 +205,8 @@ addEventListener("touchmove", e => {
   if (touchY != null && y != null && Math.abs(y - touchY) > 6) gesture();
 }, { passive: true });
 addEventListener("wheel", e => { if (!away(e)) gesture(); }, { passive: true });
-let lastY = scrollY, raf = 0, idle = 0;
-addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => {
+let lastY = scrollY, raf = 0, idle = 0, ranAt = -Infinity;
+addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = requestAnimationFrame(() => {
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); if (offer) setOffer(false); }
@@ -206,7 +214,26 @@ addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => {
   clearTimeout(idle); idle = setTimeout(() => { if (!covered()) handOn(atEye()); if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
-/* ---------- taps (§7.2, §12.9, §13.11): the reader's, unchanged ---------- */
+/* ---------- taps (§7.2, §12.9, §13.11): the reader's, but for one case ----------
+   While the audio plays and the page follows it, each does its work one tap
+   sooner (Karam, 26 Dec): one tap on a word plays from it at once, two play it
+   slower and put it in Review. The second tap is on the same word, so it leaves
+   no second place behind. A verse marker nobody sings, a tap beside the words,
+   and every tap while paused, by hand or in Follow me are as in the reader. */
+let braked = false;                                                 // the finger came down on a page still running from a flick: it stops the page, and is no tap on a word
+addEventListener("pointerdown", () => { braked = !E.following() && performance.now() - ranAt < 90; }, { capture: true, passive: true });
+const live = () => !player.paused && settings.autoScroll && !fmOn();
+function playHere(key, idx, wi) {
+  const h = E.headRef(), at = { key: player.key, t: player.currentTime, pushed: !(h && h.key === key && h.idx === idx) };
+  ownJump = true; E.playFrom(key, idx, wi); ownJump = false;
+  wayBack = at; setOffer(true); fullForReading(); setBars(false);
+  return at;
+}
+/* a word the audio has already sung: going back to it means it is worth another look, so it goes into Review too */
+function passed(key, idx, wi) {
+  if (key !== player.key) { const L = stream.sections.map(s => s.key), a = L.indexOf(key), b = L.indexOf(player.key); return a >= 0 && b >= 0 && a < b; }
+  const it = peekItem(key), l = it && it.lines[idx], w = l && l.words[wi]; return !!w && w.end <= player.currentTime;
+}
 let tap = { key: null, idx: -1, wi: 0, x: 0, y: 0, n: 0, t: 0 }, byHand = true, markT = 0;
 const inRun = () => tap.n > 0 && performance.now() - tap.t < TAP_GAP;
 const inStream = e => { const t = e.target, el = t && (t.nodeType === 1 ? t : t.parentElement); return !!(el && el.closest("#stream")); };
@@ -218,9 +245,10 @@ function lite(el) { liteEl && liteEl.classList.remove("lite"); liteEl = el; if (
 document.addEventListener("click", e => {
   if (body.dataset.screen !== "read" || e.target.closest(UI_SEL)) return;
   const bl = e.target.closest("#stream .bani-link"); if (bl) { E.openBani(bl.dataset.b); return; }
-  const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e));
+  const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() ? 9 : 22));
   if (!hit) { tap.n = 0; E.clearMark(); empty(e); return; }
   const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = hit.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
+  if (braked && live()) { tap.n = 0; return; }
   tap = nextTap(tap, { key, idx, wi, mk: !!hit.closest(".p.mk"), x: e.clientX, y: e.clientY }, performance.now());
   E.clearMark();
   if (tap.n >= 2) { try { getSelection().removeAllRanges(); } catch {} }
@@ -234,6 +262,15 @@ document.addEventListener("click", e => {
     }
     stopWord();
   }
+  if (tap.n === 1) tap.live = live() && !tap.mk && !!wEl && wEl.dataset.w != null;
+  if (tap.live) {
+    if (tap.n === 1) {
+      const was = passed(key, idx, wi), at = playHere(key, idx, wi); lite(wEl);
+      if (was) markT = setTimeout(async () => { const r = await toReview(key, idx, wi); if (r && !r.dup) at.unmark = () => r.word != null ? markWord(REVIEW, r.e.id, r.word, false) : removeFav(REVIEW, r.e.id); }, TAP_GAP);
+    }
+    else if (tap.n === 2) { lite(null); E.playFrom(tap.key, tap.idx, tap.wi, { preview: true }); toReview(tap.key, tap.idx, tap.wi); }
+    return;
+  }
   const w = tap.mk ? undefined : tap.wi;
   if (tap.n === 1) { byHand = player.paused || !settings.autoScroll; lite(tap.mk ? null : wEl); toggle(); }
   else if (tap.n === 2) { lite(null); E.playFrom(tap.key, tap.idx, tap.wi); fullForReading(); setBars(!settings.autoScroll); if (byHand) toReview(tap.key, tap.idx, w); }
@@ -241,8 +278,8 @@ document.addEventListener("click", e => {
 });
 function toggle() { if (!covered()) setBars(hidden); }
 /* a finger that lands between two words, or just off the end of one, means that word */
-function beside(p, e) {
-  const lh = parseFloat(getComputedStyle(p).lineHeight) || 40; let best = null, d = 22;
+function beside(p, e, reach = 22) {
+  const lh = parseFloat(getComputedStyle(p).lineHeight) || 40; let best = null, d = reach;
   p.querySelectorAll(".w,.p").forEach(w => { for (const r of w.getClientRects()) { if (Math.abs(e.clientY - (r.top + r.bottom) / 2) > lh / 2) continue; const x = Math.max(r.left - e.clientX, e.clientX - r.right, 0); if (x < d) { d = x; best = w; } } });
   return best;
 }
@@ -255,13 +292,15 @@ function empty(e) {
 }
 const peek = eid => import("rg/sheets.js").then(m => m.openPeek(REVIEW, eid));
 async function toReview(key, idx, wi) {
-  const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return;
+  const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return null;
   const el = lineEl(key, idx); if (el) { el.classList.remove("marked"); void el.offsetWidth; el.classList.add("marked"); setTimeout(() => el.classList.remove("marked"), 1200); }
   const open = ["Open", () => peek(r.e.id)];
-  if (r.word != null) showFloat("Word marked in Review", [open, ["Undo", () => markWord(REVIEW, r.e.id, r.word, false)]], 5000, "review");
+  if (r.word != null) showFloat("Marked in Review", [open, ["Undo", () => markWord(REVIEW, r.e.id, r.word, false)]], 5000, "review");
   else if (r.dup) showFloat("Already in Review", [open, ["Remove", () => { const u = removeFav(REVIEW, r.e.id); if (u) showFloat("Removed from Review", [["Undo", () => restoreFav(REVIEW, u)]], 6000); }]], 5000, "review");
   else showFloat("Added to Review", [open, ["Undo", () => removeFav(REVIEW, r.e.id)]], 5000, "review");
+  return r;
 }
+const dropReviewNote = () => { const n = notes.find(x => x.key === "review"); if (n) closeNote(n); };
 
 /* ---------- the dock ---------- */
 export function playToggle() { if (player.paused) fullForReading(); E.togglePlay(); }
@@ -357,8 +396,29 @@ export const themeShown = () => { const t = theme(); return t === "auto" ? phone
 export function setTheme(t) { setOwn("dark", t === "dark"); setSetting("appearance", t === "night" ? "night" : t === "light" ? "day" : "auto"); applyAppearance(); }
 export const THEME_NAME = { auto: "Auto", light: "Light", dark: "Dark", night: "Night" };
 export const themeIcon = () => ({ light: "sun", dark: "moon", night: "night" })[themeShown()];
-/* one press: light, dark, night, and round again */
-export function nextTheme() { const L = ["light", "dark", "night"], t = L[(L.indexOf(themeShown()) + 1) % 3]; setTheme(t); toast(THEME_NAME[t] + " theme", 1600); }
+
+/* one button, wherever it stands: Light, Dark, Night; in Night each press is the
+   next of its three levels and never leaves it, so a dark room is not lit up by
+   a press too many. Each press shows the three themes for a few seconds, the
+   one that is on lit, and any of them is one tap away. */
+export const LEVELS = ["Dim", "Medium", "Bright"];
+const dots = () => `<span class="lv-dots" aria-hidden="true">${LEVELS.map((_, i) => `<i class="${i === settings.nightLift ? "on" : ""}"></i>`).join("")}</span>`;
+export function nextTheme() {
+  const t = themeShown();
+  if (t === "night") setSetting("nightLift", (settings.nightLift + 1) % 3); else setTheme(t === "light" ? "dark" : "night");
+  showThemes();
+}
+const bar = document.createElement("div"); bar.id = "themeBar"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Theme"); body.append(bar);
+let barT = 0;
+function paintThemes() {
+  const now = themeShown();
+  bar.innerHTML = [["light", "sun"], ["dark", "moon"], ["night", "night"]].map(([t, i]) => `<button data-th="${t}" class="${t === now ? "on" : ""}" aria-pressed="${t === now}">${ico(i)}${t === "night" && t === now ? LEVELS[settings.nightLift] + dots() : THEME_NAME[t]}</button>`).join("");
+  document.querySelectorAll(".theme-btn").forEach(paintThemeBtn);
+}
+export function paintThemeBtn(b) { const n = themeShown() === "night"; b.innerHTML = ico(themeIcon()) + (n ? dots() : ""); b.setAttribute("aria-label", n ? "Night, " + LEVELS[settings.nightLift].toLowerCase() + ". Next level" : "Theme: " + THEME_NAME[themeShown()] + ". Change it"); }
+function showThemes() { bar.classList.add("on"); clearTimeout(barT); barT = setTimeout(() => bar.classList.remove("on"), 4500); if (body.dataset.screen === "read" && !hidden) setBars(true, { full: full_() }); }
+bar.onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; if (b.dataset.th === themeShown()) { if (themeShown() === "night") nextTheme(); return showThemes(); } setTheme(b.dataset.th); showThemes(); };
+$("themeBtn").onclick = nextTheme;
 export function applyAppearance() {
   const now = themeShown(), night = now === "night", lift = night ? settings.nightLift : 0;
   root.classList.toggle("dark", now === "dark"); root.classList.toggle("night", night);
@@ -366,7 +426,7 @@ export function applyAppearance() {
   root.classList.toggle("no-vis", !settings.vishraam);
   GUR_FONTS_ALL.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && settings.gurFont === id)); root.classList.toggle("gf-notoserif", serif());
   body.classList.toggle("falloff-full", settings.falloff === "full"); body.classList.toggle("falloff-partial", settings.falloff === "partial");
-  paintThemeColor(); placeVeils(); bus.emit("theme");
+  paintThemeColor(); placeVeils(); paintThemes(); bus.emit("theme");
 }
 /* the phone's own bar takes the colour of what is under it */
 export function paintThemeColor() {
