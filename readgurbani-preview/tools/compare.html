@@ -14,7 +14,7 @@ var Q = new URLSearchParams(location.search), APPS = (Q.get("apps") || "/gurbani
 var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, $ = function (i) { return document.getElementById(i); };
 async function boot(app, keep) {
   var mine = app === "/gurbani-reader/" ? "gurbani-reader:" : app.replace(/\//g, "") + ":";
-  if (!keep) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(mine) === 0) localStorage.removeItem(k); });
+  if (!keep) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(mine) === 0 || k.indexOf("gurbani-reader:") === 0) localStorage.removeItem(k); });   // the reader's too: a first visit here copies them
   $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; f.src = app + "?fresh=" + Date.now(); $("f").append(f);
   await new Promise(function (r) { f.onload = r; });
   var w = f.contentWindow, d = w.document, orig = app === "/gurbani-reader/";
