@@ -47,9 +47,9 @@ this address when it updates, so an offline cache here would not last.
 ## Screens
 
 - **Home:** a row of panktis to swipe, or left to turn by itself: where each
-  reading was left (the last six), then one from anywhere in Sri Guru Granth
-  Sahib Ji, new each time round. Continue opens the one shown. Under it today's
-  Nitnem with what is already done (from History), the Sehaj Paaths, Review, and the
+  reading was left (the last six), then a personal hukam:
+  a shabad from anywhere in Sri Guru Granth Sahib Ji. Continue opens the one shown. Under it your
+  Nitnem, by the time of day and what is done (DESIGN 5a), the Sehaj Paaths, Review, and the
   last seven days.
 - **Library:** any Ang by dragging, with its raag named; the 31 raags; Banis;
   Dasam Granth, Bhai Gurdas Ji, Bhai Nand Lal Ji.
@@ -59,7 +59,9 @@ this address when it updates, so an offline cache here would not last.
   hear it and add its pankti to Review. Double tap a word to play from it.
   Pinch for text size. The place in the header opens the way to another
   shabad or Ang. The bookmark opens the pankti large, with its meaning, to
-  copy, share, save or make a Sehaj Paath's place. The speed opens Listening.
+  copy, share, save or make a Sehaj Paath's place. The pill's speed steps through
+  the speeds; the full bar's opens Listening. Two taps on an empty spot are full
+  screen.
 
 Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 
@@ -69,15 +71,31 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
   arranging them. They are in the Listening and Aa sheets.
 - The built-in self-check page.
 
+## Where it differs from the reader on purpose
+
+- **One Bani into the next, by hand.** The engine keeps the place at the end of
+  Japji Sahib when the reader scrolls on into Jaap Sahib, and then counts every
+  rest there as a jump from it: Undo shows for no reason and lands on that one
+  line each time. Here the place is handed to the Bani on the page (`handOn` in
+  `js/ui.js`). The reader still does it (build t91). A fix there would be the same:
+  hand the context over at rest in `takeReadingLine` (`engine.js`), and not call
+  a hand scroll a jump.
+- **Undo and Redo** are the engine's own, offered only after a real jump, one at
+  a time when pressed fast, and never spent on the line already on the page.
+
 ## Changing it
 
 1. Change the files.
-2. Raise the version (`r1.1`) in `index.html`: the `readgurbani:` comment, `V`,
+2. Raise the version (`r1.3`) in `index.html`: the `readgurbani:` comment, `V`,
    and the stylesheet's `?v=`.
 3. `node tools/check-engine.mjs <gurbani-reader checkout>` follows every import
    into the reader and back, and names anything missing. It is worth running
    after a change to the reader's exports too.
-4. Open it at phone size before pushing.
+4. Open `tools/compare.html` in a browser once it is up (a copy in another folder
+   will do) and press Compare: the same steps in the live reader and here, side
+   by side: jumps, Undo and Redo, scrolling, one Bani into the next, taps, seek,
+   Back to the line, opening again. Nothing may be red.
+5. Open it at phone size before pushing.
 
 Fonts: Noto Sans Gurmukhi (the default since r1.1), Noto Serif Gurmukhi and Mukta
 Mahee are in `fonts/` with their Open Font Licences; every other font is the

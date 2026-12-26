@@ -9,7 +9,7 @@ import { workById } from "gr/texts.js";
 import { peekItem, parseKey, textTitle } from "gr/data.js";
 import { stream, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
-import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord } from "gr/store.js";
+import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
 import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
@@ -151,8 +151,20 @@ function paintWay() {
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;
 }
 $("recenterBtn").onclick = () => { takeReading(); E.recenter(); };
-$("undoBtn").onclick = () => E.undo();
-$("redoBtn").onclick = () => E.redo();
+/* one press, one move: the engine's own Undo and Redo, one after the other when
+   pressed fast, and a step that would land where the reader already stands is
+   passed over, so a press is never spent on the same line */
+let stepping = Promise.resolve();
+export function step(back) {
+  stepping = stepping.then(() => {
+    const h = E.app.hist[activeCtx()], L = h && (back ? h.undo : h.redo), at = E.headRef(); if (!L) return;
+    while (at && L.length && L[L.length - 1].key === at.key && L[L.length - 1].idx === at.idx) L.pop();
+    if (L.length) return back ? E.undo() : E.redo(); bus.emit("hist");
+  }).catch(() => {});
+  return stepping;
+}
+$("undoBtn").onclick = () => step(true);
+$("redoBtn").onclick = () => step(false);
 { let x0 = null, dx = 0; const w = $("way");
   const end = () => { if (x0 == null) return; x0 = null; w.style.translate = ""; w.classList.remove("held"); if (Math.abs(dx) > 44) { called = false; setOffer(false); if (!hidden) setBars(false); } };
   w.addEventListener("pointerdown", e => { x0 = e.clientX; dx = 0; });
@@ -271,7 +283,9 @@ function paintSeek(t) {
 }
 seek.addEventListener("input", () => { seeking = true; $("tCur").textContent = fmtTime(seek.value / 1000 * dur()); seek.style.setProperty("--p", seek.value / 10 + "%"); });
 seek.addEventListener("change", () => { const d = dur(); seeking = false; if (d) E.seekTo(seek.value / 1000 * d); });
-const paintSpeed = () => { $("speedBtn").textContent = $("speedMini").textContent = settings.speed + "×"; };
+const paintSpeed = () => { $("speedBtn").textContent = $("speedMini").textContent = settings.speed + "×"; $("speedMini").setAttribute("aria-label", "Speed " + settings.speed + "×. Change it"); };
+/* the pill's speed goes straight to the next one and round again, as in the reader; the full bar's opens the panel */
+$("speedMini").onclick = () => { setSetting("speed", nextSpeed()); setBars(true); };
 /* a folder needs no saving: its loop takes the bookmark's place (§12.6) */
 export const folderOfCtx = () => activeCtx().startsWith("fav:") ? activeCtx().slice(4) : null;
 function paintLoop() { const id = folderOfCtx(); $("loopBtn").hidden = !id; $("saveBtn").hidden = !!id; if (id) $("loopBtn").setAttribute("aria-pressed", folderLoops(id) ? "true" : "false"); }
@@ -500,8 +514,8 @@ addEventListener("keydown", e => {
   if (body.dataset.screen !== "read" || (e.target.matches && e.target.matches("input, textarea, select"))) return;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (["arrowdown", "arrowup", "pagedown", "pageup", "home", "end"].includes(k)) gesture();
-  if (mod && k === "z") { e.preventDefault(); e.shiftKey ? E.redo() : E.undo(); }
-  else if (mod && k === "y") { e.preventDefault(); E.redo(); }
+  if (mod && k === "z") { e.preventDefault(); step(!e.shiftKey); }
+  else if (mod && k === "y") { e.preventDefault(); step(false); }
   else if (e.key === " " && !e.shiftKey && !mod && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); E.togglePlay(); }
 });
 
