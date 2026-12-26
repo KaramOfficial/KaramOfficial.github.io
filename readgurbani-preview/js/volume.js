@@ -52,7 +52,7 @@ function apply() {
   if (led) main.set(v / 100); else if (ownVol) el.volume = Math.min(1, v / 100);
 }
 export function setVolume(v) { setOwn("vol", clamp(Math.round(v), 0, MAX)); apply(); bus.emit("volume", volume()); }
-el.addEventListener("play", apply);
+el.addEventListener("play", () => { apply(); if (!volume()) bus.emit("toast", "The volume is at 0%."); });
 ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (want() || led) wake(); }, { capture: true, passive: true }));
 document.addEventListener("visibilitychange", () => { if (led && !el.paused) wake(); });
 
