@@ -15,7 +15,7 @@
       var undo = [], places = new Set();
       var watch = setInterval(function () { var h = S.getHead(); if (!$("undoBtn").hidden && getComputedStyle($("way")).display !== "none") undo.push(S.activeCtx() + "/" + (h && h.idx)); }, 200);
       var by = function (y) { dispatchEvent(new WheelEvent("wheel", { deltaY: y, bubbles: true })); window.scrollBy(0, y); };
-      var home = function () { return { slides: [...document.querySelectorAll(".slide")].map(function (s) { return s.innerText.replace(/\s+/g, " "); }), cta: (document.querySelector(".hero .cta") || {}).textContent, rows: [...document.querySelectorAll("#scrHome .row.bani,#scrHome .chip")].map(function (r) { return (r.getAttribute("aria-label") || r.innerText).replace(/\s+/g, " ") + (r.querySelector(".st") || r.classList.contains("done") ? " [" + (r.classList.contains("done") || r.classList.contains("is-done") ? "tick" : r.querySelector(".st").innerText) + "]" : ""); }) }; };
+      var home = function () { return { slides: [...document.querySelectorAll(".slide")].map(function (s) { return s.innerText.replace(/\s+/g, " "); }), cta: (document.querySelector(".hero .cta") || {}).textContent, nit: ((document.querySelector(".nitnem") || {}).innerText || "").replace(/\s+/g, " "), rows: [...document.querySelectorAll("#scrHome .row.bani,#scrHome .chip")].map(function (r) { return (r.getAttribute("aria-label") || r.innerText).replace(/\s+/g, " ") + (r.querySelector(".st") || r.classList.contains("done") ? " [" + (r.classList.contains("done") || r.classList.contains("is-done") ? "tick" : r.querySelector(".st").innerText) + "]" : ""); }) }; };
       if (t === "nitnem") {
         await scr.openBani("japji"); scr.show("read"); await wait(1200);
         var n = 0, jaap = 0, crossed = 0;
@@ -37,6 +37,14 @@
         for (var k = 0; k < 5; k++) { for (var q = 0; q < 8; q++) { by(innerHeight * 0.6); await wait(40); } await wait(1300); }
         out("fast scroll, undo shown", undo.length); undo.length = 0;
         await E.gotoItem("a:1000"); await wait(1500); out("jump to 1000, undo shown", undo.length); by(200); await wait(600); out("after a scroll, undo hidden", $("undoBtn").hidden);
+      }
+      if (t === "plan") {
+        var T = await import("rg/today.js"), done = function (l, half) { var o = {}; l.forEach(function (x) { o[x] = { done: true, pct: 100, at: 1 }; }); if (half) o[half] = { done: false, pct: 40, at: 9 }; return o; };
+        var am = ["japji", "jaap", "tav", "chaupai", "anand"], say = function (n, t_, p) { var P = T.plan(t_, p); out(n, P.groups.map(function (g) { return g.part + (g.past ? "(earlier)" : "") + ":" + (g.open.length ? g.open.join(",") : "all read"); }).join(" > ") + " | first=" + P.first + " | ask=" + (T.askMorning(t_, p) ? "yes" : "no")); };
+        say("7 AM nothing", {}, "morning"); say("2 PM nothing", {}, "afternoon"); say("2 PM morning done", done(am), "afternoon"); say("4 PM two done", done(["japji", "jaap"]), "afternoon"); say("7 PM nothing", {}, "evening"); say("7 PM anand half", done(am.slice(0, 4), "anand"), "evening"); say("11 PM all but sohila", done(am.concat("rehraas")), "night"); say("11 PM all", done(am.concat("rehraas", "sohila")), "night");
+        var at = function (h, m) { var d = new Date(2026, 11, 27, h, m); return T.dayId(d.getTime()); }; out("day at 1:30 AM / 2:10 AM", at(1, 30) + " / " + at(2, 10));
+        var base = new Date(2026, 11, 27, 5, 0).getTime(), ses = function (a, b, r, n) { return { start: base + a * 6e4, end: base + b * 6e4, items: { "b:japji": { n: n || 100, r: r } } }; };
+        out("two sittings", T.today([ses(0, 10, [[0, 50]]), ses(60, 70, [[45, 99]])], base + 72e5)); out("yesterday only", T.today([ses(-600, -590, [[0, 99]])], base)); out("80% to the end", T.today([ses(0, 5, [[0, 40], [58, 99]])], base + 36e5)); out("half", T.today([ses(0, 5, [[0, 49]])], base + 36e5));
       }
       clearInterval(watch); out("END", "ok");
     } catch (e) { out("ERR", String(e && e.stack || e)); }

@@ -6,13 +6,14 @@ import { $, bus, esc, paNum, cleanText } from "gr/util.js";
 import { angKey, peekItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
 import { usesMse } from "gr/audio.js";
 import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, GUR_FONTS, GUR_FONTS_ADV, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
+import { BANIS } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, theme, setTheme, themeShown, THEME_NAME, lastJump } from "rg/ui.js";
-import { h, angPicker, show, read, screen, cover, rename, fillEntry } from "rg/screens.js";
+import { h, angPicker, show, read, screen, cover, rename, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
 
@@ -192,6 +193,14 @@ export function openPeek(id, eid) {
   });
 }
 bus.on("favs", () => { if (kind === "peek") redo(); });
+
+/* ---------- whose Nitnem ---------- */
+export function openNitnem() {
+  open("nitnem", "Your Nitnem", b => {
+    b.appendChild(h("p", { class: "sh-sub" }, "The Banis you read each day. Home keeps the ones still open in front of you, and starts afresh at 2 in the morning."));
+    BANIS.forEach(x => { const on = mySet().includes(x.id), r = h("div", { class: "set" }, `<div><b class="pa">${esc(x.pa)}</b><span>${esc(x.en)}</span></div>`); r.appendChild(sw(on, v => setMine(x.id, v), x.en)); b.appendChild(r); });
+  });
+}
 
 /* ---------- a name ---------- */
 export function openName(value, label, save, { remove } = {}) {

@@ -14,7 +14,7 @@ import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, themeIcon, themeShown, THEME_NAME, hintFull } from "rg/ui.js";
-import { today, part, DAY, atEnd, nextBani } from "rg/today.js";
+import { today, dayId, plan, tick, noted, askMorning, mySet, setMine, atEnd, nextBani } from "rg/today.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
 const body = document.body;
@@ -69,11 +69,12 @@ function tools(box) {
 }
 bus.on("theme", () => document.querySelectorAll(".theme-btn").forEach(b => { b.innerHTML = ico(themeIcon()); b.setAttribute("aria-label", "Theme: " + THEME_NAME[themeShown()] + ". Change it"); }));
 const header = title => { const r = h("div", { class: "ttl-row" }, `<h1 class="ttl">${title}</h1>`); r.appendChild(tools(h("div", { class: "tools" }))); return r; };
-/* a new day starts at midnight, with the app open or not */
-let dayWas = new Date().toDateString();
-const newDay = () => { const d = new Date().toDateString(); if (d !== dayWas) { dayWas = d; again("home"); again("library"); } };
+/* a new day starts at 2 in the morning (today.js), with the app open or not */
+let dayWas = dayId();
+const newDay = () => { const d = dayId(); if (d !== dayWas) { dayWas = d; again("home"); again("library"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
+bus.on("nitnem", () => { again("home"); again("library"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));
 bus.on("history", () => { again("home"); again("yours"); });
 
@@ -83,11 +84,43 @@ export async function openBani(id) {
   if (it && hd && hd.idx >= it.lines.length * 0.96) return E.openTarget(baniKey(id), 0);
   return E.openBani(id);
 }
-const PART = { morning: "This morning", evening: "This evening", night: "Before sleep" };
-function baniRow(b, t) {
-  const s = t && t[b.id], state = s && s.done ? `<span class="st done">${ico("check")}Read today</span>` : s && s.pct ? `<span class="st"><i class="ring" style="--p:${s.pct}"></i>${s.pct}%</span>` : "";
-  return btn("row bani" + (s && s.done ? " is-done" : ""), `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${state || ico("chev-r")}`, () => read(() => openBani(b.id)));
+/* a Bani and its day: the circle says how far it has been read today and, pressed,
+   ticks it (read from a gutka, heard elsewhere) or takes the tick back */
+const EN = id => baniById(id).en;
+function mark(ids, on, said) { const undo = tick(ids, on); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
+function baniRow(b, t, { why = "", big = false } = {}) {
+  const s = t[b.id], done = !!(s && s.done), pct = s && !done ? s.pct : 0, w = h("div", { class: "row-w bani" + (done ? " is-done" : "") + (big ? " first" : "") });
+  w.appendChild(btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en }));
+  const sub = why || b.en;
+  w.appendChild(btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(why ? b.en + " · " + why : b.en)}</span></span>${done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": sub }));
+  return w;
 }
+const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" }, THEN = { morning: "Still open from this morning", evening: "Still open from this evening" };
+const NUM = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+let openDone = "";
+function nitnem(t) {
+  const P = plan(t), box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : "Today"}</small></h2>`);
+  box.firstChild.appendChild(btn("ic edit", ico("edit"), editNitnem, { "aria-label": "Choose your Nitnem" }));
+  const ask = askMorning(t);
+  if (ask) {
+    const q = h("div", { class: "ask" }, `<p>Did you read your morning Nitnem today?</p>`), a = h("div", { class: "pair" });
+    a.append(btn("chip solid", ico("check") + "Yes, all of it", () => { const u = tick(ask); noted(); showFloat("The morning Banis are ticked", [["Undo", u]], 6000, "nitnem"); }), btn("chip", "Not yet", noted));
+    q.appendChild(a); box.appendChild(q);
+  }
+  P.groups.forEach(g => {
+    if (!g.open.length) {                                           // all read: one line, opened by a press
+      const on = openDone === g.part;
+      box.appendChild(btn("part-done", `${ico("check")}<span>${NOW[g.part]}</span><small>${g.ids.length === 1 ? esc(EN(g.ids[0])) + ", read" : "All " + NUM[g.ids.length].toLowerCase() + " read"}</small>`, () => { openDone = on ? "" : g.part; again("home"); }, { "aria-expanded": on ? "true" : "false" }));
+      if (!on) return;
+    } else box.appendChild(h("h3", { class: "part" }, g.past ? THEN[g.part] : NOW[g.part]));
+    const rows = h("div", { class: "rows" }); g.ids.forEach(id => rows.appendChild(baniRow(baniById(id), t, { big: id === P.first, why: id === P.half ? "you're part way" : "" }))); box.appendChild(rows);
+  });
+  const rest = BANIS.filter(b => !mySet().includes(b.id));
+  if (rest.length) { const c = h("div", { class: "chips" }); rest.forEach(b => c.appendChild(btn("chip pa" + (t[b.id] && t[b.id].done ? " done" : ""), (t[b.id] && t[b.id].done ? ico("check") : "") + esc(b.pa), () => read(() => openBani(b.id)), { "aria-label": b.en }))); box.appendChild(c); }
+  return box;
+}
+function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
+export { mySet, setMine };
 
 /* ---------- Home ----------
    Its preview is a row of panktis, one to a screen: where each reading was
@@ -116,6 +149,9 @@ function places() {
     const fresh = !hd || !(hd.ts > 1), raag = id === "free" && key.startsWith("a:") ? partOf(+key.slice(2))[1] : ctxName(id);
     out.push({ id, key, idx, first: fresh, pv: hd && hd.pv, kick: fresh ? "Begin here" : "Where you left off", names: [placeName(key), raag], cta: fresh ? "Begin" : "Continue" });
   });
+  /* today's next Bani keeps its place here too, second, until it is read */
+  const nx = plan(t).first, bx = nx && "bani:" + nx;
+  if (nx && !out.some(x => x.id === bx)) { const hd = getHead(bx), on = hd && hd.ts > 1 && hd.idx > 0 && atEnd(nx) === false; out.splice(1, 0, { id: bx, bani: nx, key: "b:" + nx, idx: on ? hd.idx : 0, first: !on, pv: on && hd.pv, kick: "Next in your Nitnem", names: [placeName("b:" + nx), ctxName(bx)], cta: on ? "Continue" : "Begin" }); }
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, kick: "Begin here", names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
@@ -223,12 +259,7 @@ function renderHome(el) {
   if (!lucky) draw().then(add);
 
   const page = h("div", { class: "page" }); el.appendChild(page);
-  const t = today(), p = part(), rest = BANIS.filter(b => !DAY[p].includes(b.id));
-  const nit = h("section", { class: "blk" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${PART[p]}</small></h2>`);
-  const rows = h("div", { class: "rows" }); DAY[p].forEach(id => rows.appendChild(baniRow(baniById(id), t))); nit.appendChild(rows);
-  const chips = h("div", { class: "chips" });
-  rest.forEach(b => chips.appendChild(btn("chip pa" + (t[b.id] && t[b.id].done ? " done" : ""), (t[b.id] && t[b.id].done ? ico("check") : "") + esc(b.pa), () => read(() => openBani(b.id)), { "aria-label": b.en })));
-  nit.appendChild(chips); page.appendChild(nit);
+  page.appendChild(nitnem(today()));
 
   const ps = getPaaths().list.map(x => ({ p: x, h: getHead("paath:" + x.id) })), begun = x => x.h && x.h.ts > 1;
   ps.sort((a, b) => (begun(b) ? b.h.ts || 0 : 0) - (begun(a) ? a.h.ts || 0 : 0));
