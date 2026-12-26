@@ -66,7 +66,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani-preview/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani-preview/css/app.css?v=1798328525" />
+<link rel="stylesheet" href="/readgurbani-preview/css/app.css?v=1798328593" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -174,13 +174,13 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.7-1798328525", E = "/gurbani-reader/js/", M = "/readgurbani-preview/js/", K = "gurbani-reader:engine";
+  var V = "r1.7-1798328593", E = "/gurbani-reader/js/", M = "/readgurbani-preview/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;
     var im = {}, q = "?v=" + t, v = "?v=" + V;
     "util config data stream store engine camera audio followme history historyview search sync texts sources fmlog ascii download followcore meaning".split(" ").forEach(function (n) { im["gr/" + n + ".js"] = E + n + ".js" + q; });
-    "main ui sheets screens nav raags meanings install today volume goal".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
+    "main ui sheets screens nav raags meanings install today volume".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
     ["ui", "sheets", "nav", "install"].forEach(function (n) { im[E + n + ".js" + q] = M + n + ".js" + v; });
     var s = document.createElement("script"); s.type = "importmap"; s.textContent = JSON.stringify({ imports: im }); document.head.appendChild(s);
     var m = document.createElement("script"); m.type = "module"; m.textContent = 'import "rg/main.js";'; document.body.appendChild(m);
@@ -194,5 +194,5 @@ try {
   setTimeout(function () { if (document.body.dataset.screen === "boot") document.getElementById("bootMsg").hidden = false; }, 20000);
 })();
 </script>
-<script src="/readgurbani-preview/test.js?10574"></script></body>
+<script src="/readgurbani-preview/test.js?17750"></script></body>
 </html>
