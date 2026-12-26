@@ -69,6 +69,11 @@
         }
         var rows_ = [...hs().querySelectorAll(".nitnem .row,.nitnem .chip,.nitnem .nb-go,.blk .row.bani")].slice(0, 2); for (var r_ of rows_) { VT.length = 0; t0 = performance.now(); r_.click(); await wait(1600); v_ = VT[VT.length - 1]; out("row", r_.textContent.slice(0, 24) + " | " + (v_ ? (v_.skip ? "SKIPPED " + v_.skip : "moves " + v_.groups + ", starts " + Math.round(v_.ready - t0) + ", ends " + Math.round((v_.end || 0) - t0)) : "NO MOTION")); document.getElementById("topBack").click(); await wait(600); break; }
       }
+      if (t === "over") {
+        var P = (await import("gr/audio.js")).player, bus_ = (await import("gr/util.js")).bus, st_ = function () { return S.activeCtx() + " " + (S.getHead() ? S.headKey(S.getHead()) + "/" + S.getHead().idx : "-") + " plays " + P.key + " " + Math.round(P.currentTime) + (P.paused ? " paused" : ""); };
+        ["landed", "ctx", "audio:ended", "audio:pause", "audio:play", "ctx:entered"].forEach(function (e) { bus_.on(e, function (a, b) { out("  " + e, a + " " + b + " -> " + st_()); }); });
+        await E.openTarget("b:japji", 380); scr.show("read"); await wait(1200); E.playFrom("b:japji", 382, 0); await wait(2500); E.seekTo(P.duration - 4); for (var o_1 = 0; o_1 < 14; o_1++) { await wait(1000); out("t" + o_1, st_()); } P.pause(); await wait(500); out("paused", st_()); scr.show("home"); await wait(600); out("home", st_());
+      }
       if (t === "cold") {   /* the very first press, as soon as the button is there */
         VT.length = 0; for (var c_ = 0; c_ < 400 && !(document.querySelector("#scrHome .cta") && document.querySelector("#scrHome .hero-line span")); c_++) await wait(5);
         var cl = document.querySelector("#scrHome .hero-line").textContent.slice(0, 26), c0 = performance.now(); document.querySelector("#scrHome .cta").click(); document.querySelector("#scrHome .cta").click(); await wait(2600); var cv = VT[VT.length - 1], ca = St.lineAtY(E.readingY());
