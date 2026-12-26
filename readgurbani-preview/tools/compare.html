@@ -15,7 +15,7 @@ var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); 
 async function boot(app, keep) {
   var mine = app === "/gurbani-reader/" ? "gurbani-reader:" : app.replace(/\//g, "") + ":";
   if (!keep) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(mine) === 0) localStorage.removeItem(k); });
-  $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; f.src = app; $("f").append(f);
+  $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; f.src = app + "?fresh=" + Date.now(); $("f").append(f);
   await new Promise(function (r) { f.onload = r; });
   var w = f.contentWindow, d = w.document, orig = app === "/gurbani-reader/";
   var html = await fetch("/gurbani-reader/index.html", { cache: "no-store" }).then(function (r) { return r.text(); }), v = /reader-build:([\w.-]+)/.exec(html)[1];
@@ -100,7 +100,7 @@ async function run() {
   var R = {}, bad = 0; $("go").disabled = true;
   try {
     for (var c of Object.keys(CHECKS)) { if (ONLY.length && ONLY.indexOf(c) < 0) continue;
-      for (var app of APPS) { $("now").textContent = c + " in " + app; var got = {}; try { var a = await boot(app); await CHECKS[c](a, function (k, v, own) { got[k] = { v: v, own: own }; }); a.P.pause(); } catch (e) { got.error = { v: String(e) }; } R[app] = got; }
+      for (var app of APPS) { $("now").textContent = c + " in " + app; var got = {}; try { var a = await boot(app); await CHECKS[c](a, function (k, v, own) { got[k] = { v: v, own: own }; }); a.P.pause(); } catch (e) { got.error = { v: String(e) }; bad++; } R[app] = got; }
       var rows = []; APPS.forEach(function (x) { Object.keys(R[x]).forEach(function (k) { if (rows.indexOf(k) < 0) rows.push(k); }); });
       $("t").insertAdjacentHTML("beforeend", "<tr><th>" + c + "</th>" + APPS.map(function (x) { return "<th>" + x + "</th>"; }).join("") + "<th></th></tr>" + rows.map(function (k) { var V = APPS.map(function (x) { return R[x][k] ? R[x][k].v : ""; }), own = APPS.some(function (x) { return R[x][k] && R[x][k].own; }), same = V.every(function (v) { return v === V[0]; }); if (!same && !own) bad++; return "<tr class=" + (own ? "" : same ? "ok" : "no") + "><td>" + k + "</td>" + V.map(function (v) { return "<td>" + v + "</td>"; }).join("") + "<td>" + (own ? "differs by design" : same ? "same" : "DIFFERENT") + "</td></tr>"; }).join(""));
     }
