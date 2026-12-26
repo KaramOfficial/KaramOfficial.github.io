@@ -116,7 +116,7 @@ $("topSet").onclick = () => openSettings();
 function listen(b) {
   const sp = h("div", { class: "speeds" }), L = speedLadder().slice(); if (!L.includes(settings.speed)) { L.push(settings.speed); L.sort((x, y) => x - y); }
   L.forEach(s => sp.appendChild(btn(s === settings.speed ? "on" : "", s + "×", () => { setSetting("speed", s); redo(); }, { "aria-pressed": s === settings.speed ? "true" : "false" })));
-  b.appendChild(sp); b.appendChild(volumeRow());
+  b.appendChild(sp);
   const n = h("div", { class: "pair" }); n.append(btn("chip", ico("back5") + "5 seconds back", () => E.nudge(-5)), btn("chip", ico("fwd5") + "5 seconds on", () => E.nudge(5))); b.appendChild(n);
   follow(b);
   const id = folderOfCtx(); if (id) b.appendChild(line("Loop this folder", sw(folderLoops(id), v => setFolderLoop(id, v), "Loop")));
@@ -128,7 +128,7 @@ function follow(b) {
   b.appendChild(line("Faster speeds and more fonts", sw(settings.advanced, v => setSetting("advanced", v), "Advanced"), "Up to 4×, and seven Ek Type faces"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
-$("speedBtn").onclick = openListen; $("dkVol").appendChild(volumeRow());
+$("speedBtn").onclick = openListen;
 
 /* ---------- one pankti: read it large, its meaning, keep it ---------- */
 export function openPankti() {
@@ -216,7 +216,7 @@ export function openSettings() {
     const k = installKind();
     if (k && screen() !== "read") b.appendChild(btn("row big", `<span class="r-t"><b>${k === "ios" ? "Add to Home Screen" : "Install the app"}</b><span>Its own icon and window</span></span>${ico("chev-r")}`, async () => { if (k === "ios") toast("In Safari, tap Share, then “Add to Home Screen”.", 7000); else { await promptInstall(); redo(); } }));
     look(b);
-    b.appendChild(h("h3", {}, "Listening")); follow(b);
+    b.appendChild(h("h3", {}, "Listening")); b.appendChild(line("Volume", volumeRow())); follow(b);
     b.appendChild(h("h3", {}, "Opening the app"));
     b.appendChild(line("Start on", seg([["home", "Home"], ["read", "The page"]], own.openTo, v => setOwn("openTo", v), "Start on")));
     b.appendChild(h("h3", {}, "Your devices"));

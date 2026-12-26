@@ -204,8 +204,8 @@ addEventListener("touchmove", e => {
   if (touchY != null && y != null && Math.abs(y - touchY) > 6) gesture();
 }, { passive: true });
 addEventListener("wheel", e => { if (!away(e)) gesture(); }, { passive: true });
-let lastY = scrollY, raf = 0, idle = 0;
-addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => {
+let lastY = scrollY, raf = 0, idle = 0, ranAt = -Infinity;
+addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = requestAnimationFrame(() => {
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); if (offer) setOffer(false); }
@@ -220,7 +220,7 @@ addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => {
    no second place behind. A verse marker nobody sings, a tap beside the words,
    and every tap while paused, by hand or in Follow me are as in the reader. */
 let braked = false;                                                 // the finger came down on a page still running from a flick: it stops the page, and is no tap on a word
-addEventListener("pointerdown", () => { braked = scrolling() && !E.following(); }, { capture: true, passive: true });
+addEventListener("pointerdown", () => { braked = !E.following() && performance.now() - ranAt < 90; }, { capture: true, passive: true });
 const live = () => !player.paused && settings.autoScroll && !fmOn();
 function playHere(key, idx, wi) {
   const h = E.headRef(), at = { key: player.key, t: player.currentTime, pushed: !(h && h.key === key && h.idx === idx) };
