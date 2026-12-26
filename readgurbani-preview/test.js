@@ -47,7 +47,7 @@
           else if (k_ === "lay") { U.setLayoutChoice(v_); } else if (k_ === "align") U.setOwn("align", v_); else if (k_ === "font") S.setSetting("fontIdx", +v_), U.applyFont(); else if (k_ === "review") { await E.addReview("a:802", 3, 1); await E.addReview("a:26", 5, 2); }
           else if (k_ === "play") { E.playFrom(v_.split("/")[0], +v_.split("/")[1], 0); } else if (k_ === "clear") { Object.keys(localStorage).forEach(function (x) { localStorage.removeItem(x); }); location.reload(); return; }
           else if (k_ === "tap") { var xy = v_.split(","), e_ = document.elementFromPoint(+xy[0], +xy[1]); e_.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: +xy[0], clientY: +xy[1] })); }
-          else if (k_ === "css") { var st = document.createElement("style"); st.textContent = v_; document.head.appendChild(st); }
+          else if (k_ === "css") { var st = document.createElement("style"); st.textContent = v_.replace(/~/g, ";"); document.head.appendChild(st); }
           await wait(250);
         }
         out("bars", document.body.className + " full:" + !!document.fullscreenElement);

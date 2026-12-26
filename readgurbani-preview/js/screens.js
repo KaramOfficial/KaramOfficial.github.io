@@ -13,7 +13,7 @@ import { renderHistory } from "gr/historyview.js";
 import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
-import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, themeIcon, themeShown, THEME_NAME, hintFull } from "rg/ui.js";
+import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull } from "rg/ui.js";
 import { today, dayId, plan, tick, noted, askMorning, mySet, setMine, atEnd, nextBani } from "rg/today.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
@@ -64,10 +64,9 @@ function render(n) { ({ home: renderHome, library: renderLibrary, search: render
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) { const el = $(EL[n]), y = el.scrollTop; render(n); el.scrollTop = y; } };
 /* the same two buttons at the top of every screen: the theme, and Settings */
 function tools(box) {
-  const t = btn("ic theme-btn", ico(themeIcon()), nextTheme, { "aria-label": "Theme: " + THEME_NAME[themeShown()] + ". Change it" });
+  const t = btn("ic theme-btn", "", nextTheme); paintThemeBtn(t);
   box.append(t, btn("ic", ico("gear"), () => import("rg/sheets.js").then(m => m.openSettings()), { "aria-label": "Settings" })); return box;
 }
-bus.on("theme", () => document.querySelectorAll(".theme-btn").forEach(b => { b.innerHTML = ico(themeIcon()); b.setAttribute("aria-label", "Theme: " + THEME_NAME[themeShown()] + ". Change it"); }));
 const header = title => { const r = h("div", { class: "ttl-row" }, `<h1 class="ttl">${title}</h1>`); r.appendChild(tools(h("div", { class: "tools" }))); return r; };
 /* a new day starts at 2 in the morning (today.js), with the app open or not */
 let dayWas = dayId();

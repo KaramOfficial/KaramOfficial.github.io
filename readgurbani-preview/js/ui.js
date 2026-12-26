@@ -15,7 +15,7 @@ import * as E from "gr/engine.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
-const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
+const UI_SEL = "#themeBar, #top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /* ---------- this app's own choices, beside the reader's settings ---------- */
@@ -258,7 +258,7 @@ async function toReview(key, idx, wi) {
   const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return;
   const el = lineEl(key, idx); if (el) { el.classList.remove("marked"); void el.offsetWidth; el.classList.add("marked"); setTimeout(() => el.classList.remove("marked"), 1200); }
   const open = ["Open", () => peek(r.e.id)];
-  if (r.word != null) showFloat("Word marked in Review", [open, ["Undo", () => markWord(REVIEW, r.e.id, r.word, false)]], 5000, "review");
+  if (r.word != null) showFloat("Marked in Review", [open, ["Undo", () => markWord(REVIEW, r.e.id, r.word, false)]], 5000, "review");
   else if (r.dup) showFloat("Already in Review", [open, ["Remove", () => { const u = removeFav(REVIEW, r.e.id); if (u) showFloat("Removed from Review", [["Undo", () => restoreFav(REVIEW, u)]], 6000); }]], 5000, "review");
   else showFloat("Added to Review", [open, ["Undo", () => removeFav(REVIEW, r.e.id)]], 5000, "review");
 }
@@ -357,8 +357,29 @@ export const themeShown = () => { const t = theme(); return t === "auto" ? phone
 export function setTheme(t) { setOwn("dark", t === "dark"); setSetting("appearance", t === "night" ? "night" : t === "light" ? "day" : "auto"); applyAppearance(); }
 export const THEME_NAME = { auto: "Auto", light: "Light", dark: "Dark", night: "Night" };
 export const themeIcon = () => ({ light: "sun", dark: "moon", night: "night" })[themeShown()];
-/* one press: light, dark, night, and round again */
-export function nextTheme() { const L = ["light", "dark", "night"], t = L[(L.indexOf(themeShown()) + 1) % 3]; setTheme(t); toast(THEME_NAME[t] + " theme", 1600); }
+
+/* one button, wherever it stands: Light, Dark, Night; in Night each press is the
+   next of its three levels and never leaves it, so a dark room is not lit up by
+   a press too many. Each press shows the three themes for a few seconds, the
+   one that is on lit, and any of them is one tap away. */
+export const LEVELS = ["Dim", "Medium", "Bright"];
+const dots = () => `<span class="lv-dots" aria-hidden="true">${LEVELS.map((_, i) => `<i class="${i === settings.nightLift ? "on" : ""}"></i>`).join("")}</span>`;
+export function nextTheme() {
+  const t = themeShown();
+  if (t === "night") setSetting("nightLift", (settings.nightLift + 1) % 3); else setTheme(t === "light" ? "dark" : "night");
+  showThemes();
+}
+const bar = document.createElement("div"); bar.id = "themeBar"; bar.setAttribute("role", "group"); bar.setAttribute("aria-label", "Theme"); body.append(bar);
+let barT = 0;
+function paintThemes() {
+  const now = themeShown();
+  bar.innerHTML = [["light", "sun"], ["dark", "moon"], ["night", "night"]].map(([t, i]) => `<button data-th="${t}" class="${t === now ? "on" : ""}" aria-pressed="${t === now}">${ico(i)}${t === "night" && t === now ? LEVELS[settings.nightLift] + dots() : THEME_NAME[t]}</button>`).join("");
+  document.querySelectorAll(".theme-btn").forEach(paintThemeBtn);
+}
+export function paintThemeBtn(b) { const n = themeShown() === "night"; b.innerHTML = ico(themeIcon()) + (n ? dots() : ""); b.setAttribute("aria-label", n ? "Night, " + LEVELS[settings.nightLift].toLowerCase() + ". Next level" : "Theme: " + THEME_NAME[themeShown()] + ". Change it"); }
+function showThemes() { bar.classList.add("on"); clearTimeout(barT); barT = setTimeout(() => bar.classList.remove("on"), 4500); if (body.dataset.screen === "read" && !hidden) setBars(true, { full: full_() }); }
+bar.onclick = e => { const b = e.target.closest("[data-th]"); if (!b) return; if (b.dataset.th === themeShown()) { if (themeShown() === "night") nextTheme(); return showThemes(); } setTheme(b.dataset.th); showThemes(); };
+$("themeBtn").onclick = nextTheme;
 export function applyAppearance() {
   const now = themeShown(), night = now === "night", lift = night ? settings.nightLift : 0;
   root.classList.toggle("dark", now === "dark"); root.classList.toggle("night", night);
@@ -366,7 +387,7 @@ export function applyAppearance() {
   root.classList.toggle("no-vis", !settings.vishraam);
   GUR_FONTS_ALL.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && settings.gurFont === id)); root.classList.toggle("gf-notoserif", serif());
   body.classList.toggle("falloff-full", settings.falloff === "full"); body.classList.toggle("falloff-partial", settings.falloff === "partial");
-  paintThemeColor(); placeVeils(); bus.emit("theme");
+  paintThemeColor(); placeVeils(); paintThemes(); bus.emit("theme");
 }
 /* the phone's own bar takes the colour of what is under it */
 export function paintThemeColor() {
