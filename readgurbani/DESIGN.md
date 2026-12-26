@@ -13,9 +13,9 @@ Four rules carry it:
 
 1. **One column, one voice.** Gurbani is set left-aligned, large, with a
    hanging indent, so a wrapped row never looks like a new pankti.
-2. **Blue means press.** Surmai blue is the only action colour and never
-   appears in Gurbani. The text keeps its own colours (the vishraams), so a
-   colour in the text always says something about the text.
+2. **Gold on blue means press.** The bars that hold the controls are blue
+   with gold in them, as in Learn Shudh Gurbani. On the pale page the text is
+   blue and nothing is gold but the word being sung.
 3. **One dock.** Everything you do while reading is in one bar at the bottom,
    within reach of a thumb. It is there when you tap and gone when you read.
 4. **The voice moves the ink.** While the recitation plays or Follow me
@@ -24,31 +24,37 @@ Four rules carry it:
 
 ## 2. Colour
 
+Since r1.1 the palette is Learn Shudh Gurbani's, read from its App Store
+screenshots: bars #17428E, Home #2352A0, page #E8E8E8, gold #F8D340, white
+cards. The dark theme is ours, built from the same blues, since the store shows
+none.
+
 | Token | Day | Dark | Night | Use |
 |---|---|---|---|---|
-| `ground` | #F3F4F7 | #0B0C10 | #000 | behind lists |
-| `paper` | #FFFFFF | #111318 | #000 | the reading page, tiles |
-| `ink` | #14161C | #ECEEF3 | #39352D | Gurbani, titles |
-| `ink-2` | #575D6B | #A2A8B6 | #302E29 | secondary words |
-| `ink-3` | #8A90A0 | #737A8A | #2D2B26 | numerals at rest |
-| `act` | #2340C8 | #9DB0FF | #826226 | anything you can press |
-| `hero` | #17236A | #141C4F | #000 | the Continue screen |
+| `ground`, `paper` | #E8E8E8 | #0A1326, #0C1730 | #000 | lists, the reading page |
+| `tile` | #FFFFFF | #152649 | #000 | cards |
+| `ink` | #17428E | #E6EBF6 | #39352D | Gurbani, titles |
+| `text`, `ink-2` | #2B2F38, #4F5665 | #D5DBE8, #A7B4CF | as ink | English, secondary words |
+| `bar` | #17428E | #143372 | #000 | title bar, dock, tabs, now playing |
+| `gold` | #F8D340 | #F8D340 | #997431 | press on blue, the place on Home |
+| `hero` | #2352A0 | #17428E | #000 | the Continue screen |
+| `voice` | gold wash | gold wash | amber | the word being sung |
 
 - Auto follows the phone between Day and Dark. Night has the reader's three
   levels (Dim, Brighter, Brightest) with exactly the inks Karam tuned: true
-  black, warm ink, and amber in place of blue, because blue light is what a
-  dark room at amritvela does not need.
-- Vishraam colours are the reader's: `;` mauve, `,` gold, `.` clay by day,
-  shades of the ink at Night.
+  black, warm ink and amber, because blue light is what a dark room at
+  amritvela does not need.
+- Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
+  mauve, `,` gold, `.` clay, shades of the ink at Night.
 - No gradients. Shadow only under what floats: the dock, a sheet, a notice.
 
 ## 3. Type
 
-- **Gurbani:** Noto Serif Gurmukhi by default, plus every font the reader has,
-  each at one visual size.
-- **Everything else:** Anek (Ek Type), one family drawn for Gurmukhi and Latin
-  together, so ਸਹਜ ਪਾਠ and "Sehaj Paath" sit on one line as equals. Titles use
-  its wide, heavy end; labels its regular one.
+- **Gurbani:** Noto Sans Gurmukhi, semibold, which is Learn Shudh Gurbani's
+  letter (identified by eye against its screenshots). Every other font stays
+  under Aa, each at one visual size.
+- **Everything else:** the same Gurmukhi, with the phone's own letter for
+  English, as that app does.
 - Sizes: 64 numerals, 34 screen titles, 22 rows, 16 text, 13 notes. Nothing
   under 12.
 - Ang numbers are always Gurmukhi digits. A Bani's name is written as its
@@ -65,7 +71,9 @@ Four rules carry it:
 ## 5. Screens
 
 - **Home** opens on one pankti: the line where you stopped, on blue, and one
-  button, Continue. Scroll and it recedes: today's Nitnem with what is already
+  button, Continue. Swipe for where you left your other readings, and last a
+  pankti from anywhere in Sri Guru Granth Sahib Ji. Left alone it turns by
+  itself every 5 to 14 seconds, by the length of the pankti; a touch holds it. Scroll and it recedes: today's Nitnem with what is already
   done, your Sehaj Paaths by Ang, then your week.
 - **Library:** every way in. Drag through all 1430 Angs with the raag named as
   you go, or open a raag, a Bani, a Granth.
@@ -85,7 +93,8 @@ Four rules carry it:
 
 ## 7. Motion
 
-- Home's pankti arrives a word at a time, once.
+- Home's pankti arrives a word at a time, once. By itself it changes with a fade;
+  under a finger it slides.
 - Home recedes under what follows as you scroll; nothing else is tied to scroll.
 - Continue carries the pankti from Home to its place on the page.
 - The page glides to a new pankti; the ink changes in 0.45 s.

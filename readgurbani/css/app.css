@@ -2,6 +2,10 @@
 
 /* ---------- faces: the reader's own files, and two of ours ---------- */
 @font-face{font-family:"Anek Gurmukhi";src:url("/gurbani-reader/vendor/fonts/AnekGurmukhi-VF.woff2") format("woff2");font-weight:100 800;font-stretch:75% 125%;ascent-override:95%;descent-override:33%;line-gap-override:0%;font-display:swap}
+/* Learn Shudh Gurbani's own Gurmukhi, Noto Sans. "Shudh UI" is the same file for labels: Latin beside it stays the phone's own letter, as in that app */
+@font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/NotoSansGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/NotoSans-marks-VF.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+21-2F,U+3A-40,U+2010-2027}
+@font-face{font-family:"Shudh UI";src:url("/readgurbani/fonts/NotoSansGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0A00-0A7F,U+0964-0965,U+200C-200D,U+25CC}
 @font-face{font-family:"Noto Serif Gurmukhi";src:url("/readgurbani/fonts/NotoSerifGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Mukta Mahee";src:url("/readgurbani/fonts/MuktaMahee-500.woff2") format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Mukta Mahee";src:url("/readgurbani/fonts/MuktaMahee-600.woff2") format("woff2");font-weight:600;font-display:swap}
@@ -13,7 +17,9 @@
 @font-face{font-family:"Baloo Paaji";src:url("/gurbani-reader/vendor/fonts/BalooPaaji.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Baloo Paaji 2";src:url("/gurbani-reader/vendor/fonts/BalooPaaji2-VF.woff2") format("woff2");font-weight:400 800;font-display:swap}
 /* one visual size for every font: the reader's measured factors (its SPEC §1.7) */
-:root{--gur-font:"Noto Serif Gurmukhi","Anek Gurmukhi",serif;--gs:1;--gw:1;--gwdth:100;--reader-fs:26px}
+:root{--ui:"Shudh UI",system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--gur-font:"Noto Sans Gurmukhi","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.05;--gwdth:100;--gwt:600;--reader-fs:26px}
+:root[class*="gf-"]{--gwt:500}
+:root.gf-notoserif{--gur-font:"Noto Serif Gurmukhi","Anek Gurmukhi",serif;--gs:1;--gw:1}
 :root.gf-santlipi{--gur-font:"Sant Lipi","Anek Gurmukhi",sans-serif;--gs:1.05;--gw:.97}
 :root.gf-mukta{--gur-font:"Mukta Mahee","Anek Gurmukhi",sans-serif;--gs:1.07;--gw:1.01}
 :root.gf-riyasti{--gur-font:"Riyasti Hastlikhat";--gs:.98;--gw:1.14}
@@ -27,33 +33,36 @@
 :root.gf-baloo1{--gur-font:"Baloo Paaji","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.09}
 :root.gf-baloo{--gur-font:"Baloo Paaji 2","Anek Gurmukhi",sans-serif;--gs:1.05;--gw:1}
 
-/* ---------- colour ---------- */
+/* ---------- colour: Learn Shudh Gurbani's two blues, gold and pale grey ---------- */
 :root{
-  --ground:#f3f4f7;--paper:#fff;--tile:#fff;--ink:#14161c;--ink-2:#575d6b;--ink-3:#868c9b;--rule:rgba(20,24,40,.11);
-  --act:#2340c8;--on-act:#fff;--wash:rgba(35,64,200,.09);--voice:rgba(20,22,28,.075);--mark:#2340c8;
-  --hero:#17236a;--on-hero:#fff;--hero-2:#b4bfee;--cta:#fff;--on-cta:#17236a;
-  --v1:#8f5f7a;--v2:#95760f;--v3:#ad6533;--rest:.34;--next:.44;
-  --float:0 18px 48px rgba(16,22,56,.2),0 2px 8px rgba(16,22,56,.08);
+  --ground:#e8e8e8;--paper:#e8e8e8;--tile:#fff;--ink:#17428e;--text:#2b2f38;--ink-2:#4f5665;--ink-3:#727a8b;--rule:rgba(23,50,110,.16);
+  --act:#17428e;--on-act:#f8d340;--wash:rgba(35,82,160,.12);--voice:rgba(248,211,64,.55);--mark:#d9a800;--gold:#f8d340;--bar:#17428e;--note:#0f2d63;
+  --hero:#2352a0;--on-hero:#fff;--hero-2:#c6d4ee;--cta:#f8d340;--on-cta:#17428e;
+  --v1:#8d3f74;--v2:#846300;--v3:#a9501a;--rest:.36;--next:.5;
+  --float:0 18px 48px rgba(10,28,72,.24),0 2px 8px rgba(10,28,72,.12);
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not(.day):not(.night){
-  --ground:#0b0c10;--paper:#101217;--tile:#181b22;--ink:#eceef3;--ink-2:#a2a8b6;--ink-3:#7b8292;--rule:rgba(230,235,255,.13);
-  --act:#a3b4ff;--on-act:#0c1130;--wash:rgba(163,180,255,.14);--voice:rgba(236,238,243,.1);--mark:#a3b4ff;
-  --hero:#141c4f;--hero-2:#a5b1e6;--on-cta:#141c4f;--v1:#c99db6;--v2:#e0c56a;--v3:#e5a87c;
-  --float:0 18px 48px rgba(0,0,0,.6),0 0 0 1px rgba(230,235,255,.07);color-scheme:dark}}
+  --ground:#0a1326;--paper:#0c1730;--tile:#152649;--ink:#e6ebf6;--text:#d5dbe8;--ink-2:#a7b4cf;--ink-3:#7d8cac;--rule:rgba(200,216,255,.15);
+  --act:#f8d340;--on-act:#12306b;--wash:rgba(248,211,64,.13);--voice:rgba(248,211,64,.24);--mark:#f8d340;--bar:#143372;
+  --hero:#17428e;--hero-2:#b3c5e8;--on-cta:#12306b;--v1:#d7a3c5;--v2:#dcc98a;--v3:#eeaa7d;
+  --float:0 18px 48px rgba(0,0,0,.6),0 0 0 1px rgba(200,216,255,.08);color-scheme:dark}}
+/* the bars are blue with gold to press, by day and in the dark, as in Learn
+   Shudh Gurbani; Night keeps its black */
+:root:not(.night) :is(#top,#island,#tabs,#mini){--tile:var(--bar);--ink:#fff;--ink-2:#c6d4ee;--ink-3:#92a9d6;--act:#f8d340;--on-act:#17428e;--wash:rgba(255,255,255,.13);--rule:rgba(255,255,255,.24);color:var(--ink)}
 /* Night: the reader's three levels, ink for ink; amber stands in for blue */
 :root.night{
-  --ground:#000;--paper:#000;--tile:#000;--ink:#39352d;--ink-2:#322f29;--ink-3:#2d2b26;--rule:rgba(220,205,170,.1);
+  --ground:#000;--paper:#000;--tile:#000;--bar:#000;--gold:#997431;--ink:#39352d;--text:#39352d;--ink-2:#322f29;--ink-3:#2d2b26;--rule:rgba(220,205,170,.1);
   --act:#826226;--on-act:#000;--wash:rgba(153,116,49,.16);--voice:rgba(153,116,49,.16);--mark:#997431;
   --hero:#000;--on-hero:#39352d;--hero-2:#322f29;--cta:rgba(153,116,49,.2);--on-cta:#997431;
   --v1:#494136;--v2:#403b31;--v3:#302d26;--rest:.6;--next:.65;--float:0 0 0 1px rgba(220,205,170,.12);color-scheme:dark}
-:root.night.night-2{--ink:#5c564a;--ink-2:#4e493f;--ink-3:#48443b;--on-hero:#5c564a;--hero-2:#4e493f;--act:#9a7430;--mark:#b3883b;--on-cta:#b3883b;--v1:#746754;--v2:#675e4d;--v3:#4f4a3f;--rule:rgba(220,205,170,.13);--rest:.5}
-:root.night.night-3{--ink:#8a8170;--ink-2:#756d5f;--ink-3:#6a6355;--on-hero:#8a8170;--hero-2:#756d5f;--act:#b98c3c;--mark:#d4a24a;--on-cta:#d4a24a;--v1:#a69272;--v2:#9a8b6e;--v3:#776f60;--rule:rgba(220,205,170,.17);--rest:.42}
+:root.night.night-2{--ink:#5c564a;--text:#5c564a;--gold:#b3883b;--ink-2:#4e493f;--ink-3:#48443b;--on-hero:#5c564a;--hero-2:#4e493f;--act:#9a7430;--mark:#b3883b;--on-cta:#b3883b;--v1:#746754;--v2:#675e4d;--v3:#4f4a3f;--rule:rgba(220,205,170,.13);--rest:.5}
+:root.night.night-3{--ink:#8a8170;--text:#8a8170;--gold:#d4a24a;--ink-2:#756d5f;--ink-3:#6a6355;--on-hero:#8a8170;--hero-2:#756d5f;--act:#b98c3c;--mark:#d4a24a;--on-cta:#d4a24a;--v1:#a69272;--v2:#9a8b6e;--v3:#776f60;--rule:rgba(220,205,170,.17);--rest:.42}
 
 /* ---------- ground rules ---------- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--paper);overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);overflow-x:clip;overflow-anchor:none;touch-action:pan-y;
-  font:450 16px/1.4 "Anek Gurmukhi",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  font:450 16px/1.4 var(--ui);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;border-radius:0;text-align:inherit}
 button{cursor:pointer;user-select:none;-webkit-user-select:none}
 a{color:var(--act)}
@@ -62,7 +71,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 .s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--act) 60%,transparent);outline-offset:3px}
-.gb{font-family:"Noto Serif Gurmukhi",serif;font-weight:500}
+.gb{font-family:"Noto Sans Gurmukhi",sans-serif;font-weight:600}
 .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--act);flex:none;transition:background .15s,transform .15s}
 .ic:active,.chip:active,.row:active{background:var(--wash)}
 .ic:active{transform:scale(.94)}
@@ -70,7 +79,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 /* ---------- the page ---------- */
 #content{max-width:764px;margin:0 auto;padding:calc(76px + var(--safe-t)) 22px calc(60vh)}
 #stream{overflow-anchor:none}
-.line{font-family:var(--gur-font);font-weight:500;font-variation-settings:"wdth" var(--gwdth);
+.line{font-family:var(--gur-font);font-weight:var(--gwt);font-variation-settings:"wdth" var(--gwdth);
   font-size:min(calc(var(--reader-fs) * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)));line-height:calc(1.86em / var(--gs));
   margin:0;color:var(--ink);overflow-wrap:anywhere;transition:opacity .45s ease,background-color .35s;border-radius:10px}
 .lay-lines .line{display:block;padding-left:1.15em;text-indent:-1.15em}
@@ -81,12 +90,12 @@ svg{width:24px;height:24px;display:block;flex:none}
 .w.num,.p.num{white-space:normal}
 .w.large-pause{color:var(--v1)}.w.medium-pause{color:var(--v2)}.w.small-pause{color:var(--v3)}
 .no-vis .w:is(.large-pause,.medium-pause,.small-pause):not(.mw){color:inherit}
-.w.sung{color:var(--ink-2);font-weight:600}
+.w.sung{color:var(--ink-2);font-weight:calc(var(--gwt) + 100)}
 .ik{line-height:0;font-size:calc(var(--ik-s,1) * 1em)}
 .lay-lines .line.ikl{padding-top:var(--ik-pad,0)}
 .line.mool,.lay-lines .line.mool{display:block;padding:var(--ik-pad,0) 0 0;text-indent:0;margin:0 0 .9em;font-weight:600}
 /* a title: smaller, quieter, with air before it, so shabads stand apart */
-.lay-lines .line.title{color:var(--ink-2);font-weight:600;font-size:min(calc(var(--reader-fs) * .8 * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)))}
+.lay-lines .line.title{color:var(--ink-2);font-weight:var(--gwt);font-size:min(calc(var(--reader-fs) * .8 * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)))}
 .lay-lines .line.title.opens{margin-top:2.6em}
 .lay-lines .line.title .w{color:inherit}
 .lay-para .line,.lay-print .line{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone}
@@ -98,19 +107,19 @@ svg{width:24px;height:24px;display:block;flex:none}
 /* where an Ang begins */
 .book-head{padding:0 0 22px}
 .book-head .ornament,.book-head .rule{display:none}
-.book-head .pa-title{font:800 clamp(44px,12vw,68px)/1.3 "Anek Gurmukhi",sans-serif;font-stretch:115%;letter-spacing:-.02em}
+.book-head .pa-title{font:800 clamp(44px,12vw,68px)/1.3 var(--ui);font-stretch:115%;letter-spacing:-.02em}
 .book-head .en-title,.book-head .loc{color:var(--ink-2);font-size:15px;margin-top:6px}
 .ang-sep{display:block;margin:72px 0 26px;padding-top:18px;border-top:1px solid var(--rule)}
 .ang-sep-rule{display:none}
 .ang-sep-label{color:var(--ink-3);font-size:14px}
-.ang-sep-label b{color:var(--ink-3);font:800 34px/1.15 "Anek Gurmukhi",sans-serif;font-stretch:115%;letter-spacing:-.01em}
+.ang-sep-label b{color:var(--ink-3);font:800 34px/1.15 var(--ui);font-stretch:115%;letter-spacing:-.01em}
 .section-head{margin:46px 0 12px}
-.section-head h2{font:600 17px/1.4 "Anek Gurmukhi",sans-serif;color:var(--ink-3)}
+.section-head h2{font:600 17px/1.4 var(--ui);color:var(--ink-3)}
 .stream-status{text-align:center;padding:30vh 16px;color:var(--ink-2);line-height:1.6}
 .stream-status .btn{margin-top:18px;padding:0 24px;min-height:48px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:600}
 .link-line{margin:.7em 0!important}
 .bani-link{font:inherit;color:var(--act);text-align:left;text-indent:0}
-.bani-link-note{display:block;font:500 14px/1.4 "Anek Gurmukhi",sans-serif}
+.bani-link-note{display:block;font:500 14px/1.4 var(--ui)}
 
 /* the voice moves the ink */
 .sung #stream .line{opacity:var(--rest)}
@@ -125,7 +134,7 @@ body.hand .line.cur,body.hand .w.cur{background:none;box-shadow:none}
 .lay-lines .line:is(.mark,.read)::before,.rv-card .line:is(.mark,.read)::before{content:"";position:absolute;left:-14px;top:.42em;bottom:.42em;width:4px;border-radius:9px;background:var(--ink-3);animation:fade .3s}
 .lay-lines .line.title:is(.mark,.read)::before{top:.3em;bottom:.3em}
 @keyframes fade{from{opacity:0}}
-.lay-para .line:is(.mark,.read),.lay-print .line:is(.mark,.read){background:var(--voice)}
+.lay-para .line:is(.mark,.read),.lay-print .line:is(.mark,.read){background:var(--wash)}
 .w:is(.lite,.tap,.fm-tap){background:var(--wash);box-shadow:0 0 0 .1em var(--wash)}
 .w.mw{text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:.09em;text-underline-offset:.28em}
 .line.marked{animation:got 1.1s ease-out}
@@ -147,7 +156,7 @@ body.fm-playing .fm-line :is(.w,.p){opacity:1}
 #veilBot{bottom:0;background:linear-gradient(#0000,#000b 26px)}
 
 /* ---------- title bar, whisper ---------- */
-#top{position:fixed;z-index:40;inset:0 0 auto;display:flex;align-items:center;gap:2px;padding:calc(6px + var(--safe-t)) 8px 6px;background:var(--paper);border-bottom:1px solid var(--rule);transition:transform .32s cubic-bezier(.3,.8,.3,1),visibility .32s}
+#top{position:fixed;z-index:40;inset:0 0 auto;display:flex;align-items:center;gap:2px;padding:calc(6px + var(--safe-t)) 8px 6px;background:var(--tile);transition:transform .32s cubic-bezier(.3,.8,.3,1),visibility .32s}
 #topTitle{flex:1;min-width:0;text-align:center;padding:4px 6px;border-radius:14px;line-height:1.2}
 #ttPlace{display:block;font-size:19px;line-height:1.45;font-weight:700;color:var(--act);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ttName{display:block;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -198,7 +207,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 /* ---------- Home and the other screens ---------- */
 #screens{position:fixed;inset:0;z-index:50;background:var(--ground)}
 [data-screen=read] #screens,[data-screen=boot] #screens{display:none}
-.screen{position:absolute;inset:0;overflow:hidden auto;overscroll-behavior:contain;display:none;padding-bottom:calc(84px + var(--safe-b));scrollbar-width:none}
+.screen{position:absolute;inset:0;isolation:isolate;overflow:hidden auto;overscroll-behavior:contain;display:none;padding-bottom:calc(84px + var(--safe-b));scrollbar-width:none}
 .screen::-webkit-scrollbar{display:none}
 .has-mini .screen{padding-bottom:calc(148px + var(--safe-b))}
 .screen.on{display:block}
@@ -210,19 +219,31 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 #mini{position:absolute;inset:auto 0 calc(67px + var(--safe-b));display:flex;align-items:center;background:var(--tile);border-top:1px solid var(--rule);padding:4px 10px 4px 22px}
 #miniOpen{flex:1;min-width:0;min-height:54px}
 #miniText,#miniPlace{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#miniText{font:500 18px/1.5 "Noto Serif Gurmukhi",serif}#miniPlace{font-size:13px;color:var(--ink-2)}
+#miniText{font:600 18px/1.5 "Noto Sans Gurmukhi",sans-serif}#miniPlace{font-size:13px;color:var(--ink-2)}
 
 .hero{position:sticky;top:0;height:min(calc(100% - 128px),760px);min-height:440px;background:var(--hero);color:var(--on-hero);z-index:0}
 .hero-in{max-width:764px;height:100%;margin:0 auto;padding:calc(10px + var(--safe-t)) 22px 30px;display:flex;flex-direction:column}
 .hero-top{display:flex;align-items:center;justify-content:space-between;margin-right:-12px}
-.wordmark{font-weight:700;font-size:17px;font-stretch:110%}
+.wordmark{font-weight:700;font-size:19px;color:var(--gold)}
 .hero .ic{color:inherit}
-.hero-line{flex:1;display:block;min-height:0;overflow:hidden;font:500 calc(clamp(30px,9.6vw,54px) * var(--n,1))/1.62 "Noto Serif Gurmukhi",serif;text-align:left;align-content:center;padding:6px 0}
+/* the panktis on Home: one to a screen, swiped by hand or changing by themselves */
+.hero-track{flex:1;min-height:0;display:flex;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;transition:opacity .4s}
+.hero-track::-webkit-scrollbar{display:none}
+.hero-track.turn{opacity:0}
+.slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;padding:0 22px;scroll-snap-align:start;scroll-snap-stop:always}
+.dots{display:flex;gap:6px;margin:-8px 0 8px;min-height:32px}
+.dots button{flex:1;max-width:44px;height:32px;display:grid;align-items:center}
+.dots i{display:block;height:4px;border-radius:9px;background:color-mix(in srgb,var(--on-hero) 28%,transparent);overflow:hidden}
+.dots i::after{content:"";display:block;height:100%;width:100%;border-radius:9px;background:var(--gold);transform:scaleX(0);transform-origin:left}
+.dots .on i::after{transform:none}
+.dots.auto .on i::after{animation:fill var(--stay,8s) linear both}
+@keyframes fill{from{transform:scaleX(0)}to{transform:none}}
+.hero-line{flex:1;display:block;min-height:0;overflow:hidden;font:600 calc(clamp(30px,9.6vw,54px) * var(--n,1))/1.62 "Noto Sans Gurmukhi",sans-serif;text-align:left;align-content:center;padding:6px 0}
 .hero-line span{display:inline-block}
 .come{animation:come .7s both cubic-bezier(.2,.7,.2,1)}
 @keyframes come{from{opacity:0;transform:translateY(.22em)}}
 .hero-place{display:flex;flex-wrap:wrap;gap:0 14px;color:var(--hero-2);font-size:16px;margin:10px 0 18px}
-.hero-place span:first-child{color:var(--on-hero);font-weight:700}
+.hero-place span:first-child{color:var(--gold);font-weight:700}
 .cta{display:block;width:100%;max-width:420px;min-height:56px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:650;font-size:18px;text-align:center;padding:0 26px;transition:transform .15s}
 .cta:active{transform:scale(.98)}
 .night .cta{background:var(--wash);color:var(--mark)}
@@ -245,7 +266,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .r-t{flex:1;min-width:0}
 .r-t>b{display:block;font-weight:650;font-size:19px;line-height:1.35}
 .r-t>b.pa{font-size:23px}
-.r-t>b.gb{font-size:20px;font-weight:500;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r-t>b.gb{font-size:20px;font-weight:600;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .r-t>span{display:block;font-size:14.5px;color:var(--ink-2)}
 .row.bani{min-height:72px}.row.bani b{font-size:27px;font-weight:700}
 .is-done b{color:var(--ink-2)}
@@ -320,14 +341,14 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .search-foot{margin-top:20px;font-size:13px}
 .search-hit{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--rule)}
 .search-hit:active{background:var(--wash)}
-.sh-text{display:block;font:500 23px/1.65 "Noto Serif Gurmukhi",serif}
-.sh-en{display:block;font-size:16px;margin:2px 0 4px}
+.sh-text{display:block;font:600 23px/1.65 "Noto Sans Gurmukhi",sans-serif}
+.sh-en{color:var(--text);display:block;font-size:16px;margin:2px 0 4px}
 .sh-meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14px;color:var(--ink-2)}
 .blk.hist{margin-top:44px}
 .search-download{min-height:52px;padding:0 24px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:600;margin-top:14px}
 
 /* ---------- a sheet ---------- */
-#scrim{position:fixed;inset:0;z-index:60;background:rgba(8,10,24,.42);opacity:0;pointer-events:none;transition:opacity .3s}
+#scrim{position:fixed;inset:0;z-index:60;background:rgba(6,18,48,.46);opacity:0;pointer-events:none;transition:opacity .3s}
 .sheet-on #scrim{opacity:1;pointer-events:auto}.see-through #scrim{background:none}
 #sheet{position:fixed;z-index:61;left:50%;bottom:0;width:min(560px,100%);max-height:min(88dvh,820px);margin-left:max(-280px,-50vw);background:var(--ground);border-radius:28px 28px 0 0;box-shadow:var(--float);display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform .36s cubic-bezier(.25,.85,.3,1),visibility .36s}
 .sheet-on #sheet{transform:none;visibility:visible}#sheet.held{transition:none}
@@ -339,23 +360,23 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 #shBody h3{font-size:15px;font-weight:600;color:var(--ink-2);margin:28px 0 10px}
 .sh-sub{color:var(--ink-2);font-size:14.5px;line-height:1.5;margin-bottom:10px}
 .set{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:62px;padding:7px 0;border-bottom:1px solid var(--rule)}
-.set>div:first-child{min-width:0}.set b{display:block;font-weight:550;font-size:16.5px;line-height:1.3}.set>div:first-child span{font-size:13.5px;color:var(--ink-2)}
+.set>div:first-child{min-width:0}.set b{color:var(--text);display:block;font-weight:550;font-size:16.5px;line-height:1.3}.set>div:first-child span{font-size:13.5px;color:var(--ink-2)}
 .set .seg{flex:none}.set .seg button{padding:0 12px;min-height:40px;font-size:14.5px}
 .switch{width:58px;height:48px;flex:none;display:grid;place-items:center}
 .switch i{width:54px;height:32px;border-radius:99px;background:var(--ink-3);padding:3px;transition:background .2s}
-.switch i::after{content:"";display:block;width:26px;height:26px;border-radius:50%;background:var(--paper);transition:transform .22s}
+.switch i::after{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .22s}
 .switch[aria-checked=true] i{background:var(--act)}.switch[aria-checked=true] i::after{transform:translateX(22px)}
 .sizes{display:flex;align-items:center;justify-content:space-between;color:var(--ink-2);font-size:14.5px}.sizes .ic{width:64px;font-weight:600}
 .themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 14px}
 .theme{text-align:center;font-size:13px;color:var(--ink-2)}
-.theme i{display:grid;place-items:center;height:58px;border-radius:16px;font-style:normal;font-size:20px;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;background:#fff;color:#14161c}
-.t-auto0 i{background:linear-gradient(115deg,#fff 50%,#101217 50.5%);color:#7d8494}
+.theme i{display:grid;place-items:center;height:58px;border-radius:16px;font-style:normal;font-size:20px;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;background:#e8e8e8;color:#17428e}
+.t-auto0 i{background:linear-gradient(115deg,#e8e8e8 50%,#0c1730 50.5%);color:#7690c4}
 .t-night0 i{background:#000;color:#39352d}.t-night1 i{background:#000;color:#5c564a}.t-night2 i{background:#000;color:#8a8170}
 .theme.on i,.font.on i{outline:3px solid var(--act);outline-offset:-1px}.theme.on span,.font.on span{color:var(--act);font-weight:600}
 .fonts{display:flex;gap:8px;overflow:auto hidden;margin:0 -22px 8px;padding:3px 22px;scrollbar-width:none}
 .font{flex:none;text-align:center;font-size:13px;color:var(--ink-2)}
-.font i{display:grid;place-items:center;height:62px;min-width:112px;padding:0 14px;border-radius:16px;background:var(--tile);color:var(--ink);font-style:normal;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;font:500 22px/1 "Noto Serif Gurmukhi",serif}
-.font i[data-font=santlipi]{font-family:"Sant Lipi"}.font i[data-font=mukta]{font-family:"Mukta Mahee"}
+.font i{display:grid;place-items:center;height:62px;min-width:112px;padding:0 14px;border-radius:16px;background:var(--tile);color:var(--ink);font-style:normal;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;font:600 22px/1 "Noto Sans Gurmukhi",sans-serif}
+.font i[data-font=notoserif]{font-family:"Noto Serif Gurmukhi";font-weight:500}.font i[data-font=santlipi]{font-family:"Sant Lipi"}.font i[data-font=mukta]{font-family:"Mukta Mahee"}
 .font i[data-font=riyasti]{font-family:"Riyasti Hastlikhat"}.font i[data-font=puratan]{font-family:"Puratan Hastlikhat";font-size:15px}.font i[data-font=utara]{font-family:"Utara";font-size:15px}
 .font i[data-font^=anek]{font-family:"Anek Gurmukhi"}.font i[data-font=anek-condensed]{font-stretch:75%}.font i[data-font=anek-semicondensed]{font-stretch:87.5%}.font i[data-font=anek-semiexpanded]{font-stretch:112.5%}.font i[data-font=anek-expanded]{font-stretch:125%}
 .font i[data-font=baloo1]{font-family:"Baloo Paaji"}.font i[data-font=baloo]{font-family:"Baloo Paaji 2"}
@@ -363,7 +384,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .speeds button{min-height:56px;border-radius:16px;text-align:center;font-weight:650;font-size:18px;background:var(--tile);color:var(--act)}
 .speeds .on{background:var(--act);color:var(--on-act)}.night .speeds .on{background:var(--wash);color:var(--mark)}
 .big-pk{font-size:29px;line-height:1.66;margin:4px 0 12px}
-.mean{font-size:18px;line-height:1.5}.mean small{display:block;font-size:13px;color:var(--ink-2);margin-top:6px}
+.mean{font-size:18px;line-height:1.5;color:var(--text)}.mean small{display:block;font-size:13px;color:var(--ink-2);margin-top:6px}
 .mean.wait{height:54px;border-radius:12px;background:var(--rule);animation:wait .8s ease-in-out infinite alternate}
 .count{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}.count b{min-width:110px;text-align:center;font-size:18px}
 #shBody mark{background:none;color:inherit;text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2.5px;text-underline-offset:6px}
@@ -375,14 +396,14 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 
 /* ---------- notices ---------- */
 #float{position:fixed;z-index:80;top:calc(10px + var(--safe-t));left:50%;width:min(520px,calc(100% - 20px));transform:translateX(-50%);display:grid;gap:8px;pointer-events:none}
-.note{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--ink);color:var(--paper);border-radius:20px;padding:4px 4px 4px 18px;min-height:56px;font-size:15.5px;line-height:1.35;transition:opacity .25s,transform .25s}
+.note{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--note);color:#fff;border-radius:20px;padding:4px 4px 4px 18px;min-height:56px;font-size:15.5px;line-height:1.35;transition:opacity .25s,transform .25s}
 .night .note{background:#0d0b07;color:var(--ink);border:1px solid var(--rule)}
 .note.in,.note.out{opacity:0;transform:translateY(-14px)}
 .note>span{flex:1;min-width:0;padding:8px 0}
-.note-act{min-height:48px;padding:0 12px;font-weight:700;flex:none}
+.note-act{color:var(--gold);min-height:48px;padding:0 12px;font-weight:700;flex:none}
 .note-x{width:44px;height:48px;display:grid;place-items:center;opacity:.7;flex:none}.note-x svg{width:18px;height:18px}
-.note.place{flex-wrap:wrap}.note.place>span span{display:block}.pl-top,.pl-meta{font-size:13px;opacity:.75}.pl-sec{font-weight:700}.pl-line{font:500 19px/1.55 "Noto Serif Gurmukhi",serif}
-.pill-note{position:fixed;z-index:81;left:50%;bottom:calc(168px + var(--safe-b));transform:translate(-50%,10px);background:var(--ink);color:var(--paper);border-radius:99px;padding:12px 20px;font-size:15px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.note.place{flex-wrap:wrap}.note.place>span span{display:block}.pl-top,.pl-meta{font-size:13px;opacity:.75}.pl-sec{font-weight:700}.pl-line{font:600 19px/1.55 "Noto Sans Gurmukhi",sans-serif}
+.pill-note{position:fixed;z-index:81;left:50%;bottom:calc(168px + var(--safe-b));transform:translate(-50%,10px);background:var(--note);color:#fff;border-radius:99px;padding:12px 20px;font-size:15px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .night .pill-note{background:#0d0b07;color:var(--ink);border:1px solid var(--rule)}
 .pill-note.on{opacity:1;transform:translate(-50%,0)}
 #bootMsg{position:fixed;inset:0;z-index:99;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:18px;padding:30px;text-align:center}#bootMsg button{min-height:52px;padding:0 28px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:600}
@@ -398,7 +419,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .fold-chev{width:15px;height:15px;color:var(--ink-3);transform:rotate(90deg);transition:transform .2s}.compact .fold-chev{transform:none}
 .sorting .fav-card:not(.lifted){pointer-events:none}.fav-card.lifted{z-index:5;box-shadow:var(--float);border-radius:18px;transition:box-shadow .2s}
 .fav-pv{display:none}.compact .fav-card{padding:4px 0}.compact .fav-card>:is(.line,.pbrk){display:none}
-.compact .fav-pv{display:block;width:100%;font:500 19px/1.6 "Noto Serif Gurmukhi",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 0 8px 23px}
+.compact .fav-pv{display:block;width:100%;font:600 19px/1.6 "Noto Sans Gurmukhi",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 0 8px 23px}
 .fav-card.playing .fav-place{color:var(--act);font-weight:600}
 .fav-acts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
 .fav-acts button,.rv-jump button{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:99px;background:var(--wash);color:var(--act);font-weight:600}
@@ -425,7 +446,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .hc-span{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.hc-place{font-weight:600}
 .hc-granth{position:relative;height:5px;border-radius:9px;background:var(--rule);margin-top:8px}.hc-granth i{position:absolute;top:0;bottom:0;min-width:5px;background:var(--act);border-radius:9px}
 .hc-bani{display:flex;align-items:center;gap:12px;min-height:30px}.hc-bname{flex:0 0 42%}.hc-bar{flex:1;height:5px;border-radius:9px;background:var(--rule);overflow:hidden}.hc-bar i{display:block;height:100%;background:var(--act)}.hc-pct{width:42px;text-align:right;font-size:14px;color:var(--ink-2)}.hc-pct svg{width:18px;height:18px;margin-left:auto;color:var(--act)}
-.hc-pk{margin:12px 0}.hc-pk-k{font-weight:600;margin-right:8px;font-size:14px}.hc-pk-place{font-size:14px;color:var(--ink-2)}.hc-pk-text{display:block;font:500 19px/1.65 "Noto Serif Gurmukhi",serif}
+.hc-pk{margin:12px 0}.hc-pk-k{font-weight:600;margin-right:8px;font-size:14px}.hc-pk-place{font-size:14px;color:var(--ink-2)}.hc-pk-text{display:block;font:600 19px/1.65 "Noto Sans Gurmukhi",sans-serif}
 .hc-hows{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--ink-2)}.hc-how{display:flex;gap:5px;align-items:center}
 .hc-jump{margin-top:6px}.hc-jump span{margin-right:8px}.hc-when{margin-top:10px}
 .hc-acts{display:flex;gap:8px;margin-top:12px}.hc-acts button,.hist-clear{min-height:48px;padding:0 18px;border-radius:99px;background:var(--wash);color:var(--act);font-weight:600}.hist-clear{margin-top:28px}

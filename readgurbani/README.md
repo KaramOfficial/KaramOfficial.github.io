@@ -46,8 +46,10 @@ this address when it updates, so an offline cache here would not last.
 
 ## Screens
 
-- **Home:** the pankti you stopped at, and Continue. Under it today's Nitnem
-  with what is already done (from History), the Sehaj Paaths, Review, and the
+- **Home:** a row of panktis to swipe, or left to turn by itself: where each
+  reading was left (the last six), then one from anywhere in Sri Guru Granth
+  Sahib Ji, new each time round. Continue opens the one shown. Under it today's
+  Nitnem with what is already done (from History), the Sehaj Paaths, Review, and the
   last seven days.
 - **Library:** any Ang by dragging, with its raag named; the 31 raags; Banis;
   Dasam Granth, Bhai Gurdas Ji, Bhai Nand Lal Ji.
@@ -70,12 +72,17 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 ## Changing it
 
 1. Change the files.
-2. Raise the version (`r1`) in `index.html`: the `readgurbani:` comment, `V`,
+2. Raise the version (`r1.1`) in `index.html`: the `readgurbani:` comment, `V`,
    and the stylesheet's `?v=`.
 3. `node tools/check-engine.mjs <gurbani-reader checkout>` follows every import
    into the reader and back, and names anything missing. It is worth running
    after a change to the reader's exports too.
 4. Open it at phone size before pushing.
 
-Fonts: Noto Serif Gurmukhi and Mukta Mahee are in `fonts/` with their Open Font
-Licences; every other font is the reader's.
+Fonts: Noto Sans Gurmukhi (the default since r1.1), Noto Serif Gurmukhi and Mukta
+Mahee are in `fonts/` with their Open Font Licences; every other font is the
+reader's. The reader's font id `noto` means Noto Sans here; Noto Serif is this
+app's own setting (`rg-own.serif`).
+
+Colours and fonts follow the Learn Shudh Gurbani app (gursevak.com), read from
+its App Store screenshots on 26 Dec 2026.

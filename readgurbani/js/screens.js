@@ -43,6 +43,7 @@ export function show(name, { keep = false } = {}) {
   } else {
     if (was === "read" && name !== "home") openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
+    if (name === "home") { at = ""; lucky = null; }            // the last place first, and a new pankti
     letSleep(); $(EL[name]).scrollTop = 0; render(name);
   }
   paintMini(); paintThemeColor();
@@ -81,34 +82,124 @@ function baniRow(b, t) {
   return btn("row bani" + (s && s.done ? " is-done" : ""), `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${state || ico("chev-r")}`, () => read(() => openBani(b.id)));
 }
 
-/* ---------- Home ---------- */
-let greeted = "";
+/* ---------- Home ----------
+   Its preview is a row of panktis, one to a screen: where each reading was
+   left, the latest first, then one pankti from anywhere in Sri Guru Granth
+   Sahib Ji, a new one each time round. A hand swipes it; left alone, it turns
+   by itself. */
+const MAX_PLACES = 6, HOLD = 12000;
+const greeted = new Set();
+let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
+function places() {
+  const now_ = activeCtx(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
+  const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1).sort((a, b) => b.hd.ts - a.hd.ts);
+  const out = [], seen = new Set();
+  [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
+    const key = hd ? headKey(hd) : angKey(1), idx = hd ? hd.idx : 0, k = key + ":" + idx;
+    if (seen.has(k) || out.length >= MAX_PLACES) return; seen.add(k);
+    const fresh = !hd || !(hd.ts > 1), raag = id === "free" && key.startsWith("a:") ? partOf(+key.slice(2))[1] : ctxName(id);
+    out.push({ id, key, idx, pv: hd && hd.pv, names: [placeName(key), raag], cta: fresh ? "Begin" : "Continue" });
+  });
+  return out;
+}
+/* a pankti from anywhere: a whole one, not a title, and short enough to stand alone */
+function draw() {
+  return luckyP || (luckyP = (async () => {
+    for (let n = 0; n < 4; n++) {
+      const ang = 1 + Math.floor(Math.random() * ANG_MAX), it = await getItem(angKey(ang));
+      const ok = it.lines.map((l, i) => [i, l]).filter(([, l]) => { const w = cleanText(l.text).split(" ").length; return !l.hdr && !/ੴ/.test(l.text) && w >= 5 && w <= 18; });
+      if (!ok.length) continue;
+      const [idx, l] = ok[Math.floor(Math.random() * ok.length)];
+      return { id: "any", key: angKey(ang), idx, text: l.text, names: [placeName(angKey(ang)), partOf(ang)[1], "Sri Guru Granth Sahib Ji"], cta: "Read from here" };
+    }
+    return null;
+  })().catch(() => null).then(x => { luckyP = null; return x; }));
+}
 function renderHome(el) {
-  el.innerHTML = "";
-  const ctx = activeCtx(), hd = getHead(ctx), key = hd ? headKey(hd) : angKey(1), idx = hd ? hd.idx : 0, fresh = !hd || !(hd.ts > 1);
+  stopHero(); el.innerHTML = "";
   const hero = h("div", { class: "hero" }), in_ = h("div", { class: "hero-in" }); hero.appendChild(in_);
   in_.appendChild(h("div", { class: "hero-top" }, `<span class="wordmark">ReadGurbani</span>`)).appendChild(btn("ic", ico("gear"), () => import("rg/sheets.js").then(m => m.openSettings()), { "aria-label": "Settings" }));
-  const line = h("button", { class: "hero-line", "aria-label": "Continue reading" }), place = h("p", { class: "hero-place" });
-  in_.appendChild(line); in_.appendChild(place);
-  const go = btn("cta", fresh ? "Begin" : "Continue", () => carry());
-  in_.appendChild(go); line.onclick = () => carry();
-  const names = [placeName(key), ctx === "free" ? (key.startsWith("a:") ? partOf(+key.slice(2))[1] : "") : ctx.startsWith("bani:") ? ctxName(ctx) : ctxName(ctx)].filter(Boolean);
-  place.innerHTML = names.map(n => `<span>${esc(n)}</span>`).join("");
-  const put = text => {
-    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), id = key + ":" + idx, first = greeted !== id && !calm(); greeted = id;
-    line.style.setProperty("--n", ws.length > 22 ? 0.72 : ws.length > 13 ? 0.84 : 1);
-    line.innerHTML = ws.map((w, i) => `<span${first ? ` class="come" style="animation-delay:${120 + i * 90}ms"` : ""}>${esc(w)}</span>`).join(" ");
-  };
-  const it = peekItem(key); if (it && it.lines[idx]) put(it.lines[idx].text); else { if (hd && hd.pv) line.textContent = hd.pv; getItem(key).then(x => x.lines[idx] && put(x.lines[idx].text)).catch(() => {}); }
+  const track = h("div", { class: "hero-track", role: "group", "aria-label": "Where you left off" }), dots = h("div", { class: "dots" }), go = btn("cta", "", () => carry());
+  in_.append(track, dots, go); el.appendChild(hero);
+
+  const slides = []; let i = 0; places().forEach(d => slides.push(slide(d)));
+  function slide(d) {
+    const box = h("div", { class: "slide" }), line = h("button", { class: "hero-line", "aria-label": d.cta }), place = h("p", { class: "hero-place" });
+    const dot = btn("", "<i></i>", () => { hold(); turn(slides.indexOf(s)); }, { "aria-label": d.names.filter(Boolean).join(", ") });
+    const s = { d, box, line, place, dot, words: 0 };
+    line.onclick = () => carry(); box.append(line, place); track.appendChild(box); dots.appendChild(dot); fill(s);
+    return s;
+  }
+  function fill(s) {
+    const { d } = s, it = peekItem(d.key);
+    s.place.innerHTML = d.names.filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("");
+    s.dot.setAttribute("aria-label", d.names.filter(Boolean).join(", "));
+    if (d.text) put(s, d.text); else if (it && it.lines[d.idx]) put(s, it.lines[d.idx].text);
+    else { if (d.pv) put(s, d.pv); getItem(d.key).then(x => { if (s.d === d && x.lines[d.idx]) put(s, x.lines[d.idx].text); }).catch(() => {}); }
+  }
+  function put(s, text) {
+    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), html = ws.map(w => `<span>${esc(w)}</span>`).join(" ");
+    if (s.html === html) return; s.html = html; s.words = ws.length;
+    s.line.style.setProperty("--n", ws.length > 22 ? 0.72 : ws.length > 13 ? 0.84 : 1);
+    s.line.innerHTML = html; if (slides[i] === s) { arrive(s); wait(); }
+  }
+  /* a pankti comes a word at a time, once */
+  function arrive(s) {
+    const id = s.d.key + ":" + s.d.idx; if (greeted.has(id) || calm() || !s.words) return; greeted.add(id);
+    [...s.line.children].forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = 120 + n * 90 + "ms"; });
+  }
   /* Continue carries the pankti to its own place on the page */
   function carry() {
-    const target = lineEl(key, idx);
+    const { d, line } = slides[i], here = d.id === activeCtx(), target = here && lineEl(d.key, d.idx); hold();
+    if (!here) { read(() => d.id === "any" ? E.openTarget(d.key, d.idx) : E.enterCtx(d.id)); return; }
     if (calm() || !document.startViewTransition || !target) { show("read"); E.evaluate(); return; }
     line.style.viewTransitionName = "pankti";
     const vt = document.startViewTransition(() => { line.style.viewTransitionName = ""; target.style.viewTransitionName = "pankti"; show("read"); });
     vt.finished.finally(() => { target.style.viewTransitionName = ""; });
   }
-  el.appendChild(hero);
+  function select(n) {
+    const was = slides[i]; i = n; const s = slides[i]; at = s.d.id;
+    slides.forEach((x, k) => { x.dot.classList.toggle("on", k === i); x.dot.setAttribute("aria-current", k === i ? "true" : "false"); });
+    go.textContent = s.d.cta; arrive(s); wait();
+    if (was !== s && was.d.id === "any") renew(was);
+  }
+  /* the pankti from anywhere is a new one the next time it comes round */
+  function renew(s) { draw().then(x => { if (!x || !s.box.isConnected || slides[i] === s) return; lucky = x; s.d = x; s.html = ""; fill(s); }); }
+
+  /* by itself: the pankti fades, the next one arrives. Never while a hand is on
+     it, soon after one, while Home is covered or scrolled away, or with reduced
+     motion asked for */
+  const free = () => slides.length > 1 && !calm() && now === "home" && !document.hidden && !body.classList.contains("sheet-on") && el.scrollTop < 60;
+  function wait() {
+    clearTimeout(turnT); dots.classList.remove("auto");
+    if (!free()) return;
+    const held = Math.max(0, heldTill - Date.now()), stay = Math.min(14000, 5000 + slides[i].words * 450);
+    const run = () => { if (!free()) return; dots.style.setProperty("--stay", stay + "ms"); void dots.offsetWidth; dots.classList.add("auto"); turnT = setTimeout(() => { if (free()) turn((i + 1) % slides.length); }, stay); };
+    if (held) turnT = setTimeout(run, held); else run();
+  }
+  function hold() { heldTill = Date.now() + HOLD; wait(); }
+  let turning = false;
+  const put_ = n => { track.scrollLeft = slides[n].box.offsetLeft - track.offsetLeft; };
+  function turn(n) {
+    if (n === i || turning) return;
+    if (calm()) { put_(n); select(n); return; }
+    turning = true; clearTimeout(turnT); track.classList.add("turn");
+    setTimeout(() => { put_(n); select(n); turning = false; track.classList.remove("turn"); }, 380);
+  }
+  track.addEventListener("scroll", () => { if (turning || !track.clientWidth) return; const n = Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth))); if (n !== i) select(n); }, { passive: true });
+  ["pointerdown", "touchmove", "wheel"].forEach(ev => track.addEventListener(ev, hold, { passive: true }));
+  track.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); hold(); turn((i + d + slides.length) % slides.length); } });
+  let far = false; const onScroll = () => { const f = el.scrollTop >= 60; if (f !== far) { far = f; wait(); } };
+  const onSee = () => wait(), onSize = () => put_(i);
+  el.addEventListener("scroll", onScroll, { passive: true }); document.addEventListener("visibilitychange", onSee); addEventListener("resize", onSize);
+  let was_ = free(); const eye = new MutationObserver(() => { const f = free(); if (f !== was_) { was_ = f; wait(); } }); eye.observe(body, { attributes: true, attributeFilter: ["data-screen", "class"] });
+  stopHero = () => { clearTimeout(turnT); el.removeEventListener("scroll", onScroll); document.removeEventListener("visibilitychange", onSee); removeEventListener("resize", onSize); eye.disconnect(); };
+
+  const add = x => { if (!x || !track.isConnected || slides.some(s => s.d.id === "any")) return; lucky = x; slides.push(slide(x)); dots.hidden = slides.length < 2; wait(); };
+  if (lucky) add(lucky);
+  const back = slides.findIndex(s => s.d.id === at); dots.hidden = slides.length < 2;
+  if (back > 0) put_(back); select(Math.max(0, back));
+  if (!lucky) draw().then(add);
 
   const page = h("div", { class: "page" }); el.appendChild(page);
   const t = today(), p = part(), rest = BANIS.filter(b => !DAY[p].includes(b.id));

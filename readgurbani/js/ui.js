@@ -57,7 +57,7 @@ let hidden = true, hideT = 0;
 const covered = () => body.classList.contains("sheet-open");
 export function setBars(show, { auto = false } = {}) {
   clearTimeout(hideT);
-  hidden = !show; body.classList.toggle("bars-hidden", hidden);
+  hidden = !show; body.classList.toggle("bars-hidden", hidden); paintThemeColor();
   if (show) {
     paintTitle(); if (!scrolling()) E.takeReadingNow(); E.parkIfDue(); E.revealReading();
     if (auto && !player.paused) hideT = setTimeout(() => { if (!covered()) setBars(false); }, 3500);
@@ -250,6 +250,11 @@ export function stepFont(d, quiet) {
   const ref = settleRef(); setSetting("fontIdx", i); applyFont(); relayout(ref.line); settle(ref);
 }
 const FACE = { santlipi: '"Sant Lipi"', mukta: '"Mukta Mahee"', riyasti: '"Riyasti Hastlikhat"', puratan: '"Puratan Hastlikhat"', utara: '"Utara"', "anek-condensed": '"Anek Gurmukhi"', "anek-semicondensed": '"Anek Gurmukhi"', anek: '"Anek Gurmukhi"', "anek-semiexpanded": '"Anek Gurmukhi"', "anek-expanded": '"Anek Gurmukhi"', baloo1: '"Baloo Paaji"', baloo: '"Baloo Paaji 2"' };
+/* the reader's "noto" is Noto Sans here, Learn Shudh Gurbani's letter; Noto Serif is this app's own choice beside it */
+const serif = () => settings.gurFont === "noto" && !!own.serif;
+const face = () => FACE[settings.gurFont] || (serif() ? '"Noto Serif Gurmukhi"' : '"Noto Sans Gurmukhi"');
+export const fontNow = () => serif() ? "notoserif" : settings.gurFont;
+export function pickFont(id) { const s = id === "notoserif", same = settings.gurFont === (s ? "noto" : id); setOwn("serif", s); setSetting("gurFont", s ? "noto" : id); if (same) switchFont(); }
 let ik = null, fontSeq = 0;
 function fitIk() {                                                 // §1.5 ੴ fitted to each font's own drawing
   const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(settings.gurFont);
@@ -261,8 +266,8 @@ function fitIk() {                                                 // §1.5 ੴ 
   root.style.setProperty("--ik-s", s.toFixed(3)); root.style.setProperty("--ik-pad", (over > 0 ? (over + 25) / 100 : 0).toFixed(3) + "em");
 }
 async function switchFont() {
-  const seq = ++fontSeq, f = FACE[settings.gurFont];
-  if (f) { try { await document.fonts.load("500 24px " + f, GUR_ASCII.has(settings.gurFont) ? "a" : "ੳ"); } catch {} }
+  const seq = ++fontSeq, f = face();
+  { try { await document.fonts.load("500 24px " + f, GUR_ASCII.has(settings.gurFont) ? "a" : "ੳ"); } catch {} }
   if (seq !== fontSeq) return;
   const ref = settleRef(); textMode.ascii = GUR_ASCII.has(settings.gurFont); applyAppearance(); fitIk(); relayout(ref.line); settle(ref);
 }
@@ -271,13 +276,13 @@ export function applyAppearance() {
   root.classList.toggle("day", settings.appearance === "day"); root.classList.toggle("night", night);
   root.classList.toggle("night-2", lift === 1); root.classList.toggle("night-3", lift === 2);
   root.classList.toggle("no-vis", !settings.vishraam);
-  GUR_FONTS_ALL.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && settings.gurFont === id));
+  GUR_FONTS_ALL.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && settings.gurFont === id)); root.classList.toggle("gf-notoserif", serif());
   body.classList.toggle("falloff-full", settings.falloff === "full"); body.classList.toggle("falloff-partial", settings.falloff === "partial");
   paintThemeColor(); placeVeils();
 }
 /* the phone's own bar takes the colour of what is under it */
 export function paintThemeColor() {
-  const m = document.querySelector('meta[name="theme-color"]'), v = body.dataset.screen === "home" ? "--hero" : body.dataset.screen === "read" ? "--paper" : "--ground";
+  const m = document.querySelector('meta[name="theme-color"]'), v = body.dataset.screen === "home" ? "--hero" : body.dataset.screen === "read" ? (hidden ? "--paper" : "--bar") : "--ground";
   if (m) m.content = getComputedStyle(root).getPropertyValue(v).trim() || "#ffffff";
 }
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeColor);
@@ -425,7 +430,7 @@ addEventListener("keydown", e => {
 
 export function initUI() {
   applyFont(); applyAppearance(); paintSpeed(); paintPlay(); paintLoop(); player.setRate(settings.speed); setLayout(currentLayout()); fitIk();
-  const f = FACE[settings.gurFont] || '"Noto Serif Gurmukhi"';
+  const f = face();
   document.fonts.load("600 24px " + f, GUR_ASCII.has(settings.gurFont) ? "<>k" : "ੴਕ").then(fitIk).catch(() => {});
   setBars(true);
   rlog("info", "rg", window.RG);

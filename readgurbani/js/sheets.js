@@ -11,7 +11,7 @@ import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars } from "rg/ui.js";
+import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars } from "rg/ui.js";
 import { h, angPicker, show, read, screen, cover, rename } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
@@ -91,7 +91,7 @@ function look(b) {
   THEMES.forEach(([a, l, n]) => { const on = settings.appearance === a && (a !== "night" || settings.nightLift === l); th.appendChild(btn("theme t-" + a + l + (on ? " on" : ""), `<i class="gb">ਸਤਿ</i><span>${n}</span>`, () => { setSetting("nightLift", l); setSetting("appearance", a); redo(); }, { "aria-pressed": on ? "true" : "false" })); });
   b.appendChild(th);
   const fonts = h("div", { class: "fonts" });
-  GUR_FONTS.concat(settings.advanced ? GUR_FONTS_ADV : []).forEach(([id, name]) => fonts.appendChild(btn("font" + (settings.gurFont === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { setSetting("gurFont", id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": settings.gurFont === id ? "true" : "false" })));
+  [["noto", "Noto Sans"], ["notoserif", "Noto Serif"]].concat(GUR_FONTS.filter(f => f[0] !== "noto"), settings.advanced ? GUR_FONTS_ADV : []).forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
   b.appendChild(fonts);
   b.appendChild(line("Layout", seg([["lines", "Lines"], ["para", "Paragraphs"], ["print", "Print"]], currentLayout(), setLayoutChoice, "Layout")));
   if (currentLayout() === "lines") b.appendChild(line("Lines start", seg([["left", "Left"], ["centre", "Centred"]], own.align, v => setOwn("align", v), "Alignment")));
