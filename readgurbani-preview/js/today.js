@@ -3,10 +3,11 @@
    What was read is the reader's own History. Kept here: the set, the ticks made
    by hand (read from a gutka, heard elsewhere) and each Bani's length. */
 import { bus, ls } from "gr/util.js";
-import { peekItem, getItem, baniKey } from "gr/data.js";
+import { peekItem, getItem, baniKey, nextKey } from "gr/data.js";
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
 import { getHead } from "gr/store.js";
+import { player } from "gr/audio.js";
 
 /* ---------- the day: from 2 in the morning to 2 in the morning ----------
    Sohila read after midnight still belongs to the evening before it, and
@@ -31,26 +32,53 @@ const book = () => { const d = dayId(); if (!hand || hand.day !== d) hand = { da
 const keep = () => { ls.set("rg-nitnem-day", hand); bus.emit("nitnem"); };
 export function tick(ids, on = true) {
   const b = book(), was = JSON.stringify(b);
-  ids.forEach(id => { if (on) { b.on[id] = 1; delete b.off[id]; } else { delete b.on[id]; b.off[id] = Date.now(); } });
+  ids.forEach(id => { if (on) { b.on[id] = 1; delete b.off[id]; } else { delete b.on[id]; b.off[id] = Date.now(); if (b.heard) delete b.heard[id]; } });
   keep(); return () => { hand = JSON.parse(was); keep(); };
 }
-export const askedToday = () => !!book().asked;
-export function noted() { book().asked = 1; keep(); }
 
-/* read: every pankti gone through today, over all of today's sittings, each once.
-   A sitting across the day's edge belongs to the day that holds most of it.
-   Finished: all but a few panktis, or the end reached with no more than a fifth
-   passed over, or ticked by hand. A tick taken back starts that Bani again */
+/* ---------- heard with the screen off ----------
+   History looks every two seconds. A phone in a pocket may let it look only now
+   and then, and what was sung in between is then missing from it. So the audio is
+   checked against the clock: if it moved on by as much as the time that passed,
+   without a jump, all of that was heard. */
+let ear = null;
+const lineOf = (it, t) => { let i = it.lines.findIndex(l => l.start > t); return Math.max(0, (i < 0 ? it.lines.length : i) - 1); };
+function listen() {
+  const was = ear, key = player.key, it = key && key.startsWith("b:") && !player.loops ? peekItem(key) : null;
+  ear = it && !player.paused ? { key, t: player.currentTime, at: Date.now(), n: it.lines.length, dur: player.duration, rate: player.el.playbackRate || 1 } : null;
+  if (!was || !it || Date.now() - was.at < 20e3) { if (was && ear && ear.key === was.key && ear.rate === was.rate && Date.now() - was.at < 20e3) ear = was; return; }
+  const t = player.currentTime, on = nextKey(was.key) === key, moved = key === was.key ? t - was.t : on ? was.dur - was.t + t : -1, due = (Date.now() - was.at) / 1000 * was.rate;
+  if (moved <= 0 || Math.abs(moved - due) > Math.max(4, due * 0.08)) return;
+  const b = book(), H = b.heard || (b.heard = {}), add = (k, x, y, n) => { const g = H[k.slice(2)] || (H[k.slice(2)] = { n, r: [] }); g.r = addRange(g.r, x, y); }, from = peekItem(was.key), a = from ? lineOf(from, was.t) : was.n - 1;
+  if (key === was.key) add(key, a, lineOf(it, t), was.n); else { add(was.key, a, was.n - 1, was.n); add(key, 0, lineOf(it, t), it.lines.length); }
+  ls.set("rg-nitnem-day", hand);
+}
+setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; });
+
+/* ---------- how far, and what counts as finished ----------
+   All of today's sittings together, here and in the Gurbani Reader on the same
+   phone (its History is only looked at), each pankti once. A sitting across the
+   day's edge belongs to the day that holds most of it. Nobody reads at one speed:
+   a stretch gone over quickly between two that were read is part of the reading,
+   so gaps up to a tenth of the Bani (40 panktis at most) are closed.
+   Finished: all but a few panktis; or the end reached with no more than a fifth
+   passed over; or read on over its end into the next Bani, with a quarter of it
+   or more recorded. A jump straight to the end is none of these. A tick by hand
+   counts, and a tick taken back starts that Bani again. */
+const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
+function reader() { const h = window.readerHistory && window.readerHistory(); return h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []) : []; }
 export function today(list = sessions(), now = Date.now()) {
-  const d0 = dayStart(now), b = book(), got = {}, out = {};
-  list.filter(s => s.start + (s.act || 0) / 2 >= d0).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
+  const d0 = dayStart(now), b = book(), got = {}, out = {}, seen = new Set(list.map(s => s.id));
+  const put = (id, n, r, at) => { const g = got[id] || (got[id] = { n: 0, r: [], at: 0, on: false }); g.n = Math.max(g.n, n || 0); g.at = Math.max(g.at, at); r.forEach(([x, y]) => { g.r = addRange(g.r, x, y); }); return g; };
+  list.concat(reader().filter(s => s && s.id && !seen.has(s.id))).filter(s => s.start + (s.act || 0) / 2 >= d0).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
     const id = k.slice(2); if (!k.startsWith("b:") || !it.r.length || b.off[id] && s.start <= b.off[id]) return;
-    const g = got[id] || (got[id] = { n: 0, r: [], at: 0 }); g.n = Math.max(g.n, it.n || 0); g.at = Math.max(g.at, s.end);
-    it.r.forEach(([x, y]) => { g.r = addRange(g.r, x, y); });
+    const g = put(id, it.n, it.r, s.end), nx = nextKey(k), next = nx && s.items[nx];
+    if (it.n && it.r[it.r.length - 1][1] >= it.n - 2 && next && next.r.length && next.r[0][0] <= 1) g.on = true;
   }));
+  for (const id in b.heard || {}) put(id, b.heard[id].n, b.heard[id].r, 0);
   for (const id in got) {
-    const { n, r, at } = got[id]; if (!n) continue;
-    const read = rangeCount(r), end = r[r.length - 1][1] >= n - 3, done = read >= n * 0.95 || end && read >= n * 0.8;
+    const { n, at, on } = got[id]; if (!n) continue;
+    const r = closed(got[id].r, Math.min(40, Math.ceil(n * 0.1))), read = rangeCount(r), end = r[r.length - 1][1] >= n - 3, done = read >= n * 0.95 || end && read >= n * 0.8 || on && read >= n * 0.25;
     out[id] = { pct: done ? 100 : Math.min(99, Math.round(read / n * 100)), done, at };
   }
   for (const id in b.on) out[id] = { pct: 100, done: true, hand: !(out[id] && out[id].done), at: 0 };
@@ -61,10 +89,11 @@ export function today(list = sessions(), now = Date.now()) {
    The Banis come in their parts of the day. First the part it is now, unless a
    Bani of another part is half read; then what is still open from earlier; then
    what is ahead. A part all read goes to the end, in one line. */
+const placeAt = id => { const h = getHead("bani:" + id); return h && h.ts || 0; };       // of two half read, the one read last
 export function plan(t = today(), p = part()) {
   const set = mySet(), at = PARTS.indexOf(p === "afternoon" ? "morning" : p);
   const g = PARTS.map((id, i) => { const ids = set.filter(b => partOfBani(b) === id); return { part: id, ids, open: ids.filter(b => !(t[b] && t[b].done)), past: i < at || i === at && p === "afternoon", ahead: i > at }; }).filter(x => x.ids.length);
-  const half = g.flatMap(x => x.open).filter(b => t[b] && t[b].pct >= 3).sort((a, b) => t[b].at - t[a].at)[0];
+  const half = g.flatMap(x => x.open).filter(b => t[b] && t[b].pct >= 3).sort((a, b) => placeAt(b) - placeAt(a))[0];
   const rank = x => !x.open.length ? 9 : x.open.includes(half) ? 0 : x.part === PARTS[at] ? 1 : x.past ? 2 : 3;
   g.sort((a, b) => rank(a) - rank(b));
   const lead = g[0] && g[0].open.length ? g[0] : null, first = lead ? half || lead.open[0] : null;
@@ -75,12 +104,6 @@ export function nextBani(id, t = today()) {
   const s = mySet(), open = b => !(t[b] && t[b].done), i = s.indexOf(id);
   return (t[id] && t[id].done && i >= 0 && s.slice(i + 1).find(b => partOfBani(b) === partOfBani(id) && open(b))) || plan(t).first;
 }
-/* the morning gone by with nothing read here: it may have been read elsewhere, so ask, once */
-export function askMorning(t = today(), p = part()) {
-  const m = mySet().filter(b => partOfBani(b) === "morning");
-  return p !== "morning" && m.length > 0 && !askedToday() && !m.some(b => t[b]) ? m : null;
-}
-
 /* ---------- a Bani's length, and whether its saved place is its end ---------- */
 const lens = ls.get("rg-lens", {}) || {}, asked = new Set();
 function know(key) { const it = peekItem(key), id = key.slice(2); if (it && lens[id] !== it.lines.length) { lens[id] = it.lines.length; ls.set("rg-lens", lens); } }
@@ -93,3 +116,8 @@ export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!asked.has(id)) { asked.add(id); getItem(baniKey(id)).then(() => { know(baniKey(id)); bus.emit("today:len"); }).catch(() => asked.delete(id)); }
   return null;
 }
+/* pressed, a Bani opens where it was left. From its beginning only when that place
+   is its end and it has been read: today, or on a day before */
+export function fromStart(id, t = today()) { const h = getHead("bani:" + id); return atEnd(id) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()); }
+/* read, and not begun again: its place says nothing more, so the next Bani has the say */
+export function over(id, t = today()) { const h = getHead("bani:" + id); return fromStart(id, t) || !!(h && h.idx <= 2 && t[id] && t[id].done); }

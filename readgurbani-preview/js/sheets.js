@@ -19,13 +19,13 @@ import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
 
 const body = document.body, sheet = $("sheet");
-let kind = null, fill = null;
+let kind = null, fill = null, leaving = 0;
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 
 /* ---------- the sheet itself ---------- */
 export function open(k, title, paint, { clear = false } = {}) {
   if (kind && kind !== k) closeSurface("sheet");
-  kind = k; fill = paint;
+  kind = k; fill = paint; clearTimeout(leaving);
   $("shTitle").textContent = title; $("shBody").innerHTML = ""; paint($("shBody")); $("shBody").scrollTop = 0;
   sheet.dataset.kind = k; sheet.style.transform = "";
   body.classList.add("sheet-on"); body.classList.toggle("see-through", clear); cover();
@@ -35,7 +35,9 @@ const redo = () => { if (!kind) return; const b = $("shBody"), y = b.scrollTop; 
 export function shut() {
   if (!kind) return;
   if (document.activeElement && sheet.contains(document.activeElement)) document.activeElement.blur();
-  kind = null; closeSurface("sheet"); body.classList.remove("sheet-on", "see-through"); cover();
+  kind = null; closeSurface("sheet"); body.classList.remove("sheet-on"); cover();
+  leaving = setTimeout(() => body.classList.remove("see-through"), 400);   // its height and its clear ground stay until it is down, or it grows and the page dims on the way out
+ 
   if (screen() === "read") setBars(true);
 }
 /* the engine's Search asks for its sheet to go away when a result is opened */
@@ -194,7 +196,7 @@ bus.on("favs", () => { if (kind === "peek") redo(); });
 /* ---------- whose Nitnem ---------- */
 export function openNitnem() {
   open("nitnem", "Your Nitnem", b => {
-    b.appendChild(h("p", { class: "sh-sub" }, "The Banis you read each day. Home keeps the ones still open in front of you, and starts afresh at 2 in the morning."));
+    b.appendChild(h("p", { class: "sh-sub" }, "The Banis you read each day. Home puts the ones still open first, and starts afresh at 2 in the morning."));
     BANIS.forEach(x => { const on = mySet().includes(x.id), r = h("div", { class: "set" }, `<div><b class="pa">${esc(x.pa)}</b><span>${esc(x.en)}</span></div>`); r.appendChild(sw(on, v => setMine(x.id, v), x.en)); b.appendChild(r); });
   });
 }

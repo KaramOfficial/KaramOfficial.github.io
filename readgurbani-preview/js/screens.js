@@ -5,7 +5,7 @@ import { player } from "gr/audio.js";
 import { BANIS, ANG_MAX, baniById } from "gr/config.js";
 import { WORKS, SGGS_BANIS } from "gr/texts.js";
 import { angKey, baniKey, getItem, peekItem } from "gr/data.js";
-import { lineEl } from "gr/stream.js";
+import { lineEl, lineAtY } from "gr/stream.js";
 import { activeCtx, getHead, headKey, getPaaths, addPaath, renamePaath, getFavs, favById, addFolder, renameFolder, removeFolder, restoreFolder, isReview, REVIEW, entryWords } from "gr/store.js";
 import * as E from "gr/engine.js";
 import { sessions } from "gr/history.js";
@@ -14,7 +14,7 @@ import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull } from "rg/ui.js";
-import { today, dayId, plan, tick, noted, askMorning, mySet, setMine, atEnd, nextBani } from "rg/today.js";
+import { today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
 const body = document.body;
@@ -46,16 +46,34 @@ export function show(name, { keep = false } = {}) {
   } else {
     if (was === "read" && name !== "home") openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
-    if (name === "home") { at = ""; lucky = null; }            // the last place first, and a new pankti
+    if (name === "home") { at = ""; lucky = null; slid = 0; }   // the last place first, a new hukam, the Banis in order
     letSleep(); $(EL[name]).scrollTop = 0; render(name);
   }
   paintMini(); paintThemeColor();
 }
-/* go somewhere, then the page: the run starts first, so the page never shows the old place */
-export async function read(run) {
-  const go = Promise.resolve(run && run()).catch(() => {});
-  await Promise.race([go, new Promise(r => setTimeout(r, 700))]);
-  if (!calm() && document.startViewTransition && now !== "read") { try { await document.startViewTransition(() => show("read")).ready; } catch {} } else show("read");
+/* go somewhere, then the page: the run starts first, so the page never shows the
+   old place. There is one way in, whatever was pressed: Home fades and, when a
+   pankti was pressed (from), it travels to its own line on the page. */
+let going = false;
+export async function read(run, { from, key, idx } = {}) {
+  if (going) return; going = true;
+  try {
+    const go = Promise.resolve(run && run()).catch(() => {});
+    await Promise.race([go, new Promise(r => setTimeout(r, from ? 1500 : 700))]);
+    if (calm() || !document.startViewTransition || now === "read") { show("read"); return; }
+    let to = null; if (from) from.style.viewTransitionName = "pankti";
+    const vt = document.startViewTransition(() => {
+      if (from) { from.style.viewTransitionName = ""; to = meet(key, idx()); if (to) to.style.viewTransitionName = "pankti"; }
+      show("read");
+    });
+    vt.finished.catch(() => {}).then(() => { if (to) to.style.viewTransitionName = ""; });
+    await vt.ready.catch(() => {});
+  } finally { going = false; if (from) from.style.viewTransitionName = ""; }
+}
+/* the pankti's own line where it can be seen, else the one at reading height */
+function meet(key, idx) {
+  const el = lineEl(key, idx), r = el && el.getBoundingClientRect(); if (r && r.bottom > 60 && r.top < innerHeight - 60) return el;
+  const at_ = lineAtY(E.readingY()); return at_ && lineEl(at_.key, at_.idx);
 }
 document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.onclick = () => show(b.dataset.tab); });
 $("topBack").onclick = () => show("home");
@@ -70,53 +88,51 @@ function tools(box) {
 const header = title => { const r = h("div", { class: "ttl-row" }, `<h1 class="ttl">${title}</h1>`); r.appendChild(tools(h("div", { class: "tools" }))); return r; };
 /* a new day starts at 2 in the morning (today.js), with the app open or not */
 let dayWas = dayId();
-const newDay = () => { const d = dayId(); if (d !== dayWas) { dayWas = d; again("home"); again("library"); } };
+const newDay = () => { const d = dayId(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
-bus.on("nitnem", () => { again("home"); again("library"); });
+bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));
 bus.on("history", () => { again("home"); again("yours"); });
 
-/* ---------- a Bani for today: one that was finished starts from its beginning ---------- */
+/* ---------- a Bani for today: one that was read starts from its beginning ---------- */
 export async function openBani(id) {
-  const it = await getItem(baniKey(id)).catch(() => null), hd = getHead("bani:" + id);
-  if (it && hd && hd.idx >= it.lines.length * 0.96) return E.openTarget(baniKey(id), 0);
-  return E.openBani(id);
+  await getItem(baniKey(id)).catch(() => null);                  // its length says whether its place is its end
+  return fromStart(id) ? E.openTarget(baniKey(id), 0) : E.openBani(id);
 }
 /* a Bani and its day: the circle says how far it has been read today and, pressed,
    ticks it (read from a gutka, heard elsewhere) or takes the tick back */
-const EN = id => baniById(id).en;
 function mark(ids, on, said) { const undo = tick(ids, on); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
-function baniRow(b, t, { why = "", big = false } = {}) {
-  const s = t[b.id], done = !!(s && s.done), pct = s && !done ? s.pct : 0, w = h("div", { class: "row-w bani" + (done ? " is-done" : "") + (big ? " first" : "") });
-  w.appendChild(btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en }));
-  const sub = why || b.en;
-  w.appendChild(btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(why ? b.en + " · " + why : b.en)}</span></span>${done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": sub }));
+const tickBtn = (b, done, pct = 0) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en });
+function baniRow(b, t) {
+  const s = t[b.id], done = !!(s && s.done), pct = s && !done ? s.pct : 0, w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
+  w.append(tickBtn(b, done, pct), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
   return w;
 }
-const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" }, THEN = { morning: "Still open from this morning", evening: "Still open from this evening" };
-const NUM = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
-let openDone = "";
+const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" };
+/* Home: the Bani that comes first now, then the others in a row that slides, each
+   with its tick or how far it is. What is read goes to the end of the row */
+let slid = 0;
 function nitnem(t) {
-  const P = plan(t), box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : "Today"}</small></h2>`);
-  box.firstChild.appendChild(btn("ic edit", ico("edit"), editNitnem, { "aria-label": "Choose your Nitnem" }));
-  const ask = askMorning(t);
-  if (ask) {
-    const q = h("div", { class: "ask" }, `<p>Did you read your morning Nitnem today?</p>`), a = h("div", { class: "pair" });
-    a.append(btn("chip solid", ico("check") + "Yes, all of it", () => { const u = tick(ask); noted(); showFloat("The morning Banis are ticked", [["Undo", u]], 6000, "nitnem"); }), btn("chip", "Not yet", noted));
-    q.appendChild(a); box.appendChild(q);
-  }
-  P.groups.forEach(g => {
-    if (!g.open.length) {                                           // all read: one line, opened by a press
-      const on = openDone === g.part;
-      box.appendChild(btn("part-done", `${ico("check")}<span>${NOW[g.part]}</span><small>${g.ids.length === 1 ? esc(EN(g.ids[0])) + ", read" : "All " + NUM[g.ids.length].toLowerCase() + " read"}</small>`, () => { openDone = on ? "" : g.part; again("home"); }, { "aria-expanded": on ? "true" : "false" }));
-      if (!on) return;
-    } else box.appendChild(h("h3", { class: "part" }, g.past ? THEN[g.part] : NOW[g.part]));
-    const rows = h("div", { class: "rows" }); [...new Set([g.open.includes(P.first) ? P.first : g.open[0], ...g.open, ...g.ids])].filter(Boolean).forEach(id => rows.appendChild(baniRow(baniById(id), t, { big: id === P.first, why: id === P.half ? "you're part way" : "" }))); box.appendChild(rows);
+  const P = plan(t), first = P.first, box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : NOW[part()] || "Today"}</small></h2>`), chips = h("div", { class: "chips" });
+  if (first) { const w = baniRow(baniById(first), t); w.classList.add("lead"); w.append(w.firstChild); box.appendChild(w); }     // its circle at the right hand
+  const mine = P.groups.flatMap(g => g.open), done = id => t[id] && t[id].done;
+  [...new Set([...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
+    const b = baniById(id), pct = !done(id) && t[id] ? t[id].pct : 0;
+    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "") + esc(b.pa) + (pct ? `<small>${pct}%</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : pct ? `, ${pct}% read today` : "") }));
   });
-  const rest = BANIS.filter(b => !mySet().includes(b.id));
-  if (rest.length) { const c = h("div", { class: "chips" }); rest.forEach(b => c.appendChild(btn("chip pa" + (t[b.id] && t[b.id].done ? " done" : ""), (t[b.id] && t[b.id].done ? ico("check") : "") + esc(b.pa), () => read(() => openBani(b.id)), { "aria-label": b.en }))); box.appendChild(c); }
-  return box;
+  chips.addEventListener("scroll", () => { if (chips.isConnected) slid = chips.scrollLeft; }, { passive: true }); requestAnimationFrame(() => { chips.scrollLeft = slid; });
+  box.appendChild(chips); return box;
+}
+/* Yours: the same Banis in full, by the part of the day */
+function nitnemList(c) {
+  const t = today(), P = plan(t);
+  ["morning", "evening", "night"].map(p => P.groups.find(g => g.part === p)).filter(Boolean).forEach(g => {
+    const top = h("div", { class: "part" }, `<h3>${{ morning: "Morning", evening: "Evening", night: "Before sleep" }[g.part]}</h3>`); c.appendChild(top);
+    if (g.open.length > 1) top.appendChild(btn("textbtn", "Tick all", () => mark(g.open, true, (g.part === "morning" ? "The morning" : "These") + " Banis are ticked for today")));
+    g.ids.forEach(id => c.appendChild(baniRow(baniById(id), t)));
+  });
+  c.appendChild(btn("row add", `${ico("edit")}<span class="r-t">Choose your Banis</span>`, editNitnem));
 }
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
@@ -132,26 +148,22 @@ let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = ()
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1).sort((a, b) => b.hd.ts - a.hd.ts);
-  const out = [], seen = new Set(), over = id => id.startsWith("bani:") && atEnd(id.slice(5)) === true;
+  const out = [], seen = new Set(), done = id => id.startsWith("bani:") && over(id.slice(5), t);
+  /* a Bani not under way yet, or read before: from its beginning. Else from its place */
+  const at_ = id => { const hd = getHead("bani:" + id), on = hd && hd.ts > 1 && hd.idx > 0 && !fromStart(id, t); return { id: "bani:" + id, bani: id, key: "b:" + id, idx: on ? hd.idx : 0, first: !on, pv: on && hd.pv, names: [placeName("b:" + id), ctxName("bani:" + id)], cta: on ? "Continue" : "Begin" }; };
   /* the Bani just finished gives its place to the next one */
-  if (over(now_)) {
-    const n = nextBani(now_.slice(5), t);
-    if (n) {
-      const id = "bani:" + n, hd = getHead(id), begun = hd && hd.ts > 1 && atEnd(n) === false && hd.idx > 0, idx = begun ? hd.idx : 0;
-      seen.add("b:" + n + ":" + idx); out.push({ id, bani: n, key: "b:" + n, idx, first: !begun, pv: begun && hd.pv, kick: "Next in your Nitnem", names: [placeName("b:" + n), ctxName(id)], cta: begun ? "Continue" : "Begin" });
-    }
-  }
+  if (done(now_)) { const n = nextBani(now_.slice(5), t); if (n) { const x = at_(n); seen.add(x.key + ":" + x.idx); out.push(x); } }
   [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
-    if (over(id) || out.some(x => x.id === id)) return;
+    if (done(id) || out.some(x => x.id === id)) return;
     const key = hd ? headKey(hd) : angKey(1), idx = hd ? hd.idx : 0, k = key + ":" + idx;
     if (seen.has(k) || out.length >= MAX_PLACES) return; seen.add(k);
     const fresh = !hd || !(hd.ts > 1), raag = id === "free" && key.startsWith("a:") ? partOf(+key.slice(2))[1] : ctxName(id);
-    out.push({ id, key, idx, first: fresh, pv: hd && hd.pv, kick: fresh ? "Begin here" : "Where you left off", names: [placeName(key), raag], cta: fresh ? "Begin" : "Continue" });
+    out.push({ id, key, idx, first: fresh, pv: hd && hd.pv, names: [placeName(key), raag], cta: fresh ? "Begin" : id === "fav:" + REVIEW ? "Go to Review" : "Continue" });
   });
   /* today's next Bani keeps its place here too, second, until it is read */
   const nx = plan(t).first, bx = nx && "bani:" + nx;
-  if (nx && !out.some(x => x.id === bx)) { const hd = getHead(bx), on = hd && hd.ts > 1 && hd.idx > 0 && atEnd(nx) === false; out.splice(1, 0, { id: bx, bani: nx, key: "b:" + nx, idx: on ? hd.idx : 0, first: !on, pv: on && hd.pv, kick: "Next in your Nitnem", names: [placeName("b:" + nx), ctxName(bx)], cta: on ? "Continue" : "Begin" }); }
-  if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, kick: "Begin here", names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
+  if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
+  if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
 /* a personal hukam: a shabad from anywhere in Sri Guru Granth Sahib Ji, opened
@@ -167,7 +179,7 @@ function draw() {
       });
       if (!ok.length) continue;
       const [open, idx] = ok[Math.floor(Math.random() * ok.length)];
-      return { id: "any", key: angKey(ang), idx, open, text: L[idx].text, kick: "Personal hukam", note: "opened at random", names: [placeName(angKey(ang)), partOf(ang)[1]], cta: "Read this shabad" };
+      return { id: "any", key: angKey(ang), idx, open, text: L[idx].text, names: [placeName(angKey(ang)), partOf(ang)[1]], cta: "Open this hukam" };
     }
     return null;
   })().catch(() => null).then(x => { luckyP = null; return x; }));
@@ -178,22 +190,22 @@ function renderHome(el) {
   stopHero(); el.innerHTML = "";
   const hero = h("div", { class: "hero" }), in_ = h("div", { class: "hero-in" }); hero.appendChild(in_);
   in_.appendChild(h("div", { class: "hero-top" }, `<span class="wordmark">ReadGurbani</span>`)).appendChild(tools(h("div", { class: "tools" })));
-  const track = h("div", { class: "hero-track", role: "group", "aria-label": "Where you left off" }), dots = h("div", { class: "dots" }), go = btn("cta", "", () => carry());
+  const track = h("div", { class: "hero-track", role: "group", "aria-label": "Your readings" }), dots = h("div", { class: "dots" }), go = btn("cta", "", () => carry());
   in_.append(track, dots, go); el.appendChild(hero);
 
   const slides = []; let i = 0; places().forEach(d => slides.push(slide(d)));
   function slide(d) {
-    const box = h("div", { class: "slide" }), kick = h("p", { class: "kick" }, esc(d.kick) + (d.note ? `<span>${esc(d.note)}</span>` : "")), line = h("button", { class: "hero-line", "aria-label": d.cta }), place = h("p", { class: "hero-place" });
-    const dot = btn("", "<i></i>", () => { hold(); turn(slides.indexOf(s)); }, { "aria-label": d.kick + ": " + d.names.filter(Boolean).join(", ") });
-    const s = { d, box, line, place, dot, words: 0 };
-    line.onclick = () => carry(); box.append(kick, line, place); track.appendChild(box); dots.appendChild(dot); fill(s);
+    const box = h("div", { class: "slide" }), line = h("button", { class: "hero-line", "aria-label": d.cta }), place = h("p", { class: "hero-place" });
+    const dot = btn("", "<i></i>", () => { hold(); turn(slides.indexOf(s)); }, { "aria-label": d.cta + ": " + d.names.filter(Boolean).join(", ") });
+    const s = { d, box, line, place, dot, words: 0, j: d.idx };
+    line.onclick = () => carry(); box.append(line, place); track.appendChild(box); dots.appendChild(dot); fill(s);
     return s;
   }
   function fill(s) {
     const { d } = s, it = peekItem(d.key);
     s.place.innerHTML = d.names.filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("");
         /* a reading not begun shows its first pankti, not its title */
-    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && (x.lines[j].hdr || x.lines[j].mool || /^ੴ/.test(x.lines[j].text))) j++; if (x.lines[j]) put(s, x.lines[j].text); };
+    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && (x.lines[j].hdr || x.lines[j].mool || /^ੴ/.test(x.lines[j].text))) j++; s.j = j; if (x.lines[j]) put(s, x.lines[j].text); };
     if (d.text) put(s, d.text); else if (it) show_(it);
     else { if (d.pv) put(s, d.pv); getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); }
   }
@@ -208,14 +220,12 @@ function renderHome(el) {
     const id = s.d.key + ":" + s.d.idx; if (greeted.has(id) || calm() || !s.words) return; greeted.add(id);
     [...s.line.children].forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = 120 + n * 90 + "ms"; });
   }
-  /* Continue carries the pankti to its own place on the page */
+  /* the button carries the pankti to its own place on the page, every time: the
+     place is made ready first where it is not already there */
   function carry() {
-    const { d, line } = slides[i], here = d.id === activeCtx(), target = here && lineEl(d.key, d.idx); hold();
-    if (!here) { read(() => d.id === "any" ? E.openTarget(d.key, d.open) : d.bani ? openBani(d.bani) : E.enterCtx(d.id)); return; }
-    if (calm() || !document.startViewTransition || !target) { show("read"); E.evaluate(); return; }
-    line.style.viewTransitionName = "pankti";
-    const vt = document.startViewTransition(() => { line.style.viewTransitionName = ""; target.style.viewTransitionName = "pankti"; show("read"); });
-    vt.finished.finally(() => { target.style.viewTransitionName = ""; });
+    const s = slides[i], { d, line } = s, here = d.id === activeCtx(), hd = here && getHead(), key = hd ? headKey(hd) : d.key, idx = () => hd ? getHead().idx : s.j; hold();
+    const run = !here ? () => d.id === "any" ? E.openTarget(d.key, d.open) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : lineEl(key, idx()) ? null : () => E.recenter();
+    read(run, { from: line, key, idx }).then(() => { if (here) E.evaluate(); });
   }
   function select(n) {
     const was = slides[i]; i = n; const s = slides[i]; at = s.d.id;
@@ -266,7 +276,8 @@ function renderHome(el) {
   ps.forEach(x => {
     const a = begun(x) ? x.h.item : 1, r = partOf(a);
     const c = h("div", { class: "paath" + (begun(x) ? "" : " idle") });
-    c.appendChild(btn("paath-go", `<span class="p-name">${esc(x.p.name)}</span><span class="p-ang"><small>ਅੰਗ</small>${paNum(a)}</span><span class="p-part">${begun(x) ? `<b class="pa">${esc(r[0])}</b> ${esc(r[1])}` : "Not started"}</span><span class="p-bar"><i style="width:${((a - 1) / (ANG_MAX - 1) * 100).toFixed(2)}%"></i></span><span class="p-left">${begun(x) ? paNum(ANG_MAX - a) + " Angs to go" : "1430 Angs"}</span>`, () => read(() => E.enterCtx("paath:" + x.p.id))));
+    const go = btn("paath-go", `<span class="p-name">${esc(x.p.name)}</span><span class="p-line gb"></span><span class="p-ang"><small>ਅੰਗ</small>${paNum(a)}<span class="p-part"><b class="pa">${esc(r[0])}</b> ${esc(r[1])}</span></span><span class="p-bar"><i style="width:${((a - 1) / (ANG_MAX - 1) * 100).toFixed(2)}%"></i></span><span class="p-left">${begun(x) ? paNum(ANG_MAX - a) + " Angs to go" : "Not started"}</span>`, () => read(() => E.enterCtx("paath:" + x.p.id), begun(x) ? { from: pk, key: headKey(x.h), idx: () => x.h.idx } : {})), pk = go.querySelector(".p-line");
+    paathLine(pk, begun(x) ? headKey(x.h) : angKey(1), begun(x) ? x.h.idx : 0, x.h && x.h.pv); c.appendChild(go);
     c.appendChild(btn("ic edit", ico("edit"), () => rename(x.p.name, "Name this Sehaj Paath", v => renamePaath(x.p.id, v)), { "aria-label": "Rename " + x.p.name }));
     car.appendChild(c);
   });
@@ -277,7 +288,7 @@ function renderHome(el) {
   if (n) {
     const b = h("section", { class: "blk" }, `<h2><span>Review</span><small>${n} ${n === 1 ? "pankti" : "panktis"}</small></h2>`), r = h("div", { class: "rows" });
     [...rv.items].sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3).forEach(e => {
-      const w = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(placeName(e.parts[0].key))}</span></span>${ico("chev-r")}`, () => read(() => E.openFavAt(REVIEW, e.id)));
+      const w = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(placeName(e.parts[0].key))}</span></span>${ico("chev-r")}`, () => read(() => E.openFavAt(REVIEW, e.id), { from: w.querySelector("b"), key: "f:" + REVIEW, idx: () => getHead().idx }));
       fillEntry(w.querySelector("b"), e); r.appendChild(w);
     });
     if (n > 3) r.appendChild(btn("row more", `<span class="r-t">All of Review</span>${ico("chev-r")}`, () => read(() => E.openFav(REVIEW))));
@@ -285,6 +296,15 @@ function renderHome(el) {
   }
   const wk = week(); if (wk) page.appendChild(wk);
   page.appendChild(h("p", { class: "foot" }, "ReadGurbani, on the Gurbani Reader’s texts, audio and word timings."));
+}
+/* the pankti a Sehaj Paath stands at: two rows at most, cut after a whole word,
+   with the words Review has marked in it */
+async function paathLine(el, key, idx, pv) {
+  const fit = () => { if (!el.clientHeight || el.scrollHeight <= el.clientHeight + 2) return; const all = [...el.childNodes]; el.append("…"); while (all.length && el.scrollHeight > el.clientHeight + 2) all.pop().remove(); const l = el.childNodes[el.childNodes.length - 2]; if (l && l.nodeType === 3 && !l.data.trim()) l.remove(); };
+  const put = text => { const rv = favById(REVIEW), e = rv && rv.items.find(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), it = peekItem(key), l = it && it.lines[idx], ws = e && l && e.parts[0].from === idx ? entryWords(e).map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")) : [];
+    el.innerHTML = cleanText(text).split(" ").map(w => ws.includes(w) ? `<mark>${esc(w)}</mark>` : `<span>${esc(w)}</span>`).join(" "); requestAnimationFrame(fit); };
+  if (pv && !peekItem(key)) put(pv);
+  const it = await getItem(key).catch(() => null); if (it && it.lines[idx]) put(it.lines[idx].text);
 }
 /* a saved pankti with the words marked in it lit, here and in a folder's list */
 export function fillEntry(el, e) {
@@ -331,9 +351,9 @@ export function angPicker(start, go, { word = "Read" } = {}) {
 
 /* ---------- Library ---------- */
 let openPart = "";
-function fold(id, pa, en, fill) {
+function fold(id, pa, en, fill, scr = "scrLibrary") {
   const w = h("div", { class: "fold" }), on = openPart === id;
-  const b = btn("row big", `<span class="r-t"><b class="pa">${esc(pa)}</b><span>${esc(en)}</span></span>${ico("chev-r")}`, () => { openPart = openPart === id ? "" : id; const el = $("scrLibrary"), y = el.scrollTop; renderLibrary(el); el.scrollTop = y; const n = el.querySelector(".fold.open"); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView(); }, { "aria-expanded": on ? "true" : "false" });
+  const b = btn("row big", `<span class="r-t"><b class="pa">${esc(pa)}</b><span>${esc(en)}</span></span>${ico("chev-r")}`, () => { openPart = openPart === id ? "" : id; const el = $(scr), y = el.scrollTop; render(now); el.scrollTop = y; const n = el.querySelector(".fold.open"); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView(); }, { "aria-expanded": on ? "true" : "false" });
   w.appendChild(b);
   if (on) { w.classList.add("open"); const c = h("div", { class: "fold-in" }); fill(c); w.appendChild(c); }
   return w;
@@ -390,6 +410,7 @@ function renderYours(el) {
   });
   rows.appendChild(btn("row add", `${ico("plus")}<span class="r-t">New folder</span>`, () => { const f = addFolder(); rename(f.name, "Name this folder", v => renameFolder(f.id, v)); }));
   pg.appendChild(rows);
+  const T = plan(); rows.after(fold("mine", "ਨਿਤਨੇਮ", T.done ? `${T.done} of ${T.all} read today` : "Your Banis for the day", nitnemList, "scrYours"));
   const hs = h("section", { class: "blk hist" }, `<h2><span>History</span></h2>`), box = h("div"); hs.appendChild(box); pg.appendChild(hs);
   const paint = () => { const y = el.scrollTop; box.innerHTML = ""; renderHistory(box, { done: () => read(), rerender: paint, back: () => {} }); el.scrollTop = y; };
   paint();
