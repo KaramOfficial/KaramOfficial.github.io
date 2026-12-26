@@ -91,7 +91,8 @@ svg{width:24px;height:24px;display:block;flex:none}
 .centred .lay-lines .line{text-align:center}
 .w{white-space:nowrap;border-radius:.28em;transition:opacity .3s,background-color .15s,color .2s}
 .p{white-space:nowrap}
-.w.num,.p.num{white-space:normal}
+/* a verse number stays whole, and with its word; it breaks inside only when it is wider than the page */
+.w.num,.p.num{white-space:normal;display:inline-block;max-width:100%}
 /* a dandi stands with the pankti it closes; the clear space comes after it */
 .num{margin-left:-.09em}
 .num:not(:last-child){margin-right:.3em}
