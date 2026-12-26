@@ -3,16 +3,17 @@
    a press outside puts it away. */
 
 import { $, bus, esc, paNum, cleanText } from "gr/util.js";
-import { angKey, peekItem, getItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
+import { angKey, peekItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
 import { usesMse } from "gr/audio.js";
-import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, GUR_FONTS, GUR_FONTS_ADV, GUR_ASCII, speedLadder, entryWords, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
+import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, GUR_FONTS, GUR_FONTS_ADV, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
+import { BANIS } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars } from "rg/ui.js";
-import { h, angPicker, show, read, screen, cover, rename } from "rg/screens.js";
+import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, theme, setTheme, themeShown, THEME_NAME, lastJump } from "rg/ui.js";
+import { h, angPicker, show, read, screen, cover, rename, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
 
@@ -34,7 +35,7 @@ export function shut() {
   if (!kind) return;
   if (document.activeElement && sheet.contains(document.activeElement)) document.activeElement.blur();
   kind = null; closeSurface("sheet"); body.classList.remove("sheet-on", "see-through"); cover();
-  if (screen() === "read") setBars(true, { auto: true });
+  if (screen() === "read") setBars(true);
 }
 /* the engine's Search asks for its sheet to go away when a result is opened */
 export function closeSheet() { shut(); if (screen() !== "read") show("read", { keep: true }); }
@@ -59,7 +60,8 @@ export function openJump() {
   const k = parseKey(key), it = peekItem(key), solo = k.kind === "fav";
   open("jump", placeName(key), b => {
     b.appendChild(h("p", { class: "sh-sub" }, esc(ctxName())));
-    const go = x => { shut(); E.gotoItem(x); };
+    const go = x => { shut(); E.gotoItem(x); }, from = lastJump();
+    if (from && E.canUndo()) b.appendChild(btn("chip way-back", ico("undo") + "Back to " + esc(placeName(from.key)), () => { shut(); E.undo(); }));
     if (k.kind === "ang") b.appendChild(angPicker(k.id, a => go(angKey(a)), { word: "Go to" }));
     else if (!solo && (prevKey(key) || nextKey(key))) {
       const r = h("div", { class: "pair" });
@@ -82,14 +84,24 @@ export function openJump() {
 $("topTitle").onclick = openJump;
 
 /* ---------- how it looks: changes show on the page behind, live ---------- */
-const THEMES = [["auto", 0, "Auto"], ["day", 0, "Day"], ["night", 0, "Night"], ["night", 1, "Brighter"], ["night", 2, "Brightest"]];
+const THEMES = ["auto", "light", "dark", "night"], LEVELS = ["Dim", "Medium", "Bright"];
+const THEME_NOTE = {
+  auto: () => `Follows your phone, which is ${themeShown()} now.`, light: () => "The whole app, light at all hours.",
+  dark: () => "The whole app, deep blue at all hours.", night: () => "Black, with dim letters, for a dark room.",
+};
 function look(b) {
   const size = h("div", { class: "sizes" });
   size.append(btn("ic", "<span style='font-size:15px'>Aa</span>", () => stepFont(-1), { "aria-label": "Smaller text" }), h("span", {}, "Pinch the page, or press"), btn("ic", "<span style='font-size:24px'>Aa</span>", () => stepFont(1), { "aria-label": "Larger text" }));
   b.appendChild(size);
-  const th = h("div", { class: "themes" });
-  THEMES.forEach(([a, l, n]) => { const on = settings.appearance === a && (a !== "night" || settings.nightLift === l); th.appendChild(btn("theme t-" + a + l + (on ? " on" : ""), `<i class="gb">ਸਤਿ</i><span>${n}</span>`, () => { setSetting("nightLift", l); setSetting("appearance", a); redo(); }, { "aria-pressed": on ? "true" : "false" })); });
-  b.appendChild(th);
+  const th = h("div", { class: "themes" }), now = theme();
+  THEMES.forEach(t => th.appendChild(btn("theme t-" + t + (t === now ? " on" : ""), `<i class="gb">ਸਤਿ</i><span>${THEME_NAME[t]}</span>`, () => { setTheme(t); redo(); }, { "aria-pressed": t === now ? "true" : "false" })));
+  b.append(th, h("p", { class: "sh-sub theme-note" }, THEME_NOTE[now]()));
+  if (now === "night") {
+    const r = h("input", { type: "range", min: "0", max: "2", step: "1", "aria-label": "Night brightness", "aria-valuetext": LEVELS[settings.nightLift] }); r.value = settings.nightLift; r.style.setProperty("--p", settings.nightLift * 50 + "%");
+    const n = h("span", { class: "lv" }, LEVELS[settings.nightLift]);
+    r.addEventListener("input", () => { const v = +r.value; r.style.setProperty("--p", v * 50 + "%"); n.textContent = LEVELS[v]; r.setAttribute("aria-valuetext", LEVELS[v]); setSetting("nightLift", v); });
+    const w = h("div", { class: "level" }); w.append(r, n); b.appendChild(line("Brightness", w));
+  }
   const fonts = h("div", { class: "fonts" });
   [["noto", "Noto Sans"], ["notoserif", "Noto Serif"]].concat(GUR_FONTS.filter(f => f[0] !== "noto"), settings.advanced ? GUR_FONTS_ADV : []).forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
   b.appendChild(fonts);
@@ -119,7 +131,7 @@ function follow(b) {
   b.appendChild(line("Faster speeds and more fonts", sw(settings.advanced, v => setSetting("advanced", v), "Advanced"), "Up to 4×, and seven Ek Type faces"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
-$("speedBtn").onclick = openListen;
+$("speedBtn").onclick = $("speedMini").onclick = openListen;
 
 /* ---------- one pankti: read it large, its meaning, keep it ---------- */
 export function openPankti() {
@@ -172,16 +184,23 @@ export function openPeek(id, eid) {
     b.appendChild(btn("cta", "Read and play all", () => { shut(); read(() => E.openFav(id)); }));
     const rows = h("div", { class: "rows" });
     [...f.items].reverse().forEach(e => {
-      const p = e.parts[0], cnt = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0), marks = cnt === 1 ? entryWords(e) : [];
-      const r = btn("row pk" + (e.id === eid ? " here" : ""), `<span class="r-t"><b class="gb"></b><span>${esc(itemPlace(p.key))}${cnt > 1 ? " · " + cnt + " panktis" : ""}</span></span>`, () => { shut(); read(() => E.openFavAt(id, e.id)); }), t = r.querySelector("b");
-      const put = it => { const l = it.lines.slice(p.from, p.to + 1).find(x => !x.hdr) || it.lines[p.from]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); t.innerHTML = cleanText(l.text).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
-      t.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else getItem(p.key).then(put).catch(() => {});
+      const p = e.parts[0], cnt = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0);
+      const r = btn("row pk" + (e.id === eid ? " here" : ""), `<span class="r-t"><b class="gb"></b><span>${esc(itemPlace(p.key))}${cnt > 1 ? " · " + cnt + " panktis" : ""}</span></span>`, () => { shut(); read(() => E.openFavAt(id, e.id)); });
+      fillEntry(r.querySelector("b"), e);
       rows.appendChild(r);
     });
     b.appendChild(rows);
   });
 }
 bus.on("favs", () => { if (kind === "peek") redo(); });
+
+/* ---------- whose Nitnem ---------- */
+export function openNitnem() {
+  open("nitnem", "Your Nitnem", b => {
+    b.appendChild(h("p", { class: "sh-sub" }, "The Banis you read each day. Home keeps the ones still open in front of you, and starts afresh at 2 in the morning."));
+    BANIS.forEach(x => { const on = mySet().includes(x.id), r = h("div", { class: "set" }, `<div><b class="pa">${esc(x.pa)}</b><span>${esc(x.en)}</span></div>`); r.appendChild(sw(on, v => setMine(x.id, v), x.en)); b.appendChild(r); });
+  });
+}
 
 /* ---------- a name ---------- */
 export function openName(value, label, save, { remove } = {}) {
@@ -198,7 +217,7 @@ export function openSettings() {
   open("settings", "Settings", b => {
     const k = installKind();
     if (k) b.appendChild(btn("row big", `<span class="r-t"><b>${k === "ios" ? "Add to Home Screen" : "Install the app"}</b><span>Its own icon and window</span></span>${ico("chev-r")}`, async () => { if (k === "ios") toast("In Safari, tap Share, then “Add to Home Screen”.", 7000); else { await promptInstall(); redo(); } }));
-    b.appendChild(btn("row big", `<span class="r-t"><b>Text and appearance</b><span>Size, font, day and night</span></span>${ico("chev-r")}`, () => open("look", "Text and appearance", look)));
+    b.appendChild(btn("row big", `<span class="r-t"><b>Text and appearance</b><span>Size, font, light, dark and night</span></span>${ico("chev-r")}`, () => open("look", "Text and appearance", look)));
     b.appendChild(h("h3", {}, "Listening")); follow(b);
     b.appendChild(h("h3", {}, "Opening the app"));
     b.appendChild(line("Start on", seg([["home", "Home"], ["read", "The page"]], own.openTo, v => setOwn("openTo", v), "Start on")));

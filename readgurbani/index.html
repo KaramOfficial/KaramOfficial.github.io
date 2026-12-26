@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.1 -->
+<!-- readgurbani:r1.2 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -51,11 +51,12 @@
 try {
   var R = document.documentElement, L = function (k) { return localStorage.getItem("gurbani-reader:" + k); };
   var ap = L("appearance-v1"), nl = L("nightlift-v1"), fs = parseInt(L("fontsize-v1"), 10), S = [20, 22, 24, 26, 29, 32, 36, 40, 44, 48, 53, 58, 64, 70, 77], gf = L("gurfont-v1");
-  /* r1.1: once, every phone starts on Learn Shudh Gurbani's letter; the other fonts stay under Aa */
+  /* since r1.1: once, every phone starts on Learn Shudh Gurbani's letter; the other fonts stay under Aa */
   var me = {}; try { me = JSON.parse(L("rg-own")) || {}; } catch (e) {}
   if (me.look !== 2) { me.look = 2; me.serif = false; gf = "noto"; localStorage.setItem("gurbani-reader:gurfont-v1", gf); localStorage.setItem("gurbani-reader:rg-own", JSON.stringify(me)); }
   if (me.serif && (!gf || gf === "noto")) R.classList.add("gf-notoserif");
-  if (ap === "night" || ap === "day") R.classList.add(ap);
+  if (ap === "night") R.classList.add(ap);
+  else if (ap !== "day" && (me.dark || matchMedia("(prefers-color-scheme: dark)").matches)) R.classList.add("dark");
   if (ap === "night" && (nl === "1" || nl === "2")) R.classList.add(nl === "1" ? "night-2" : "night-3");
   if (L("vishraam-v1") === "0") R.classList.add("no-vis");
   if (gf && gf !== "noto") R.classList.add("gf-" + (gf === "likhit" ? "utara" : gf));
@@ -63,7 +64,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.1" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.2" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -93,6 +94,11 @@ try {
   <symbol id="i-copy" viewBox="0 0 24 24"><path class="s" d="M9 9h10.500v11H9zM15 9V4H4.500v11H9"/></symbol>
   <symbol id="i-share" viewBox="0 0 24 24"><path class="s" d="M12 15V3.500M8 7l4-3.500L16 7M6 11.500H5V20.500h14v-9h-1"/></symbol>
   <symbol id="i-full" viewBox="0 0 24 24"><path class="s" d="M8.500 4H4v4.500M15.500 4H20v4.500M8.500 20H4v-4.500M15.500 20H20v-4.500"/></symbol>
+  <symbol id="i-unfull" viewBox="0 0 24 24"><path class="s" d="M4 8.500h4.500V4M20 8.500h-4.500V4M4 15.500h4.500V20M20 15.500h-4.500V20"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path class="s" d="M5.500 14.500 12 8l6.500 6.500"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path class="s" d="M12 16.200a4.200 4.200 0 1 0 0-8.400 4.200 4.200 0 0 0 0 8.400zM12 2.800v2M12 19.200v2M2.800 12h2M19.200 12h2M5.500 5.500l1.400 1.400M17.100 17.100l1.400 1.400M5.500 18.500l1.400-1.400M17.100 6.900l1.400-1.400"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path class="s" d="M20 14.200A8.300 8.300 0 0 1 9.800 4a8.300 8.300 0 1 0 10.200 10.200z"/></symbol>
+  <symbol id="i-night" viewBox="0 0 24 24"><path class="s" d="M18.500 15A7.600 7.600 0 0 1 9.200 5.600 7.600 7.600 0 1 0 18.500 15zM17 3.500v4M15 5.500h4M20.500 9.500v2.400M19.300 10.700h2.400"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path class="s" d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
   <symbol id="i-fold-in" viewBox="0 0 24 24"><path class="s" d="m7 20 5-5 5 5M7 4l5 5 5-5"/></symbol>
   <symbol id="i-fold-out" viewBox="0 0 24 24"><path class="s" d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
@@ -103,6 +109,7 @@ try {
   <button class="ic" id="topBack" aria-label="Home"><svg><use href="#i-chev-l"/></svg></button>
   <button id="topTitle" aria-label="Go to another place"><b id="ttPlace"></b><span id="ttName"></span></button>
   <button class="ic" id="topSearch" aria-label="Search"><svg><use href="#i-search"/></svg></button>
+  <button class="ic" id="topFull" aria-label="Full screen"><svg class="go"><use href="#i-full"/></svg><svg class="out"><use href="#i-unfull"/></svg></button>
   <button class="ic aa" id="topAa" aria-label="Text and appearance">Aa</button>
 </header>
 <div id="whisper" aria-hidden="true"></div>
@@ -124,10 +131,12 @@ try {
   <div class="dk-row">
     <button id="followBtn" class="ic" aria-pressed="false" aria-label="Follow me"><svg><use href="#i-mic"/></svg><i class="fm-dot" aria-hidden="true"></i><span class="fm-label">Listening</span><svg class="fm-x" aria-hidden="true"><use href="#i-close"/></svg></button>
     <button id="prevSecBtn" class="ic" aria-label="Previous shabad"><svg><use href="#i-prev"/></svg></button>
-    <button id="playBtn" aria-label="Play"><svg><use href="#i-play" id="playUse"/></svg></button>
+    <button id="playBtn" aria-label="Play"><svg><use href="#i-play" id="playUse"/></svg><span class="play-t">Listen</span></button>
     <button id="nextSecBtn" class="ic" aria-label="Next shabad"><svg><use href="#i-next"/></svg></button>
     <button id="saveBtn" class="ic" aria-label="Save this pankti"><svg><use href="#i-yours"/></svg></button>
     <button id="loopBtn" class="ic" aria-label="Loop" aria-pressed="true" hidden><svg><use href="#i-loop"/></svg></button>
+    <button id="speedMini" aria-label="Speed and listening">1×</button>
+    <button id="moreBtn" class="ic" aria-label="All the audio controls"><svg><use href="#i-up"/></svg></button>
   </div>
 </div>
 
@@ -160,13 +169,13 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.1", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.2", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;
     var im = {}, q = "?v=" + t, v = "?v=" + V;
     "util config data stream store engine camera audio followme history historyview search sync texts sources fmlog ascii download followcore meaning".split(" ").forEach(function (n) { im["gr/" + n + ".js"] = E + n + ".js" + q; });
-    "main ui sheets screens nav raags meanings install".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
+    "main ui sheets screens nav raags meanings install today".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
     ["ui", "sheets", "nav", "install"].forEach(function (n) { im[E + n + ".js" + q] = M + n + ".js" + v; });
     var s = document.createElement("script"); s.type = "importmap"; s.textContent = JSON.stringify({ imports: im }); document.head.appendChild(s);
     var m = document.createElement("script"); m.type = "module"; m.textContent = 'import "rg/main.js";'; document.body.appendChild(m);

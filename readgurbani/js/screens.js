@@ -6,14 +6,15 @@ import { BANIS, ANG_MAX, baniById } from "gr/config.js";
 import { WORKS, SGGS_BANIS } from "gr/texts.js";
 import { angKey, baniKey, getItem, peekItem } from "gr/data.js";
 import { lineEl } from "gr/stream.js";
-import { activeCtx, getHead, headKey, getPaaths, addPaath, renamePaath, getFavs, favById, addFolder, renameFolder, removeFolder, restoreFolder, isReview, REVIEW, setSetting } from "gr/store.js";
+import { activeCtx, getHead, headKey, getPaaths, addPaath, renamePaath, getFavs, favById, addFolder, renameFolder, removeFolder, restoreFolder, isReview, REVIEW, entryWords } from "gr/store.js";
 import * as E from "gr/engine.js";
-import { sessions, summary } from "gr/history.js";
+import { sessions } from "gr/history.js";
 import { renderHistory } from "gr/historyview.js";
 import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
-import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep } from "rg/ui.js";
+import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, themeIcon, themeShown, THEME_NAME, hintFull } from "rg/ui.js";
+import { today, dayId, plan, tick, noted, askMorning, mySet, setMine, atEnd, nextBani } from "rg/today.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
 const body = document.body;
@@ -34,12 +35,14 @@ export function cover() { body.classList.toggle("sheet-open", now !== "read" || 
 export function show(name, { keep = false } = {}) {
   const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (was === "search") closeSearchPanel();
+  if (was === "read") takeReading();                             // the pankti being read, before anything shows it
+  document.documentElement.classList.toggle("still", name !== "read");
   now = name; body.dataset.screen = name; cover();
   TABS.forEach(t => { $(EL[t]).classList.toggle("on", t === name); document.querySelector(`#tabs [data-tab="${t}"]`).setAttribute("aria-current", t === name ? "page" : "false"); });
   try { sessionStorage.setItem("gurbani-reader:screen", name); } catch {}
   if (name === "read") {
     if (keep) closeSurface("tab"); else resetTo("read", () => show("home"));
-    keepAwake(); setBars(true); paintTitle();
+    keepAwake(); setBars(true); paintTitle(); hintFull();
   } else {
     if (was === "read" && name !== "home") openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
@@ -59,6 +62,19 @@ $("topBack").onclick = () => show("home");
 $("topSearch").onclick = () => show("search");
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) { const el = $(EL[n]), y = el.scrollTop; render(n); el.scrollTop = y; } };
+/* the same two buttons at the top of every screen: the theme, and Settings */
+function tools(box) {
+  const t = btn("ic theme-btn", ico(themeIcon()), nextTheme, { "aria-label": "Theme: " + THEME_NAME[themeShown()] + ". Change it" });
+  box.append(t, btn("ic", ico("gear"), () => import("rg/sheets.js").then(m => m.openSettings()), { "aria-label": "Settings" })); return box;
+}
+bus.on("theme", () => document.querySelectorAll(".theme-btn").forEach(b => { b.innerHTML = ico(themeIcon()); b.setAttribute("aria-label", "Theme: " + THEME_NAME[themeShown()] + ". Change it"); }));
+const header = title => { const r = h("div", { class: "ttl-row" }, `<h1 class="ttl">${title}</h1>`); r.appendChild(tools(h("div", { class: "tools" }))); return r; };
+/* a new day starts at 2 in the morning (today.js), with the app open or not */
+let dayWas = dayId();
+const newDay = () => { const d = dayId(); if (d !== dayWas) { dayWas = d; again("home"); again("library"); } };
+setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
+bus.on("today:len", () => again("home"));
+bus.on("nitnem", () => { again("home"); again("library"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));
 bus.on("history", () => { again("home"); again("yours"); });
 
@@ -68,77 +84,122 @@ export async function openBani(id) {
   if (it && hd && hd.idx >= it.lines.length * 0.96) return E.openTarget(baniKey(id), 0);
   return E.openBani(id);
 }
-/* today's Nitnem, from History: how much of each Bani has been read */
-function today() {
-  const d = new Date(); d.setHours(0, 0, 0, 0); const out = {};
-  sessions().filter(s => s.end >= d.getTime()).forEach(s => summary(s).banis.forEach(b => { const o = out[b.id]; if (!o || b.pct > o.pct) out[b.id] = { pct: b.pct, done: b.done || !!(o && o.done) }; else if (b.done) o.done = true; }));
-  return out;
+/* a Bani and its day: the circle says how far it has been read today and, pressed,
+   ticks it (read from a gutka, heard elsewhere) or takes the tick back */
+const EN = id => baniById(id).en;
+function mark(ids, on, said) { const undo = tick(ids, on); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
+function baniRow(b, t, { why = "", big = false } = {}) {
+  const s = t[b.id], done = !!(s && s.done), pct = s && !done ? s.pct : 0, w = h("div", { class: "row-w bani" + (done ? " is-done" : "") + (big ? " first" : "") });
+  w.appendChild(btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en }));
+  const sub = why || b.en;
+  w.appendChild(btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(why ? b.en + " · " + why : b.en)}</span></span>${done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": sub }));
+  return w;
 }
-const DAY = { morning: ["japji", "jaap", "tav", "chaupai", "anand"], evening: ["rehraas"], night: ["sohila"] };
-function part() { const t = new Date().getHours(); return t >= 2 && t < 12 ? "morning" : t >= 12 && t < 20 ? "evening" : "night"; }
-const PART = { morning: "This morning", evening: "This evening", night: "Before sleep" };
-function baniRow(b, t) {
-  const s = t && t[b.id], state = s && s.done ? `<span class="st done">${ico("check")}Read today</span>` : s && s.pct ? `<span class="st"><i class="ring" style="--p:${s.pct}"></i>${s.pct}%</span>` : "";
-  return btn("row bani" + (s && s.done ? " is-done" : ""), `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${state || ico("chev-r")}`, () => read(() => openBani(b.id)));
+const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" }, THEN = { morning: "Still open from this morning", evening: "Still open from this evening" };
+const NUM = ["None", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
+let openDone = "";
+function nitnem(t) {
+  const P = plan(t), box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : "Today"}</small></h2>`);
+  box.firstChild.appendChild(btn("ic edit", ico("edit"), editNitnem, { "aria-label": "Choose your Nitnem" }));
+  const ask = askMorning(t);
+  if (ask) {
+    const q = h("div", { class: "ask" }, `<p>Did you read your morning Nitnem today?</p>`), a = h("div", { class: "pair" });
+    a.append(btn("chip solid", ico("check") + "Yes, all of it", () => { const u = tick(ask); noted(); showFloat("The morning Banis are ticked", [["Undo", u]], 6000, "nitnem"); }), btn("chip", "Not yet", noted));
+    q.appendChild(a); box.appendChild(q);
+  }
+  P.groups.forEach(g => {
+    if (!g.open.length) {                                           // all read: one line, opened by a press
+      const on = openDone === g.part;
+      box.appendChild(btn("part-done", `${ico("check")}<span>${NOW[g.part]}</span><small>${g.ids.length === 1 ? esc(EN(g.ids[0])) + ", read" : "All " + NUM[g.ids.length].toLowerCase() + " read"}</small>`, () => { openDone = on ? "" : g.part; again("home"); }, { "aria-expanded": on ? "true" : "false" }));
+      if (!on) return;
+    } else box.appendChild(h("h3", { class: "part" }, g.past ? THEN[g.part] : NOW[g.part]));
+    const rows = h("div", { class: "rows" }); [...new Set([g.open.includes(P.first) ? P.first : g.open[0], ...g.open, ...g.ids])].filter(Boolean).forEach(id => rows.appendChild(baniRow(baniById(id), t, { big: id === P.first, why: id === P.half ? "you're part way" : "" }))); box.appendChild(rows);
+  });
+  const rest = BANIS.filter(b => !mySet().includes(b.id));
+  if (rest.length) { const c = h("div", { class: "chips" }); rest.forEach(b => c.appendChild(btn("chip pa" + (t[b.id] && t[b.id].done ? " done" : ""), (t[b.id] && t[b.id].done ? ico("check") : "") + esc(b.pa), () => read(() => openBani(b.id)), { "aria-label": b.en }))); box.appendChild(c); }
+  return box;
 }
+function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
+export { mySet, setMine };
 
 /* ---------- Home ----------
    Its preview is a row of panktis, one to a screen: where each reading was
-   left, the latest first, then one pankti from anywhere in Sri Guru Granth
-   Sahib Ji, a new one each time round. A hand swipes it; left alone, it turns
+   left, the latest first, then a personal hukam: a shabad from anywhere in Sri
+   Guru Granth Sahib Ji, a new one each time Home is opened. A hand swipes it; left alone, it turns
    by itself. */
 const MAX_PLACES = 6, HOLD = 12000;
 const greeted = new Set();
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
-  const now_ = activeCtx(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
+  const now_ = activeCtx(), t = today(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1).sort((a, b) => b.hd.ts - a.hd.ts);
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), over = id => id.startsWith("bani:") && atEnd(id.slice(5)) === true;
+  /* the Bani just finished gives its place to the next one */
+  if (over(now_)) {
+    const n = nextBani(now_.slice(5), t);
+    if (n) {
+      const id = "bani:" + n, hd = getHead(id), begun = hd && hd.ts > 1 && atEnd(n) === false && hd.idx > 0, idx = begun ? hd.idx : 0;
+      seen.add("b:" + n + ":" + idx); out.push({ id, bani: n, key: "b:" + n, idx, first: !begun, pv: begun && hd.pv, kick: "Next in your Nitnem", names: [placeName("b:" + n), ctxName(id)], cta: begun ? "Continue" : "Begin" });
+    }
+  }
   [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
+    if (over(id) || out.some(x => x.id === id)) return;
     const key = hd ? headKey(hd) : angKey(1), idx = hd ? hd.idx : 0, k = key + ":" + idx;
     if (seen.has(k) || out.length >= MAX_PLACES) return; seen.add(k);
     const fresh = !hd || !(hd.ts > 1), raag = id === "free" && key.startsWith("a:") ? partOf(+key.slice(2))[1] : ctxName(id);
-    out.push({ id, key, idx, pv: hd && hd.pv, names: [placeName(key), raag], cta: fresh ? "Begin" : "Continue" });
+    out.push({ id, key, idx, first: fresh, pv: hd && hd.pv, kick: fresh ? "Begin here" : "Where you left off", names: [placeName(key), raag], cta: fresh ? "Begin" : "Continue" });
   });
+  /* today's next Bani keeps its place here too, second, until it is read */
+  const nx = plan(t).first, bx = nx && "bani:" + nx;
+  if (nx && !out.some(x => x.id === bx)) { const hd = getHead(bx), on = hd && hd.ts > 1 && hd.idx > 0 && atEnd(nx) === false; out.splice(1, 0, { id: bx, bani: nx, key: "b:" + nx, idx: on ? hd.idx : 0, first: !on, pv: on && hd.pv, kick: "Next in your Nitnem", names: [placeName("b:" + nx), ctxName(bx)], cta: on ? "Continue" : "Begin" }); }
+  if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, kick: "Begin here", names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
-/* a pankti from anywhere: a whole one, not a title, and short enough to stand alone */
+/* a personal hukam: a shabad from anywhere in Sri Guru Granth Sahib Ji, opened
+   at its beginning; its first pankti stands on Home */
 function draw() {
   return luckyP || (luckyP = (async () => {
-    for (let n = 0; n < 4; n++) {
-      const ang = 1 + Math.floor(Math.random() * ANG_MAX), it = await getItem(angKey(ang));
-      const ok = it.lines.map((l, i) => [i, l]).filter(([, l]) => { const w = cleanText(l.text).split(" ").length; return !l.hdr && !/ੴ/.test(l.text) && w >= 5 && w <= 18; });
+    for (let n = 0; n < 8; n++) {
+      const ang = 1 + Math.floor(Math.random() * ANG_MAX), it = await getItem(angKey(ang)), L = it.lines, ok = [];
+      L.forEach((l, i) => {
+        if (!l.hdr || i && L[i - 1].hdr) return;
+        let j = i; while (L[j] && L[j].hdr) j++;
+        const w = L[j] ? cleanText(L[j].text).split(" ").length : 0; if (w >= 4 && w <= 22 && !/ੴ/.test(L[j].text)) ok.push([i, j]);
+      });
       if (!ok.length) continue;
-      const [idx, l] = ok[Math.floor(Math.random() * ok.length)];
-      return { id: "any", key: angKey(ang), idx, text: l.text, names: [placeName(angKey(ang)), partOf(ang)[1], "Sri Guru Granth Sahib Ji"], cta: "Read from here" };
+      const [open, idx] = ok[Math.floor(Math.random() * ok.length)];
+      return { id: "any", key: angKey(ang), idx, open, text: L[idx].text, kick: "Personal hukam", note: "opened at random", names: [placeName(angKey(ang)), partOf(ang)[1]], cta: "Read this shabad" };
     }
     return null;
   })().catch(() => null).then(x => { luckyP = null; return x; }));
 }
+/* the same from Search */
+async function hukam() { const x = await draw(); if (!x) { toast("Couldn't open one. Check your connection and try again."); return; } read(() => E.openTarget(x.key, x.open)); }
 function renderHome(el) {
   stopHero(); el.innerHTML = "";
   const hero = h("div", { class: "hero" }), in_ = h("div", { class: "hero-in" }); hero.appendChild(in_);
-  in_.appendChild(h("div", { class: "hero-top" }, `<span class="wordmark">ReadGurbani</span>`)).appendChild(btn("ic", ico("gear"), () => import("rg/sheets.js").then(m => m.openSettings()), { "aria-label": "Settings" }));
+  in_.appendChild(h("div", { class: "hero-top" }, `<span class="wordmark">ReadGurbani</span>`)).appendChild(tools(h("div", { class: "tools" })));
   const track = h("div", { class: "hero-track", role: "group", "aria-label": "Where you left off" }), dots = h("div", { class: "dots" }), go = btn("cta", "", () => carry());
   in_.append(track, dots, go); el.appendChild(hero);
 
   const slides = []; let i = 0; places().forEach(d => slides.push(slide(d)));
   function slide(d) {
-    const box = h("div", { class: "slide" }), line = h("button", { class: "hero-line", "aria-label": d.cta }), place = h("p", { class: "hero-place" });
-    const dot = btn("", "<i></i>", () => { hold(); turn(slides.indexOf(s)); }, { "aria-label": d.names.filter(Boolean).join(", ") });
+    const box = h("div", { class: "slide" }), kick = h("p", { class: "kick" }, esc(d.kick) + (d.note ? `<span>${esc(d.note)}</span>` : "")), line = h("button", { class: "hero-line", "aria-label": d.cta }), place = h("p", { class: "hero-place" });
+    const dot = btn("", "<i></i>", () => { hold(); turn(slides.indexOf(s)); }, { "aria-label": d.kick + ": " + d.names.filter(Boolean).join(", ") });
     const s = { d, box, line, place, dot, words: 0 };
-    line.onclick = () => carry(); box.append(line, place); track.appendChild(box); dots.appendChild(dot); fill(s);
+    line.onclick = () => carry(); box.append(kick, line, place); track.appendChild(box); dots.appendChild(dot); fill(s);
     return s;
   }
   function fill(s) {
     const { d } = s, it = peekItem(d.key);
     s.place.innerHTML = d.names.filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("");
-    s.dot.setAttribute("aria-label", d.names.filter(Boolean).join(", "));
-    if (d.text) put(s, d.text); else if (it && it.lines[d.idx]) put(s, it.lines[d.idx].text);
-    else { if (d.pv) put(s, d.pv); getItem(d.key).then(x => { if (s.d === d && x.lines[d.idx]) put(s, x.lines[d.idx].text); }).catch(() => {}); }
+        /* a reading not begun shows its first pankti, not its title */
+    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && (x.lines[j].hdr || x.lines[j].mool || /^ੴ/.test(x.lines[j].text))) j++; if (x.lines[j]) put(s, x.lines[j].text); };
+    if (d.text) put(s, d.text); else if (it) show_(it);
+    else { if (d.pv) put(s, d.pv); getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); }
   }
   function put(s, text) {
-    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), html = ws.map(w => `<span>${esc(w)}</span>`).join(" ");
+    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), html = ws.map(w => `<span>${esc(w).replace(/\u00a0(\S+)$/, '<i class="dn">$1</i>')}</span>`).join(" ");
     if (s.html === html) return; s.html = html; s.words = ws.length;
     s.line.style.setProperty("--n", ws.length > 22 ? 0.72 : ws.length > 13 ? 0.84 : 1);
     s.line.innerHTML = html; if (slides[i] === s) { arrive(s); wait(); }
@@ -151,7 +212,7 @@ function renderHome(el) {
   /* Continue carries the pankti to its own place on the page */
   function carry() {
     const { d, line } = slides[i], here = d.id === activeCtx(), target = here && lineEl(d.key, d.idx); hold();
-    if (!here) { read(() => d.id === "any" ? E.openTarget(d.key, d.idx) : E.enterCtx(d.id)); return; }
+    if (!here) { read(() => d.id === "any" ? E.openTarget(d.key, d.open) : d.bani ? openBani(d.bani) : E.enterCtx(d.id)); return; }
     if (calm() || !document.startViewTransition || !target) { show("read"); E.evaluate(); return; }
     line.style.viewTransitionName = "pankti";
     const vt = document.startViewTransition(() => { line.style.viewTransitionName = ""; target.style.viewTransitionName = "pankti"; show("read"); });
@@ -161,11 +222,7 @@ function renderHome(el) {
     const was = slides[i]; i = n; const s = slides[i]; at = s.d.id;
     slides.forEach((x, k) => { x.dot.classList.toggle("on", k === i); x.dot.setAttribute("aria-current", k === i ? "true" : "false"); });
     go.textContent = s.d.cta; arrive(s); wait();
-    if (was !== s && was.d.id === "any") renew(was);
   }
-  /* the pankti from anywhere is a new one the next time it comes round */
-  function renew(s) { draw().then(x => { if (!x || !s.box.isConnected || slides[i] === s) return; lucky = x; s.d = x; s.html = ""; fill(s); }); }
-
   /* by itself: the pankti fades, the next one arrives. Never while a hand is on
      it, soon after one, while Home is covered or scrolled away, or with reduced
      motion asked for */
@@ -202,12 +259,7 @@ function renderHome(el) {
   if (!lucky) draw().then(add);
 
   const page = h("div", { class: "page" }); el.appendChild(page);
-  const t = today(), p = part(), rest = BANIS.filter(b => !DAY[p].includes(b.id));
-  const nit = h("section", { class: "blk" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${PART[p]}</small></h2>`);
-  const rows = h("div", { class: "rows" }); DAY[p].forEach(id => rows.appendChild(baniRow(baniById(id), t))); nit.appendChild(rows);
-  const chips = h("div", { class: "chips" });
-  rest.forEach(b => chips.appendChild(btn("chip pa" + (t[b.id] && t[b.id].done ? " done" : ""), (t[b.id] && t[b.id].done ? ico("check") : "") + esc(b.pa), () => read(() => openBani(b.id)), { "aria-label": b.en })));
-  nit.appendChild(chips); page.appendChild(nit);
+  page.appendChild(nitnem(today()));
 
   const ps = getPaaths().list.map(x => ({ p: x, h: getHead("paath:" + x.id) })), begun = x => x.h && x.h.ts > 1;
   ps.sort((a, b) => (begun(b) ? b.h.ts || 0 : 0) - (begun(a) ? a.h.ts || 0 : 0));
@@ -225,12 +277,21 @@ function renderHome(el) {
   const rv = favById(REVIEW), n = rv ? rv.items.length : 0;
   if (n) {
     const b = h("section", { class: "blk" }, `<h2><span>Review</span><small>${n} ${n === 1 ? "pankti" : "panktis"}</small></h2>`), r = h("div", { class: "rows" });
-    [...rv.items].sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3).forEach(e => r.appendChild(btn("row pk", `<span class="r-t"><b class="gb">${esc(e.pv)}</b><span>${esc(placeName(e.parts[0].key))}</span></span>${ico("chev-r")}`, () => read(() => E.openFavAt(REVIEW, e.id)))));
+    [...rv.items].sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3).forEach(e => {
+      const w = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(placeName(e.parts[0].key))}</span></span>${ico("chev-r")}`, () => read(() => E.openFavAt(REVIEW, e.id)));
+      fillEntry(w.querySelector("b"), e); r.appendChild(w);
+    });
     if (n > 3) r.appendChild(btn("row more", `<span class="r-t">All of Review</span>${ico("chev-r")}`, () => read(() => E.openFav(REVIEW))));
     b.appendChild(r); page.appendChild(b);
   }
   const wk = week(); if (wk) page.appendChild(wk);
   page.appendChild(h("p", { class: "foot" }, "ReadGurbani, on the Gurbani Reader’s texts, audio and word timings."));
+}
+/* a saved pankti with the words marked in it lit, here and in a folder's list */
+export function fillEntry(el, e) {
+  const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];
+  const put = it => { const l = it.lines.slice(p.from, p.to + 1).find(x => !x.hdr) || it.lines[p.from]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(l.text).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
+  el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else getItem(p.key).then(put).catch(() => {});
 }
 function week() {
   const d0 = new Date(); d0.setHours(0, 0, 0, 0); const days = [...Array(7)].map((_, i) => ({ t: d0.getTime() - (6 - i) * 864e5, ms: 0 }));
@@ -281,7 +342,7 @@ function fold(id, pa, en, fill) {
 const small = (pa, sub, run) => btn("row", `<span class="r-t"><b class="pa">${esc(pa)}</b><span>${esc(sub)}</span></span>`, () => read(run));
 function renderLibrary(el) {
   el.innerHTML = "";
-  const pg = h("div", { class: "page" }, `<h1 class="ttl">Library</h1>`); el.appendChild(pg);
+  const pg = h("div", { class: "page" }); pg.appendChild(header("Library")); el.appendChild(pg);
   const v = getHead("free"), start = v && v.mode === "ang" ? v.item : 1;
   pg.appendChild(h("h2", { class: "sub pa" }, "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ"));
   pg.appendChild(angPicker(start, a => read(() => { const hd = getHead("free"); return hd && hd.item === a && hd.ts > 1 ? E.enterCtx("free") : E.openTarget(angKey(a), 0); })));
@@ -305,18 +366,21 @@ function renderLibrary(el) {
 
 /* ---------- Search: the reader's own, in this app's clothes ---------- */
 function renderSearch(el) {
-  el.innerHTML = `<div class="page"><h1 class="ttl">Search</h1><div id="searchBox"></div></div>`;
+  el.innerHTML = `<div class="page"><div id="searchBox"></div></div>`; const pg = el.firstChild; pg.prepend(header("Search"));
   openSearchPanel(el.querySelector("#searchBox"));
   const inp = el.querySelector("#searchInput");
+  const hint = () => { if (inp) inp.placeholder = inp.placeholder.startsWith("What") ? "What does it say?" : "English or ਪੰਜਾਬੀ"; };   // short enough for a phone
+  hint(); el.addEventListener("click", hint);
   el.querySelector("#searchMic").innerHTML = ico("mic");
+  const any = btn("row big hukam", `${ico("home")}<span class="r-t"><b>Personal hukam</b><span>A shabad opened at random from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam);
+  pg.appendChild(any); const see = () => { any.hidden = !!inp.value.trim(); }; inp.addEventListener("input", see); see();
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
 
 /* ---------- Yours ---------- */
 function renderYours(el) {
   el.innerHTML = "";
-  const pg = h("div", { class: "page" }), top = h("div", { class: "ttl-row" }, `<h1 class="ttl">Yours</h1>`); pg.appendChild(top); el.appendChild(pg);
-  top.appendChild(btn("ic", ico("gear"), () => import("rg/sheets.js").then(m => m.openSettings()), { "aria-label": "Settings" }));
+  const pg = h("div", { class: "page" }); pg.appendChild(header("Yours")); el.appendChild(pg);
   const rows = h("div", { class: "rows" }), rv = favById(REVIEW), n = rv ? rv.items.length : 0;
   rows.appendChild(btn("row big", `<span class="r-t"><b>Review</b><span>${n ? n + (n === 1 ? " pankti" : " panktis") + " to come back to" : "Tap a word while reading and its pankti lands here"}</span></span>${ico("chev-r")}`, () => read(() => E.openFav(REVIEW))));
   getFavs().folders.filter(f => !isReview(f.id)).forEach(f => {

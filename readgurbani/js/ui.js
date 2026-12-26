@@ -3,14 +3,14 @@
    ui.js; what a tap means, how a line keeps its place and how a font is
    fitted are the reader's rules (its SPEC, cited as §), drawn anew. */
 
-import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, ls } from "gr/util.js";
+import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_SLOP, ls, previewText } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { workById } from "gr/texts.js";
 import { peekItem, parseKey, textTitle } from "gr/data.js";
 import { stream, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
-import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord } from "gr/store.js";
-import { FONT_SIZES, COLLECTION_SGGS, baniById } from "gr/config.js";
+import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord } from "gr/store.js";
+import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
@@ -52,19 +52,47 @@ export function hideFloat(key) { notes.filter(n => !key || n.key === key).forEac
 
 /* ---------- the controls: there on a tap, gone while you read ----------
    One state for all of them: body.bars-hidden (the name the engine knows).
-   A tap turns it; a scroll down or 3.5 s of playing puts them away. */
-let hidden = true, hideT = 0;
+   A tap turns it; a scroll by hand, either way, puts them away, and so do a
+   few seconds of listening. What comes up is small (DESIGN.md 5b): while the
+   audio plays, a pill to steer it and nothing else; reading by hand, the title
+   bar and a pill to listen from here. The seek bar and the rest come with the
+   pill's own arrow (body.dock-full), and leave with it. */
+let hidden = true, hideT = 0, foldT = 0;
+const STAY = 4500, STAY_FULL = 7000;
 const covered = () => body.classList.contains("sheet-open");
-export function setBars(show, { auto = false } = {}) {
-  clearTimeout(hideT);
+const full_ = () => body.classList.contains("dock-full");
+export function setBars(show, { full = false } = {}) {
+  clearTimeout(hideT); clearTimeout(foldT);
+  if (show && hidden && !full) body.classList.remove("dock-full");
+  if (full) body.classList.add("dock-full");
   hidden = !show; body.classList.toggle("bars-hidden", hidden); paintThemeColor();
   if (show) {
-    paintTitle(); if (!scrolling()) E.takeReadingNow(); E.parkIfDue(); E.revealReading();
-    if (auto && !player.paused) hideT = setTimeout(() => { if (!covered()) setBars(false); }, 3500);
-  }
+    paintTitle(); if (!scrolling()) takeReading(); E.parkIfDue(); E.revealReading();
+    if (!player.paused && !fmOn()) hideT = setTimeout(() => { if (!covered()) setBars(false); }, full_() ? STAY_FULL : STAY);
+  } else foldT = setTimeout(() => body.classList.remove("dock-full"), 360);
   paintWay(); E.evaluateSoon();
 }
-$("island").addEventListener("pointerdown", () => { if (!hidden && !player.paused) setBars(true, { auto: true }); }, { passive: true });
+$("island").addEventListener("pointerdown", () => { if (!hidden && !player.paused) setBars(true); }, { passive: true });
+$("moreBtn").onclick = () => setBars(true, { full: true });
+
+/* ---------- one Bani runs on into the next ----------
+   The Nitnem Banis are one long page. Heard, the place moves from Bani to Bani
+   by itself; read by hand or with Follow me, the engine leaves it at the end of
+   the first one. So it is handed on here: the Bani left behind stands at its
+   end, and the one on the page is the one being read. */
+const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
+function handOn(at) {
+  const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:")) return;
+  const to = at.key.slice(2), was = from.slice(5), here = headOf(at.key, at.idx); if (to === was || !here) return;
+  const it = peekItem("b:" + was);
+  if (it && BANI_CHAIN.indexOf(to) > BANI_CHAIN.indexOf(was)) setHead(from, headOf("b:" + was, it.lines.length - 1), { follow: true });
+  clearView(from); setActiveCtx("bani:" + to); setHead("bani:" + to, here, { follow: true });
+}
+const atEye = () => E.handReading() && stream.sections.length ? lineAtY(E.readingY()) : null;
+export function takeReading() { handOn(atEye()); E.takeReadingNow(); }
+bus.on("fm:at", handOn);
+/* a place saved before this was so: the page opens in the next Bani, under the last one's name */
+bus.on("landed", (key, idx) => handOn({ key, idx }));
 
 /* ---------- where am I ---------- */
 export function placeName(key) {
@@ -94,22 +122,43 @@ function trackView() {
 bus.on("arrive", k => { viewed = null; trackView(); paintTitle(k); });
 ["ctx", "favs", "paaths"].forEach(ev => bus.on(ev, () => paintTitle()));
 
-/* ---------- the way back (§5.5, §6.4): one small row over the dock ---------- */
-let rec = { show: false }, called = false, calledT = 0;
-function call() { called = true; clearTimeout(calledT); calledT = setTimeout(() => { called = false; paintWay(); }, 4500); }
+/* ---------- the way back (§5.5, §6.4): one small row over the dock ----------
+   "Back to the line" while the audio is somewhere else. Undo and Redo only
+   after a real jump (a search result, another Ang, the seek bar), never after
+   a scroll or a tap a few panktis away; they leave by themselves, with the
+   next scroll, or with a swipe. The last jump stays under the title. */
+const NEAR = 12, OFFER = 6000;
+let rec = { show: false }, called = false, calledT = 0, offer = false, offerT = 0, byScroll = 0;
+function call() { called = true; clearTimeout(calledT); calledT = setTimeout(() => { called = false; paintWay(); }, STAY); }
+function setOffer(on) { clearTimeout(offerT); offer = on; if (on) offerT = setTimeout(() => setOffer(false), OFFER); paintWay(); }
+/* how far the last jump went, once the place has settled */
+export function lastJump() {
+  const h = E.app.hist[activeCtx()], from = h && h.undo[h.undo.length - 1], to = E.headRef(); if (!from || !to) return null;
+  return from.key !== to.key || Math.abs(from.idx - to.idx) > NEAR ? from : null;
+}
 bus.on("recenter", r => { if (r.show && !rec.show) call(); rec = r; paintWay(); paintFocus(); });
-bus.on("hist", () => { if (E.walking()) call(); paintWay(); });
-bus.on("hand:jump", () => { call(); paintWay(); });
+bus.on("hand:jump", () => { byScroll = Date.now(); });
+bus.on("hist", () => {
+  if (E.walking()) { setOffer(true); return; }
+  if (!["read", "search"].includes(body.dataset.screen)) return;        // opened from Home or the Library: nothing was lost
+  const t = Date.now(); setTimeout(() => { if (byScroll < t && lastJump()) setOffer(true); }, 900);
+});
 function paintWay() {
-  const on = (!hidden || called || fmOn()) && !covered(), fm = fmOn();
-  const u = on && !fm && E.canUndo() && (rec.show || E.walking() || E.handReading()), r = on && !fm && E.canRedo() && (rec.show || E.walking()), c = on && rec.show;
+  const on = !covered(), fm = fmOn(), far = rec.show && (!hidden || called || fm);
+  const u = on && !fm && offer && E.canUndo(), r = on && !fm && offer && E.canRedo(), c = on && far;
   if ($("undoBtn").hidden === u) $("undoBtn").hidden = !u;
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;
 }
-$("recenterBtn").onclick = () => { E.takeReadingNow(); E.recenter(); };
-$("undoBtn").onclick = () => { call(); E.undo(); };
-$("redoBtn").onclick = () => { call(); E.redo(); };
+$("recenterBtn").onclick = () => { takeReading(); E.recenter(); };
+$("undoBtn").onclick = () => E.undo();
+$("redoBtn").onclick = () => E.redo();
+{ let x0 = null, dx = 0; const w = $("way");
+  const end = () => { if (x0 == null) return; x0 = null; w.style.translate = ""; w.classList.remove("held"); if (Math.abs(dx) > 44) { called = false; setOffer(false); if (!hidden) setBars(false); } };
+  w.addEventListener("pointerdown", e => { x0 = e.clientX; dx = 0; });
+  addEventListener("pointermove", e => { if (x0 == null) return; dx = e.clientX - x0; if (Math.abs(dx) > 6) { w.classList.add("held"); w.style.translate = dx + "px"; } }, { passive: true });
+  ["pointerup", "pointercancel"].forEach(ev => addEventListener(ev, end));
+  w.addEventListener("click", e => { if (Math.abs(dx) > 10) { e.stopPropagation(); e.preventDefault(); } }, true); }
 
 /* ---------- the voice moves the ink ----------
    While the page follows the audio, the panktis around the one being sung
@@ -140,9 +189,9 @@ let lastY = scrollY, raf = 0, idle = 0;
 addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => {
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
-  if (dy > 2 && !hidden && !covered() && performance.now() - lastGesture < 450) setBars(false);
+  if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); if (offer) setOffer(false); }
   trackView(); if (dy) E.handMoved(); E.evaluate();
-  clearTimeout(idle); idle = setTimeout(() => { if (!E.following()) E.scheduleViewSave(); }, 250);
+  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) handOn(atEye()); if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
 /* ---------- taps (§7.2, §12.9, §13.11): the reader's, unchanged ---------- */
@@ -157,10 +206,10 @@ function lite(el) { liteEl && liteEl.classList.remove("lite"); liteEl = el; if (
 document.addEventListener("click", e => {
   if (body.dataset.screen !== "read" || e.target.closest(UI_SEL)) return;
   const bl = e.target.closest("#stream .bani-link"); if (bl) { E.openBani(bl.dataset.b); return; }
-  const lineE = e.target.closest("#stream p.line");
-  if (!lineE) { tap.n = 0; E.clearMark(); toggle(); return; }
-  const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = e.target.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
-  tap = nextTap(tap, { key, idx, wi, mk: !!e.target.closest(".p.mk"), x: e.clientX, y: e.clientY }, performance.now());
+  const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e));
+  if (!hit) { tap.n = 0; E.clearMark(); empty(e); return; }
+  const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = hit.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
+  tap = nextTap(tap, { key, idx, wi, mk: !!hit.closest(".p.mk"), x: e.clientX, y: e.clientY }, performance.now());
   E.clearMark();
   if (tap.n >= 2) { try { getSelection().removeAllRanges(); } catch {} }
   clearTimeout(markT);
@@ -175,10 +224,23 @@ document.addEventListener("click", e => {
   }
   const w = tap.mk ? undefined : tap.wi;
   if (tap.n === 1) { byHand = player.paused || !settings.autoScroll; lite(tap.mk ? null : wEl); toggle(); }
-  else if (tap.n === 2) { lite(null); E.playFrom(tap.key, tap.idx, tap.wi); fullForReading(); setBars(!settings.autoScroll, { auto: true }); if (byHand) toReview(tap.key, tap.idx, w); }
+  else if (tap.n === 2) { lite(null); E.playFrom(tap.key, tap.idx, tap.wi); fullForReading(); setBars(!settings.autoScroll); if (byHand) toReview(tap.key, tap.idx, w); }
   else if (tap.n === 3) { E.playFrom(tap.key, tap.idx, tap.wi, { preview: true }); if (!byHand) toReview(tap.key, tap.idx, w); }
 });
-function toggle() { if (covered()) return; setBars(hidden, { auto: true }); }
+function toggle() { if (!covered()) setBars(hidden); }
+/* a finger that lands between two words, or just off the end of one, means that word */
+function beside(p, e) {
+  const lh = parseFloat(getComputedStyle(p).lineHeight) || 40; let best = null, d = 22;
+  p.querySelectorAll(".w,.p").forEach(w => { for (const r of w.getClientRects()) { if (Math.abs(e.clientY - (r.top + r.bottom) / 2) > lh / 2) continue; const x = Math.max(r.left - e.clientX, e.clientX - r.right, 0); if (x < d) { d = x; best = w; } } });
+  return best;
+}
+/* empty space: once, the controls; twice, full screen, and twice again out of it */
+let gapTap = { t: -Infinity, x: 0, y: 0 };
+function empty(e) {
+  const t = performance.now(), two = t - gapTap.t < TAP_GAP && Math.hypot(e.clientX - gapTap.x, e.clientY - gapTap.y) <= TAP_SLOP;
+  gapTap = { t: two ? -Infinity : t, x: e.clientX, y: e.clientY };
+  if (two && canFull) { const on = !isFull(); toggleFull(); setBars(!on); } else toggle();
+}
 const peek = eid => import("rg/sheets.js").then(m => m.openPeek(REVIEW, eid));
 async function toReview(key, idx, wi) {
   const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return;
@@ -209,7 +271,7 @@ function paintSeek(t) {
 }
 seek.addEventListener("input", () => { seeking = true; $("tCur").textContent = fmtTime(seek.value / 1000 * dur()); seek.style.setProperty("--p", seek.value / 10 + "%"); });
 seek.addEventListener("change", () => { const d = dur(); seeking = false; if (d) E.seekTo(seek.value / 1000 * d); });
-const paintSpeed = () => { $("speedBtn").textContent = settings.speed + "×"; };
+const paintSpeed = () => { $("speedBtn").textContent = $("speedMini").textContent = settings.speed + "×"; };
 /* a folder needs no saving: its loop takes the bookmark's place (§12.6) */
 export const folderOfCtx = () => activeCtx().startsWith("fav:") ? activeCtx().slice(4) : null;
 function paintLoop() { const id = folderOfCtx(); $("loopBtn").hidden = !id; $("saveBtn").hidden = !!id; if (id) $("loopBtn").setAttribute("aria-pressed", folderLoops(id) ? "true" : "false"); }
@@ -218,7 +280,7 @@ $("loopBtn").onclick = () => { const id = folderOfCtx(); if (!id) return; const 
 $("followBtn").classList.toggle("none", !fmAvailable);
 bus.on("fm", f => { body.classList.toggle("fm-dock", !!f.on); if (f.on) setBars(true); paintWay(); paintFocus(); });
 
-bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true, { auto: true }); paintMedia(); paintFocus(); });
+bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });
 bus.on("audio:pause", () => { paintPlay(); paintMedia(); if (body.dataset.screen === "read") setBars(true); paintFocus(); });
 bus.on("audio:stopped", () => { paintPlay(); setBars(true); });
 bus.on("audio:progress", t => { paintSeek(t); mediaPosition(); });
@@ -230,12 +292,13 @@ bus.on("audio:blocked", n => { paintPlay(); if (n === "NotAllowedError") toast("
    before it; done as each Ang arrives, the line being read held still (§3.2). */
 let laying = false;
 function setTitles(sec) {
-  const it = sec.item; if (sec.dressed === sec.el.firstChild || it.kind === "fav") return false;
+  const it = sec.item; if (sec.dressed === sec.el.firstChild) return;
   sec.dressed = sec.el.firstChild;
+  sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });   // ] and [ are the dandis of the hand-written fonts
+  if (it.kind === "fav") return;
   sec.el.querySelectorAll("p.line").forEach((el, i) => { const l = it.lines[i]; if (l && l.hdr && !l.mool) { el.classList.add("title"); if (i && !(it.lines[i - 1].hdr)) el.classList.add("opens"); } });
-  return true;
 }
-const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.el.firstChild && s.item.kind !== "fav"); if (!todo.length) return; const go = () => todo.forEach(setTitles); if (laying || stream.sections.length === todo.length) go(); else keepAnchor(go); };
+const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.el.firstChild); if (!todo.length) return; const go = () => todo.forEach(setTitles); if (laying || stream.sections.length === todo.length) go(); else keepAnchor(go); };
 ["stream:mounted", "stream:changed"].forEach(ev => bus.on(ev, dress));
 function relayout(line) { laying = true; try { streamRelayout(line); dress(); } finally { laying = false; } }
 
@@ -271,21 +334,32 @@ async function switchFont() {
   if (seq !== fontSeq) return;
   const ref = settleRef(); textMode.ascii = GUR_ASCII.has(settings.gurFont); applyAppearance(); fitIk(); relayout(ref.line); settle(ref);
 }
+/* ---------- the theme: one for the whole app ----------
+   Auto (as the phone is), Light, Dark or Night. The reader next door knows
+   auto, day and night; Dark is this app's own, kept beside them. */
+const phoneDark = matchMedia("(prefers-color-scheme: dark)");
+export const theme = () => settings.appearance === "night" ? "night" : settings.appearance === "day" ? "light" : own.dark ? "dark" : "auto";
+export const themeShown = () => { const t = theme(); return t === "auto" ? phoneDark.matches ? "dark" : "light" : t; };
+export function setTheme(t) { setOwn("dark", t === "dark"); setSetting("appearance", t === "night" ? "night" : t === "light" ? "day" : "auto"); applyAppearance(); }
+export const THEME_NAME = { auto: "Auto", light: "Light", dark: "Dark", night: "Night" };
+export const themeIcon = () => ({ light: "sun", dark: "moon", night: "night" })[themeShown()];
+/* one press: light, dark, night, and round again */
+export function nextTheme() { const L = ["light", "dark", "night"], t = L[(L.indexOf(themeShown()) + 1) % 3]; setTheme(t); toast(THEME_NAME[t] + " theme", 1600); }
 export function applyAppearance() {
-  const night = settings.appearance === "night", lift = night ? settings.nightLift : 0;
-  root.classList.toggle("day", settings.appearance === "day"); root.classList.toggle("night", night);
+  const now = themeShown(), night = now === "night", lift = night ? settings.nightLift : 0;
+  root.classList.toggle("dark", now === "dark"); root.classList.toggle("night", night);
   root.classList.toggle("night-2", lift === 1); root.classList.toggle("night-3", lift === 2);
   root.classList.toggle("no-vis", !settings.vishraam);
   GUR_FONTS_ALL.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && settings.gurFont === id)); root.classList.toggle("gf-notoserif", serif());
   body.classList.toggle("falloff-full", settings.falloff === "full"); body.classList.toggle("falloff-partial", settings.falloff === "partial");
-  paintThemeColor(); placeVeils();
+  paintThemeColor(); placeVeils(); bus.emit("theme");
 }
 /* the phone's own bar takes the colour of what is under it */
 export function paintThemeColor() {
   const m = document.querySelector('meta[name="theme-color"]'), v = body.dataset.screen === "home" ? "--hero" : body.dataset.screen === "read" ? (hidden ? "--paper" : "--bar") : "--ground";
   if (m) m.content = getComputedStyle(root).getPropertyValue(v).trim() || "#ffffff";
 }
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paintThemeColor);
+phoneDark.addEventListener("change", applyAppearance);
 function placeVeils() { const z = zone(); $("veilTop").style.height = Math.max(0, z.top - 4) + "px"; $("veilBot").style.height = Math.max(0, vh() - z.bottom - 4) + "px"; }
 bus.on("zone", () => requestAnimationFrame(placeVeils));
 
@@ -388,8 +462,11 @@ export const canFull = !!(document.fullscreenEnabled || document.webkitFullscree
 let left = false, ours = false;
 function goFull() { try { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); p && p.catch && p.catch(() => {}); } catch {} }
 export function toggleFull() { if (isFull()) { left = true; try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } else { left = false; goFull(); } }
-["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (!isFull()) { if (ours) left = true; ours = false; } }));
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { root.classList.toggle("is-full", isFull()); $("topFull").setAttribute("aria-label", isFull() ? "Leave full screen" : "Full screen"); if (!isFull()) { if (ours) left = true; ours = false; } }));
 function fullForReading() { if (left || isFull() || !canFull || !settings.autoScroll || !matchMedia("(pointer:coarse)").matches || body.dataset.screen !== "read") return; ours = true; goFull(); }
+$("topFull").hidden = !canFull; $("topFull").onclick = () => { const on = !isFull(); toggleFull(); if (on) setBars(false); };
+/* said once: the quick way in */
+export function hintFull() { if (own.toldFull || !canFull || !matchMedia("(pointer:coarse)").matches) return; setOwn("toldFull", 1); setTimeout(() => { if (body.dataset.screen === "read") toast("Tap an empty spot twice for full screen.", 5000); }, 2500); }
 let lock = null, asking = false;
 export async function keepAwake() {
   if (lock || asking || !navigator.wakeLock || document.visibilityState !== "visible" || body.dataset.screen !== "read") return;
