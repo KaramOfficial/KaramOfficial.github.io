@@ -229,5 +229,6 @@ export function openSettings() {
     b.appendChild(h("p", { class: "sh-sub" }, `ReadGurbani ${esc(RG.version)}, on Gurbani Reader ${esc(RG.engine)} · audio ${usesMse() ? "exact" : "decoded"}`));
     const p = h("div", { class: "pair" }); p.append(btn("chip", "Get the latest", () => location.reload()), h("a", { class: "chip", href: "/gurbani-reader/" }, "Open the Gurbani Reader")); b.appendChild(p);
   }, { clear: screen() === "read" });
+  const f = $("shBody").querySelector(".fonts"), on = f && f.querySelector(".on"); if (on) f.scrollLeft = on.offsetLeft - f.offsetLeft - 60;
 }
 bus.on("install", () => { if (kind === "settings") redo(); });
