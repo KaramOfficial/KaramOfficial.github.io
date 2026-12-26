@@ -98,7 +98,7 @@ function look(b) {
   THEMES.forEach(t => th.appendChild(btn("theme t-" + t + (t === now ? " on" : ""), `<i class="gb">ਸਤਿ</i><span>${THEME_NAME[t]}</span>`, () => { setTheme(t); redo(); }, { "aria-pressed": t === now ? "true" : "false" })));
   b.append(th, h("p", { class: "sh-sub theme-note" }, THEME_NOTE[now]()));
   if (now === "night") {
-    b.appendChild(line("Night level", seg(LEVELS.map((n, i) => [i, n]), settings.nightLift, v => setSetting("nightLift", v), "Night level")));
+    b.appendChild(line("Level", seg(LEVELS.map((n, i) => [i, n]), settings.nightLift, v => setSetting("nightLift", v), "Night level")));
   }
   const fonts = h("div", { class: "fonts" });
   [["noto", "Noto Sans"], ["notoserif", "Noto Serif"]].concat(GUR_FONTS.filter(f => f[0] !== "noto"), settings.advanced ? GUR_FONTS_ADV : []).forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));

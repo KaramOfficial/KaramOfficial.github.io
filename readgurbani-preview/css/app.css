@@ -448,6 +448,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .theme{text-align:center;font-size:13px;color:var(--ink-2)}
 .theme i{display:grid;place-items:center;height:58px;border-radius:16px;font-style:normal;font-size:20px;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;background:#e8e8e8;color:#17428e}
 .t-auto i{background:linear-gradient(115deg,#e8e8e8 50%,#0c1730 50.5%);color:#7690c4}
+.night .theme:not(.t-night) i{filter:brightness(.4)}.set+.fonts{margin-top:14px}
 .t-dark i{background:#0c1730;color:#e6ebf6}.t-night i{background:#000;color:#8a8170}
 .theme.on i,.font.on i{outline:3px solid var(--act);outline-offset:-1px}.theme.on span,.font.on span{color:var(--act);font-weight:600}
 .fonts{display:flex;gap:8px;overflow:auto hidden;margin:0 -22px 8px;padding:3px 22px;scrollbar-width:none}
