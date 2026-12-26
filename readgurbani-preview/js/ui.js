@@ -294,7 +294,7 @@ let laying = false;
 function setTitles(sec) {
   const it = sec.item; if (sec.dressed === sec.el.firstChild) return;
   sec.dressed = sec.el.firstChild;
-  sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) w.classList.add("dn"); });   // ] and [ are the dandis of the hand-written fonts
+  sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });   // ] and [ are the dandis of the hand-written fonts
   if (it.kind === "fav") return;
   sec.el.querySelectorAll("p.line").forEach((el, i) => { const l = it.lines[i]; if (l && l.hdr && !l.mool) { el.classList.add("title"); if (i && !(it.lines[i - 1].hdr)) el.classList.add("opens"); } });
 }

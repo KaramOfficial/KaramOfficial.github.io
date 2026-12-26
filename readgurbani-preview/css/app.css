@@ -96,6 +96,7 @@ svg{width:24px;height:24px;display:block;flex:none}
    pankti it closes and goes to the next row with its last word; the clear space
    comes after it */
 .dn{white-space:nowrap!important;margin-left:-.1em}
+.dn.whole wbr{display:none}   /* a short number (॥੧॥) never splits; it takes its last word with it */
 .dn:not(:last-child){margin-right:.34em}
 :is(.lay-para,.lay-print) .line:not(.mool) .dn:last-child{margin-right:.56em}
 .w.large-pause{color:var(--v1)}.w.medium-pause{color:var(--v2)}.w.small-pause{color:var(--v3)}
@@ -269,7 +270,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 @keyframes come{from{opacity:0;transform:translateY(.22em)}}
 .hero-place{display:flex;flex-wrap:wrap;gap:0 14px;color:var(--hero-2);font-size:16px;margin:10px 0 18px}
 .hero-place span:first-child{color:var(--on-hero);font-weight:700}
-.cta{display:block;width:100%;max-width:420px;min-height:56px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:650;font-size:18px;text-align:center;padding:0 26px;transition:transform .15s}
+.cta{display:block;width:100%;max-width:480px;min-height:56px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:650;font-size:18px;text-align:center;padding:0 26px;transition:transform .15s}
 .cta:active{transform:scale(.98)}
 .night .cta{background:var(--wash);color:var(--mark)}
 .hero .cta{background:var(--cta);color:var(--on-cta)}
@@ -507,3 +508,5 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01ms!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 ::view-transition-group(pankti){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}
+
+input::placeholder,textarea::placeholder{color:var(--ink-3);opacity:1}
