@@ -15,6 +15,7 @@ import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull } from "rg/ui.js";
 import { today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
+import { goal, goalWeek, setGoal, addRound } from "rg/goal.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
 const body = document.body;
@@ -91,6 +92,12 @@ let dayWas = dayId();
 const newDay = () => { const d = dayId(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
+bus.on("goal", x => {
+  again("home"); again("yours"); if (!x) return;                  // x: a round has just been read to its end
+  const b = baniById(x.bani), said = `${x.done} of ${x.n} today`;
+  if (x.done >= x.n || !player.paused && x.auto) { toast(x.done === x.n ? `${said}. That's the day's ${b.en}.` : `${b.en}, ${said}`, 5000); return; }
+  showFloat(said, [["Next " + b.en, () => read(() => E.openTarget(baniKey(x.bani), 0))]], 20000, "goal");
+});
 bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));
 bus.on("history", () => { again("home"); again("yours"); });
@@ -105,8 +112,8 @@ export async function openBani(id) {
 function mark(ids, on, said) { const undo = tick(ids, on); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
 const tickBtn = (b, done, pct = 0) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en });
 function baniRow(b, t) {
-  const s = t[b.id], done = !!(s && s.done), pct = s && !done ? s.pct : 0, w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
-  w.append(tickBtn(b, done, pct), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
+  const s = t[b.id], done = !!(s && s.done), pct = s && !done ? s.pct : 0, G = goal(), n = G && G.bani === b.id ? `${G.done} of ${G.n}` : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
+  w.append(tickBtn(b, done, pct), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st">${n}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
   return w;
 }
 const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" };
@@ -116,10 +123,10 @@ let slid = 0;
 function nitnem(t) {
   const P = plan(t), first = P.first, box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : NOW[part()] || "Today"}</small></h2>`), chips = h("div", { class: "chips" });
   if (first) { const w = baniRow(baniById(first), t); w.classList.add("lead"); w.append(w.firstChild); box.appendChild(w); }     // its circle at the right hand
-  const mine = P.groups.flatMap(g => g.open), done = id => t[id] && t[id].done;
-  [...new Set([...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
-    const b = baniById(id), pct = !done(id) && t[id] ? t[id].pct : 0;
-    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "") + esc(b.pa) + (pct ? `<small>${pct}%</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : pct ? `, ${pct}% read today` : "") }));
+  const mine = P.groups.flatMap(g => g.open), done = id => t[id] && t[id].done, G = goal();
+  [...new Set([...(G ? [G.bani] : []), ...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
+    const b = baniById(id), pct = !done(id) && t[id] ? t[id].pct : 0, n = G && G.bani === id ? `${G.done} of ${G.n}` : pct ? pct + "%" : "";
+    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : pct ? `, ${pct}% read today` : "") + (n.includes("of") ? `, ${n} today` : "") }));
   });
   chips.addEventListener("scroll", () => { if (chips.isConnected) slid = chips.scrollLeft; }, { passive: true }); requestAnimationFrame(() => { chips.scrollLeft = slid; });
   box.appendChild(chips); return box;
@@ -133,6 +140,21 @@ function nitnemList(c) {
     g.ids.forEach(id => c.appendChild(baniRow(baniById(id), t)));
   });
   c.appendChild(btn("row add", `${ico("edit")}<span class="r-t">Choose your Banis</span>`, editNitnem));
+}
+/* Yours: the goal itself. Which Bani, how many times, and the last seven days */
+function goalBox(c) {
+  const G = goal(), pick = h("div", { class: "chips wrap" });
+  BANIS.forEach(b => pick.appendChild(btn("chip pa" + (G && G.bani === b.id ? " on" : ""), esc(b.pa), () => setGoal({ bani: b.id }), { "aria-label": b.en, "aria-pressed": G && G.bani === b.id ? "true" : "false" })));
+  c.appendChild(pick); if (!G) return;
+  const b = baniById(G.bani), n = h("input", { class: "step-n", inputmode: "numeric", autocomplete: "off", maxlength: "3", "aria-label": "Times a day" }), st = h("div", { class: "step" }), row = h("div", { class: "set" }, "<div><b>Times a day</b></div>");
+  n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ n: v >= 1 ? v : G.n }); });
+  st.append(btn("ic", ico("minus"), () => setGoal({ n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
+  const on = h("div", { class: "set" }, "<div><b>Go straight into the next one</b><span>While it plays, until the day's number is reached</span></div>");
+  on.appendChild(btn("switch", "<i></i>", () => setGoal({ auto: !G.auto }), { role: "switch", "aria-checked": G.auto ? "true" : "false", "aria-label": "Go straight into the next one" })); c.appendChild(on);
+  const days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), all = days.reduce((a, d) => a + d.n, 0);
+  c.appendChild(h("div", { class: "part" }, `<h3>Seven days</h3><h3>${all} ${esc(b.en)}</h3>`));
+  c.appendChild(h("div", { class: "week goal-week", role: "img", "aria-label": days.map(d => new Date(d.t).toLocaleDateString([], { weekday: "long" }) + " " + d.n).join(", ") }, days.map((d, i) => `<span class="${i === 6 ? "now" : ""}"><b>${d.n || ""}</b><i style="--h:${(d.n / max).toFixed(3)}"></i><small>${new Date(d.t).toLocaleDateString([], { weekday: "narrow" })}</small></span>`).join("")));
+  const two = h("div", { class: "pair" }); two.append(btn("chip", ico("plus") + "One read elsewhere", () => { addRound(); showFloat(b.en + ", " + goal().done + " of " + G.n, [["Undo", () => addRound(-1)]], 6000, "goal"); }), btn("chip", "Stop this goal", () => { const old = { bani: G.bani, n: G.n, auto: G.auto }; setGoal(null); showFloat("The goal is off", [["Undo", () => setGoal(old)]], 7000, "goal"); })); c.appendChild(two);
 }
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
@@ -148,7 +170,7 @@ let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = ()
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1).sort((a, b) => b.hd.ts - a.hd.ts);
-  const out = [], seen = new Set(), done = id => id.startsWith("bani:") && over(id.slice(5), t);
+  const out = [], seen = new Set(), G = goal(), aim = G && G.done < G.n ? G.bani : null, done = id => id.startsWith("bani:") && id !== "bani:" + aim && over(id.slice(5), t);
   /* a Bani not under way yet, or read before: from its beginning. Else from its place */
   const at_ = id => { const hd = getHead("bani:" + id), on = hd && hd.ts > 1 && hd.idx > 0 && !fromStart(id, t); return { id: "bani:" + id, bani: id, key: "b:" + id, idx: on ? hd.idx : 0, first: !on, pv: on && hd.pv, names: [placeName("b:" + id), ctxName("bani:" + id)], cta: on ? "Continue" : "Begin" }; };
   /* the Bani just finished gives its place to the next one */
@@ -163,6 +185,9 @@ function places() {
   /* today's next Bani keeps its place here too, second, until it is read */
   const nx = plan(t).first, bx = nx && "bani:" + nx;
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
+  /* the daily goal has its place here until the day's number is reached, and its count stands where the Bani is named */
+  if (aim && !out.some(x => x.id === "bani:" + aim)) out.splice(1, 0, at_(aim));
+  if (G) out.filter(x => x.id === "bani:" + G.bani).forEach(x => { if (aim) { const y = at_(aim); Object.assign(x, y); } x.count = [G.done, G.n]; });
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
@@ -203,7 +228,7 @@ function renderHome(el) {
   }
   function fill(s) {
     const { d } = s, it = peekItem(d.key);
-    s.place.innerHTML = d.names.filter(Boolean).map(n => `<span>${esc(n)}</span>`).join("");
+    s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><b>${d.count[0]}</b> of ${d.count[1]} today</span>` : "");
         /* a reading not begun shows its first pankti, not its title */
     const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && (x.lines[j].hdr || x.lines[j].mool || /^ੴ/.test(x.lines[j].text))) j++; s.j = j; if (x.lines[j]) put(s, x.lines[j].text); };
     if (d.text) put(s, d.text); else if (it) show_(it);
@@ -411,6 +436,7 @@ function renderYours(el) {
   rows.appendChild(btn("row add", `${ico("plus")}<span class="r-t">New folder</span>`, () => { const f = addFolder(); rename(f.name, "Name this folder", v => renameFolder(f.id, v)); }));
   pg.appendChild(rows);
   const T = plan(); rows.after(fold("mine", "ਨਿਤਨੇਮ", T.done ? `${T.done} of ${T.all} read today` : "Your Banis for the day", nitnemList, "scrYours"));
+  const G = goal(); rows.nextSibling.after(fold("goal", "Daily goal", G ? `${G.done} of ${G.n} ${baniById(G.bani).en} today` : "One Bani, as many times a day as you choose", goalBox, "scrYours"));
   const hs = h("section", { class: "blk hist" }, `<h2><span>History</span></h2>`), box = h("div"); hs.appendChild(box); pg.appendChild(hs);
   const paint = () => { const y = el.scrollTop; box.innerHTML = ""; renderHistory(box, { done: () => read(), rerender: paint, back: () => {} }); el.scrollTop = y; };
   paint();
