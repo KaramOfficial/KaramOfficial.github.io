@@ -113,7 +113,7 @@ function nitnem(t) {
       box.appendChild(btn("part-done", `${ico("check")}<span>${NOW[g.part]}</span><small>${g.ids.length === 1 ? esc(EN(g.ids[0])) + ", read" : "All " + NUM[g.ids.length].toLowerCase() + " read"}</small>`, () => { openDone = on ? "" : g.part; again("home"); }, { "aria-expanded": on ? "true" : "false" }));
       if (!on) return;
     } else box.appendChild(h("h3", { class: "part" }, g.past ? THEN[g.part] : NOW[g.part]));
-    const rows = h("div", { class: "rows" }); g.ids.forEach(id => rows.appendChild(baniRow(baniById(id), t, { big: id === P.first, why: id === P.half ? "you're part way" : "" }))); box.appendChild(rows);
+    const rows = h("div", { class: "rows" }); [...new Set([g.open.includes(P.first) ? P.first : g.open[0], ...g.open, ...g.ids])].filter(Boolean).forEach(id => rows.appendChild(baniRow(baniById(id), t, { big: id === P.first, why: id === P.half ? "you're part way" : "" }))); box.appendChild(rows);
   });
   const rest = BANIS.filter(b => !mySet().includes(b.id));
   if (rest.length) { const c = h("div", { class: "chips" }); rest.forEach(b => c.appendChild(btn("chip pa" + (t[b.id] && t[b.id].done ? " done" : ""), (t[b.id] && t[b.id].done ? ico("check") : "") + esc(b.pa), () => read(() => openBani(b.id)), { "aria-label": b.en }))); box.appendChild(c); }

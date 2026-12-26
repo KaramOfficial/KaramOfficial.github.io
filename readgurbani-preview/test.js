@@ -1,6 +1,6 @@
 /* test harness, in the preview folder only: ?t=nitnem reads Japji Sahib by hand into Jaap Sahib, fast */
 (function () {
-  var t = new URLSearchParams(location.search).get("t"); if (!t) return;
+  var Q = new URLSearchParams(location.search), t = Q.get("t"), acts = Q.get("s"); if (!t && !acts) return; t = t || "show";
   var log = [], box = document.createElement("div"); box.id = "log"; box.setAttribute("role", "log"); box.style.cssText = "position:fixed;z-index:999;left:0;bottom:0;width:1px;height:1px;overflow:hidden";
   var out = function (k, v) { v = typeof v === "string" ? v : JSON.stringify(v); for (var c = 0; c < v.length || !c; c += 380) { var p = document.createElement("p"); p.textContent = "LOG " + k + ": " + v.slice(c, c + 380); box.appendChild(p); } };
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -37,6 +37,20 @@
         for (var k = 0; k < 5; k++) { for (var q = 0; q < 8; q++) { by(innerHeight * 0.6); await wait(40); } await wait(1300); }
         out("fast scroll, undo shown", undo.length); undo.length = 0;
         await E.gotoItem("a:1000"); await wait(1500); out("jump to 1000, undo shown", undo.length); by(200); await wait(600); out("after a scroll, undo hidden", $("undoBtn").hidden);
+      }
+      if (acts) {
+        var U = await import("rg/ui.js"), fav = await import("gr/engine.js");
+        for (var a_ of acts.split(";")) {
+          var c = a_.indexOf(":"), k_ = c < 0 ? a_ : a_.slice(0, c), v_ = c < 0 ? "" : a_.slice(c + 1);
+          if (k_ === "theme") U.setTheme(v_); else if (k_ === "lift") S.setSetting("nightLift", +v_); else if (k_ === "screen") scr.show(v_); else if (k_ === "scroll") (document.querySelector(".screen.on") || window).scrollTo(0, +v_);
+          else if (k_ === "by") by(+v_); else if (k_ === "click") document.querySelector(v_).click(); else if (k_ === "wait") await wait(+v_); else if (k_ === "open") { await E.openTarget(v_.split("/")[0], +(v_.split("/")[1] || 0)); scr.show("read"); }
+          else if (k_ === "lay") { U.setLayoutChoice(v_); } else if (k_ === "align") U.setOwn("align", v_); else if (k_ === "font") S.setSetting("fontIdx", +v_), U.applyFont(); else if (k_ === "review") { await E.addReview("a:802", 3, 1); await E.addReview("a:26", 5, 2); }
+          else if (k_ === "play") { E.playFrom(v_.split("/")[0], +v_.split("/")[1], 0); } else if (k_ === "clear") { Object.keys(localStorage).forEach(function (x) { localStorage.removeItem(x); }); location.reload(); return; }
+          else if (k_ === "tap") { var xy = v_.split(","), e_ = document.elementFromPoint(+xy[0], +xy[1]); e_.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: +xy[0], clientY: +xy[1] })); }
+          else if (k_ === "css") { var st = document.createElement("style"); st.textContent = v_; document.head.appendChild(st); }
+          await wait(250);
+        }
+        out("bars", document.body.className + " full:" + !!document.fullscreenElement);
       }
       if (t === "plan") {
         var T = await import("rg/today.js"), done = function (l, half) { var o = {}; l.forEach(function (x) { o[x] = { done: true, pct: 100, at: 1 }; }); if (half) o[half] = { done: false, pct: 40, at: 9 }; return o; };
