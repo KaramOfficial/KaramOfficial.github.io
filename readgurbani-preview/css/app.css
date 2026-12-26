@@ -359,13 +359,14 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .carousel{display:flex;gap:12px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:22px;margin:12px -22px 0;padding:0 22px;scrollbar-width:none}
 .paath{position:relative;flex:0 0 min(258px,74vw);scroll-snap-align:start;background:var(--tile);border-radius:20px}
 .night .paath{border:1px solid var(--rule)}
+.paath:not(.add){width:min(258px,74vw)}
 .paath-go{display:block;width:100%;padding:18px 20px 18px}
 .paath .edit{position:absolute;top:8px;right:8px;color:var(--ink-3)}
 .p-name{display:block;font-weight:650;font-size:18px;padding-right:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .p-line{display:block;height:3.2em;margin:12px 0 10px;overflow:hidden;font-size:21px;font-weight:600;line-height:1.6;color:var(--ink)}
 .p-ang{display:flex;align-items:baseline;gap:7px;font-weight:800;font-stretch:112%;font-size:30px;line-height:1.3;letter-spacing:-.02em}
 .p-ang small{font-size:17px;font-weight:650;letter-spacing:0;font-stretch:100%;color:var(--ink-2)}
-.p-part{margin-left:auto;font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-part b{font-size:17px;font-weight:650}
+.p-part{margin-left:auto;min-width:0;font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-part b{font-size:17px;font-weight:650}
 .idle .p-line,.idle .p-ang{color:var(--ink-3)}
 .p-bar{display:block;height:5px;border-radius:9px;background:var(--rule);margin:12px 0 8px;overflow:hidden}.p-bar i{display:block;height:100%;min-width:5px;background:var(--act);border-radius:9px}
 .idle .p-bar i{display:none}
