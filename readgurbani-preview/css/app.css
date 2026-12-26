@@ -91,12 +91,13 @@ svg{width:24px;height:24px;display:block;flex:none}
 .centred .lay-lines .line{text-align:center}
 .w{white-space:nowrap;border-radius:.28em;transition:opacity .3s,background-color .15s,color .2s}
 .p{white-space:nowrap}
-/* a verse number stays whole, and with its word; it breaks inside only when it is wider than the page */
-.w.num,.p.num{white-space:normal;display:inline-block;max-width:100%}
-/* a dandi stands with the pankti it closes; the clear space comes after it */
-.num{margin-left:-.09em}
-.num:not(:last-child){margin-right:.3em}
-:is(.lay-para,.lay-print) .line:not(.mool) .num:last-child{margin-right:.5em}
+.w.num,.p.num{white-space:normal}
+/* a dandi, alone or round a verse number (.dn, set in ui.js), stands with the
+   pankti it closes and goes to the next row with its last word; the clear space
+   comes after it */
+.dn{white-space:nowrap!important;margin-left:-.1em}
+.dn:not(:last-child){margin-right:.34em}
+:is(.lay-para,.lay-print) .line:not(.mool) .dn:last-child{margin-right:.56em}
 .w.large-pause{color:var(--v1)}.w.medium-pause{color:var(--v2)}.w.small-pause{color:var(--v3)}
 .no-vis .w:is(.large-pause,.medium-pause,.small-pause):not(.mw){color:inherit}
 .w.sung{color:var(--ink-2);font-weight:calc(var(--gwt) + 100)}
@@ -249,7 +250,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .tools{display:flex;margin-right:-12px}.hero .tools{margin:0}
 /* what this pankti is: where a reading was left, the next Bani, or a hukam */
 .kick{color:var(--gold);font-weight:650;font-size:15.5px;padding-top:14px}.kick span{color:var(--hero-2);font-weight:450;margin-left:8px}
-.hero-line .dn{font-style:normal;margin-left:.16em}
+.hero-line .dn{font-style:normal;margin:0 0 0 .16em}
 /* the panktis on Home: one to a screen, swiped by hand or changing by themselves */
 .hero-track{flex:1;min-height:0;display:flex;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;transition:opacity .4s}
 .hero-track::-webkit-scrollbar{display:none}

@@ -292,12 +292,13 @@ bus.on("audio:blocked", n => { paintPlay(); if (n === "NotAllowedError") toast("
    before it; done as each Ang arrives, the line being read held still (§3.2). */
 let laying = false;
 function setTitles(sec) {
-  const it = sec.item; if (sec.dressed === sec.el.firstChild || it.kind === "fav") return false;
+  const it = sec.item; if (sec.dressed === sec.el.firstChild) return;
   sec.dressed = sec.el.firstChild;
+  sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) w.classList.add("dn"); });   // ] and [ are the dandis of the hand-written fonts
+  if (it.kind === "fav") return;
   sec.el.querySelectorAll("p.line").forEach((el, i) => { const l = it.lines[i]; if (l && l.hdr && !l.mool) { el.classList.add("title"); if (i && !(it.lines[i - 1].hdr)) el.classList.add("opens"); } });
-  return true;
 }
-const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.el.firstChild && s.item.kind !== "fav"); if (!todo.length) return; const go = () => todo.forEach(setTitles); if (laying || stream.sections.length === todo.length) go(); else keepAnchor(go); };
+const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.el.firstChild); if (!todo.length) return; const go = () => todo.forEach(setTitles); if (laying || stream.sections.length === todo.length) go(); else keepAnchor(go); };
 ["stream:mounted", "stream:changed"].forEach(ev => bus.on(ev, dress));
 function relayout(line) { laying = true; try { streamRelayout(line); dress(); } finally { laying = false; } }
 
