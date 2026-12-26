@@ -8,6 +8,8 @@ import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
 import { getHead } from "gr/store.js";
 import { player } from "gr/audio.js";
+import { stream, lineAtY } from "gr/stream.js";
+import { readingY, handReading } from "gr/engine.js";
 
 /* ---------- the day: from 2 in the morning to 2 in the morning ----------
    Sohila read after midnight still belongs to the evening before it, and
@@ -32,9 +34,34 @@ const book = () => { const d = dayId(); if (!hand || hand.day !== d) hand = { da
 const keep = () => { ls.set("rg-nitnem-day", hand); bus.emit("nitnem"); };
 export function tick(ids, on = true) {
   const b = book(), was = JSON.stringify(b);
-  ids.forEach(id => { if (on) { b.on[id] = 1; delete b.off[id]; } else { delete b.on[id]; b.off[id] = Date.now(); if (b.heard) delete b.heard[id]; } });
+  ids.forEach(id => { if (on) { b.on[id] = 1; delete b.off[id]; } else { delete b.on[id]; b.off[id] = Date.now(); if (b.went) delete b.went[id]; } });
   keep(); return () => { hand = JSON.parse(was); keep(); };
 }
+
+/* ---------- what History lets go ----------
+   It takes a pankti for read at 1.2 seconds each, looked at every two seconds, and
+   drops the stretches that went by quicker: a whole Japji Sahib read at an uneven
+   pace came to 35%. So by hand the page is also followed as it moves: what passes
+   the reading line at up to three panktis a second counts, with forty in hand for a
+   quick stretch. A fling is still a jump. */
+let went_ = 0, eye = null, spare = 40;
+function went(key, x, y, n) {
+  const b = book(), W = b.went || (b.went = {}), id = key.slice(2), g = W[id] || (W[id] = { n, r: [] }); g.n = n || g.n; g.r = addRange(g.r, x, y);
+  clearTimeout(went_); went_ = setTimeout(() => ls.set("rg-nitnem-day", hand), 1500);
+}
+function follow() {
+  if (document.body.classList.contains("sheet-open") || !handReading() || !stream.sections.length) { eye = null; return; }
+  const now = Date.now(); if (eye && now - eye.t < 250) return;
+  const at = lineAtY(readingY()), was = eye; if (!at || !at.key.startsWith("b:")) { eye = null; return; }
+  eye = { key: at.key, idx: at.idx, t: now }; if (!was) return;
+  spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3);
+  const it = peekItem(at.key), from = peekItem(was.key); if (!it || !from) return;
+  const same = at.key === was.key, d = same ? at.idx - was.idx : nextKey(was.key) === at.key ? from.lines.length - was.idx + at.idx : -1;
+  if (d <= 0 || d > spare) return; spare -= d;
+  if (same) went(at.key, was.idx, at.idx, it.lines.length); else { went(was.key, was.idx, from.lines.length - 1, from.lines.length); went(at.key, 0, at.idx, it.lines.length); }
+}
+addEventListener("scroll", follow, { passive: true }); bus.on("landed", () => { eye = null; });
+addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
 /* ---------- heard with the screen off ----------
    History looks every two seconds. A phone in a pocket may let it look only now
@@ -49,9 +76,8 @@ function listen() {
   if (!was || !it || Date.now() - was.at < 20e3) { if (was && ear && ear.key === was.key && ear.rate === was.rate && Date.now() - was.at < 20e3) ear = was; return; }
   const t = player.currentTime, on = nextKey(was.key) === key, moved = key === was.key ? t - was.t : on ? was.dur - was.t + t : -1, due = (Date.now() - was.at) / 1000 * was.rate;
   if (moved <= 0 || Math.abs(moved - due) > Math.max(4, due * 0.08)) return;
-  const b = book(), H = b.heard || (b.heard = {}), add = (k, x, y, n) => { const g = H[k.slice(2)] || (H[k.slice(2)] = { n, r: [] }); g.r = addRange(g.r, x, y); }, from = peekItem(was.key), a = from ? lineOf(from, was.t) : was.n - 1;
-  if (key === was.key) add(key, a, lineOf(it, t), was.n); else { add(was.key, a, was.n - 1, was.n); add(key, 0, lineOf(it, t), it.lines.length); }
-  ls.set("rg-nitnem-day", hand);
+  const from = peekItem(was.key), a = from ? lineOf(from, was.t) : was.n - 1;
+  if (key === was.key) went(key, a, lineOf(it, t), was.n); else { went(was.key, a, was.n - 1, was.n); went(key, 0, lineOf(it, t), it.lines.length); }
 }
 setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; });
 
@@ -75,7 +101,10 @@ export function today(list = sessions(), now = Date.now()) {
     const g = put(id, it.n, it.r, s.end), nx = nextKey(k), next = nx && s.items[nx];
     if (it.n && it.r[it.r.length - 1][1] >= it.n - 2 && next && next.r.length && next.r[0][0] <= 1) g.on = true;
   }));
-  for (const id in b.heard || {}) put(id, b.heard[id].n, b.heard[id].r, 0);
+  for (const id in b.went || {}) {
+    const W = b.went, g = put(id, W[id].n, W[id].r, 0), nx = nextKey("b:" + id), next = nx && W[nx.slice(2)];
+    if (W[id].r[W[id].r.length - 1][1] >= W[id].n - 2 && next && next.r[0][0] <= 1) g.on = true;
+  }
   for (const id in got) {
     const { n, at, on } = got[id]; if (!n) continue;
     const r = closed(got[id].r, Math.min(40, Math.ceil(n * 0.1))), read = rangeCount(r), end = r[r.length - 1][1] >= n - 3, done = read >= n * 0.95 || end && read >= n * 0.8 || on && read >= n * 0.25;

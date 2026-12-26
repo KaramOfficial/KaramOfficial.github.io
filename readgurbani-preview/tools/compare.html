@@ -106,7 +106,7 @@ var CHECKS = {
     var home = async function () { a.scr.show("home"); await wait(900); return "“" + txt(".hero-line").slice(0, 34) + "” " + txt(".hero-place").slice(0, 24) + " [" + txt(".cta") + "], first in Nitnem: " + txt(".nitnem .row-w .r-t") + "; " + (await pct()); };
     var STEP = [.5, .9, .4, 1.2, .8, .3, .9, .6], REST = [700, 1500, 500, 1900, 900, 2600, 600, 1200], n = 0;
     var on = async function (until) { for (var g = 0; g < 400; g++) { a.by(a.w.innerHeight * STEP[n % 8]); await wait(REST[n % 8]); n++; if (n % 17 === 0) for (var f = 0; f < 7; f++) { a.by(a.w.innerHeight * .9); await wait(70); } var e = a.St.lineAtY(a.E.readingY()); if (e && until(e)) return; } };
-    await a.E.openBani("japji"); await a.read(); await wait(900); await on(function (e) { return e.idx > 120; }); await wait(1200);
+    await a.E.openTarget("b:japji", 0); await a.read(); await wait(900); await on(function (e) { return e.idx > 120; }); await wait(1200);
     say("part way, on Home", await home(), 1); await a.read(); await on(function (e) { return e.idx > 230; }); await wait(1500); a.E.saveViewNow(); a.S.flushPlace(); a.w.dispatchEvent(new a.w.Event("pagehide")); await wait(300);
     a = await boot(a.name, true); await a.read(); await wait(1500); say("opened again", a.eye(), 1);
     await on(function (e) { return e.key === "b:jaap" && e.idx > 22; }); await wait(2600); say("read on into Jaap Sahib", a.eye() + ", place " + a.head(), 1); say("then Home", await home(), 1);
@@ -116,8 +116,8 @@ var CHECKS = {
     a = await boot(a.name); var H = await a.w.eval('import("/gurbani-reader/js/history.js?v=" + RG.engine)'), T = Date.now(), it = function (n, r) { return { n: n, r: r, last: r[r.length - 1][1] }; };
     var N = {}; for (var b of ["japji", "jaap"]) { N[b] = (await (await a.w.eval('import("/gurbani-reader/js/data.js?v=" + RG.engine)')).getItem("b:" + b)).lines.length; }
     H.applyHistRecords({ old1: { id: "old1", g: "nitnem", ctx: "bani:japji", name: "", start: T - 36e5, end: T - 18e5, w: T - 18e5, act: 18e5, how: { hand: 18e5 }, jl: [], jumps: 0, order: ["b:japji", "b:jaap"], items: { "b:japji": it(N.japji, [[0, 30], [100, 160], [Math.round(N.japji * .85), N.japji - 1]]), "b:jaap": it(N.jaap, [[0, 25]]) } } }); await wait(300); say("saved by an older version, with gaps", await pct(), 1);
-    a = await boot(a.name); await a.E.openBani("japji"); await a.read(); await wait(2500); await a.E.openTarget("b:japji", N.japji - 5); await wait(3000); for (i = 0; i < 6; i++) { a.by(a.w.innerHeight * .5); await wait(2100); } say("a jump straight to the end", await home(), 1);
-    a = await boot(a.name); await a.E.openTarget("b:japji", N.japji - 4); await a.read(); a.E.playFrom("b:japji", N.japji - 3, 0); for (i = 0; i < 60 && a.P.key !== "b:jaap"; i++) await wait(1000); await wait(2500); a.P.pause(); await wait(500); say("heard over the end", a.head() + ", " + await home(), 1);
+    a = await boot(a.name); await a.E.openTarget("b:japji", 0); await a.read(); await wait(2500); await a.E.openTarget("b:japji", N.japji - 5); await wait(3000); for (i = 0; i < 6; i++) { a.by(a.w.innerHeight * .5); await wait(2100); } say("a jump straight to the end", await home(), 1);
+    a = await boot(a.name); await a.E.openTarget("b:japji", N.japji - 4); await a.read(); a.E.playFrom("b:japji", N.japji - 3, 0); for (i = 0; i < 60 && a.P.key !== "b:jaap"; i++) await wait(1000); await wait(2500); a.P.pause(); await wait(500); say("heard over the end", a.P.key + " " + Math.round(a.P.currentTime) + " of " + Math.round(a.P.duration) + ", " + a.head() + ", " + await home(), 1);
   },
   recenter: async function (a, say) {
     await a.E.openTarget("a:26", 8); await a.read(); await a.shown("a:26", 8); a.E.playFrom("a:26", 8, 0); await wait(2500); await a.fling(3); var far = Math.abs(a.St.lineEl("a:26", 8).getBoundingClientRect().top) > a.w.innerHeight;
