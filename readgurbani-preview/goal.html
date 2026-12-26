@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Daily goal preview</title>
+<meta name="claude:search" content="A clickable phone-size preview of a daily reading goal for a Gurbani reading app: a goal card with a count out of fifteen above today's Nitnem list, a sheet to change the number, and a reading page where one finished Bani leads into the next. Deep blue, gold and pale grey. A prototype or mock-up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gurmukhi:wght@400..800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--ground:light-dark(#e8e8e8,#0a1326);--tile:light-dark(#fff,#152649);--ink:light-dark(#17428e,#e6ebf6);--text:light-dark(#2b2f38,#d5dbe8);--ink2:light-dark(#4f5665,#a7b4cf);--ink3:light-dark(#727a8b,#7d8cac);--rule:light-dark(rgba(23,50,110,.16),rgba(200,216,255,.15));
+--act:light-dark(#17428e,#a9c1f0);--on:light-dark(#f8d340,#0c1a3a);--wash:light-dark(rgba(35,82,160,.12),rgba(169,193,240,.15));--bar:light-dark(#17428e,#143372);--gold:#f8d340;--desk:light-dark(#cfd4de,#050a15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--desk);color:var(--text);font:16px/1.45 "Noto Sans Gurmukhi",system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block}
+main{display:grid;grid-template-columns:minmax(0,300px) 400px;gap:56px;justify-content:center;align-items:center;min-height:100vh;padding:28px 20px}
+#about h1{font-size:34px;line-height:1.1;font-weight:800;color:var(--ink)}
+#about p{margin-top:14px}#about small{display:block;margin-top:18px;font-size:14px;color:var(--ink2)}
+#phone{position:relative;height:min(820px,calc(100vh - 56px));background:var(--ground);border-radius:34px;overflow:hidden;box-shadow:0 24px 70px rgba(10,28,72,.3)}
+.scr{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;background:var(--ground);padding:26px 22px 110px}
+[hidden]{display:none!important}
+h2{font-size:30px;font-weight:800;color:var(--ink);line-height:1.25;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h2 small{font-size:15px;font-weight:450;color:var(--ink2)}
+/* the goal */
+#goal{background:var(--tile);border-radius:24px;padding:18px 20px 20px;margin-bottom:34px}
+#goal .top{display:flex;justify-content:space-between;align-items:center;color:var(--ink2);font-weight:600;font-size:15px}
+.ic{width:48px;height:48px;display:grid;place-items:center;color:var(--ink3);margin:-10px -12px -10px 0;border-radius:50%}
+#goal .name{font-size:30px;font-weight:700;color:var(--ink);line-height:1.35;margin-top:2px}
+#goal .en{color:var(--ink2);font-size:15px}
+.count{display:flex;align-items:baseline;gap:8px;margin-top:12px;color:var(--ink2)}.count b{font-size:46px;line-height:1.1;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.pips{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:4px;margin:10px 0 18px}
+.pips i{height:8px;border-radius:9px;background:var(--rule);transition:background .4s}.pips i.on{background:var(--act)}.pips i.now{box-shadow:inset 0 0 0 1.5px var(--act)}
+.go{display:block;width:100%;min-height:54px;border-radius:99px;background:var(--act);color:var(--on);font-weight:650;font-size:18px;text-align:center}
+.more{display:block;margin:6px auto -8px;min-height:46px;padding:0 14px;color:var(--act);font-weight:600;font-size:15.5px;text-align:center}
+.full{display:flex;gap:10px;align-items:center;color:var(--ink);font-weight:600}.full svg{color:var(--on);background:var(--act);border-radius:50%;padding:5px;width:30px;height:30px}
+/* today's Nitnem, as in the app */
+h3{font-size:15px;font-weight:600;color:var(--ink2);margin:18px 0 0}
+.row{display:flex;align-items:center;gap:14px;min-height:66px;border-bottom:1px solid var(--rule)}
+.row i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ink3);flex:none}
+.row svg{width:26px;height:26px;padding:4px;border-radius:50%;background:var(--act);color:var(--on);flex:none}
+.row b{display:block;font-size:23px;font-weight:650;color:var(--ink);line-height:1.3}.row.done b{color:var(--ink2)}.row span{font-size:14.5px;color:var(--ink2)}.row em{margin-left:auto;font-style:normal;font-size:14px;color:var(--ink2)}
+/* reading */
+#bar{position:absolute;z-index:2;inset:0 0 auto;height:64px;background:var(--bar);color:#fff;display:flex;align-items:center;gap:6px;padding:0 18px 0 8px}
+#bar .ic{color:var(--gold);margin:0}#bar b{display:block;color:var(--gold);font-size:18px;line-height:1.3}#bar span{font-size:13px;color:#c6d4ee}
+#bar .n{margin-left:auto;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+#page{padding-top:84px}
+.l{font-size:25px;line-height:1.72;font-weight:600;color:var(--ink);margin-bottom:12px}
+.t{font-size:16px;font-weight:600;color:var(--ink3);margin:34px 0 8px}
+.skip{font-size:14px;color:var(--ink3);text-align:center;margin:34px 0;padding:12px;border:1px dashed var(--rule);border-radius:16px}
+.seam{margin:56px 0 44px;padding:22px 0;border-block:1px solid var(--rule)}
+.seam b{display:block;font-size:22px;color:var(--ink);line-height:1.3}.seam span{color:var(--ink2);font-size:15.5px}.seam .pips{margin:14px 0 0}.seam .go{margin-top:18px}
+/* the sheet */
+#veil{position:absolute;inset:0;z-index:4;background:rgba(5,14,36,.5)}
+#sheet{position:absolute;z-index:5;inset:auto 0 0;background:var(--ground);border-radius:28px 28px 0 0;padding:22px 22px 28px;color:var(--text)}
+#sheet h2{font-size:25px;align-items:center}
+.set{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:76px;border-bottom:1px solid var(--rule)}
+.set b{display:block;font-weight:600}.set span{font-size:14px;color:var(--ink2)}
+.step{display:flex;align-items:center;gap:4px;flex:none}.step button{width:48px;height:48px;border-radius:50%;background:var(--wash);color:var(--act);display:grid;place-items:center}.step b{min-width:46px;text-align:center;font-size:26px;font-weight:800;color:var(--ink)}
+.sw{width:54px;height:32px;border-radius:99px;background:var(--ink3);flex:none;position:relative}.sw::after{content:"";position:absolute;width:26px;height:26px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .2s}.sw[aria-checked=true]{background:var(--act)}.sw[aria-checked=true]::after{left:25px}
+.note{font-size:14.5px;color:var(--ink2);margin-top:16px}
+#toast{position:absolute;z-index:3;left:16px;right:16px;bottom:18px;background:#0f2d63;color:#fff;border-radius:18px;padding:6px 8px 6px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:54px}
+#toast button{color:var(--gold);font-weight:650;min-height:44px;padding:0 12px}
+@media(max-width:820px){main{display:block;padding:0}#about{padding:14px 22px;background:var(--desk)}#about h1{font-size:20px}#about p{display:none}#about small{margin-top:2px;font-size:13.5px}#phone{height:calc(100dvh - 76px);border-radius:0;box-shadow:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div id="about">
+    <h1>Daily goal preview</h1>
+    <p>The goal sits above today's Nitnem. Finish one Japji Sahib and the next begins under it, until the day's number is reached.</p>
+    <small>Sample numbers. Your app is unchanged.</small>
+  </div>
+  <div id="phone">
+    <div class="scr" id="home">
+      <section id="goal"></section>
+      <h2><span>ਨਿਤਨੇਮ</span><small>1 of 7 today</small></h2>
+      <div id="list"></div>
+    </div>
+    <div class="scr" id="page" hidden></div>
+    <div id="bar" hidden><button class="ic" id="back" aria-label="Back to Home"><svg viewBox="0 0 24 24"><path d="M14.500 5.500 8 12l6.500 6.500"/></svg></button><div><b>ਜਪੁਜੀ ਸਾਹਿਬ</b><span>Japji Sahib</span></div><div class="n" id="nth"></div></div>
+    <div id="toast" role="status" hidden><span id="tText"></span><button id="tUndo">Undo</button></div>
+    <div id="veil" hidden></div>
+    <section id="sheet" role="dialog" aria-label="Daily goal" hidden>
+      <h2>Daily goal<button class="ic" id="shut" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></h2>
+      <div class="set"><div><b>ਜਪੁਜੀ ਸਾਹਿਬ</b><span>Times a day</span></div><div class="step"><button id="less" aria-label="One fewer"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><b id="num"></b><button id="plus" aria-label="One more"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div>
+      <div class="set"><div><b>Go straight into the next one</b><span id="flowSay"></span></div><button class="sw" id="flow" role="switch" aria-label="Go straight into the next one"></button></div>
+      <p class="note">In the app you would pick any Bani. A new day starts at 2 in the morning, and nothing carries over.</p>
+    </section>
+  </div>
+</main>
+<script>
+{
+  const $ = i => document.getElementById(i), th = n => n + (n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+  const tick = '<svg viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></svg>';
+  const S = { goal: 15, done: 4, flow: true };
+  const pips = n => `<div class="pips" style="--n:${S.goal}">${Array.from({ length: S.goal }, (_, i) => `<i class="${i < n ? "on" : i === n ? "now" : ""}"></i>`).join("")}</div>`;
+  const END = ["ਸਲੋਕੁ ॥", "ਪਵਣੁ ਗੁਰੂ ਪਾਣੀ ਪਿਤਾ ਮਾਤਾ ਧਰਤਿ ਮਹਤੁ ॥", "ਦਿਵਸੁ ਰਾਤਿ ਦੁਇ ਦਾਈ ਦਾਇਆ ਖੇਲੈ ਸਗਲ ਜਗਤੁ ॥", "ਚੰਗਿਆਈਆ ਬੁਰਿਆਈਆ ਵਾਚੈ ਧਰਮੁ ਹਦੂਰਿ ॥", "ਕਰਮੀ ਆਪੋ ਆਪਣੀ ਕੇ ਨੇੜੈ ਕੇ ਦੂਰਿ ॥", "ਜਿਨੀ ਨਾਮੁ ਧਿਆਇਆ ਗਏ ਮਸਕਤਿ ਘਾਲਿ ॥", "ਨਾਨਕ ਤੇ ਮੁਖ ਉਜਲੇ ਕੇਤੀ ਛੁਟੀ ਨਾਲਿ ॥੧॥"];
+  const START = ["ੴ ਸਤਿਨਾਮੁ ਕਰਤਾਪੁਰਖੁ ਨਿਰਭਉ ਨਿਰਵੈਰੁ ਅਕਾਲਮੂਰਤਿ ਅਜੂਨੀ ਸੈਭੰ ਗੁਰਪ੍ਰਸਾਦਿ ॥", "॥ ਜਪੁ ॥", "ਆਦਿ ਸਚੁ ਜੁਗਾਦਿ ਸਚੁ ॥", "ਹੈ ਭੀ ਸਚੁ ਨਾਨਕ ਹੋਸੀ ਭੀ ਸਚੁ ॥੧॥"];
+  const P1 = ["ਸੋਚੈ ਸੋਚਿ ਨ ਹੋਵਈ ਜੇ ਸੋਚੀ ਲਖ ਵਾਰ ॥", "ਚੁਪੈ ਚੁਪਿ ਨ ਹੋਵਈ ਜੇ ਲਾਇ ਰਹਾ ਲਿਵਤਾਰ ॥", "ਭੁਖਿਆ ਭੁਖ ਨ ਉਤਰੀ ਜੇ ਬੰਨਾ ਪੁਰੀਆ ਭਾਰ ॥", "ਸਹਸ ਸਿਆਣਪਾ ਲਖ ਹੋਹਿ ਤ ਇਕ ਨ ਚਲੈ ਨਾਲਿ ॥", "ਕਿਵ ਸਚਿਆਰਾ ਹੋਈਐ ਕਿਵ ਕੂੜੈ ਤੁਟੈ ਪਾਲਿ ॥", "ਹੁਕਮਿ ਰਜਾਈ ਚਲਣਾ ਨਾਨਕ ਲਿਖਿਆ ਨਾਲਿ ॥੧॥"];
+  const JAAP = ["ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ ॥ ਸ੍ਰੀ ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫਤਹ ॥", "ਜਾਪੁ ॥", "ਸ੍ਰੀ ਮੁਖਵਾਕ ਪਾਤਿਸਾਹੀ ੧੦ ॥"];
+  const lines = a => a.map(x => `<p class="l">${x}</p>`).join(""), SKIP = '<p class="skip">The preview skips ahead to the end of the Bani here.</p>';
+
+  function goal() {
+    const d = S.done, full = d >= S.goal;
+    $("goal").innerHTML = `<div class="top">Today's goal<button class="ic" id="edit" aria-label="Change the goal"><svg viewBox="0 0 24 24"><path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19z"/></svg></button></div>
+      <div class="name">ਜਪੁਜੀ ਸਾਹਿਬ</div><div class="en">Japji Sahib</div>
+      <div class="count"><b>${Math.min(d, S.goal)}</b>of ${S.goal} read</div>${pips(d)}` +
+      (full ? `<div class="full">${tick}<span>All ${S.goal} read today</span></div>` : `<button class="go" id="begin">Begin the ${th(d + 1)}</button><button class="more" id="else">I read one elsewhere</button>`);
+    $("edit").onclick = () => sheet(true);
+    if (!full) { $("begin").onclick = read; $("else").onclick = () => { S.done++; goal(); toast(`Counted. ${S.done} of ${S.goal} read`, () => { S.done--; goal(); }); }; }
+  }
+  const B = [["Still open from this morning"], ["ਜਾਪੁ ਸਾਹਿਬ", "Jaap Sahib"], ["ਤ੍ਵਪ੍ਰਸਾਦਿ ਸ੍ਵਯੇ", "Tav Prasad Savaiye"], ["ਚੌਪਈ ਸਾਹਿਬ", "Chaupai Sahib"], ["ਅਨੰਦੁ ਸਾਹਿਬ", "Anand Sahib"], ["ਜਪੁਜੀ ਸਾਹਿਬ", "Japji Sahib", 1], ["This evening"], ["ਰਹਰਾਸਿ ਸਾਹਿਬ", "Rehraas Sahib"], ["Before sleep"], ["ਕੀਰਤਨ ਸੋਹਿਲਾ", "Kirtan Sohila"]];
+  $("list").innerHTML = B.map(([pa, en, done]) => en ? `<div class="row${done ? " done" : ""}">${done ? tick : "<i></i>"}<div><b>${pa}</b><span>${en}</span></div>${done ? "<em>Read today</em>" : ""}</div>` : `<h3>${pa}</h3>`).join("");
+
+  /* reading: opens near the end of the one under way, so the join is the first thing seen */
+  let seams = [];
+  function seam(n) {
+    const last = n >= S.goal;
+    return `<div class="seam" data-n="${n}"><b>${n} of ${S.goal} read</b><span>${last ? "That's today's goal. Jaap Sahib follows." : S.flow ? `The ${th(n + 1)} begins here.` : "Take a breath, or go on."}</span>${pips(n)}${!last && !S.flow ? `<button class="go" data-on="${n}">Begin the ${th(n + 1)}</button>` : ""}</div>`;
+  }
+  function read() {
+    let h = "";
+    for (let n = S.done + 1; n <= S.goal; n++) {
+      h += `<div data-part="${n}"${!S.flow && n > S.done + 1 ? " hidden" : ""}>` + (n > S.done + 1 ? lines(START) + '<p class="t">Paudi 1</p>' + lines(P1) + SKIP : '<p class="skip">You are near the end of the ' + th(n) + ". Scroll on.</p>") + '<p class="t">Salok</p>' + lines(END) + seam(n) + "</div>";
+    }
+    h += `<div data-part="${S.goal + 1}"${S.flow ? "" : ""}>` + (S.flow ? '<p class="t">ਜਾਪੁ ਸਾਹਿਬ · Jaap Sahib</p>' + lines(JAAP) : "") + "</div>";
+    $("page").innerHTML = h; $("home").hidden = true; $("page").hidden = $("bar").hidden = false; $("page").scrollTop = 0; $("toast").hidden = true;
+    seams = [...$("page").querySelectorAll(".seam")]; nth();
+    $("page").querySelectorAll("[data-on]").forEach(b => b.onclick = () => { const p = $("page").querySelector(`[data-part="${+b.dataset.on + 1}"]`); p.hidden = false; b.hidden = true; p.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); });
+  }
+  const nth = () => { $("nth").textContent = S.done >= S.goal ? `${S.goal} of ${S.goal}` : `${th(S.done + 1)} of ${S.goal}`; };
+  $("page").addEventListener("scroll", () => {
+    const line = $("page").getBoundingClientRect().top + $("page").clientHeight * .7;
+    for (const s of seams) if (s.offsetParent && +s.dataset.n > S.done && s.getBoundingClientRect().top < line) { S.done = +s.dataset.n; nth(); }
+  }, { passive: true });
+  $("back").onclick = () => { $("page").hidden = $("bar").hidden = true; $("home").hidden = false; $("home").scrollTop = 0; goal(); };
+
+  let undo = null, tt = 0;
+  function toast(t, u) { $("tText").textContent = t; undo = u; $("toast").hidden = false; clearTimeout(tt); tt = setTimeout(() => $("toast").hidden = true, 5000); }
+  $("tUndo").onclick = () => { undo && undo(); $("toast").hidden = true; };
+  function sheet(on) { $("veil").hidden = $("sheet").hidden = !on; if (on) { $("num").textContent = S.goal; $("flow").setAttribute("aria-checked", S.flow); $("flowSay").textContent = S.flow ? "The next begins right under it" : "It stops at the end and waits for you"; $("shut").focus(); } else goal(); }
+  $("shut").onclick = $("veil").onclick = () => sheet(false);
+  $("less").onclick = () => { S.goal = Math.max(1, S.goal - 1); sheet(true); }; $("plus").onclick = () => { S.goal = Math.min(40, S.goal + 1); sheet(true); };
+  $("flow").onclick = () => { S.flow = !S.flow; sheet(true); };
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheet").hidden) sheet(false); });
+  goal();
+}
+</script>
+</body>
+</html>
