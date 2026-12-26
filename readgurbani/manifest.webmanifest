@@ -1,0 +1,19 @@
+{
+  "id": "/readgurbani/",
+  "name": "ReadGurbani",
+  "short_name": "ReadGurbani",
+  "description": "Read, listen to and recite along with Sri Guru Granth Sahib Ji and the Nitnem Banis.",
+  "lang": "pa",
+  "start_url": "/readgurbani/",
+  "scope": "/readgurbani/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#17236a",
+  "theme_color": "#17236a",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
