@@ -193,7 +193,7 @@ body.fm-playing .fm-line :is(.w,.p){opacity:1}
 #whisper.on{opacity:1}
 
 /* ---------- the dock: a pill, and all of it when asked ---------- */
-#island{position:fixed;z-index:41;left:50%;bottom:calc(12px + var(--safe-b));width:max-content;max-width:calc(100% - 20px);transform:translateX(-50%);will-change:transform;background:var(--tile);border-radius:36px;box-shadow:var(--float);padding:5px 8px;transition:transform .34s cubic-bezier(.3,.8,.3,1),visibility .34s;touch-action:none}
+#island{position:fixed;z-index:41;left:50%;bottom:calc(24px + var(--safe-b));width:max-content;max-width:calc(100% - 20px);transform:translateX(-50%);will-change:transform;background:var(--tile);border-radius:36px;box-shadow:var(--float);padding:5px 8px;transition:transform .34s cubic-bezier(.3,.8,.3,1),visibility .34s;touch-action:none}
 .dock-full #island{width:min(520px,calc(100% - 24px));border-radius:28px;padding:8px 14px 10px}
 .fm-dock:not(.dock-full) #island{width:min(420px,calc(100% - 24px))}
 .bars-hidden #island{transform:translate(-50%,130%);visibility:hidden}
@@ -229,12 +229,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .night .theme-btn svg{transform:translateY(-4px) scale(.88)}
 .lv-dots{display:flex;gap:4px}.lv-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.32}.lv-dots i.on{opacity:1}
 /* after a press: where that landed, and one tap to any other */
-#themeBar{position:fixed;z-index:82;left:50%;bottom:calc(88px + var(--safe-b));transform:translate(-50%,10px);display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--note);color:#fff;box-shadow:var(--float);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
+#themeBar{position:fixed;z-index:82;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,10px);display:flex;gap:2px;padding:4px;border-radius:99px;background:var(--note);color:#fff;box-shadow:var(--float);opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s}
 #themeBar.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
 #themeBar button{display:flex;align-items:center;gap:7px;height:48px;padding:0 14px;border-radius:99px;font-weight:600;font-size:14.5px;white-space:nowrap}
 #themeBar svg{width:19px;height:19px}#themeBar button.on{background:rgba(255,255,255,.16);color:#f8d340}
 .night #themeBar{color:var(--ink);border:1px solid var(--rule)}.night #themeBar button.on{background:var(--wash);color:var(--mark)}
-.dock-full #themeBar{bottom:calc(150px + var(--safe-b))}body:not([data-screen=read]) #themeBar{bottom:calc(92px + var(--safe-b))}
+.dock-full #themeBar{bottom:calc(162px + var(--safe-b))}body:not([data-screen=read]) #themeBar{bottom:calc(92px + var(--safe-b))}
 @media (max-width:350px){body:not(.dock-full) .dk-row .ic{width:46px}body:not(.dock-full) #speedMini{min-width:46px}#themeBar button{padding:0 11px}}
 #playBtn{width:64px;height:64px;border-radius:50%;background:var(--act);color:var(--on-act);display:grid;place-items:center;transition:transform .15s}
 #playBtn:active{transform:scale(.94)}
@@ -256,8 +256,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 #followBtn.live .fm-dot{display:block;width:10px;height:10px;border-radius:50%;background:currentColor;animation:wait .8s ease-in-out infinite alternate}
 #followBtn.live.locked .fm-dot{animation:none}
 .fm-dock .dk-row{gap:4px}
-#way{position:fixed;z-index:39;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--safe-b));display:flex;gap:8px;touch-action:none;transition:bottom .34s cubic-bezier(.3,.8,.3,1),translate .2s}
-#way.held{transition:none}.dock-full #way{bottom:calc(150px + var(--safe-b))}
+#way{position:fixed;z-index:39;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safe-b));display:flex;gap:8px;touch-action:none;transition:bottom .34s cubic-bezier(.3,.8,.3,1),translate .2s}
+#way.held{transition:none}.dock-full #way{bottom:calc(162px + var(--safe-b))}
 .bars-hidden #way{bottom:calc(26px + var(--safe-b))}
 #way button{height:48px;border-radius:99px;background:var(--tile);color:var(--act);box-shadow:var(--float);font-weight:600;padding:0 22px;white-space:nowrap}
 #way .way-ic{width:48px;padding:0;display:grid;place-items:center}
@@ -482,7 +482,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .note-act{color:var(--gold);min-height:48px;padding:0 10px;font-weight:700;flex:none}
 .note-x{width:44px;height:48px;display:grid;place-items:center;opacity:.7;flex:none}.note-x svg{width:18px;height:18px}
 .note.place{flex-wrap:wrap}.note.place>span span{display:block}.pl-top,.pl-meta{font-size:13px;opacity:.75}.pl-sec{font-weight:700}.pl-line{font:600 19px/1.55 "Noto Sans Gurmukhi",sans-serif}
-.pill-note{position:fixed;z-index:81;left:50%;bottom:calc(100px + var(--safe-b));transform:translate(-50%,10px);background:var(--note);color:#fff;border-radius:99px;padding:12px 20px;font-size:15px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.pill-note{position:fixed;z-index:81;left:50%;bottom:calc(112px + var(--safe-b));transform:translate(-50%,10px);background:var(--note);color:#fff;border-radius:99px;padding:12px 20px;font-size:15px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .night .pill-note{background:var(--note);color:var(--ink);border:1px solid var(--rule)}
 .pill-note.on{opacity:1;transform:translate(-50%,0)}
 #bootMsg{position:fixed;inset:0;z-index:99;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:18px;padding:30px;text-align:center}#bootMsg button{min-height:52px;padding:0 28px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:600}

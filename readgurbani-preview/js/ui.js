@@ -168,6 +168,7 @@ export function step(back) {
 }
 $("undoBtn").onclick = async () => {
   const b = wayBack; wayBack = null; if (!b) return step(true);
+  clearTimeout(markT); if (b.unmark) { b.unmark(); dropReviewNote(); }
   if (b.pushed) await step(true); else setOffer(false);
   if (player.key === b.key && !player.paused) E.seekTo(b.t, { jump: false });
 };
@@ -226,6 +227,12 @@ function playHere(key, idx, wi) {
   const h = E.headRef(), at = { key: player.key, t: player.currentTime, pushed: !(h && h.key === key && h.idx === idx) };
   ownJump = true; E.playFrom(key, idx, wi); ownJump = false;
   wayBack = at; setOffer(true); fullForReading(); setBars(false);
+  return at;
+}
+/* a word the audio has already sung: going back to it means it is worth another look, so it goes into Review too */
+function passed(key, idx, wi) {
+  if (key !== player.key) { const L = stream.sections.map(s => s.key), a = L.indexOf(key), b = L.indexOf(player.key); return a >= 0 && b >= 0 && a < b; }
+  const it = peekItem(key), l = it && it.lines[idx], w = l && l.words[wi]; return !!w && w.end <= player.currentTime;
 }
 let tap = { key: null, idx: -1, wi: 0, x: 0, y: 0, n: 0, t: 0 }, byHand = true, markT = 0;
 const inRun = () => tap.n > 0 && performance.now() - tap.t < TAP_GAP;
@@ -257,7 +264,10 @@ document.addEventListener("click", e => {
   }
   if (tap.n === 1) tap.live = live() && !tap.mk && !!wEl && wEl.dataset.w != null;
   if (tap.live) {
-    if (tap.n === 1) { lite(wEl); playHere(key, idx, wi); }
+    if (tap.n === 1) {
+      const was = passed(key, idx, wi), at = playHere(key, idx, wi); lite(wEl);
+      if (was) markT = setTimeout(async () => { const r = await toReview(key, idx, wi); if (r && !r.dup) at.unmark = () => r.word != null ? markWord(REVIEW, r.e.id, r.word, false) : removeFav(REVIEW, r.e.id); }, TAP_GAP);
+    }
     else if (tap.n === 2) { lite(null); E.playFrom(tap.key, tap.idx, tap.wi, { preview: true }); toReview(tap.key, tap.idx, tap.wi); }
     return;
   }
@@ -282,13 +292,15 @@ function empty(e) {
 }
 const peek = eid => import("rg/sheets.js").then(m => m.openPeek(REVIEW, eid));
 async function toReview(key, idx, wi) {
-  const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return;
+  const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return null;
   const el = lineEl(key, idx); if (el) { el.classList.remove("marked"); void el.offsetWidth; el.classList.add("marked"); setTimeout(() => el.classList.remove("marked"), 1200); }
   const open = ["Open", () => peek(r.e.id)];
   if (r.word != null) showFloat("Marked in Review", [open, ["Undo", () => markWord(REVIEW, r.e.id, r.word, false)]], 5000, "review");
   else if (r.dup) showFloat("Already in Review", [open, ["Remove", () => { const u = removeFav(REVIEW, r.e.id); if (u) showFloat("Removed from Review", [["Undo", () => restoreFav(REVIEW, u)]], 6000); }]], 5000, "review");
   else showFloat("Added to Review", [open, ["Undo", () => removeFav(REVIEW, r.e.id)]], 5000, "review");
+  return r;
 }
+const dropReviewNote = () => { const n = notes.find(x => x.key === "review"); if (n) closeNote(n); };
 
 /* ---------- the dock ---------- */
 export function playToggle() { if (player.paused) fullForReading(); E.togglePlay(); }
