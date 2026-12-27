@@ -6,14 +6,14 @@ import { volumeRow } from "rg/volume.js";
 import { $, bus, esc, paNum, cleanText } from "gr/util.js";
 import { angKey, peekItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
 import { usesMse } from "gr/audio.js";
-import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, GUR_FONTS, GUR_FONTS_ADV, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
+import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
 import { BANIS } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, SEPIAS, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, SEPIAS, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
@@ -110,7 +110,7 @@ function look(b) {
     b.appendChild(line("Level", seg(LEVELS.map((n, i) => [i, n]), settings.nightLift, v => setSetting("nightLift", v), "Night level")));
   }
   const fonts = h("div", { class: "fonts" });
-  [["noto", "Noto Sans"], ["notoserif", "Noto Serif"]].concat(GUR_FONTS.filter(f => f[0] !== "noto"), settings.advanced ? GUR_FONTS_ADV : []).forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
+  FONTS.forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
   b.appendChild(fonts);
   b.appendChild(line("Layout", seg([["lines", "Lines"], ["para", "Paragraphs"], ["print", "Print"]], currentLayout(), setLayoutChoice, "Layout")));
   if (currentLayout() === "lines") b.appendChild(line("Lines start", seg([["left", "Left"], ["centre", "Centred"]], own.align, v => setOwn("align", v), "Alignment")));

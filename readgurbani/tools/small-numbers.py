@@ -7,7 +7,7 @@ from fontTools.pens.cu2quPen import Cu2QuPen
 from fontTools.varLib.instancer import instantiateVariableFont
 import os, sys
 G=sys.argv[1].rstrip('/')+'/vendor/fonts/'; R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','fonts','')
-S=[('NotoSans',R+'NotoSansGurmukhi-VF.woff2',760),('NotoSerif',R+'NotoSerifGurmukhi-VF.woff2',640),('Mukta',R+'MuktaMahee-600.woff2',0),('Utara',G+'Utara.woff2',0),('SantLipi',G+'SantLipi-VF.woff2',640),('Anek',G+'AnekGurmukhi-VF.woff2',640),('Baloo',G+'BalooPaaji.woff2',0),('Baloo2',G+'BalooPaaji2-VF.woff2',640)]
+S=[('NotoSans',R+'NotoSansGurmukhi-VF.woff2',760),('Mukta',R+'MuktaMahee-600.woff2',0),('Utara',G+'Utara.woff2',0),('SantLipi',G+'SantLipi-VF.woff2',640),('Anek',G+'AnekGurmukhi-VF.woff2',640)]
 K=.72
 for name,src,w in S:
     f=TTFont(src)

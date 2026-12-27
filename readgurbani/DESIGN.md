@@ -107,8 +107,9 @@ colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less bl
 ## 3. Type
 
 - **Gurbani:** Noto Sans Gurmukhi, semibold, which is Learn Shudh Gurbani's
-  letter (identified by eye against its screenshots). Every other font stays
-  in Settings, each at one visual size.
+  letter (identified by eye against its screenshots). Beside it in Settings: one Anek,
+  Sant Lipi, Mukta, Riyasti and Likhti, each at one visual size. Noto Serif, Puratan,
+  Baloo Paaji and Anek's other widths went in r1.37 (Karam).
 - **A title** (ਰਾਗੁ, ਮਹਲਾ, ਘਰੁ and the ੴ under it) is as large as the panktis in
   every layout. Its grey and its weight say what it is, never a smaller size.
 - **Small numbers below the line** (ਪੰਚਪਦੇ₂) are the font's own Gurmukhi number made

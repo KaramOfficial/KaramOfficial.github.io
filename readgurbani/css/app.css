@@ -6,43 +6,28 @@
 @font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/NotoSansGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/NotoSans-marks-VF.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+21-2F,U+3A-40,U+2010-2027}
 @font-face{font-family:"Shudh UI";src:url("/readgurbani/fonts/NotoSansGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0A00-0A7F,U+0964-0965,U+200C-200D,U+25CC}
-@font-face{font-family:"Noto Serif Gurmukhi";src:url("/readgurbani/fonts/NotoSerifGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Mukta Mahee";src:url("/readgurbani/fonts/MuktaMahee-500.woff2") format("woff2");font-weight:400 500;font-display:swap}
 @font-face{font-family:"Mukta Mahee";src:url("/readgurbani/fonts/MuktaMahee-600.woff2") format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Mukta Mahee";src:url("/readgurbani/fonts/MuktaMahee-700.woff2") format("woff2");font-weight:700 800;font-display:swap}
 @font-face{font-family:"Sant Lipi";src:url("/gurbani-reader/vendor/fonts/SantLipi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Riyasti Hastlikhat";src:url("/gurbani-reader/vendor/fonts/RiyastiHastlikhat.woff2") format("woff2");font-weight:100 900;font-display:block}
-@font-face{font-family:"Puratan Hastlikhat";src:url("/gurbani-reader/vendor/fonts/PuratanHastlikhat.woff2") format("woff2");font-weight:100 900;font-display:block}
 @font-face{font-family:"Utara";src:url("/gurbani-reader/vendor/fonts/Utara.woff2?v=t57") format("woff2"),url("/gurbani-reader/vendor/fonts/Utara.ttf?v=t57") format("truetype");font-weight:100 900;font-display:block}
-@font-face{font-family:"Baloo Paaji";src:url("/gurbani-reader/vendor/fonts/BalooPaaji.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Baloo Paaji 2";src:url("/gurbani-reader/vendor/fonts/BalooPaaji2-VF.woff2") format("woff2");font-weight:400 800;font-display:swap}
 /* the small numbers below the line (ਪੰਚਪਦੇ₂): each font's own Gurmukhi number, made small, since hardly any of
    the fonts holds them. tools/small-numbers.py makes them */
 @font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/sub-NotoSans.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Shudh UI";src:url("/readgurbani/fonts/sub-NotoSans.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
-@font-face{font-family:"Noto Serif Gurmukhi";src:url("/readgurbani/fonts/sub-NotoSerif.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Mukta Mahee";src:url("/readgurbani/fonts/sub-Mukta.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Sant Lipi";src:url("/readgurbani/fonts/sub-SantLipi.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Utara";src:url("/readgurbani/fonts/sub-Utara.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Anek Gurmukhi";src:url("/readgurbani/fonts/sub-Anek.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
-@font-face{font-family:"Baloo Paaji";src:url("/readgurbani/fonts/sub-Baloo.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
-@font-face{font-family:"Baloo Paaji 2";src:url("/readgurbani/fonts/sub-Baloo2.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 /* one visual size for every font: the reader's measured factors (its SPEC §1.7) */
 :root{--ui:"Shudh UI",system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--gur-font:"Noto Sans Gurmukhi","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.05;--gwdth:100;--gwt:600;--reader-fs:26px}
 :root[class*="gf-"]{--gwt:500}
-:root.gf-notoserif{--gur-font:"Noto Serif Gurmukhi","Anek Gurmukhi",serif;--gs:1;--gw:1}
 :root.gf-santlipi{--gur-font:"Sant Lipi","Anek Gurmukhi",sans-serif;--gs:1.05;--gw:.97}
 :root.gf-mukta{--gur-font:"Mukta Mahee","Anek Gurmukhi",sans-serif;--gs:1.07;--gw:1.01}
 :root.gf-riyasti{--gur-font:"Riyasti Hastlikhat";--gs:.98;--gw:1.14}
-:root.gf-puratan{--gur-font:"Puratan Hastlikhat";--gs:.63;--gw:1.55}
-:root.gf-utara{--gur-font:"Utara","Noto Serif Gurmukhi",serif;--gs:.63;--gw:1.51}
-:root.gf-anek-condensed{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:.69;--gwdth:75}
-:root.gf-anek-semicondensed{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:.86;--gwdth:87.5}
+:root.gf-utara{--gur-font:"Utara","Noto Sans Gurmukhi",sans-serif;--gs:.63;--gw:1.51}
 :root.gf-anek{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:1.03;--gwdth:100}
-:root.gf-anek-semiexpanded{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:1.21;--gwdth:112.5}
-:root.gf-anek-expanded{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:1.38;--gwdth:125}
-:root.gf-baloo1{--gur-font:"Baloo Paaji","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.09}
-:root.gf-baloo{--gur-font:"Baloo Paaji 2","Anek Gurmukhi",sans-serif;--gs:1.05;--gw:1}
 
 /* ---------- colour: Learn Shudh Gurbani's two blues, gold and pale grey ---------- */
 :root{
@@ -513,10 +498,9 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .fonts{display:flex;gap:8px;overflow:auto hidden;margin:0 -22px 8px;padding:3px 22px;scrollbar-width:none}
 .font{flex:none;text-align:center;font-size:13px;color:var(--ink-2)}
 .font i{display:grid;place-items:center;height:62px;min-width:112px;padding:0 14px;border-radius:16px;background:var(--tile);color:var(--ink);font-style:normal;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;font:600 22px/1 "Noto Sans Gurmukhi",sans-serif}
-.font i[data-font=notoserif]{font-family:"Noto Serif Gurmukhi";font-weight:500}.font i[data-font=santlipi]{font-family:"Sant Lipi"}.font i[data-font=mukta]{font-family:"Mukta Mahee"}
-.font i[data-font=riyasti]{font-family:"Riyasti Hastlikhat"}.font i[data-font=puratan]{font-family:"Puratan Hastlikhat";font-size:15px}.font i[data-font=utara]{font-family:"Utara";font-size:15px}
-.font i[data-font^=anek]{font-family:"Anek Gurmukhi"}.font i[data-font=anek-condensed]{font-stretch:75%}.font i[data-font=anek-semicondensed]{font-stretch:87.5%}.font i[data-font=anek-semiexpanded]{font-stretch:112.5%}.font i[data-font=anek-expanded]{font-stretch:125%}
-.font i[data-font=baloo1]{font-family:"Baloo Paaji"}.font i[data-font=baloo]{font-family:"Baloo Paaji 2"}
+.font i[data-font=santlipi]{font-family:"Sant Lipi"}.font i[data-font=mukta]{font-family:"Mukta Mahee"}
+.font i[data-font=riyasti]{font-family:"Riyasti Hastlikhat"}.font i[data-font=utara]{font-family:"Utara";font-size:15px}
+.font i[data-font=anek]{font-family:"Anek Gurmukhi"}
 .speeds{display:grid;grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:6px}
 .speeds button{min-height:56px;border-radius:16px;text-align:center;font-weight:650;font-size:18px;background:var(--tile);color:var(--act)}
 .speeds .on{background:var(--act);color:var(--on-act)}.night .speeds .on{background:var(--wash);color:var(--mark)}

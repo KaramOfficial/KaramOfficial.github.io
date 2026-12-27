@@ -149,10 +149,10 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 The small numbers: `python3 tools/small-numbers.py <gurbani-reader checkout>` (fontTools)
 writes `fonts/sub-*.woff2` from each font's own numbers.
 
-Fonts: Noto Sans Gurmukhi (the default since r1.1), Noto Serif Gurmukhi and Mukta
-Mahee are in `fonts/` with their Open Font Licences; every other font is the
-reader's. The reader's font id `noto` means Noto Sans here; Noto Serif is this
-app's own setting (`rg-own.serif`).
+Fonts: Noto Sans Gurmukhi (the default since r1.1), Anek, Sant Lipi, Mukta, Riyasti
+and Likhti. Noto Sans and Mukta Mahee are in `fonts/` with their Open Font Licences;
+the others are the reader's files. The reader's font id `noto` means Noto Sans here;
+Anek is this app's own setting (`rg-own.anek`), since the reader keeps it for Advanced.
 
 Colours and fonts follow the Learn Shudh Gurbani app (gursevak.com), read from
 its App Store screenshots on 26 Dec 2026.

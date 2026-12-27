@@ -9,7 +9,7 @@ import { workById } from "gr/texts.js";
 import { peekItem, parseKey, textTitle } from "gr/data.js";
 import { stream, sectionOf, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
-import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
+import { settings, setSetting, GUR_FONTS, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
 import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { switching, arrived } from "rg/switch.js";
@@ -418,12 +418,13 @@ export function stepFont(d, quiet) {
   if (i < 0 || i >= FONT_SIZES.length) { if (d > 0 && !quiet) toast(innerWidth < innerHeight ? "The largest that fits. Turn the phone for bigger." : "The largest size."); return; }
   const ref = settleRef(); setSetting("fontIdx", i); applyFont(); relayout(ref.line); settle(ref);
 }
-const FACE = { santlipi: '"Sant Lipi"', mukta: '"Mukta Mahee"', riyasti: '"Riyasti Hastlikhat"', puratan: '"Puratan Hastlikhat"', utara: '"Utara"', "anek-condensed": '"Anek Gurmukhi"', "anek-semicondensed": '"Anek Gurmukhi"', anek: '"Anek Gurmukhi"', "anek-semiexpanded": '"Anek Gurmukhi"', "anek-expanded": '"Anek Gurmukhi"', baloo1: '"Baloo Paaji"', baloo: '"Baloo Paaji 2"' };
-/* the reader's "noto" is Noto Sans here, Learn Shudh Gurbani's letter; Noto Serif is this app's own choice beside it */
-const serif = () => settings.gurFont === "noto" && !!own.serif;
-const face = () => FACE[settings.gurFont] || (serif() ? '"Noto Serif Gurmukhi"' : '"Noto Sans Gurmukhi"');
-export const fontNow = () => serif() ? "notoserif" : settings.gurFont;
-export function pickFont(id) { const s = id === "notoserif", same = settings.gurFont === (s ? "noto" : id); setOwn("serif", s); setSetting("gurFont", s ? "noto" : id); if (same) switchFont(); }
+/* the fonts to choose from (Karam, r1.37). The reader's "noto" is Noto Sans here, Learn Shudh Gurbani's letter; the reader
+   keeps Anek for its Advanced mode, so here it is this app's own choice (own.anek), with "noto" underneath */
+export const FONTS = [["noto", "Noto Sans"], ["anek", "Anek"], ...GUR_FONTS.filter(([id]) => ["santlipi", "mukta", "riyasti", "utara"].includes(id))];
+const FACE = { noto: "Noto Sans Gurmukhi", anek: "Anek Gurmukhi", santlipi: "Sant Lipi", mukta: "Mukta Mahee", riyasti: "Riyasti Hastlikhat", utara: "Utara" };
+export const fontNow = () => settings.gurFont === "noto" && own.anek ? "anek" : FACE[settings.gurFont] ? settings.gurFont : "noto";
+const face = () => `"${FACE[fontNow()]}"`;
+export function pickFont(id) { const s = id === "anek", to = s ? "noto" : id, same = settings.gurFont === to; setOwn("anek", s); setSetting("gurFont", to); if (same) switchFont(); }
 let ik = null, fontSeq = 0;
 function fitIk() {                                                 // §1.5 ੴ fitted to each font's own drawing
   const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(settings.gurFont);
@@ -472,7 +473,7 @@ export function applyAppearance() {
   root.classList.toggle("sepia", now === "sepia"); root.classList.toggle("sepia-2", now === "sepia" && own.sepia === 2);
   root.classList.toggle("night-2", lift === 1); root.classList.toggle("night-3", lift === 2);
   root.classList.toggle("no-vis", !settings.vishraam);
-  GUR_FONTS_ALL.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && settings.gurFont === id)); root.classList.toggle("gf-notoserif", serif());
+  FONTS.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && fontNow() === id));
   body.classList.toggle("falloff-full", settings.falloff === "full"); body.classList.toggle("falloff-partial", settings.falloff === "partial");
   paintThemeColor(); placeVeils(); paintThemes(); bus.emit("theme");
 }
@@ -490,7 +491,6 @@ export const currentLayout = () => sizeClass() === "wide" ? settings.layoutWide 
 export function setLayoutChoice(l) { const ref = settleRef(); setSetting(sizeClass() === "wide" ? "layoutWide" : "layoutNarrow", l); setLayout(currentLayout()); relayout(ref.line); settle(ref); }
 bus.on("setting", n => {
   if (n === "speed") { player.setRate(settings.speed); paintSpeed(); }
-  if (n === "advanced" && !settings.advanced && GUR_FONTS_ADV.some(f => f[0] === settings.gurFont)) setSetting("gurFont", "noto");
   if (n === "autoScroll") { if (settings.autoScroll) { E.app.manualHold = false; trackerReset(); } E.evaluate(); }
   if (["appearance", "nightLift", "falloff", "vishraam"].includes(n)) applyAppearance();
   if (n === "gurFont") switchFont();

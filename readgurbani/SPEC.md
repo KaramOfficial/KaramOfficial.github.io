@@ -76,7 +76,8 @@ the button draws itself again while it is pressed. [buttons*]
 11.1 Settings chooses Auto, Light, Dark, Sepia or Night; Sepia has two steps, Night three. Auto is Light or Dark, as the phone. [test-themes*]
 11.2 The app opens in the look it was left in, before anything is painted. [test-themes*]
 11.3 Sepia is the reader's two base palettes, every colour its own and none blue. [test-themes*]
-11.4 Android's strip of buttons has one colour in every look; Chrome takes it from the manifest.
+11.4 Six fonts: Noto Sans, Anek, Sant Lipi, Mukta, Riyasti, Likhti. Whoever had one that is gone reads in Anek; nothing else of theirs changes. [test-themes*]
+11.5 Android's strip of buttons has one colour in every look; Chrome takes it from the manifest.
 
 ## 12. Where it differs from the reader on purpose
 
