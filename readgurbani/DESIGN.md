@@ -157,13 +157,36 @@ day it is now, then what is still open from earlier, then what is ahead.
 
 ### 5b. The dock
 
-A small pill, 24 px over the bottom edge (12 until r1.5; it sat too low). By hand: Follow me, Listen, save, theme, more. While it plays:
+A small pill, 24 px over the bottom edge (12 until r1.5; it sat too low). By hand: Follow me, save, Listen, theme, more: Listen in the exact middle. While it plays:
 previous, pause, next, speed, theme, more. More opens the full bar with the seek bar.
 One slider to a bar: the volume (0 to 200%, a notch at 100%) is set once and left,
 so it is in Settings, under Listening (Karam, r1.5). The pill's
 speed steps to the next speed; the full bar's opens Listening. It leaves with the
 first scroll or after a few seconds, and a tap brings it back; in full screen the
 same. The tabs, the pill and the bar never move with the page.
+
+**Follow me** (r1.31; Karam: "Turning the listen mode on or off should be better designed ... it
+pushed the play button"). What the original reader does stays: tap the mic to start and to stop; it listens
+for the place, then follows; Play, a double tap and a word's own sound all work meanwhile, and it
+waits while the voice plays and goes on after; Recenter is there when the page is held elsewhere.
+Only how it is said changes. Until now the mic became a wide "Following ×" which pushed Listen aside
+and, on a phone 360 px wide, the arrow out of the pill.
+
+- **Every button keeps its place.** On and off, by hand and in the full bar, the five places are the same
+  and Play is in the middle of them. Nothing in the pill gets wider when the mic is on.
+- **One gold fill at a time: whoever has the floor.** By hand that is Listen. With the mic on it is the
+  mic, a filled circle, and Listen steps back to an outline with its word. While the voice plays it is Pause,
+  and the mic keeps a ring: it is on, and waiting. In Night the fill is the lit wash, by the same rule.
+- **What it is doing shows on the mic itself.** Looking for the place: a ring breathes out from it.
+  Following: the circle is still, and the page shows the rest. No connection, or the browser's listening
+  has dropped: only the ring, slowly fading in and out. No label, no ×; the mic is pressed again to stop.
+- **In words once, and always in the full bar.** Turning it on says "Follow me is on. Recite, and the page
+  follows." in the reader's own small note, and so does a lost connection. In the full bar the line where
+  the time runs reads "Follow me" with its state at the right, as long as nothing plays.
+- **Nothing leaves the pill,** from 320 px up and with the phone's text set large: the buttons give way
+  evenly to 44 px, then the word on Listen goes and its sign stays. tools/pill.py reckons every case.
+- From the first r1: Play as the middle of five, in the same spot always. Its wide control fitted there only because
+  the bar held two other buttons; the pill holds four.
 
 ### 5c. Settings
 

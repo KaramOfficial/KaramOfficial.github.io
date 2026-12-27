@@ -232,14 +232,18 @@ body.fm-playing .fm-line :is(.w,.p){opacity:1}
 /* ---------- the dock: a pill, and all of it when asked ---------- */
 #island{position:fixed;z-index:41;left:50%;bottom:calc(24px + var(--safe-b));width:max-content;max-width:calc(100% - 20px);transform:translateX(-50%);will-change:transform;background:var(--tile);border-radius:36px;box-shadow:var(--float);padding:5px 8px;transition:transform .34s cubic-bezier(.3,.8,.3,1),visibility .34s;touch-action:none}
 .dock-full #island{width:min(520px,calc(100% - 24px));border-radius:28px;padding:8px 14px 10px}
-.fm-dock:not(.dock-full) #island{width:min(420px,calc(100% - 24px))}
 .bars-hidden #island{transform:translate(-50%,130%);visibility:hidden}
-body:not(.dock-full) .dk-seek,.dock-full :is(#moreBtn,#speedMini),body:not(.playing) #speedMini,body:not(.dock-full):not(.playing) :is(#prevSecBtn,#nextSecBtn),.playing:not(.dock-full) :is(#followBtn:not(.live),#saveBtn,#loopBtn),.fm-dock:not(.dock-full) :is(#playBtn,#speedMini){display:none}
-#speedMini{min-width:52px;height:52px;text-align:center;color:var(--act);font-weight:600;font-size:16px}
+body:not(.dock-full) .dk-seek,.dock-full :is(#moreBtn,#speedMini),body:not(.playing) #speedMini,body:not(.dock-full):not(.playing) :is(#prevSecBtn,#nextSecBtn),.playing:not(.dock-full) :is(#followBtn:not(.live),#saveBtn,#loopBtn){display:none}
+#speedMini{width:52px;height:52px;white-space:nowrap;text-align:center;color:var(--act);font-weight:600;font-size:16px}
 .play-t{display:none;font-weight:650;font-size:15.5px}
 body:not(.dock-full) #playBtn{width:52px;height:52px}
 body:not(.dock-full):not(.playing) #playBtn{width:auto;border-radius:99px;display:flex;align-items:center;gap:8px;padding:0 15px 0 10px;margin:0 4px;height:46px!important;gap:5px}
-body:not(.dock-full):not(.playing) .play-t{display:block}
+body:not(.dock-full):not(.playing) .play-t{display:block;line-height:46px}
+/* whatever the phone's width or its text size, nothing leaves the pill: the buttons give way evenly, to 44 px, and
+   the word on Listen, when there is no room for it, wraps out of sight under the button's edge */
+body:not(.dock-full) .dk-row>*{flex:0 1 auto;min-width:44px}body:not(.dock-full):not(.playing) #playBtn{flex:none;max-width:calc(100% - 184px);flex-wrap:wrap;justify-content:center;align-content:flex-start;overflow:hidden}body:not(.dock-full):not(.playing) #playBtn>svg{height:46px}
+/* Listen, or Pause while the mic is on, in the middle: two buttons at each side */
+body:not(.dock-full) #followBtn{order:-2}body:not(.dock-full):not(.playing) :is(#saveBtn,#loopBtn),body.fm-dock:not(.dock-full) #speedMini{order:-1}
 body:not(.dock-full) #playBtn svg{width:26px;height:26px}
 .dk-seek{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
 /* volume, 0 to 200%: 100% has its notch in the middle */
@@ -265,7 +269,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .theme-btn .lv-dots{position:absolute;bottom:6px;left:50%;translate:-50% 0}
 .night .theme-btn svg{transform:translateY(-4px) scale(.88)}
 .lv-dots{display:flex;gap:4px}.lv-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.32}.lv-dots i.on{opacity:1}
-@media (max-width:350px){body:not(.dock-full) .dk-row .ic{width:46px}body:not(.dock-full) #speedMini{min-width:46px}}
+@media (max-width:350px){body:not(.dock-full) .dk-row .ic,body:not(.dock-full) #speedMini{width:46px}body:not(.dock-full) #island{padding-inline:6px}}
 #playBtn{width:64px;height:64px;border-radius:50%;background:var(--act);color:var(--on-act);display:grid;place-items:center;transition:transform .15s}
 #playBtn:active{transform:scale(.94)}
 #playBtn svg{width:32px;height:32px}
@@ -273,19 +277,23 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .audio-loading #playBtn{animation:wait 1s ease-in-out infinite alternate}
 @keyframes wait{to{opacity:.45}}
 #loopBtn[aria-pressed=false]{color:var(--ink-3)}
-#followBtn{position:relative}
-#followBtn.none{visibility:hidden}
-#followBtn :is(.fm-dot,.fm-label,.fm-x){display:none}
-.fm-dock #prevSecBtn,.fm-dock #nextSecBtn{display:none}
-#followBtn.live{width:auto;flex:1;margin-right:12px;border-radius:99px;display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:0 16px;background:var(--act);color:var(--on-act);font-weight:600}
-.night #followBtn.live{background:var(--wash);color:var(--mark)}
-#followBtn.live>svg:first-child{display:none}
-#followBtn.live :is(.fm-label,.fm-x){display:block}
-#followBtn.live .fm-label{flex:1}
-#followBtn.live .fm-x{width:18px;height:18px}
-#followBtn.live .fm-dot{display:block;width:10px;height:10px;border-radius:50%;background:currentColor;animation:wait .8s ease-in-out infinite alternate}
-#followBtn.live.locked .fm-dot{animation:none}
-.fm-dock .dk-row{gap:4px}
+/* Follow me (DESIGN 5b): the mic keeps its place and says by itself what it is doing. data-fm: listening, following, paused, offline, reconnecting */
+#followBtn{position:relative}#followBtn.none{visibility:hidden}.fm-dock #prevSecBtn,.fm-dock #nextSecBtn{display:none}
+#followBtn svg{position:relative;z-index:1}
+#followBtn::before,#followBtn::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;opacity:0;transform:scale(.7);transition:opacity .18s,transform .22s cubic-bezier(.3,.8,.3,1)}
+#followBtn::before{background:var(--act)}#followBtn::after{border:2px solid var(--act)}
+#followBtn.live::before{opacity:1;transform:none}#followBtn.live{color:var(--on-act)}
+.night #followBtn::before{background:var(--wash)}.night #followBtn.live{color:var(--mark)}
+#followBtn.live[data-fm=listening]::after{animation:hear 1.8s ease-out infinite}
+@keyframes hear{0%{opacity:.75;transform:scale(1)}80%,to{opacity:0;transform:scale(1.3)}}
+#followBtn.live:is([data-fm=paused],[data-fm=offline],[data-fm=reconnecting]){color:var(--act)}
+#followBtn.live:is([data-fm=paused],[data-fm=offline],[data-fm=reconnecting])::before{opacity:0}
+#followBtn.live:is([data-fm=paused],[data-fm=offline],[data-fm=reconnecting])::after{opacity:1;transform:none}
+#followBtn.live:is([data-fm=offline],[data-fm=reconnecting])::after{animation:wait 1.1s ease-in-out infinite alternate}
+/* the mic has the floor: Play steps back */
+.fm-dock:not(.playing) #playBtn{background:none;color:var(--act);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--act) 55%,transparent)}
+.dk-fm{display:none;align-items:center;justify-content:space-between;gap:12px;height:40px;padding:0 6px;font-size:15px}.dk-fm b{font-weight:650}.dk-fm span{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-full.fm-dock:not(.playing) .dk-fm{display:flex}.dock-full.fm-dock:not(.playing) .dk-seek{display:none}
 #way{position:fixed;z-index:39;left:50%;transform:translateX(-50%);bottom:calc(100px + var(--safe-b));display:flex;gap:8px;touch-action:none;transition:bottom .34s cubic-bezier(.3,.8,.3,1),translate .2s}
 #way.held{transition:none}.dock-full #way{bottom:calc(162px + var(--safe-b))}
 .bars-hidden #way{bottom:calc(26px + var(--safe-b))}

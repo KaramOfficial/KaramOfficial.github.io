@@ -381,7 +381,16 @@ function paintLoop() { const id = folderOfCtx(); $("loopBtn").hidden = !id; $("s
 $("loopBtn").onclick = () => { const id = folderOfCtx(); if (!id) return; const on = !folderLoops(id); setFolderLoop(id, on); toast(on ? "Loop on: the folder repeats" : "Loop off: stops at the end"); };
 ["ctx", "favs", "favs:loop"].forEach(ev => bus.on(ev, paintLoop));
 $("followBtn").classList.toggle("none", !fmAvailable);
-bus.on("fm", f => { body.classList.toggle("fm-dock", !!f.on); if (f.on) setBars(true); paintWay(); paintFocus(); });
+/* what Follow me is doing, on the mic itself, in the full bar's line and, when it matters, once in words (DESIGN 5b).
+   The reader writes the word into the button's label; from there it is told */
+const FM_SAYS = { Reconnecting: "Trying again", Offline: "Waiting for a connection" }; let fmWas = "";
+function paintFm() {
+  const w = fmOn() ? $("followBtn").querySelector(".fm-label").textContent : ""; if (w === fmWas) return; const was = fmWas; fmWas = w;
+  $("followBtn").dataset.fm = w.toLowerCase(); $("fmState").textContent = FM_SAYS[w] || w;
+  if (w && !was) toast("Follow me is on. Recite, and the page follows."); else if (w === "Offline") toast("No connection. Follow me goes on when it is back."); else if (w === "Reconnecting") toast("The listening dropped out. Trying again.");
+}
+new MutationObserver(paintFm).observe($("followBtn").querySelector(".fm-label"), { childList: true, characterData: true, subtree: true });
+bus.on("fm", f => { body.classList.toggle("fm-dock", !!f.on); paintFm(); if (f.on) setBars(true); paintWay(); paintFocus(); });
 
 bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });
 bus.on("audio:pause", () => { paintPlay(); paintMedia(); if (body.dataset.screen === "read") setBars(true); paintFocus(); });
