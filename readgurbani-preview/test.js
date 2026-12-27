@@ -107,6 +107,33 @@
         await E.openTarget("a:26", 8); scr.show("read"); await wait(900); (await import("rg/ui.js")).setTheme("light"); out("start", look()); for (var th = 1; th < 8; th++) { $("themeBtn").click(); await wait(150); out("tap " + th, look()); }
         (await import("rg/ui.js")).setTheme("auto"); await wait(100); out("auto", look()); $("themeBtn").click(); await wait(100); out("tap from auto", look()); scr.show("home"); await wait(500); document.querySelector("#scrHome .theme-btn").click(); await wait(200); out("on Home", look() + " home icon " + document.querySelector("#scrHome .theme-btn use").getAttribute("href")); (await import("rg/ui.js")).setTheme("light");
       }
+      if (t === "audit") {
+        const VERSE_END = /॥\s*[੦-੯]+\s*॥\s*$/, RAHAO_END = /ਰਹਾਉ[^॥]*॥[\s੦-੯॥]*$/;
+        function paraBreaks(lines) {
+          const brk = {};
+          lines.forEach((l, i) => {
+            const next = lines[i + 1]; if (!next) return;
+            if (l.hdr) { if (next.groupStart && !next.hdr) brk[i] = true; return; }
+            if (next.hdr || next.groupStart || VERSE_END.test(l.text) || RAHAO_END.test(l.text)) brk[i] = true;
+          });
+          return brk;
+        }
+        
+        
+        var D3 = await import("gr/data.js"), C3 = await import("gr/config.js"), ks = [], T3 = {}, ad = function (k, x) { T3[k] = (T3[k] || 0) + 1; (Sm[k] = Sm[k] || []).length < 7 && Sm[k].push(x); }, Sm = {};
+        for (var a3 = 1; a3 <= 1430; a3++) ks.push("a:" + a3); C3.BANIS.forEach(function (b) { ks.push("b:" + b.id); });
+        for (var o3 = 0; o3 < ks.length; o3 += 24) await Promise.all(ks.slice(o3, o3 + 24).map(async function (k) { try { var it = await D3.getItem(k), L = it.lines, B = paraBreaks(L), run = 0, st = 0; T3.lines = (T3.lines || 0) + L.length; L.forEach(function (l, i) { run++; var at = k + "/" + i + " " + l.text.slice(-46) + (L[i + 1] ? " >> " + L[i + 1].text.slice(0, 22) : ""), h = l.hdr, n = L[i + 1];
+          if (B[i]) T3.breaks = (T3.breaks || 0) + 1;
+          if (!h && n && !B[i] && /[੦-੯]\s*॥?\s*$/.test(l.text)) ad("number at the end, no break", at);
+          if (n && !B[i] && /ਰਹਾਉ/.test(l.text)) ad("rahao word, no break", at);
+          if (h && n && n.hdr && n.groupStart) ad("title run over a new section", at);
+          if (h && n && n.hdr && B[i]) ad("TITLES SPLIT", at);
+          if (h && /॥\s*[੦-੯]+\s*॥\s*$/.test(l.text) && l.text.length > 30) ad("title that ends like a verse", at);
+          if (h && !n) ad("title is the page's last line", at);
+          if (!h && n && !B[i] && /॥\s*[੦-੯]+\s*॥/.test(l.text)) ad("verse number inside, no break", at);
+          if (B[i] || !n) { if (run > 14) ad("paragraph over 14 lines", at + " (" + run + ")"); if (run === 1 && !h && n) ad("one line paragraphs", at); run = 0; } }); } catch (e) { ad("ERR", k + " " + e); } }));
+        out("audit", T3); Object.keys(Sm).forEach(function (k) { out("* " + k, Sm[k].join("  ##  ")); });
+      }
       if (t === "paras") {   /* every Ang asked for: how its paragraphs come out, against its verses */
         var D2 = await import("gr/data.js"), keys = Q.get("k").split(","), tot = {}, add = function (k, v) { tot[k] = (tot[k] || 0) + v; };
         var brks = function (L) { var brk = {}, count = 0; L.forEach(function (l, i) { if (l.hdr || l.groupStart) { if (count > 0 && i > 0) brk[i - 1] = true; count = 0; } count++; if (l.text.includes("ਰਹਾਉ")) { brk[i] = true; count = 0; } else if (count >= 5 && /[੦-੯]\s*॥\s*$/.test(l.text)) { brk[i] = true; count = 0; } }); return brk; };
