@@ -69,7 +69,7 @@ for width in range(320, 481, 2):
         for px, w, room in ((27, 700, width - 44 - 37 - 4 - 12), (23, 650, width - 44 - 38 - 4 - 12)):
             if tw(name, px, w) + right > room: bad.append(f"{width} px: {name} and 15/15 · 99% don't fit in a row, {tw(name, px, w) + right:.0f} in {room}")
 # DESIGN 4: the mark of a press is a circle, never the button's own box
-if ".ic:not(.live):active{background:radial-gradient(closest-side" not in css or css.count("center/min(100%,44px) min(100%,44px) no-repeat") != 3: bad.append("a pressed icon has no circle of its own")
+if ".ic:not(.live):active{background:radial-gradient(closest-side" not in css or css.count("center/min(100%,44px) min(100%,44px) no-repeat") != 4: bad.append("a pressed icon has no circle of its own")
 for m in re.findall(r"([^{}]*\.ic\b[^{}]*:(?:active|focus-visible)[^{}]*)\{([^}]*)", css):
     if "background" in m[1] and "radial-gradient" not in m[1]: bad.append("a press fills the button's own box: " + m[0].strip())
 print("\n".join(bad) if bad else "the pill and the bar, 320 to 480 px: ALL OK")

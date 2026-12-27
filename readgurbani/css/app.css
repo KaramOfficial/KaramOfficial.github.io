@@ -81,7 +81,7 @@ html.still{overflow:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);overflow-x:clip;overflow-anchor:none;touch-action:pan-y;
   font:450 16px/1.4 var(--ui);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;border-radius:0;text-align:inherit}
-button{cursor:pointer;user-select:none;-webkit-user-select:none}
+button{cursor:pointer;user-select:none;-webkit-user-select:none}button:disabled{pointer-events:none}
 a{color:var(--act)}
 h1,h2,h3,p{margin:0}
 svg{width:24px;height:24px;display:block;flex:none}
@@ -310,6 +310,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .bars-hidden #way{bottom:calc(26px + var(--safe-b))}
 #way button{height:48px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:99px;background:var(--tile);color:var(--act);box-shadow:var(--float);font-weight:600;padding:0 22px;white-space:nowrap}
 #way .way-ic{width:48px;padding:0;display:grid;place-items:center}
+/* they come up out of the dock, not from nowhere; a message stands over them, not on them */
+#way button{animation:up .22s cubic-bezier(.2,.7,.2,1)}@keyframes up{from{opacity:0;transform:translateY(10px)}}.dock-full .dk-seek{animation:fade .25s}
+[data-screen=read]:has(#way button:not([hidden])) .pill-note{margin-bottom:60px}
 body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 
 /* ---------- Home and the other screens ---------- */
@@ -600,7 +603,8 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
   .dock-full #island{display:flex;align-items:center;gap:14px;width:min(860px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:4px 14px;bottom:8px}.dk-seek{flex:1}.dk-row{gap:2px}.dk-row .ic{width:44px;height:44px}#playBtn{width:48px;height:48px}
   #way,.dock-full #way{bottom:78px}.pill-note,.dock-full .pill-note{bottom:84px}.hero{height:auto;min-height:0;position:static}.hero-line{font-size:calc(27px * var(--n,1))}.hero-place{margin:4px 0 12px}#content{padding-inline:max(22px,env(safe-area-inset-left))}#tabs button{height:46px}#tabs svg{display:none}
 }
-@media (hover:hover){.w:hover{background:var(--wash)}.row:hover,.search-hit:hover{color:var(--act)}}
+@media (hover:hover){.w:hover,:is(#tabs button,#miniOpen,#topTitle):hover{background:var(--wash)}.row:hover,.search-hit:hover{color:var(--act)}
+  :is(.ic:not(.live),#speedMini):hover{background:radial-gradient(closest-side,var(--wash) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition-duration:.01ms!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 ::view-transition-group(pankti){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.8,.3,1)}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.32s}

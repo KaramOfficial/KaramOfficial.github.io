@@ -158,6 +158,7 @@ them. The browser's own tap flash is off here, so whatever isn't in this table a
 | A tick, a switch, a theme, a font | its own sign | the sign draws in, not its label | filled with `act`, or a 3 px line round it | | a ring round it |
 | Words alone (Undo in a notice, Tick all) | `act` or gold | stepped back to .6 | | | a ring round it |
 
+Under a mouse, a sign and a place in a strip show the same mark before they are pressed; the rest only the hand.
 A press shows within the same frame and lets go in .15 s. Nothing grows, nothing bounces. A press on one thing never
 lights another. `tools/polish.mjs` goes through every screen and sheet and fails if a button has no pressed state.
 
@@ -431,6 +432,7 @@ more than these.
 | a press; what is let go | the same frame; .15 s |
 | a switch, a choice, a tick; an opened part | .2 to .34 s; .3 s |
 | the title bar, the pill, a sheet | .32 to .36 s, one curve: fast, then slow |
+| Undo, Redo and Back to the line, coming up; the seek bar in the full bar | .22 to .25 s |
 | a notice; the whisper at the top | .25 s; .4 s |
 | the ink from pankti to pankti | .45 s |
 | Home to the page | .5 s |

@@ -122,7 +122,14 @@ let dayWas = dayId();
 const newDay = () => { const d = dayId(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
-["goal", "goal:part"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));   // counted, or changed: the page says it itself (rounds.js)
+bus.on("goal", () => { again("home"); again("yours"); });   // counted, or changed: the page says it itself (rounds.js)
+/* the round under way has come further, every few seconds while it is heard: only the figure and the circle change. Home
+   drawn again each time took a press that was under way with it, and its slides never got to turn (r1.40) */
+bus.on("goal:part", () => {
+  const G = goal(), x = G && goalOf(G.bani), el = EL[now] && $(EL[now]), f = el ? el.querySelectorAll(".pt") : []; if (!x || !el) return;
+  if (!f.length || !G.part) { again("home"); again("yours"); return; }
+  f.forEach(p => { p.outerHTML = howFar(G.part); }); el.querySelectorAll(".ring[data-goal]").forEach(r => r.style.setProperty("--p", x.pct));
+});
 bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));
 bus.on("history", () => { again("home"); again("yours"); });
@@ -141,7 +148,7 @@ const tickBtn = (b, done, pct = 0) => btn("tickbox", done ? ico("check") : pct ?
 const goalOf = id => { const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null; };
 const howFar = p => p ? `<span class="pt"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
 function roundBtn(b, G) {
-  return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" style="--p:${G.pct}"></i>` : "<i></i>", () => {
+  return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" data-goal style="--p:${G.pct}"></i>` : "<i></i>", () => {
     const by = G.reached ? -1 : 1, t = today()[b.id], un = by > 0 && !(t && t.done) ? tick([b.id]) : null; changeDone(by); const x = goal(); showFloat(b.en + ", " + x.done + " of " + x.n + " done", [["Undo", () => { changeDone(-by); if (un) un(); }]], 6000, "goal");
   }, { "data-k": "tick:" + b.id, "aria-pressed": G.reached ? "true" : "false", "aria-label": `${b.en}, ${G.done} of ${G.n} read today. ${G.reached ? "Take one back" : "Count one read elsewhere"}` });
 }
@@ -160,7 +167,7 @@ function nitnem(t) {
   const mine = P.groups.flatMap(g => g.open), G = goal(), done = id => G && G.bani === id ? G.reached : t[id] && t[id].done;
   [...new Set([...(G ? [G.bani] : []), ...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
     const b = baniById(id), g = goalOf(id), pct = g ? g.pct : !done(id) && t[id] ? t[id].pct : 0, n = g ? g.sign : pct ? pct + "%" : "";
-    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt">${n}</span>${howFar(g.part)}</small>` : `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
+    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring"${g ? " data-goal" : ""} style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt">${n}</span>${howFar(g.part)}</small>` : `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
   });
   chips.addEventListener("scroll", () => { if (chips.isConnected) slid = chips.scrollLeft; }, { passive: true }); requestAnimationFrame(() => { chips.scrollLeft = slid; });
   box.appendChild(chips); return box;
