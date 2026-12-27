@@ -259,9 +259,16 @@ whole ceremony. No message, no praise, no button: the next round is already ther
 - **By ear** the recitation runs into the next round the same way, and the page with it.
 - **Reached:** under the last round the rule is whole, with `15/15` and a tick, and the page
   goes on as the Nitnem order always does. Home stops asking.
-- **Home's slide:** pankti, name, `5/15`. Continue inside a round, Begin at the start of
-  one. **Nitnem:** the circle fills with the day's rounds and turns to a tick when they are
-  read; beside it `5/15`.
+- **Home's slide:** pankti, name, `5/15 · 40%`. Continue inside a round, Begin at the start of
+  one. **Nitnem:** the circle fills with the day, the round under way with it, and turns to a tick when all are
+  read; beside it `5/15 · 40%`.
+- **How far the round is** (r1.38; Karam: "All I see is like the numbers, like 1 of 15"). A Bani without a goal says
+  `40%` in Nitnem, in Library and in Yours; the goal had put `5/15` in its place. Both now stand together, in one
+  quiet line: which round, and how far this one is. From its first panktis to its end, the same in every round, and
+  from nothing in the next. It stands wherever a reading is chosen: Home's slide, Nitnem's row and chips, Library, Yours open
+  and closed. Not on the page itself, where the pankti says it and nothing may change while one reads: its title, the line
+  between rounds and the heading keep to `5/15`. The tap that changes the count is the number's alone. Under 350 px
+  the percentage goes under the number, level with the English name.
 - **Yours:** the closed row says the Bani and `5/15`. Open: that Bani with its circle (pressed,
   it counts one read elsewhere, with Undo), seven days as bars with their numbers, times a
   day, the Banis to choose from, and Stop. Nothing else.
@@ -278,7 +285,7 @@ On an open page the numbers go along with his own change, at once: with one more
 are 6, 7, 8. But at the very end of a round that was not counted, a plus counts that round: it stays
 5/15, and 6/15 comes next, as if it had been read to its end.
 
-**What counts.** A round is counted once, when its end is reached and four fifths of it went
+**What counts.** What was read of the Bani today before the goal was set belongs to its first round. A round is counted once, when its end is reached and four fifths of it went
 by since the last one: by hand, with Follow me or by ear. Flicking through counts none,
 and the day's part of the rule does not grow. Scrolling back takes nothing away. A day starts at 2 in the morning; a round read across
 it belongs to the day it ends in. Signed in, the goal, each device's counts and the round

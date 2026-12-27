@@ -347,7 +347,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .come{animation:come .7s both cubic-bezier(.2,.7,.2,1)}
 @keyframes come{from{opacity:0;transform:translateY(.22em)}}
 .hero-place{display:flex;flex-wrap:wrap;gap:0 14px;color:var(--hero-2);font-size:16px;margin:10px 0 18px}
-.hero-place span:first-child{color:var(--gold);font-weight:700}
+.hero-place>span:first-child{color:var(--gold);font-weight:700}
 .cta{display:block;width:100%;max-width:480px;min-height:56px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:650;font-size:18px;text-align:center;padding:0 26px;transition:transform .15s}
 .cta:active{transform:scale(.98)}
 .night .cta{background:var(--wash);color:var(--mark)}
@@ -382,7 +382,8 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .tickbox svg{width:26px;height:26px;padding:4px;border-radius:50%;background:var(--act)}
 .night .tickbox svg{background:var(--wash);color:var(--mark)}
 .is-done b{color:var(--ink-2)}
-.st{font-size:14px;color:var(--ink-2)}
+.st{font-size:14px;color:var(--ink-2);white-space:nowrap}.pt{font-variant-numeric:tabular-nums}.pt i{font-style:normal}
+@media (max-width:350px){.bani .pt{display:block;text-align:right}.bani .pt i{display:none}}
 .ring{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--act) calc(var(--p)*1%),var(--rule) 0);-webkit-mask:radial-gradient(#0000 7px,#000 7.5px);mask:radial-gradient(#0000 7px,#000 7.5px)}
 .row.hukam{margin-top:14px;border-top:1px solid var(--rule);min-height:76px}.row.hukam>svg:first-child{color:var(--act);width:26px;height:26px}
 .row.add,.row.more{color:var(--act);font-weight:600}.row.add>svg,.row.more>svg{color:inherit}

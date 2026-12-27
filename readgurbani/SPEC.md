@@ -59,7 +59,8 @@ the button draws itself again while it is pressed. [buttons*]
 8.1 `5/15` is the round being read. A round counts once, at its end, with four fifths of it gone by. [test-goal]
 8.2 On an open page the numbers change only when he changes the count himself. [test-goal]
 8.3 A tap on the number, anywhere: fewer, how many are done, more. The place doesn't move; every number follows at once. The tap that puts it away does nothing else. [test-goal, buttons*]
-8.4 Counts add up over devices; the day starts at 2 in the morning. [test-goal]
+8.4 Wherever a reading is chosen (Home's slide, Nitnem, Library, Yours) the round under way shows `5/15 · 40%` and moves the circle, from its first panktis on, every round alike, each from nothing. The open page shows the number only. What was read today before the goal was set is part of the first round. [test-goal, smoke*]
+8.5 Counts add up over devices; the day starts at 2 in the morning. [test-goal]
 
 ## 9. One Shabad, and the small search (DESIGN 5f, 5g)
 

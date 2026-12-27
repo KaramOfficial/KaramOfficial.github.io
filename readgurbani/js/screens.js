@@ -122,8 +122,10 @@ export async function openBani(id) {
    ticks it (read from a gutka, heard elsewhere) or takes the tick back */
 function mark(ids, on, said) { const undo = tick(ids, on); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
 const tickBtn = (b, done, pct = 0) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en });
-/* the goal's Bani: its circle is the day's rounds, and pressed it counts one read elsewhere */
-const goalOf = id => { const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached ? 0 : G.done / G.n * 100, sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null; };
+/* the goal's Bani: its circle is the day, the round under way with it, and pressed it counts one read elsewhere.
+   Beside 5/15 stands how far that round is, as beside any Bani: 5/15 · 40% */
+const goalOf = id => { const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null; };
+const howFar = p => p ? `<span class="pt"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
 function roundBtn(b, G) {
   return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" style="--p:${G.pct}"></i>` : "<i></i>", () => {
     const by = G.reached ? -1 : 1, t = today()[b.id], un = by > 0 && !(t && t.done) ? tick([b.id]) : null; changeDone(by); const x = goal(); showFloat(b.en + ", " + x.done + " of " + x.n + " done", [["Undo", () => { changeDone(-by); if (un) un(); }]], 6000, "goal");
@@ -131,7 +133,7 @@ function roundBtn(b, G) {
 }
 function baniRow(b, t) {
   const s = t[b.id], G = goalOf(b.id), done = G ? G.reached : !!(s && s.done), pct = G ? G.pct : s && !done ? s.pct : 0, n = G ? G.sign : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
-  w.append(G ? roundBtn(b, G) : tickBtn(b, done, pct), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st${G ? " cnt" : ""}">${n}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
+  w.append(G ? roundBtn(b, G) : tickBtn(b, done, pct), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st"><span class="cnt">${n}</span>${howFar(G.part)}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
   return w;
 }
 const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" };
@@ -144,7 +146,7 @@ function nitnem(t) {
   const mine = P.groups.flatMap(g => g.open), G = goal(), done = id => G && G.bani === id ? G.reached : t[id] && t[id].done;
   [...new Set([...(G ? [G.bani] : []), ...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
     const b = baniById(id), g = goalOf(id), pct = g ? g.pct : !done(id) && t[id] ? t[id].pct : 0, n = g ? g.sign : pct ? pct + "%" : "";
-    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? `<small${g ? ' class="cnt"' : ""}>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
+    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt">${n}</span>${howFar(g.part)}</small>` : `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
   });
   chips.addEventListener("scroll", () => { if (chips.isConnected) slid = chips.scrollLeft; }, { passive: true }); requestAnimationFrame(() => { chips.scrollLeft = slid; });
   box.appendChild(chips); return box;
@@ -207,7 +209,7 @@ function places() {
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
   /* the daily goal has its place here until the day's number is reached: the round to read now, as the page will say it */
   if (aim && !out.some(x => x.id === "bani:" + aim)) out.splice(1, 0, at_(aim));
-  if (G) out.filter(x => x.id === "bani:" + G.bani).forEach(x => { if (aim) { const y = at_(aim); Object.assign(x, y); } if (aim) x.count = [G.round, G.n]; });
+  if (G) out.filter(x => x.id === "bani:" + G.bani).forEach(x => { if (aim) { const y = at_(aim); Object.assign(x, y); } if (aim) x.count = [G.round, G.n, G.part]; });
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
@@ -248,7 +250,7 @@ function renderHome(el) {
   }
   function fill(s) {
     const { d } = s, it = peekItem(d.key);
-    s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span class="cnt"><b>${d.count[0]}</b>/${d.count[1]}</span>` : "");
+    s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2])}</span>` : "");
         /* a reading not begun shows its first pankti: ੴ where it opens with it (Japji Sahib), never a raag's title */
     const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (l) put(s, l.text, marked(l)); };
     if (d.text) put(s, d.text); else if (it) show_(it);
@@ -411,7 +413,7 @@ export function angPicker(start, go, { word = "Read" } = {}) {
 let openPart = "";
 function fold(id, pa, en, fill, scr = "scrLibrary") {
   const w = h("div", { class: "fold" }), on = openPart === id;
-  const b = btn("row big", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(pa) ? "pa" : "lat"}">${esc(pa)}</b><span>${Array.isArray(en) ? `${esc(en[0])} <span class="cnt">${en[1]}</span>` : esc(en)}</span></span>${ico("chev-r")}`, () => { openPart = openPart === id ? "" : id; const el = $(scr), y = el.scrollTop; render(now); el.scrollTop = y; const n = el.querySelector(".fold.open"); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView(); }, { "aria-expanded": on ? "true" : "false" });
+  const b = btn("row big", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(pa) ? "pa" : "lat"}">${esc(pa)}</b><span>${Array.isArray(en) ? `${esc(en[0])} <span class="cnt">${en[1]}</span>${howFar(en[2])}` : esc(en)}</span></span>${ico("chev-r")}`, () => { openPart = openPart === id ? "" : id; const el = $(scr), y = el.scrollTop; render(now); el.scrollTop = y; const n = el.querySelector(".fold.open"); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView(); }, { "aria-expanded": on ? "true" : "false" });
   w.appendChild(b);
   if (on) { w.classList.add("open"); const c = h("div", { class: "fold-in" }); fill(c); w.appendChild(c); }
   return w;
@@ -486,7 +488,7 @@ function renderYours(el) {
   rows.appendChild(btn("row add", `${ico("plus")}<span class="r-t">New folder</span>`, () => { const f = addFolder(); rename(f.name, "Name this folder", v => renameFolder(f.id, v)); }));
   pg.appendChild(rows);
   const T = plan(); rows.after(fold("mine", "ਨਿਤਨੇਮ", T.done ? `${T.done} of ${T.all} read today` : "Your Banis for the day", nitnemList, "scrYours"));
-  const G = goal(); rows.nextSibling.after(fold("goal", "Daily goal", G ? [baniById(G.bani).en, goalOf(G.bani).sign] : "One Bani, several times a day", goalBox, "scrYours"));
+  const G = goal(); rows.nextSibling.after(fold("goal", "Daily goal", G ? [baniById(G.bani).en, goalOf(G.bani).sign, G.part] : "One Bani, several times a day", goalBox, "scrYours"));
   const hs = h("section", { class: "blk hist" }, `<h2><span>History</span></h2>`), box = h("div"); hs.appendChild(box); pg.appendChild(hs);
   const paint = () => { const y = el.scrollTop; box.innerHTML = ""; renderHistory(box, { done: () => read(), rerender: paint, back: () => {} }); el.scrollTop = y; };
   paint();

@@ -62,6 +62,12 @@ if "#way{position:fixed;z-index:39;left:50%;width:max-content;max-width:calc(100
 for width in (320, 344, 360):
     for t in ("Back to the line", "See in Sri Guru Granth Sahib Ji"):
         if tw(t, 16, 600) + (28 if width <= 350 else 44) > width - 20: bad.append(f"{width} px: '{t}' is wider than the screen")
+# DESIGN 5e: a Bani's name, its round and how far it is, in one row: Home's lead (27 px) and the lists (23 px)
+for width in range(320, 481, 2):
+    for name in ("ਜਪੁਜੀ ਸਾਹਿਬ", "ਸੁਖਮਨੀ ਸਾਹਿਬ", "ਰਹਰਾਸਿ ਸਾਹਿਬ", "ਤ੍ਵ ਪ੍ਰਸਾਦਿ ਸਵੱਯੇ"):
+        right = max(tw("15/15", 14, 450), tw("99%", 14, 450)) if width <= 350 else tw("15/15 · 99%", 14, 450)
+        for px, w, room in ((27, 700, width - 44 - 37 - 4 - 12), (23, 650, width - 44 - 38 - 4 - 12)):
+            if tw(name, px, w) + right > room: bad.append(f"{width} px: {name} and 15/15 · 99% don't fit in a row, {tw(name, px, w) + right:.0f} in {room}")
 # DESIGN 4: the mark of a press is a circle, never the button's own box
 if ".ic:not(.live):active{background:radial-gradient(closest-side" not in css or css.count("center/min(100%,44px) min(100%,44px) no-repeat") != 2: bad.append("a pressed icon has no circle of its own")
 for m in re.findall(r"([^{}]*\.ic\b[^{}]*:(?:active|focus-visible)[^{}]*)\{([^}]*)", css):

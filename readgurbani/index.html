@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.37 -->
+<!-- readgurbani:r1.38 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -56,7 +56,7 @@ try {
   /* since r1.1: once, every phone starts on Learn Shudh Gurbani's letter; the other fonts stay in Settings */
   var me = {}; try { me = JSON.parse(L("rg-own")) || {}; } catch (e) {}
   if (me.look !== 2) { me.look = 2; delete me.serif; gf = "noto"; localStorage.setItem("gurbani-reader:gurfont-v1", gf); localStorage.setItem("gurbani-reader:rg-own", JSON.stringify(me)); }
-  /* since r1.37 some fonts are gone (Noto Serif, Puratan, Baloo Paaji, Anek's other widths): whoever had one reads in Anek, kept as this app's own choice */
+  /* since r1.38 some fonts are gone (Noto Serif, Puratan, Baloo Paaji, Anek's other widths): whoever had one reads in Anek, kept as this app's own choice */
   if (me.serif && (!gf || gf === "noto") || gf === "puratan" || L("advanced-v1") === "1" && /^(anek|baloo)/.test(gf)) me.anek = true;
   if ("serif" in me || /^(puratan|anek|baloo)/.test(gf)) { delete me.serif; if (gf && !/^(santlipi|mukta|riyasti|utara|likhit)$/.test(gf)) localStorage.setItem("gurbani-reader:gurfont-v1", gf = "noto"); localStorage.setItem("gurbani-reader:rg-own", JSON.stringify(me)); }
   if (me.anek && (!gf || gf === "noto")) R.classList.add("gf-anek");
@@ -72,7 +72,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.37" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.38" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -189,7 +189,7 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.37", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.38", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;

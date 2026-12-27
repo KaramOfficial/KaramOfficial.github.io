@@ -122,7 +122,7 @@ export function today(list = sessions(), now = Date.now()) {
   for (const id in got) {
     const { n, at, on } = got[id]; if (!n) continue;
     const r = closed(got[id].r, Math.min(40, Math.ceil(n * 0.1))), read = rangeCount(r), end = r[r.length - 1][1] >= n - 3, done = read >= n * 0.95 || end && read >= n * 0.8 || on && read >= n * 0.25;
-    out[id] = { pct: done ? 100 : Math.min(99, Math.round(read / n * 100)), done, at };
+    out[id] = { pct: done ? 100 : Math.min(99, Math.round(read / n * 100)), done, at, r: got[id].r };
   }
   for (const id in b.on) out[id] = { pct: 100, done: true, hand: !(out[id] && out[id].done), at: 0 };
   return out;
@@ -151,13 +151,16 @@ export function nextBani(id, t = today()) {
 const lens = ls.get("rg-lens", {}) || {}, asked = new Set();
 function know(key) { const it = peekItem(key), id = key.slice(2); if (it && lens[id] !== it.lines.length) { lens[id] = it.lines.length; ls.set("rg-lens", lens); } }
 ["stream:mounted", "landed"].forEach(ev => bus.on(ev, k => { if (k.startsWith("b:")) know(k); }));
-/* true, false, or null while the length is still being fetched (then "today:len" follows) */
+/* how many panktis it has; 0 while that is still being fetched (then "today:len" follows) */
+export function lenOf(id) {
+  know(baniKey(id));
+  if (!lens[id] && !asked.has(id)) { asked.add(id); getItem(baniKey(id)).then(() => { know(baniKey(id)); bus.emit("today:len"); }).catch(() => asked.delete(id)); }
+  return lens[id] || 0;
+}
+/* true, false, or null while the length is still being fetched */
 export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!hd || !(hd.ts > 1)) return false;
-  know(baniKey(id));
-  if (lens[id]) return hd.idx >= lens[id] * 0.96;
-  if (!asked.has(id)) { asked.add(id); getItem(baniKey(id)).then(() => { know(baniKey(id)); bus.emit("today:len"); }).catch(() => asked.delete(id)); }
-  return null;
+  const n = lenOf(id); return n ? hd.idx >= n * 0.96 : null;
 }
 /* ---------- a Bani read on another device ----------
    The account carries the places of Default, the Paaths and the folders, and all
