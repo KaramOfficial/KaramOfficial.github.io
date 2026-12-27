@@ -6,6 +6,8 @@
 import { bus, ls, clamp } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { baniById } from "gr/config.js";
+import { getHead } from "gr/store.js";
+import { peekItem } from "gr/data.js";
 import { addRange, rangeCount } from "gr/history.js";
 import { dayStart, closed, setKeen } from "rg/today.js";
 import * as Rounds from "rg/rounds.js";
@@ -34,6 +36,14 @@ export function addRound(by = 1) {
   if (!g) return; const d = dayOf(), o = days[d] || (days[d] = {}); if (by < 0 && !countOf(d)) return;
   o[g.bani] = (o[g.bani] || 0) + by; if (!o[g.bani]) delete o[g.bani]; Object.keys(days).sort().slice(0, -400).forEach(k => delete days[k]);
   ls.set("rg-goal-days", days); news();
+}
+/* the number done, changed by hand (count.js): at the end of a round not yet counted, one
+   more is that round, and one fewer takes it back; anywhere else the numbers move along */
+export function changeDone(by) {
+  if (!g || by < 0 && !countOf(dayOf())) return; const h = getHead("bani:" + g.bani), it = peekItem("b:" + g.bani), end = !!(h && it && h.idx >= it.lines.length - 4), tail = !!(round && round.tail);
+  if (end && by > 0 && !tail) { saveRound({ bani: g.bani, d: dayOf(), r: [], at: Date.now(), tail: true }); Rounds.counted(Rounds.pos()); }
+  else if (end && by < 0 && tail) { saveRound(null); Rounds.unread(); } else Rounds.shift(by);
+  addRound(by);
 }
 /* what went by; pos: which round on the page */
 let saveT = 0;

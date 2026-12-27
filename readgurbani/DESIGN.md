@@ -220,6 +220,18 @@ whole ceremony. No message, no praise, no button: the next round is already ther
   it counts one read elsewhere, with Undo), seven days as bars with their numbers, times a
   day, the Banis to choose from, and Stop. Nothing else.
 
+**Changing how many are done** (r1.29; Karam: "quickly change number of done ... from places the number
+is shown"). The number itself is the control. A tap on any `5/15`, on Home's slide, the page's
+title or heading, the line between rounds, Nitnem or Yours, opens one small pill right by it: a
+minus, "4 of 15 done", a plus. The sign says the round being read and the pill the rounds done,
+so the pill says which in words. Every sign follows at each press, on this device and on the
+account; lower as well as higher. The place never moves. It goes at a tap elsewhere, a scroll by
+hand, Escape or Back, and Home's slides wait for it. Nothing marks the number as something to press but the press itself, and
+the area is a finger's size. The tap opens nothing else and doesn't turn Home's slides.
+On an open page the numbers go along with his own change, at once: with one more done, 5, 6, 7
+are 6, 7, 8. But at the very end of a round that was not counted, a plus counts that round: it stays
+5/15, and 6/15 comes next, as if it had been read to its end.
+
 **What counts.** A round is counted once, when its end is reached and four fifths of it went
 by since the last one: by hand, with Follow me or by ear. Flicking through counts none,
 and the day's part of the rule does not grow. Scrolling back takes nothing away. A day starts at 2 in the morning; a round read across
@@ -304,6 +316,10 @@ theme, at once. The strip with Android's back, home and recents buttons takes on
 colour from the app's manifest, and Chrome doesn't let a page change that while it runs.
 It is the Dark page's own blue, #0C1730: one with the page in Dark, close to it in Night,
 and a quiet base under Light's blue tabs. In full screen it is gone.
+
+**The media card's cover** (r1.29) is its own picture, not the app's icon: some phones stretch
+it across the whole card and set the words over it. ੴ is about a third of the width, in a lighter
+blue on the blue, so white words read over it wherever they fall. The icon keeps its gold.
 
 **Dark's blue** went down in r1.26 (Karam, 27 December: "should be darker"): Home #112C5E, the
 bars #0F244A, in the page's own hue. White on Home 13.8 to 1, gold on the bars 10.6.

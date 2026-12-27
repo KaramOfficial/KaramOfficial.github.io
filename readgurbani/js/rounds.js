@@ -144,6 +144,9 @@ export function step(dir) {
 /* sent to a round: that one is it, whatever passes on the way there, until a hand moves the page */
 let steered = false; export const free = () => { steered = false; }; bus.on("landed", () => { steered = true; });
 export const to = p => { steered = true; take(laps.findIndex(l => l.pos === p)); };
+/* the count was changed by hand: the page's numbers go along (count.js) */
+export function shift(by) { if (sec) { base += by; number(); } }
+export function unread() { if (sec) real().read = false; }
 /* it has been read: which one */
 export function counted(p) { const l = sec && laps.find(x => x.pos === p) || sec && real(); if (l) l.read = true; }
 

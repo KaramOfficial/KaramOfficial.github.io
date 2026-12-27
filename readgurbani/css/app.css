@@ -148,6 +148,13 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ang-sep.round .ang-sep-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}.ang-sep.reached{margin-bottom:0}
 .rd{font-variant-numeric:tabular-nums;white-space:nowrap}.ang-sep-label .rd{color:var(--ink)}.rd i{font-style:normal;font-weight:600;color:var(--ink-3)}
 .ang-sep.reached svg{align-self:center;width:28px;height:28px;padding:5px;border-radius:50%;background:var(--act);color:var(--on-act)}.night .ang-sep.reached svg{background:var(--wash);color:var(--mark)}
+/* a number to press: a finger's room round it, and the pill it opens */
+.cnt,.rd{position:relative;cursor:pointer}.cnt::after,.rd::after{content:"";position:absolute;inset:-14px -16px}.chip .cnt::after{inset:-14px -14px -14px -5px}
+#ttName.cnt{overflow:visible;width:max-content}#ttName.cnt::after{inset:-6px -26px -20px -10px}
+#count{position:fixed;z-index:85;display:flex;align-items:center;gap:2px;padding:4px;border-radius:99px;background:var(--note);color:#fff;box-shadow:var(--float);animation:pill .16s ease-out}
+#count p{min-width:118px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}#count p b{font-size:21px;font-weight:800;margin-right:2px}
+#count .ic{width:52px;height:52px;color:var(--gold)}#count .ic:disabled{opacity:.35}.night #count{color:var(--ink);border:1px solid var(--rule)}
+@keyframes pill{from{opacity:0;transform:scale(.86)}}
 .book-head .rd{font:800 26px/1.2 var(--ui);font-stretch:115%;color:var(--ink)}
 .centred .lay-lines .ang-sep.round{background-position:50% 0,50% 1px}.centred .lay-lines .ang-sep.round .ang-sep-label{justify-content:center}
 .section-head{margin:46px 0 12px}

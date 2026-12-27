@@ -16,6 +16,7 @@ import "gr/history.js";
 import { recover } from "rg/shabad.js";
 import { initSync } from "gr/sync.js";
 import "rg/goalsync.js";
+import "rg/count.js";
 
 try { history.scrollRestoration = "manual"; } catch {}
 addEventListener("error", e => rlog("error", "window.error", { msg: String(e.message), at: (e.filename || "").split("/").pop() + ":" + e.lineno }));

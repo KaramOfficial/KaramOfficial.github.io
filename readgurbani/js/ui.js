@@ -136,7 +136,7 @@ export function ctxName(ctx = activeCtx()) {
 let viewed = null, whisperT = 0;
 export function paintTitle(key = E.viewedItemKey() || (getHead() && headKey(getHead()))) {
   if (!key) return;
-  const r = Rounds.on(key) && Rounds.label(); $("ttPlace").textContent = placeName(key); $("ttName").textContent = One.viewing() ? "Shabad" : r ? r.no + "/" + r.n : ctxName();
+  const r = Rounds.on(key) && Rounds.label(); $("ttPlace").textContent = placeName(key); { const t = One.viewing() ? "Shabad" : r ? r.no + "/" + r.n : ctxName(), e = $("ttName"); if (e.textContent !== t) e.textContent = t; e.classList.toggle("cnt", !!r && !One.viewing()); }
 }
 /* crossing into another Ang or Bani with the controls away: its name, softly, for a moment */
 function trackView() {
@@ -604,7 +604,7 @@ function paintMedia() {
   const ctx = activeCtx(), paath = ctx.startsWith("paath:") && key.startsWith("a:"), it = peekItem(key), h = getHead(), l = it && h && headKey(h) === key ? it.lines[h.idx] : null;
   const w = l ? cleanText(l.text).split(" ") : [];
   try {
-    MS.metadata = new MediaMetadata({ title: paath ? ctxName() : placeName(key), artist: (paath ? placeName(key) + " · " : "") + w.slice(0, 14).join(" ") + (w.length > 14 ? " …" : ""), album: "ReadGurbani", artwork: [192, 512].map(s => ({ src: location.origin + "/readgurbani/icons/icon-" + s + ".png", sizes: s + "x" + s, type: "image/png" })) });
+    MS.metadata = new MediaMetadata({ title: paath ? ctxName() : placeName(key), artist: (paath ? placeName(key) + " · " : "") + w.slice(0, 14).join(" ") + (w.length > 14 ? " …" : ""), album: "ReadGurbani", artwork: [{ src: location.origin + "/readgurbani/icons/cover-512.png", sizes: "512x512", type: "image/png" }] });
     MS.playbackState = player.paused ? "paused" : "playing";
   } catch {}
 }
