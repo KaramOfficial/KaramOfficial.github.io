@@ -8,8 +8,7 @@ import { angKey, baniKey, getItem, peekItem } from "gr/data.js";
 import { lineEl, lineAtY } from "gr/stream.js";
 import { activeCtx, getHead, headKey, getPaaths, addPaath, renamePaath, getFavs, favById, addFolder, renameFolder, removeFolder, restoreFolder, isReview, REVIEW, entryWords } from "gr/store.js";
 import * as E from "gr/engine.js";
-import { sessions } from "gr/history.js";
-import { renderDays } from "rg/histday.js";
+import { renderDays, weekBlock } from "rg/histday.js";
 import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
@@ -20,8 +19,8 @@ import * as Rounds from "rg/rounds.js";
 import * as Find from "rg/find.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
-import { goal, goalWeek, setGoal, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
-import { dayOf } from "rg/days.js";
+import { goal, goalWeek, goalTotal, setGoal, setGoalSince, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
+import { dayOf, noonOf, isDay } from "rg/days.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
 const body = document.body;
@@ -193,17 +192,25 @@ export function refold(k, change) {
 }
 /* Home's days, and Pick a day: History at that day */
 export function toDay(day) { if (now !== "yours") show("yours"); const el = $(EL.yours), x = el.querySelector(`[data-day-head="${day}"]`) || el.querySelector(".hist"); if (x) el.scrollTop += x.getBoundingClientRect().top - el.getBoundingClientRect().top - 24; }
+/* the phone's own calendar behind a word: a day up to today */
+export function dayField(label, value, done, more = {}) {
+  const w = h("label", { class: "textbtn pick-day", ...more }, label), inp = h("input", { type: "date", max: dayOf(), "aria-label": more.title || label }); if (value) inp.value = value;
+  inp.addEventListener("click", () => { try { inp.showPicker(); } catch {} }); inp.addEventListener("change", () => { const d = inp.value; if (!isDay(d) || d < "2020" || d > dayOf()) return;      // a year half typed
+    inp.blur(); done(d); }); w.appendChild(inp); return w;
+}
 /* Yours: the goal itself: the Bani, its seven days, how many, which, and stop (DESIGN 5e) */
 function goalBox(c) {
   const G = goal(), pick = h("div", { class: "chips" + (G ? "" : " wrap") });
   BANIS.forEach(b => pick.appendChild(btn("chip pa" + (G && G.bani === b.id ? " on" : ""), esc(b.pa), () => setGoal({ bani: b.id }), { "aria-label": b.en, "aria-pressed": G && G.bani === b.id ? "true" : "false" })));
   if (!G) { c.appendChild(pick); return; }
-  const days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), day = (d, w) => new Date(d.t).toLocaleDateString([], { weekday: w });
+  const days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), on = (t, o) => new Date(t).toLocaleDateString([], o), since = goalSince(), s0 = noonOf(since), far = new Date(s0).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {};
   c.appendChild(baniRow(baniById(G.bani), today()));
-  c.appendChild(h("div", { class: "week goal-week", role: "img", "aria-label": days.map(d => day(d, "long") + " " + d.n).join(", ") }, days.map((d, i) => `<span class="${i === 6 ? "now" : ""}${d.n >= G.n ? " full" : ""}"><b>${d.n || ""}</b><i style="--h:${(d.n / max).toFixed(3)}"></i><small>${day(d, "narrow")}</small></span>`).join("")));
+  c.appendChild(h("p", { class: "goal-all" }, `<b>${goalTotal()}</b> read since ${esc(on(s0, { month: "short", day: "numeric", ...far }))}`));
+  c.appendChild(h("div", { class: "week goal-week", role: "group", "aria-label": "Seven days", style: `--of:${(G.n / max).toFixed(3)}` }, `<i class="aim" aria-hidden="true"></i>` + days.map((d, i) => `<button class="cnt gd${i === 6 ? " now" : ""}${d.n >= (d.of || G.n) ? " full" : ""}" data-day="${d.day}" data-bani="${G.bani}" data-k="gd:${d.day}" aria-label="${on(d.t, { weekday: "long", month: "long", day: "numeric" })}: ${d.n} of ${d.of || G.n}"><b>${d.n || ""}</b><i style="--h:${(d.n / max).toFixed(3)}"></i><small>${on(d.t, { weekday: "short" })}</small><small class="dn">${new Date(d.t).getDate()}</small></button>`).join("")));
   const n = h("input", { class: "step-n", inputmode: "numeric", autocomplete: "off", maxlength: "3", "aria-label": "Times a day" }), st = h("div", { class: "step" }), row = h("div", { class: "set" }, "<div><b>Times a day</b></div>");
   n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ n: v >= 1 ? v : G.n }); });
   st.append(btn("ic", ico("minus"), () => setGoal({ n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
+  const st0 = h("div", { class: "set" }, "<div><b>Started</b></div>"); st0.appendChild(dayField(on(s0, { weekday: "long", month: "short", day: "numeric", ...far }), since, d => { if (d === since) return; setGoalSince(d); showFloat("Started " + on(noonOf(d), { month: "short", day: "numeric" }), [["Undo", () => setGoalSince(since)]], 7000, "goal"); }, { title: "The day the goal started" })); c.appendChild(st0);
   c.appendChild(pick); requestAnimationFrame(() => { const x = pick.querySelector(".on"); if (x) pick.scrollTo({ left: x.offsetLeft - pick.offsetLeft - (pick.clientWidth - x.offsetWidth) / 2, behavior: pick.dataset.kept && !calm() ? "smooth" : "auto" }); });
   c.appendChild(btn("textbtn", "Stop the goal", () => { const old = { bani: G.bani, n: G.n }; setGoal(null); showFloat("The goal is off", [["Undo", () => setGoal(old)]], 7000, "goal"); }));
 }
@@ -386,7 +393,7 @@ function renderHome(el) {
     if (n > 3) r.appendChild(btn("row more", `<span class="r-t">All of Review</span>${ico("chev-r")}`, () => read(() => E.openFav(REVIEW))));
     b.appendChild(r); page.appendChild(b);
   }
-  const wk = week(); if (wk) page.appendChild(wk);
+  const wk = weekBlock(); if (wk) page.appendChild(wk);
   page.appendChild(h("p", { class: "foot" }, "ReadGurbani, on the Gurbani Reader’s texts, audio and word timings."));
 }
 /* the pankti a Sehaj Paath stands at: two rows at most, cut after a whole word,
@@ -403,15 +410,6 @@ export function fillEntry(el, e) {
   const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];
   const put = it => { const l = it.lines.slice(p.from, p.to + 1).find(x => !x.hdr) || it.lines[p.from]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(l.text).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
   el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else getItem(p.key).then(put).catch(() => {});
-}
-function week() {
-  const d0 = new Date(); d0.setHours(0, 0, 0, 0); const days = [...Array(7)].map((_, i) => ({ t: d0.getTime() - (6 - i) * 864e5, ms: 0 }));
-  sessions().forEach(s => { const d = days.find((x, i) => s.start >= x.t && (i === 6 || s.start < days[i + 1].t)); if (d) d.ms += s.act; });
-  const tot = days.reduce((a, d) => a + d.ms, 0); if (tot < 60e3) return null;
-  const m = Math.round(tot / 60e3), max = Math.max(...days.map(d => d.ms));
-  const s = h("section", { class: "blk" }, `<h2><span>Seven days</span><small>${m < 60 ? m + " min" : Math.floor(m / 60) + " h " + m % 60 + " min"}</small></h2>`);
-  s.appendChild(btn("week", days.map((d, i) => `<span class="${i === 6 ? "now" : ""}"><i style="height:${d.ms ? Math.max(5, d.ms / max * 100) : 0}%"></i><small>${new Date(d.t).toLocaleDateString([], { weekday: "narrow" })}</small></span>`).join(""), () => show("yours"), { "aria-label": "Open History" }));
-  return s;
 }
 export function rename(value, label, save) { import("rg/sheets.js").then(m => m.openName(value, label, save)); }
 

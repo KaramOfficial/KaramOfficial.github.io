@@ -170,7 +170,7 @@ lights another. `tools/polish.mjs` goes through every screen and sheet and fails
   width: Continue, Begin, Go to Review, Open this hukam. Swipe for where you left your other readings, and last a
   personal hukam. Left alone it turns by itself every 5 to 14 seconds, by the
   length of the pankti; a touch holds it. Scroll and it recedes: your Nitnem (5a),
-  your Sehaj Paaths, each with the pankti it stands at, Review, then your week.
+  your Sehaj Paaths, each with the pankti it stands at, Review, then your seven days (5j).
 - **Library:** every way in. Drag through all 1430 Angs with the raag named as
   you go, or open a raag, a Bani, a Granth.
 - **Search:** by words, by voice, by meaning.
@@ -406,6 +406,19 @@ was two presses deep. Now it is a list of days, and a day says what was read in 
 - A day with nothing says "Nothing here yet" in one line and folds out the same way; none is shown from before the first.
   Two weeks at a time. "Pick a day" goes to any day. Stops of under two minutes and eight panktis share one line.
 - Nitnem's own fold in Yours is gone: today is it, and "Choose your Banis" stands at its foot.
+
+### 5j. Seven days at a look (r1.44; Karam: "make the last few days overview better")
+
+One picture for the week, the same at the top of History and on Home: a day to a column, today last on a pale tile.
+
+- **Three rows, three questions.** How long (a bar with "2½h" or "43m" on it), was Nitnem read (a ring with the number, a
+  filled circle with a tick for all of it), and the goal (a ring with the number, filled once it is reached). No goal, no
+  third row. The names stand at the left, the weekday and the date below.
+- An empty day is an empty ring and a short line. No red, no streak, nothing said about it.
+- A day pressed goes to that day in History, open to tick where nothing is there yet.
+- **The goal in Yours** (5e): "59 read since Dec 20", then its seven days as bars under a dashed line at the number a day.
+  Only a day that reached it has the full colour. A bar pressed opens the small pill for its day. Under Times a day stands
+  Started, with the phone's own calendar and Undo; days before it keep their counts and leave the total.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

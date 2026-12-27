@@ -104,3 +104,5 @@ the button draws itself again while it is pressed. The tap that folds the small 
 13.7 History shows days, newest first, two weeks at a time; the last seven also when empty, none from before the first. A day says its time, its Nitnem, each Bani counted, and each reading once. [test-history*]
 13.8 A reading opens at the last pankti really read that day (five panktis or more of a place); the place it had before is on Undo. [test-history*]
 13.9 Taking a reading, or Nitnem's time, out of a day removes its sittings, on every device, with Undo. What was read, ticked or counted stays. So it is when all the times are cleared. [test-history*]
+13.10 Seven days, on Home and in History, are the same picture from the same numbers: time, Nitnem, and the goal while there is one. A day pressed opens History at it. [test-history*]
+13.11 The goal's start can be seen and changed, with Undo; the total counts from it. No count is changed by it. [test-history*]

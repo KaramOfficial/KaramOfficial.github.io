@@ -95,8 +95,8 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ic:not(.live):focus-visible{outline:0;background:radial-gradient(closest-side,#0000 calc(100% - 4px),color-mix(in srgb,var(--act) 60%,transparent) calc(100% - 3px) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
 .ic:active{transform:scale(.94)}
 /* everything else that is pressed (DESIGN 4b): a shape of its own draws in; a bare row or tab is lit in its room; bare words step back */
-:is(.chip,.cta,button.week,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-download,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.paath,.tickbox>*,.switch i,:is(.theme,.font) i){transition:scale .15s}
-:is(.chip,button.week,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-download,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button):active,:is(.switch,.theme,.font):active i{scale:.96}
+:is(.chip,.cta,.s-d,.gd,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-download,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.paath,.tickbox>*,.switch i,:is(.theme,.font) i){transition:scale .15s}
+:is(.chip,.s-d,.gd,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-download,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button):active,:is(.switch,.theme,.font):active i{scale:.96}
 .cta:active,.row.here:active,.paath.add:active,.paath:has(>.paath-go:active){scale:.98}
 .tickbox:active>*{scale:.86}
 .dots button:active i{background:color-mix(in srgb,var(--on-hero) 60%,transparent)}
@@ -428,11 +428,19 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .idle .p-bar i{display:none}
 .p-left{font-size:14px;color:var(--ink-2)}
 .paath.add{display:grid;place-items:center;align-content:center;gap:10px;color:var(--act);font-weight:600;flex-basis:170px}
-.week{display:flex;gap:10px;width:100%;height:132px;margin-top:14px}
-.week span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;height:100%}
-.week i{width:100%;max-width:44px;background:var(--ink-3);opacity:.4;border-radius:7px}.week .now i{background:var(--act);opacity:1}
-.week small{color:var(--ink-2);font-size:13px}
-.goal-week{height:150px;margin:2px 0 18px}.goal-week i{flex:none;height:calc((100% - 46px) * var(--h))}.goal-week b{font-size:14px;font-weight:600;line-height:1;color:var(--ink-2)}.goal-week .now b{color:var(--ink)}.goal-week .full i{background:var(--act);opacity:1}.goal-week span{gap:6px}
+/* seven days at a look (DESIGN 5j): time, Nitnem and the goal, a day to a column. The names and the days stand on the same heights */
+.seven{display:flex;margin:16px -8px 0 0}.s-l{flex:none;padding:10px 10px 0 0;font-size:14.5px;color:var(--ink-2)}.s-l .pa{color:var(--ink)}
+.s-d{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;border-radius:16px;color:var(--ink-2)}.s-d.now{background:var(--wash);color:var(--ink)}
+.s-t{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:104px;margin-bottom:12px;width:100%}.s-l .s-t{align-items:flex-start;line-height:1}
+.s-t b{font-size:13px;font-weight:600;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.s-t i{width:62%;max-width:32px;height:calc(84px * var(--h));min-height:3px;border-radius:6px;background:color-mix(in srgb,var(--act) 48%,var(--ground))}.s-t b:empty+i{background:var(--rule)}.now .s-t i{background:var(--act)}
+.s-o{height:40px;display:flex;align-items:center;white-space:nowrap}.o{position:relative;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.o .ring{position:absolute;inset:0;width:30px;height:30px;-webkit-mask:radial-gradient(#0000 12px,#000 12.5px);mask:radial-gradient(#0000 12px,#000 12.5px)}
+.o.full{background:var(--act);color:var(--on-act)}.o svg{width:17px;height:17px}.s-d small,.gd small{font-size:13.5px;line-height:1.35}.s-d small:first-of-type{margin-top:8px}.s-d .dn,.gd .dn{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.now>small{font-weight:700;color:var(--ink)}
+@media (max-width:350px){.s-l{font-size:13px;padding-right:6px}.s-d small{font-size:12.5px}.s-t b{font-size:12px}}
+/* the goal's seven days: the line is the number a day, and a bar opens its day's small pill */
+.goal-all{margin:20px 0 0;font-size:16px;color:var(--ink-2)}.goal-all b{font-size:26px;font-weight:750;color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
+.goal-week{position:relative;display:flex;gap:8px;height:186px;margin:12px 0 14px}.goal-week .aim{position:absolute;inset:auto 0 calc(48px + 112px * var(--of));border-top:1.5px dashed var(--ink-3);opacity:.6;pointer-events:none}
+.gd{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;color:var(--ink-2)}.gd::after{inset:0 -4px!important}.gd b{font-size:14.5px;font-weight:650;line-height:1;margin-bottom:6px;color:var(--ink);background:var(--ground);padding:1px 3px;border-radius:5px;position:relative}.gd b:empty{display:none}
+.gd i{width:100%;max-width:44px;height:calc(112px * var(--h));border-radius:7px;background:color-mix(in srgb,var(--act) 42%,var(--ground));margin-bottom:6px;flex:none}.gd.full i{background:var(--act)}.gd small{height:21px;line-height:21px;flex:none}
 .step{display:flex;align-items:center;flex:none;margin-right:-10px}.step .ic{color:var(--act)}.step-n{width:3ch;text-align:center;font-size:24px;font-weight:700;color:var(--ink);border-radius:10px;outline-offset:0}
 .fold-in .set{padding-right:0}.fold-in>.chips.wrap{margin:6px 0 10px;padding:0}.fold-in>.chips:not(.wrap){margin:18px -22px 4px -40px;padding:0 22px 0 40px}
 .foot{color:var(--ink-2);font-size:13.5px;line-height:1.5;margin-top:30px!important}

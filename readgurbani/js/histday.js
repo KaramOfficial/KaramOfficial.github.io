@@ -8,9 +8,9 @@ import { workById } from "gr/texts.js";
 import { sessions, kindOf, rangeCount, removeSession, restoreSession, clearHistory, restoreHistory } from "gr/history.js";
 import * as E from "gr/engine.js";
 import { ico, showFloat, ctxName, flung } from "rg/ui.js";
-import { h, nitnemList, refold, toDay, read, openBani } from "rg/screens.js";
+import { h, dayField, nitnemList, refold, toDay, read, openBani } from "rg/screens.js";
 import { dayState, partOfBani, mySet, keepDone } from "rg/today.js";
-import { dayOf, dayOn, noonOf, isDay, daysState } from "rg/days.js";
+import { dayOf, dayOn, noonOf, daysState } from "rg/days.js";
 import { goal, countOf, countedOn, goalTimes, goalSince, goalDays } from "rg/goal.js";
 
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
@@ -103,17 +103,38 @@ function more(day, g, name, list, P) {
   }));
 }
 
+/* to a day: listed though nothing is there, and open then, to tick or count */
+export function goDay(d) {
+  const go = () => { const map = byDay(); picked.add(d); const i = days(map).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d) && !nitnemOf(d, []).any && !countedOn(d).length) open.add("nit:" + d); };
+  if (document.body.dataset.screen === "yours") refold("pick", go); else go(); toDay(d);
+}
+/* ---------- seven days at a look: time, Nitnem, the goal (DESIGN 5j) ---------- */
+const brief = ms => { const m = Math.round(ms / 60e3); if (!ms) return ""; if (m < 60) return Math.max(1, m) + "m"; const x = Math.round(m / 30); return (x >> 1) + (x % 2 ? "½" : "") + "h"; };
+const dot = (n, of, pct, live) => of && n >= of ? `<span class="o full">${live ? n : ico("check")}</span>` : `<span class="o"><i class="ring"${live === "now" ? " data-goal" : ""} style="--p:${pct}"></i>${n || ""}</span>`;
+function sevenDays(map) {
+  const now = dayOf(), G = goal(), ds = [...Array(7)].map((_, i) => { const day = dayOn(now, i - 6), l = map.get(day) || [], N = nitnemOf(day, l), of = G ? goalTimes(day) : 0, n = G ? countOf(day) : 0; return { day, ms: timeOf(l), N, n, of, pct: !of ? 0 : (n + (day === now && !G.reached ? G.part / 100 : 0)) / of * 100 }; }), max = Math.max(1, ...ds.map(d => d.ms)), b = G && baniById(G.bani);
+  const w = h("div", { class: "seven", role: "group", "aria-label": "Seven days" }, `<div class="s-l" aria-hidden="true"><span class="s-t">Time</span><span class="s-o pa">ਨਿਤਨੇਮ</span>${G ? `<span class="s-o pa">${esc(b.pa.split(" ")[0])}</span>` : ""}</div>`);
+  ds.forEach(d => { const t = new Date(noonOf(d.day)), of = d.N.all;
+    w.appendChild(btn("s-d" + (d.day === now ? " now" : ""), `<span class="s-t"><b>${brief(d.ms)}</b><i style="--h:${(d.ms / max).toFixed(3)}"></i></span><span class="s-o">${dot(d.N.done, of, of ? d.N.done / of * 100 : 0)}</span>${G ? `<span class="s-o">${dot(d.n, d.of, d.pct, d.day === now ? "now" : "goal")}</span>` : ""}<small>${t.toLocaleDateString([], { weekday: "short" })}</small><small class="dn">${t.getDate()}</small>`, () => goDay(d.day), { "data-k": "wk:" + d.day, "aria-label": `${dayName(d.day)}: ${d.ms ? long(d.ms) : "no time"}, Nitnem ${d.N.done} of ${of}${G ? `, ${b.en} ${d.n} of ${d.of}` : ""}` })); });
+  return w;
+}
+/* the same on Home, once there is something in it */
+export function weekBlock() {
+  const map = byDay(), ds = [...Array(7)].map((_, i) => dayOn(dayOf(), -i)), ms = ds.reduce((a, d) => a + timeOf(map.get(d)), 0);
+  if (ms < 60e3 && !ds.some(d => countedOn(d).length || nitnemOf(d, map.get(d) || []).any)) return null;
+  const s = h("section", { class: "blk" }, `<h2><span>Seven days</span>${ms >= 60e3 ? `<small>${long(ms)}</small>` : ""}</h2>`); s.appendChild(sevenDays(map)); return s;
+}
+
 /* ---------- all of it ---------- */
 export function renderDays(el) {
-  const all = sessions(), map = byDay(all), ds = days(map), G = goal(), head = h("h2", {}, "<span>History</span>"), pick = h("label", { class: "textbtn pick-day" }, "Pick a day"), inp = h("input", { type: "date", max: dayOf(), "aria-label": "Pick a day" });
-  inp.addEventListener("click", () => { try { inp.showPicker(); } catch {} });
-  inp.addEventListener("change", () => { const d = inp.value; inp.blur(); if (!isDay(d) || d > dayOf()) return; picked.add(d); refold("pick", () => { const i = days(byDay()).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d)) open.add("nit:" + d); }); toDay(d); });
-  pick.appendChild(inp); head.appendChild(pick); el.appendChild(head);
+  const all = sessions(), map = byDay(all), ds = days(map), G = goal(), head = h("h2", {}, "<span>History</span>");
+  head.appendChild(dayField("Pick a day", "", goDay)); el.appendChild(head);
   if (!ds.length) { el.appendChild(h("p", { class: "hist-empty" }, "What you read, listen to or follow gathers here, day by day.")); return; }
+  el.appendChild(sevenDays(map));
   ds.slice(0, many).forEach(day => {
     const list = map.get(day) || [], ms = timeOf(list), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
     const counted = countedOn(day), goals = G && !counted.includes(G.bani) && (day === dayOf() || open.has("nit:" + day) && day >= goalSince()) ? [G.bani, ...counted] : counted, reads = [...groups].filter(([g]) => g !== "nitnem"), small = reads.filter(([, l]) => timeOf(l) < 12e4 && l.reduce((a, x) => a + Object.values(x.items || {}).reduce((c, it) => c + rangeCount(it.r), 0), 0) < 8), big = reads.filter(x => !small.includes(x));
-    if (counted.length || reads.length) s.dataset.some = "1"; nitnemRow(s, day, groups.get("nitnem") || [], nitnemOf(day, all)); goals.forEach(id => goalRow(s, day, id)); big.forEach(([g, l]) => readingRow(s, day, g, l));
+    if (counted.length || reads.length) s.dataset.some = "1"; nitnemRow(s, day, groups.get("nitnem") || [], nitnemOf(day, list)); goals.forEach(id => goalRow(s, day, id)); big.forEach(([g, l]) => readingRow(s, day, g, l));
     if (small.length) { const k = "small:" + day, on = open.has(k); s.appendChild(btn("row day-q", `<span class="r-t quiet">${small.length} short ${small.length === 1 ? "stop" : "stops"}</span>${ico("chev-r")}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" })); if (on) small.forEach(([g, l]) => readingRow(s, day, g, l)); }
     el.appendChild(s);
   });
