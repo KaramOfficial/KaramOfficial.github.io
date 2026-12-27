@@ -390,7 +390,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .picker .cta{margin:0 auto}
 .folds{margin-top:34px;border-top:1px solid var(--rule)}
 .fold .row.big{min-height:76px}
-.fold .row.big b{font-size:26px;font-weight:700}
+.fold .row.big b{font-size:26px;font-weight:700}.fold .row.big b.lat{font-size:19px}
 .fold .row.big>svg{transition:transform .25s}.fold.open .row.big>svg{transform:rotate(90deg)}
 .fold.open>.row.big{border-color:transparent}
 .fold-in{padding:0 0 26px 18px;border-bottom:1px solid var(--rule)}
