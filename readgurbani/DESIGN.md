@@ -254,6 +254,30 @@ astpadi. Saloks that stand alone, and pauris of a long Bani under one title (Jap
 Sahib, Anand Sahib), come one at a time. Banis outside Sri Guru Granth Sahib Ji open
 by their own parts. Texts with no recording open whole, as before.
 
+### 5g. The small search, on the reading page (r1.23)
+
+The glass in the title bar no longer leaves the page. **The bar itself becomes the
+search**: the same strip, the same blue, a field where the title stood. What is typed is
+looked for only in what is open, and the matches come down out of the bar over the top
+of the page, no more than two fifths of the screen, so the page is still there under them.
+No screen, no sheet, no new colour.
+
+- **Where it looks.** The open Bani, folder or text. In a Sehaj Paath, Default or a
+  Shabad from Search: all of Sri Guru Granth Sahib Ji. The field says which.
+- **How it matches.** As Search does, Gurmukhi or English letters, misspellings too. Only
+  the good matches are listed, not guesses. In a Bani they stand in reading order; in Sri
+  Guru Granth Sahib Ji the closest is first, with its Ang.
+- **A match pressed**: the list folds back into the bar, the page goes to that pankti, and
+  the pankti has Search's own tab at the left edge (5f). The bar now shows 2/7 and two
+  arrows, to the next match and the one before. Pressing the field brings the list back.
+- **Places.** From a Sehaj Paath it opens in Default, as a result of Search always has, and
+  the Paath stays where it was. In a Bani the place goes along, like any jump. Either way
+  one Undo goes back to where the search began, however many matches were looked at.
+  From a Shabad it opens the match's own Shabad, and no place moves at all.
+- **No match**: it says so, and offers the whole Search with the same words.
+- **Closing**: the cross, Escape, Back, or leaving the page. The tab stays on the pankti.
+- **Keys.** Ctrl or Cmd F on the reading page. Enter is the next match, Shift Enter the one before.
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |

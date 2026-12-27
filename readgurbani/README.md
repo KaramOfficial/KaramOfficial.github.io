@@ -54,6 +54,11 @@ Two small stand-ins, wired by the import map's scopes, let the reader's own file
 they are: `search-engine.js` (a result opens here) and `sync-store.js` (a look-up is not
 told to the account). Check: `tools/test-shabad.mjs`, and `ONE=0.12 tools/monkey.mjs`.
 
+**The small search** (DESIGN 5g). `js/find.js` is the title bar as a field, the list and the
+walk from match to match; `js/find-lines.js` gives the reader's own matcher an index of only
+the lines that are open. All of the Granth goes through the reader's `searchPlaces`. Check:
+`tools/test-find.mjs`, and `FIND=0.12 tools/monkey.mjs`.
+
 Whole journeys, with the reader's real engine and this app's real modules in Node and no
 browser: `tools/app.mjs` (what it needs is at its top) and `tools/test-lost.mjs`, which
 walks the lost place of 26 December: read, leave, come back by the slide and by name,

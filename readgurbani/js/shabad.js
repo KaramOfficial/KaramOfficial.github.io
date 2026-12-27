@@ -14,12 +14,12 @@ import * as E from "gr/engine.js";
 import { shabadRange } from "rg/shabad-range.js";
 import * as Rounds from "rg/rounds.js";
 
-let view = null, found = null, snap = null, seq = 0, mine = false, coming = false, leaving = null;
+let view = null, found = null, results = false, snap = null, seq = 0, mine = false, coming = false, leaving = null;
 let hooks = { settled() {} }; export const init = h => { hooks = h; };
 /* one Shabad is on the page, or on its way */
 export const viewing = () => !!view || coming;
 /* the page was reached from Search: Back goes there */
-export const fromResults = () => !!found || coming;
+export const fromResults = () => results;
 export const wholeName = () => found && found.key;
 export let last = null;                                           // the search as it was: { q, y }
 
@@ -64,14 +64,18 @@ bus.on("stream:changed", () => {
 /* ---------- in ---------- */
 export function fromSearch(key, idx) {
   const box = document.getElementById("searchInput"), scr = document.getElementById("scrSearch");
-  last = { q: box ? box.value : "", y: scr ? scr.scrollTop : 0 }; return open(key, idx, true);
+  results = true; last = { q: box ? box.value : "", y: scr ? scr.scrollTop : 0 }; return open(key, idx, true);
 }
+/* another pankti looked for from here (find.js): its own Shabad again */
+export const look = (key, idx) => open(key, idx, true);
+/* the tab, on a pankti of a page that is whole */
+export function mark(key, idx) { found = { key, idx }; ink(); }
 async function open(key, idx, mark) {
   const my = ++seq; coming = true;
   try {
     if (leaving) await leaving;
     const parts = await partsOf(key, idx).catch(() => null); if (my !== seq) return;
-    if (!parts) { if (view) return; found = null; coming = false; return E.openTarget(key, idx); }      // no connection: the engine says so
+    if (!parts) { if (view) return; found = null; results = coming = false; return E.openTarget(key, idx); }      // no connection: the engine says so
     if (!player.paused) player.pause();
     const ctx = key.startsWith("b:") ? "bani:" + key.slice(2) : "free";
     if (!snap) { snap = { active: activeCtx(), ctx, head: getHead(ctx), view: getView(ctx) }; ls.set("rg-shabad", snap); }
@@ -106,9 +110,9 @@ function finish(back) {
 }
 /* the page is left: the reading that was on it comes back behind */
 export function leave() {
-  if (!view) { found = null; ink(); if (coming) { seq++; coming = false; } return; }
+  results = false; if (!view) { found = null; ink(); if (coming) { seq++; coming = false; } return; }
   if (!player.paused) player.pause();
-  E.takeReadingNow();                                               // a scroll made here is not left over for the page behind
+  if (activeCtx() === snap.ctx) { E.app.landingUntil = 0; E.takeReadingNow(); }      // a scroll made here is not left over for the page behind; its place is put back below
   const s = finish(true); found = null; ink(); E.app.landingUntil = Infinity;
   leaving = E.enterCtx(s.active).catch(() => {}).then(() => { leaving = null; });
 }

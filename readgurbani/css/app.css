@@ -205,6 +205,23 @@ body.fm-playing .fm-line :is(.w,.p){opacity:1}
 #whisper{position:fixed;z-index:30;top:calc(14px + var(--safe-t));right:18px;font-weight:700;font-size:15px;color:var(--ink-2);background:var(--paper);padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
 #whisper.on{opacity:1}
 
+/* ---------- the small search: the title bar turned into a field (DESIGN 5g) ---------- */
+#find,#fdList{display:none}
+.finding #top{transform:none!important;visibility:visible!important}
+.finding #top>:not(#find,#fdList){display:none}
+.finding #find{display:flex;align-items:center;flex:1;min-width:0;height:52px;gap:0}
+#fdIn{flex:1;min-width:0;height:44px;padding:0 14px;border-radius:14px;background:var(--wash);font:600 18px/1.4 var(--ui);color:var(--ink);appearance:none;-webkit-appearance:none;margin-left:4px}
+#fdIn::placeholder{color:var(--ink-2);font-weight:450;font-size:16px}#fdIn::-webkit-search-cancel-button{display:none}#fdIn:focus{outline:0}
+#fdN{flex:none;padding:0 4px 0 12px;font-size:15px;font-weight:600;color:var(--ink-2);font-variant-numeric:tabular-nums}#fdN:empty{display:none}
+#find .ic{width:44px;height:44px}#find .dn{transform:rotate(180deg)}
+.fd-open.finding #fdList{display:block;position:absolute;inset:100% 0 auto;max-height:min(40vh,380px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;background:var(--tile);border-radius:0 0 24px 24px;padding:2px 10px 10px;box-shadow:var(--float)}
+#fdList button{display:flex;align-items:baseline;gap:14px;width:100%;min-height:52px;padding:9px 12px;border-radius:14px}
+#fdList button+button{border-top:1px solid var(--rule);border-radius:0}
+#fdList .gb{flex:1;min-width:0;font-size:20px;line-height:1.6}#fdList small{flex:none;font-size:15px;color:var(--ink-2)}
+#fdList .here .gb,#fdList .fd-all{color:var(--act)}#fdList .fd-all{font-weight:600}#fdList button:active{background:var(--wash)}#fdList p{padding:12px;color:var(--ink-2)}
+.fd-open :is(#island,#way,#whisper){visibility:hidden}
+@media (min-width:900px){#find{max-width:720px;margin:0 auto}.fd-open.finding #fdList{left:50%;right:auto;width:740px;transform:translateX(-50%)}}
+
 /* ---------- the dock: a pill, and all of it when asked ---------- */
 #island{position:fixed;z-index:41;left:50%;bottom:calc(24px + var(--safe-b));width:max-content;max-width:calc(100% - 20px);transform:translateX(-50%);will-change:transform;background:var(--tile);border-radius:36px;box-shadow:var(--float);padding:5px 8px;transition:transform .34s cubic-bezier(.3,.8,.3,1),visibility .34s;touch-action:none}
 .dock-full #island{width:min(520px,calc(100% - 24px));border-radius:28px;padding:8px 14px 10px}

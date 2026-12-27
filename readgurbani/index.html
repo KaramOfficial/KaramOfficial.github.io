@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.22 -->
+<!-- readgurbani:r1.23 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -66,7 +66,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.22" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.23" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -115,6 +115,14 @@ try {
   <button class="ic" id="topSearch" aria-label="Search"><svg><use href="#i-search"/></svg></button>
   <button class="ic" id="topFull" aria-label="Full screen"><svg class="go"><use href="#i-full"/></svg><svg class="out"><use href="#i-unfull"/></svg></button>
   <button class="ic" id="topSet" aria-label="Settings"><svg><use href="#i-gear"/></svg></button>
+  <div id="find" role="search">
+    <input id="fdIn" type="search" enterkeyhint="search" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search in what is open" aria-controls="fdList" />
+    <span id="fdN" role="status"></span>
+    <button class="ic" id="fdPrev" aria-label="The match before" hidden><svg><use href="#i-up"/></svg></button>
+    <button class="ic" id="fdNext" aria-label="The next match" hidden><svg class="dn"><use href="#i-up"/></svg></button>
+    <button class="ic" id="fdX" aria-label="Close the search"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div id="fdList"></div>
 </header>
 <div id="whisper" aria-hidden="true"></div>
 <main id="content"><div id="stream"></div><div id="streamStatus" class="stream-status" hidden></div></main>
@@ -175,13 +183,13 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.22", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.23", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;
     var im = {}, q = "?v=" + t, v = "?v=" + V;
     "util config data stream store engine camera audio followme history historyview search sync texts sources fmlog ascii download followcore meaning".split(" ").forEach(function (n) { im["gr/" + n + ".js"] = E + n + ".js" + q; });
-    "main ui sheets screens nav raags meanings install today volume arrive goal goalsync rounds switch keep shabad shabad-range search-engine sync-store".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
+    "main ui sheets screens nav raags meanings install today volume arrive goal goalsync rounds switch keep shabad shabad-range search-engine sync-store find find-lines".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
     ["ui", "sheets", "nav", "install"].forEach(function (n) { im[E + n + ".js" + q] = M + n + ".js" + v; });
     var sc = {}; sc[E + "search.js" + q] = {}; sc[E + "search.js" + q][E + "engine.js" + q] = M + "search-engine.js" + v;      // a result opens as one Shabad
     sc[E + "sync.js" + q] = {}; sc[E + "sync.js" + q][E + "store.js" + q] = M + "sync-store.js" + v;

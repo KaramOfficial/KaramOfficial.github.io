@@ -164,7 +164,7 @@ function setOffer(on, ms = OFFER) { clearTimeout(offerT); offer = on; if (!on &&
    the pankti left behind is on Undo, and Undo and Redo are called up. Out of one Bani
    into another the two are walked here, since each Bani has a place of its own */
 let wayOn = null, jumped = false;
-function flung(b) { if (b) { wayBack = b; wayOn = null; } jumped = true; setOffer(true); }
+export function flung(b) { if (b) { wayBack = b; wayOn = null; } jumped = true; setOffer(true); }
 /* how far the last jump went, once the place has settled */
 export function lastJump() {
   const h = E.app.hist[activeCtx()], from = h && h.undo[h.undo.length - 1], to = E.headRef(); if (!from || !to) return null;

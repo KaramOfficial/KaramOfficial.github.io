@@ -16,6 +16,7 @@ import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand } from "rg/ui.js";
 import { toPankti, toLatest } from "rg/arrive.js";
 import * as One from "rg/shabad.js";
+import * as Find from "rg/find.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
 import { goal, goalWeek, setGoal, addRound } from "rg/goal.js";
@@ -38,7 +39,7 @@ export const screen = () => now;
 export function cover() { body.classList.toggle("sheet-open", now !== "read" || body.classList.contains("sheet-on")); }   // the engine's word for "the page is covered"
 export function show(name, { keep = false } = {}) {
   const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: "smooth" }); return; }
-  if (was === "search") closeSearchPanel();
+  if (was === "search") closeSearchPanel(); if (was === "read") Find.close();
   const back = was === "read" && name === "search" && One.fromResults(), one = was === "read" && One.viewing();
   if (one) One.leave(); else if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); One.leave(); }                             // the pankti being read, before anything shows it
   document.documentElement.classList.toggle("still", name !== "read");
@@ -46,6 +47,7 @@ export function show(name, { keep = false } = {}) {
   TABS.forEach(t => { $(EL[t]).classList.toggle("on", t === name); document.querySelector(`#tabs [data-tab="${t}"]`).setAttribute("aria-current", t === name ? "page" : "false"); });
   try { sessionStorage.setItem("gurbani-reader:screen", name); } catch {}
   if (name === "read") {
+    if (!One.fromResults()) $("topBack").setAttribute("aria-label", "Home");
     if (One.fromResults()) onePage(); else if (keep) closeSurface("tab"); else resetTo("read", () => show("home"));
     keepAwake(); setBars(true); paintTitle(); hintFull(); keepText(); if (keep) toLatest();
   } else {
@@ -83,14 +85,15 @@ function meet(key, idx) {
 }
 document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.onclick = () => show(b.dataset.tab); });
 /* a page opened from a result: Back is the results, as they were */
-const onePage = () => resetTo("read", () => show(One.fromResults() ? "search" : "home"));
+const onePage = () => ($("topBack").setAttribute("aria-label", One.fromResults() ? "Search results" : "Home"), resetTo("read", () => show(One.fromResults() ? "search" : "home")));
 One.init({ settled: () => { if (now === "read") { onePage(); paintTitle(); setBars(true); } } });
 function sameSearch() {
   const inp = $("searchInput"), was = One.last; if (!inp || !was || !was.q) return; inp.value = was.q; inp.dispatchEvent(new Event("input", { bubbles: true }));
   let n = 0; const t = setInterval(() => { if (now !== "search" || ++n > 60) { clearInterval(t); return; } if ($("searchResults").children.length) { clearInterval(t); $("scrSearch").scrollTop = was.y; } }, 100);
 }
 $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
-$("topSearch").onclick = () => show("search");
+/* the small search found nothing here: the whole one, with the same words */
+Find.init(q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } });
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) { const el = $(EL[n]), y = el.scrollTop; render(n); el.scrollTop = y; } };
 /* the same two buttons at the top of every screen: the theme, and Settings */
@@ -464,7 +467,7 @@ export function keyFor(e, { screen, sheet }) {
 addEventListener("keydown", e => {
   const what = keyFor(e, { screen: now, sheet: body.classList.contains("sheet-on") }); if (!what) return; e.preventDefault();
   if (what !== "search") { slideBy(what === "next" ? 1 : -1); return; }
-  if (now !== "search") show("search"); const box = $("searchInput"); if (box) box.focus();
+  if (now === "read") { Find.open(); return; } if (now !== "search") show("search"); const box = $("searchInput"); if (box) box.focus();
 });
 
 /* ---------- Yours ---------- */
