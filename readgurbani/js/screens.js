@@ -13,7 +13,8 @@ import { renderHistory } from "gr/historyview.js";
 import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
-import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull } from "rg/ui.js";
+import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand } from "rg/ui.js";
+import { toPankti, toLatest } from "rg/arrive.js";
 import { today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
@@ -42,7 +43,7 @@ export function show(name, { keep = false } = {}) {
   try { sessionStorage.setItem("gurbani-reader:screen", name); } catch {}
   if (name === "read") {
     if (keep) closeSurface("tab"); else resetTo("read", () => show("home"));
-    keepAwake(); setBars(true); paintTitle(); hintFull();
+    keepAwake(); setBars(true); paintTitle(); hintFull(); if (keep) toLatest();
   } else {
     if (was === "read" && name !== "home") openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
@@ -53,12 +54,13 @@ export function show(name, { keep = false } = {}) {
 }
 /* go somewhere, then the page: the run starts first, so the page never shows the
    old place. There is one way in, whatever was pressed: Home fades and, when a
-   pankti was pressed (from), it travels to its own line on the page. */
+   pankti was pressed (from), it travels to its own line on the page, which is
+   there by then: the page always opens on what was pressed. */
 let going = false;
 export async function read(run, { from, key, idx } = {}) {
-  if (going) return; going = true;
+  if (going) return; going = true; const free = holdHand();
   try {
-    const go = Promise.resolve(run && run()).catch(() => {});
+    const go = Promise.resolve(run && run()).then(() => key && toPankti(key, idx())).catch(() => {}).then(free);
     await Promise.race([go, new Promise(r => setTimeout(r, from ? 1500 : 700))]);
     if (calm() || !document.startViewTransition || now === "read") { show("read"); return; }
     let to = null; if (from) from.style.viewTransitionName = "pankti";
@@ -224,7 +226,7 @@ function renderHome(el) {
      place is made ready first where it is not already there */
   function carry() {
     const s = slides[i], { d, line } = s, here = d.id === activeCtx(), hd = here && getHead(), key = hd ? headKey(hd) : d.key, idx = () => hd ? getHead().idx : s.j; hold();
-    const run = !here ? () => d.id === "any" ? E.openTarget(d.key, d.open) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : lineEl(key, idx()) ? null : () => E.recenter();
+    const run = !here ? () => d.id === "any" ? E.openTarget(d.key, d.open) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : null;
     read(run, { from: line, key, idx }).then(() => { if (here) E.evaluate(); });
   }
   function select(n) {

@@ -41,6 +41,14 @@ settings are copied across once. After that the two go their own ways until
 the same Google account is signed in on both, in Settings; then the reader's
 own sync keeps them in step. Signing in or out here does not touch the reader.
 
+**Places from another device** (`js/arrive.js`, `today.js`). Whatever was
+pressed to open a reading, the page opens on its pankti; until it is there a
+wheel or a finger does not count as reading. A place that came by sync and was
+not shown yet is never replaced by a scroll without "Go there" back to it. A
+Bani has no place in the account, so it is taken from the newest sitting in
+History, where its percentage comes from too. Checks: `synced` and `elsewhere`
+in `tools/compare.html`.
+
 The service worker caches nothing. The reader's worker clears every cache on
 this address when it updates, so an offline cache here would not last.
 

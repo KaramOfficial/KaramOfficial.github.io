@@ -2,11 +2,11 @@
    today, which are finished, and which comes first now, with the reason.
    What was read is the reader's own History. Kept here: the set, the ticks made
    by hand (read from a gutka, heard elsewhere) and each Bani's length. */
-import { bus, ls } from "gr/util.js";
+import { bus, ls, previewText } from "gr/util.js";
 import { peekItem, getItem, baniKey, nextKey } from "gr/data.js";
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
-import { getHead } from "gr/store.js";
+import { getHead, setHead, activeCtx } from "gr/store.js";
 import { player } from "gr/audio.js";
 import { stream, lineAtY } from "gr/stream.js";
 import { readingY, handReading } from "gr/engine.js";
@@ -145,6 +145,31 @@ export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!asked.has(id)) { asked.add(id); getItem(baniKey(id)).then(() => { know(baniKey(id)); bus.emit("today:len"); }).catch(() => asked.delete(id)); }
   return null;
 }
+/* ---------- a Bani read on another device ----------
+   The account carries the places of Default, the Paaths and the folders, and all
+   of History, but no place for a Bani: Jaap Sahib said 7% on the laptop and still
+   began at its first pankti. So the place comes from where the percentage comes
+   from: the newest sitting, when it is later than the place kept here. From then
+   on Home, the button and the page all read that one place. A few panktis' glance
+   is no reading; this device's own sittings only repeat what it knows. */
+const mark3 = ls.get("history-dev", null);
+export async function bringPlaces() {
+  const best = {};
+  sessions().filter(s => !("live" in s)).concat(reader()).forEach(s => Object.entries(s && s.items || {}).forEach(([k, it]) => {
+    if (k.startsWith("b:") && it.r && rangeCount(it.r) >= 5 && !(best[k] && best[k].at >= s.end)) best[k] = { at: s.end, idx: it.last, own: String(s.id).endsWith(mark3) };
+  }));
+  let any = false;
+  for (const k in best) {
+    const id = "bani:" + k.slice(2), b = best[k], later = () => { const h = getHead(id); return !h || !(h.ts > 1) || b.at > h.ts + 60e3 && h.idx !== b.idx && (!b.own || Math.abs(h.idx - b.idx) > 25); };
+    if (!later()) continue;
+    const it = await getItem(k).catch(() => null), l = it && it.lines[b.idx]; if (!l || !later() || id === activeCtx() && !player.paused) continue;
+    setHead(id, { mode: "bani", item: k.slice(2), idx: b.idx, start: l.start, t: l.start, ts: b.at, pv: previewText(l.text) }, { remote: true }); any = true;
+    if (id === activeCtx() && document.body.dataset.screen === "read") import("gr/sync.js").then(m => m.offerPlace());
+  }
+  if (any) bus.emit("today:len");
+}
+let bringT = 0; const bring = () => { clearTimeout(bringT); bringT = setTimeout(bringPlaces, 400); };
+bus.on("history", bring); bus.on("booted", bring);
 /* pressed, a Bani opens where it was left. From its beginning only when that place
    is its end and it has been read: today, or on a day before */
 export function fromStart(id, t = today()) { const h = getHead("bani:" + id); return atEnd(id) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()); }

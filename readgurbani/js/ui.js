@@ -193,7 +193,11 @@ export function paintFocus() {
 
 /* ---------- the reader's hand ---------- */
 let lastGesture = -Infinity, touchY = null, pinch = 0;
-function gesture() { lastGesture = performance.now(); E.userGesture(); }
+let handHeld = 0;
+/* a page on its way to a pankti is not being read yet: a wheel still turning, or a
+   finger still down, neither stops it there nor moves the place (arrive.js) */
+export function holdHand() { const t = handHeld = performance.now() + 6000; return () => { if (handHeld === t) handHeld = 0; }; }
+function gesture() { if (performance.now() < handHeld) return; lastGesture = performance.now(); E.userGesture(); }
 const away = e => e.target.closest && e.target.closest("#screens, #sheet, .fav-grip, #island, #top, #float");
 const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 addEventListener("touchstart", e => { touchY = e.touches[0] ? e.touches[0].clientY : null; pinch = e.touches.length === 2 && !away(e) ? gap(e) : 0; E.setHandDown(true); }, { passive: true });
