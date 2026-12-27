@@ -373,7 +373,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .week small{color:var(--ink-2);font-size:13px}
 .goal-week{height:150px;margin:2px 0 18px}.goal-week i{flex:none;height:calc((100% - 46px) * var(--h))}.goal-week b{font-size:14px;font-weight:600;line-height:1;color:var(--ink-2)}.goal-week .now b{color:var(--ink)}.goal-week span{gap:6px}
 .step{display:flex;align-items:center;flex:none;margin-right:-10px}.step .ic{color:var(--act)}.step-n{width:3ch;text-align:center;font-size:24px;font-weight:700;color:var(--ink);border-radius:10px;outline-offset:0}
-.fold-in .set{padding-right:0}.fold-in>.chips.wrap{margin:6px 0 10px;padding:0}
+.fold-in .set{padding-right:0}.fold-in>.chips.wrap{margin:6px 0 10px;padding:0}.fold-in>.chips:not(.wrap){margin:18px -22px 4px -40px;padding:0 22px 0 40px}
 .foot{color:var(--ink-2);font-size:13.5px;line-height:1.5;margin-top:30px!important}
 
 /* ---------- the Ang picker ---------- */

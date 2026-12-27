@@ -143,17 +143,19 @@ function nitnemList(c) {
 }
 /* Yours: the goal itself. Which Bani, how many times, and the last seven days */
 function goalBox(c) {
-  const G = goal(), pick = h("div", { class: "chips wrap" });
+  const G = goal(), pick = h("div", { class: "chips" + (G ? "" : " wrap") });
   BANIS.forEach(b => pick.appendChild(btn("chip pa" + (G && G.bani === b.id ? " on" : ""), esc(b.pa), () => setGoal({ bani: b.id }), { "aria-label": b.en, "aria-pressed": G && G.bani === b.id ? "true" : "false" })));
-  c.appendChild(pick); if (!G) return;
-  const b = baniById(G.bani), n = h("input", { class: "step-n", inputmode: "numeric", autocomplete: "off", maxlength: "3", "aria-label": "Times a day" }), st = h("div", { class: "step" }), row = h("div", { class: "set" }, "<div><b>Times a day</b></div>");
-  n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ n: v >= 1 ? v : G.n }); });
-  st.append(btn("ic", ico("minus"), () => setGoal({ n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
-  const on = h("div", { class: "set" }, "<div><b>Go straight into the next one</b><span>While it plays, until the day's number is reached</span></div>");
-  on.appendChild(btn("switch", "<i></i>", () => setGoal({ auto: !G.auto }), { role: "switch", "aria-checked": G.auto ? "true" : "false", "aria-label": "Go straight into the next one" })); c.appendChild(on);
-  const days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), all = days.reduce((a, d) => a + d.n, 0);
+  if (!G) { c.appendChild(pick); return; }
+  /* what was read comes first, what can be changed after it */
+  const b = baniById(G.bani), days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), all = days.reduce((a, d) => a + d.n, 0);
   c.appendChild(h("div", { class: "part" }, `<h3>Seven days</h3><h3>${all} ${esc(b.en)}</h3>`));
   c.appendChild(h("div", { class: "week goal-week", role: "img", "aria-label": days.map(d => new Date(d.t).toLocaleDateString([], { weekday: "long" }) + " " + d.n).join(", ") }, days.map((d, i) => `<span class="${i === 6 ? "now" : ""}"><b>${d.n || ""}</b><i style="--h:${(d.n / max).toFixed(3)}"></i><small>${new Date(d.t).toLocaleDateString([], { weekday: "narrow" })}</small></span>`).join("")));
+  const n = h("input", { class: "step-n", inputmode: "numeric", autocomplete: "off", maxlength: "3", "aria-label": "Times a day" }), st = h("div", { class: "step" }), row = h("div", { class: "set" }, "<div><b>Times a day</b></div>");
+  n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ n: v >= 1 ? v : G.n }); });
+  st.append(btn("ic", ico("minus"), () => setGoal({ n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
+  const on = h("div", { class: "set" }, "<div><b>Keep playing</b><span>Straight into the next one, until the day's last</span></div>");
+  on.appendChild(btn("switch", "<i></i>", () => setGoal({ auto: !G.auto }), { role: "switch", "aria-checked": G.auto ? "true" : "false", "aria-label": "Keep playing into the next one" })); c.appendChild(on);
+  c.appendChild(pick); requestAnimationFrame(() => { const x = pick.querySelector(".on"); if (x) pick.scrollLeft = x.offsetLeft - pick.offsetLeft - (pick.clientWidth - x.offsetWidth) / 2; });
   const two = h("div", { class: "pair" }); two.append(btn("chip", ico("plus") + "One read elsewhere", () => { addRound(); showFloat(b.en + ", " + goal().done + " of " + G.n, [["Undo", () => addRound(-1)]], 6000, "goal"); }), btn("chip", "Stop this goal", () => { const old = { bani: G.bani, n: G.n, auto: G.auto }; setGoal(null); showFloat("The goal is off", [["Undo", () => setGoal(old)]], 7000, "goal"); })); c.appendChild(two);
 }
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
