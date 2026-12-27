@@ -104,7 +104,7 @@ svg{width:24px;height:24px;display:block;flex:none}
   margin:0;color:var(--ink);overflow-wrap:anywhere;transition:opacity .45s ease,background-color .35s;border-radius:10px}
 .lay-lines .line{display:block}
 .lay-lines .line + .line{margin-top:.46em}
-.centred .lay-lines .line{text-align:center}
+.centred .lay-lines :is(.line,.book-head,.ang-sep,.section-head){text-align:center}
 .w{white-space:nowrap;border-radius:.28em;transition:opacity .3s,background-color .15s,color .2s}
 .p{white-space:nowrap}
 .w.num,.p.num{white-space:normal}
@@ -141,6 +141,13 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ang-sep-rule{display:none}
 .ang-sep-label{color:var(--ink-3);font-size:14px}
 .ang-sep-label b{color:var(--ink-3);font:800 34px/1.15 var(--ui);font-stretch:115%;letter-spacing:-.01em}
+/* a round of the daily goal: the rule is the day, its done part drawn in (DESIGN 5e) */
+.ang-sep.round{border-top:0;padding-top:20px;background:linear-gradient(var(--act),var(--act)) 0 0/calc(var(--day,0)*100%) 3px no-repeat,linear-gradient(var(--rule),var(--rule)) 0 1px/100% 1px no-repeat;transition:background-size .9s cubic-bezier(.2,.7,.2,1)}
+.ang-sep.round .ang-sep-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}.ang-sep.reached{margin-bottom:0}
+.rd{font-variant-numeric:tabular-nums;white-space:nowrap}.ang-sep-label .rd{color:var(--ink)}.rd i{font-style:normal;font-weight:600;color:var(--ink-3)}
+.ang-sep.reached svg{align-self:center;width:28px;height:28px;padding:5px;border-radius:50%;background:var(--act);color:var(--on-act)}.night .ang-sep.reached svg{background:var(--wash);color:var(--mark)}
+.book-head .rd{font:800 26px/1.2 var(--ui);font-stretch:115%;color:var(--ink)}
+.centred .lay-lines .ang-sep.round{background-position:50% 0,50% 1px}.centred .lay-lines .ang-sep.round .ang-sep-label{justify-content:center}
 .section-head{margin:46px 0 12px}
 .section-head h2{font:600 17px/1.4 var(--ui);color:var(--ink-3)}
 .stream-status{text-align:center;padding:30vh 16px;color:var(--ink-2);line-height:1.6}
@@ -374,7 +381,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .week span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:8px;height:100%}
 .week i{width:100%;max-width:44px;background:var(--ink-3);opacity:.4;border-radius:7px}.week .now i{background:var(--act);opacity:1}
 .week small{color:var(--ink-2);font-size:13px}
-.goal-week{height:150px;margin:2px 0 18px}.goal-week i{flex:none;height:calc((100% - 46px) * var(--h))}.goal-week b{font-size:14px;font-weight:600;line-height:1;color:var(--ink-2)}.goal-week .now b{color:var(--ink)}.goal-week span{gap:6px}
+.goal-week{height:150px;margin:2px 0 18px}.goal-week i{flex:none;height:calc((100% - 46px) * var(--h))}.goal-week b{font-size:14px;font-weight:600;line-height:1;color:var(--ink-2)}.goal-week .now b{color:var(--ink)}.goal-week .full i{background:var(--act);opacity:1}.goal-week span{gap:6px}
 .step{display:flex;align-items:center;flex:none;margin-right:-10px}.step .ic{color:var(--act)}.step-n{width:3ch;text-align:center;font-size:24px;font-weight:700;color:var(--ink);border-radius:10px;outline-offset:0}
 .fold-in .set{padding-right:0}.fold-in>.chips.wrap{margin:6px 0 10px;padding:0}.fold-in>.chips:not(.wrap){margin:18px -22px 4px -40px;padding:0 22px 0 40px}
 .foot{color:var(--ink-2);font-size:13.5px;line-height:1.5;margin-top:30px!important}

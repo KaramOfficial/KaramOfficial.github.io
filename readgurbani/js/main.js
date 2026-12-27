@@ -1,5 +1,6 @@
 /* Boot: the place first, the page behind, Home in front. */
 import "rg/switch.js";                                            // first: it must hear of a change before History does
+import "rg/rounds.js";                                            // and this one the voice, before the engine
 import "rg/install.js";
 import "rg/keep.js";
 import { $, rlog, ls, bus } from "gr/util.js";

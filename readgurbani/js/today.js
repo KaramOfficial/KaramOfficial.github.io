@@ -3,7 +3,8 @@
    What was read is the reader's own History. Kept here: the set, the ticks made
    by hand (read from a gutka, heard elsewhere) and each Bani's length. */
 import { bus, ls, previewText } from "gr/util.js";
-import { peekItem, getItem, baniKey, nextKey } from "gr/data.js";
+import { peekItem, getItem, baniKey } from "gr/data.js";
+import { after, pos as round } from "rg/rounds.js";              // after: the next Bani; round: which of the goal's rounds is on the page
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
 import { getHead, setHead, getView, activeCtx } from "gr/store.js";
@@ -45,9 +46,9 @@ export function tick(ids, on = true) {
    the reading line at up to three panktis a second counts, with forty in hand for a
    quick stretch. A fling is still a jump. */
 let went_ = 0, eye = null, spare = 40;
-function went(key, x, y, n) {
+function went(key, x, y, n, pos = round()) {
   const b = book(), W = b.went || (b.went = {}), id = key.slice(2), g = W[id] || (W[id] = { n, r: [] }); g.n = n || g.n; g.r = addRange(g.r, x, y);
-  bus.emit("went", id, x, y, g.n);
+  bus.emit("went", id, x, y, g.n, pos);
   clearTimeout(went_); went_ = setTimeout(() => ls.set("rg-nitnem-day", hand), 1500);
 }
 /* the last Bani on the page can't bring its last pankti up to the reading line: at
@@ -56,20 +57,21 @@ let keen = false; export const setKeen = on => { keen = on; };        // a goal 
 const atEye = () => { const at = lineAtY(readingY()); if (!keen) return at; const it = at && peekItem(at.key), foot = scrollY + innerHeight >= document.documentElement.scrollHeight - 4; return foot && it && at.key === stream.sections[stream.sections.length - 1].key ? { key: at.key, idx: it.lines.length - 1 } : at; };
 let footT = 0;
 function follow() {
-  if (document.body.classList.contains("sheet-open") || !handReading() || !stream.sections.length) { eye = null; return; }
+  if (!stream.sections.length || !stream.sections[0].key.startsWith("b:")) { eye = null; return; }      // an Ang: nothing to do while it scrolls
+  if (document.body.classList.contains("sheet-open") || !handReading()) { eye = null; return; }
   clearTimeout(footT); if (keen) footT = setTimeout(follow, 400);           // and once more where it came to rest
   if (eye && Date.now() - eye.t < 250) return;
   passed(atEye());
 }
 function passed(at) {
-  const now = Date.now(), was = eye; if (!at || !at.key.startsWith("b:")) { eye = null; return; }
-  if (was && was.key === at.key && was.idx === at.idx) { spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3); was.t = now; return; }
-  eye = { key: at.key, idx: at.idx, t: now }; if (!was) return;
+  const now = Date.now(), was = eye, pos = round(); if (!at || !at.key.startsWith("b:")) { eye = null; return; }
+  if (was && was.key === at.key && was.idx === at.idx && was.pos === pos) { spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3); was.t = now; return; }
+  eye = { key: at.key, idx: at.idx, t: now, pos }; if (!was) return;
   spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3);
   const it = peekItem(at.key), from = peekItem(was.key); if (!it || !from) return;
-  const same = at.key === was.key, d = same ? at.idx - was.idx : nextKey(was.key) === at.key ? from.lines.length - was.idx + at.idx : -1;
+  const same = at.key === was.key && pos === was.pos, d = same ? at.idx - was.idx : (at.key === was.key ? pos === was.pos + 1 : after(was.key) === at.key) ? from.lines.length - was.idx + at.idx : -1;
   if (d <= 0 || d > spare) return; spare -= d;
-  if (same) went(at.key, was.idx, at.idx, it.lines.length); else { went(was.key, was.idx, from.lines.length - 1, from.lines.length); went(at.key, 0, at.idx, it.lines.length); }
+  if (same) went(at.key, was.idx, at.idx, it.lines.length); else { went(was.key, was.idx, from.lines.length - 1, from.lines.length, was.pos); went(at.key, 0, at.idx, it.lines.length); }
 }
 addEventListener("scroll", follow, { passive: true }); bus.on("landed", () => { eye = null; }); bus.on("fm:at", a => { if (keen && a) passed(a); else eye = null; });
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
@@ -86,12 +88,12 @@ function listen() {
   ear = it && !player.paused ? { key, t: player.currentTime, at: Date.now(), n: it.lines.length, dur: player.duration, rate: player.el.playbackRate || 1 } : null;
   if (!was || !it) return;
   if (!keen && Date.now() - was.at < 20e3) { if (ear && ear.key === was.key && ear.rate === was.rate) ear = was; return; }
-  const t = player.currentTime, on = nextKey(was.key) === key, again = key === was.key && t < was.t - 1 && player.loops, moved = again ? was.dur - was.t + t : key === was.key ? t - was.t : on ? was.dur - was.t + t : -1, due = (Date.now() - was.at) / 1000 * was.rate;
+  const t = player.currentTime, on = after(was.key) === key, again = key === was.key && t < was.t - 1 && player.loops, moved = again ? was.dur - was.t + t : key === was.key ? t - was.t : on ? was.dur - was.t + t : -1, due = (Date.now() - was.at) / 1000 * was.rate;
   if (moved <= 0 || Math.abs(moved - due) > Math.max(4, due * 0.08)) return;
   const from = peekItem(was.key), a = from ? lineOf(from, was.t) : was.n - 1;
-  if (key === was.key && !again) went(key, a, lineOf(it, t), was.n); else { went(was.key, a, was.n - 1, was.n); went(key, 0, lineOf(it, t), it.lines.length); }
+  if (key === was.key && !again) went(key, a, lineOf(it, t), was.n); else { went(was.key, a, was.n - 1, was.n, again ? round() - 1 : round()); went(key, 0, lineOf(it, t), it.lines.length); }
 }
-setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; });
+setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; }); bus.on("round:ear", listen);
 
 /* ---------- how far, and what counts as finished ----------
    All of today's sittings together, here and in the Gurbani Reader on the same
@@ -110,11 +112,11 @@ export function today(list = sessions(), now = Date.now()) {
   const put = (id, n, r, at) => { const g = got[id] || (got[id] = { n: 0, r: [], at: 0, on: false }); g.n = Math.max(g.n, n || 0); g.at = Math.max(g.at, at); r.forEach(([x, y]) => { g.r = addRange(g.r, x, y); }); return g; };
   list.concat(reader().filter(s => s && s.id && !seen.has(s.id))).filter(s => s.start + (s.act || 0) / 2 >= d0).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
     const id = k.slice(2); if (!k.startsWith("b:") || !it.r.length || b.off[id] && s.start <= b.off[id]) return;
-    const g = put(id, it.n, it.r, s.end), nx = nextKey(k), next = nx && s.items[nx];
+    const g = put(id, it.n, it.r, s.end), nx = after(k), next = nx && s.items[nx];
     if (it.n && it.r[it.r.length - 1][1] >= it.n - 2 && next && next.r.length && next.r[0][0] <= 1) g.on = true;
   }));
   for (const id in b.went || {}) {
-    const W = b.went, g = put(id, W[id].n, W[id].r, 0), nx = nextKey("b:" + id), next = nx && W[nx.slice(2)];
+    const W = b.went, g = put(id, W[id].n, W[id].r, 0), nx = after("b:" + id), next = nx && W[nx.slice(2)];
     if (W[id].r[W[id].r.length - 1][1] >= W[id].n - 2 && next && next.r[0][0] <= 1) g.on = true;
   }
   for (const id in got) {

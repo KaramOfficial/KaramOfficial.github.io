@@ -182,28 +182,52 @@ screens from the pankti being read is a jump too: the place goes along at once a
 pankti left behind is on Undo. The place is never held back (r1.17 and r1.18 did, for a
 night; Karam: "simple and fast"). One press is always one move.
 
-### 5e. The daily goal (r1.10)
+### 5e. The daily goal (from scratch, r1.20)
 
-One Bani, as many times a day as its reader chose, like fifteen Japji Sahib. It
-brings no section of its own to Home. It shows in the parts that are there:
+One Bani, as many times a day as its reader chose, read as one long reading.
+(Karam: "keep it being Japji Sahib in the scroll", "Like 5/15", "do it nicely".)
 
-- **Home's preview:** the Bani's slide comes second while the number isn't
-  reached. Its place line says "4 of 15 today" after the name. The gold button
-  says Continue in the middle of a round, Begin at the start of one.
-- **Nitnem on Home:** the Bani's row or chip carries the count in place of its
-  percentage. Its tick is still the day's first full reading.
-- **Yours:** the fold Daily goal, under Nitnem, holds everything else: the Bani,
-  times a day, playing straight into the next one, seven days as bars with their
-  numbers, one read elsewhere, and stop. What was read stands first; the
-  Banis are one sliding row. The closed row is the stat for today.
+**One sign.** `5/15`: the round being read, over the day's number. The first figure in
+full ink, the rest a step back, in the app's wide face. It is written this way everywhere
+and means the same everywhere, so it needs no words: Home's slide and its button, the
+Bani's chip or row in Nitnem, the page's title, the line between two rounds, Yours. What
+is on Home is what the page says when it opens.
 
-A round counts when its end is reached and four fifths of it went by since the
-last count, by hand, with Follow me or by ear. A jump to the end is no round. By
-ear one round runs into the next until the day's last one, which then goes on to
-the next Bani as always. By hand, a small line at the end offers the next one.
-A day starts at 2 in the morning, as in Nitnem. No streaks, no praise, no red:
-a missed day is an empty place among the bars. Signed in, the goal is the same on
-every device and the day is the sum of what each counted.
+**One line.** Between two rounds stands what stands between two Banis: a rule and the
+name. For a round the rule is the day: its done part is drawn in the colour of actions,
+the rest is a hairline. When a round has been read to its end, the rule below it, just
+coming up the page, grows by one part, once, in nine tenths of a second. That is the
+whole ceremony. No message, no praise, no button: the next round is already there.
+
+- **The page** goes from round to round of the same Bani. The place is the reader's own
+  saved place in that Bani, one place; a round is not a place. Next and Previous at a
+  round's two ends go into the round after and before. With the controls away the
+  name and `6/15` pass softly at the top as the page crosses over, as for any Bani.
+- **By ear** the recitation runs into the next round the same way, and the page with it.
+- **Reached:** under the last round the rule is whole, with `15/15` and a tick, and the page
+  goes on as the Nitnem order always does. Home stops asking.
+- **Home's slide:** pankti, name, `5/15`. Continue inside a round, Begin at the start of
+  one. **Nitnem:** the circle fills with the day's rounds and turns to a tick when they are
+  read; beside it `5/15`.
+- **Yours:** the closed row says the Bani and `5/15`. Open: that Bani with its circle (pressed,
+  it counts one read elsewhere, with Undo), seven days as bars with their numbers, times a
+  day, the Banis to choose from, and Stop. Nothing else.
+
+**What counts.** A round is counted once, when its end is reached and four fifths of it went
+by since the last one: by hand, with Follow me or by ear. Flicking through counts none,
+and then the number does not go up either: the next line says the same round again.
+Scrolling back takes nothing away. A day starts at 2 in the morning; a round read across
+it belongs to the day it ends in. Signed in, the goal, each device's counts and the round
+under way are on the account, so one begun on the phone can be finished on the laptop.
+A missed day is an empty place among the bars. No streaks, no red.
+
+**Made of:** one Bani on the page, as ever, to the reader's engine. The rounds above and
+below are copies of it, and the one under the reading line is the real one; crossing over
+changes which. Nothing is watched while scrolling: the browser says when a round reaches
+the reading line.
+
+In **Centered** the lines between Angs, Banis and rounds, the page's heading and the
+names of parts stand in the middle too, and the day's part of the rule grows from there.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

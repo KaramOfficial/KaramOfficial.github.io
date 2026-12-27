@@ -7,13 +7,14 @@ import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_S
 import { player } from "gr/audio.js";
 import { workById } from "gr/texts.js";
 import { peekItem, parseKey, textTitle } from "gr/data.js";
-import { stream, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
+import { stream, sectionOf, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
 import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
 import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { switching, arrived } from "rg/switch.js";
 import { keep } from "rg/keep.js";
+import * as Rounds from "rg/rounds.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
@@ -85,6 +86,7 @@ $("moreBtn").onclick = () => setBars(true, { full: true });
 const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
 function handOn(at, hand) {
   const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:")) return;
+  const p = Rounds.on(at.key) && Rounds.place(); if (p) { nextRound(p, at); return; }
   const to = at.key.slice(2), was = from.slice(5), here = headOf(at.key, at.idx); if (to === was || !here) return;
   const it = peekItem("b:" + was), h0 = getHead(from), el0 = h0 && lineEl("b:" + was, h0.idx);
   /* flung over the end of a Bani from far inside it: the way back is into that Bani */
@@ -92,10 +94,26 @@ function handOn(at, hand) {
   if (it && BANI_CHAIN.indexOf(to) > BANI_CHAIN.indexOf(was)) setHead(from, headOf("b:" + was, it.lines.length - 1), { follow: true });
   clearView(from); setActiveCtx("bani:" + to); setHead("bani:" + to, here, { follow: true });
 }
+/* read on into the next round of the goal: the place goes along. Flicked there from far
+   off it is a jump like any other */
+const tooFar = el => !el || Math.abs(lineTop(el) - E.readingY()) > 2 * vh();
+function nextRound(p, at) {
+  const far = tooFar(p.el), here = { pos: Rounds.pos(), idx: at.idx }, h = headOf(at.key, at.idx); if (!h) return; setHead(activeCtx(), h, { follow: true });
+  if (far) flung({ go: () => goRound(p), on: () => goRound(here) });
+}
+async function goRound({ pos, idx }) {
+  const h = getHead(), key = h && headKey(h), s = key && sectionOf(key); if (!s || !Rounds.on(key)) return; Rounds.to(pos);
+  const play = !player.paused; setHead(activeCtx(), headOf(key, idx)); clearView(activeCtx());
+  if (play) { E.app.manualHold = false; trackerReset(); player.seek(s.item.lines[idx].start); } else await E.land(key, idx, { mark: true, smooth: true });
+}
+bus.on("round:cross", () => {
+  if (E.handReading() && !covered()) { const p = Rounds.place(), at = lineAtY(E.readingY()); if (p && at && !tooFar(p.el)) nextRound(p, at); }
+  const r = Rounds.label(); if (r && hidden && !covered()) whisper(placeName(headKey(getHead())) + " " + r.no + "/" + r.n);
+});
 /* paused, the place is where the voice stopped, until a hand moves the page: just
    over a Bani's end the page still shows the last lines of the one before */
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); });
-const atEye = () => E.handReading() && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
+const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
 bus.on("fm:at", at => handOn(at));
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
@@ -116,18 +134,18 @@ export function ctxName(ctx = activeCtx()) {
 let viewed = null, whisperT = 0;
 export function paintTitle(key = E.viewedItemKey() || (getHead() && headKey(getHead()))) {
   if (!key) return;
-  $("ttPlace").textContent = placeName(key); $("ttName").textContent = ctxName();
+  const r = Rounds.on(key) && Rounds.label(); $("ttPlace").textContent = placeName(key); $("ttName").textContent = r ? r.no + "/" + r.n : ctxName();
 }
 /* crossing into another Ang or Bani with the controls away: its name, softly, for a moment */
 function trackView() {
   const k = E.viewedItemKey(); if (!k || k === viewed) return;
   const first = viewed == null; viewed = k; paintTitle(k);
   if (first || !hidden || k.startsWith("f:")) return;
-  const w = $("whisper"); w.textContent = placeName(k); w.classList.add("on");
-  clearTimeout(whisperT); whisperT = setTimeout(() => w.classList.remove("on"), 1800);
+  whisper(placeName(k));
 }
+function whisper(t) { const w = $("whisper"); w.textContent = t; w.classList.add("on"); clearTimeout(whisperT); whisperT = setTimeout(() => w.classList.remove("on"), 1800); }
 bus.on("arrive", k => { viewed = null; trackView(); paintTitle(k); });
-["ctx", "favs", "paaths"].forEach(ev => bus.on(ev, () => paintTitle()));
+["ctx", "favs", "paaths", "round"].forEach(ev => bus.on(ev, () => paintTitle()));
 
 /* ---------- the way back (§5.5, §6.4): one small row over the dock ----------
    "Back to the line" while the audio is somewhere else. Undo and Redo only
@@ -152,6 +170,7 @@ export function lastJump() {
   return from.key !== to.key || Math.abs(from.idx - to.idx) > NEAR ? from : null;
 }
 bus.on("recenter", r => { if (r.show && !rec.show) call(); rec = r; paintWay(); paintFocus(); });
+bus.on("ctx:entered", () => { wayBack = wayOn = null; jumped = false; });            // another reading has ways of its own
 bus.on("hand:jump", () => { byScroll = Date.now(); flung(); });
 bus.on("hist", () => {
   if (!ownJump) wayBack = wayOn = null;
@@ -209,7 +228,7 @@ let handHeld = 0;
    finger still down, neither stops it there nor moves the place (arrive.js) */
 export function holdHand() { const t = handHeld = performance.now() + 6000; return () => { if (handHeld === t) handHeld = 0; }; }
 function gesture() {
-  if (performance.now() < handHeld) return; lastGesture = performance.now(); E.userGesture();
+  if (performance.now() < handHeld) return; lastGesture = performance.now(); Rounds.free(); E.userGesture();
   if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }   // still the old page: it saves nothing
 }
 const away = e => e.target.closest && e.target.closest("#screens, #sheet, .fav-grip, #island, #top, #float");
@@ -232,7 +251,7 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); }
   trackView(); if (dy) E.handMoved(); E.evaluate();
-  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) handOn(atEye(), true); if (!E.following()) E.scheduleViewSave(); }, 250);
+  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) { handOn(atEye(), true); Rounds.rest(); } if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
 /* ---------- taps (§7.2, §12.9, §13.11): the reader's, but for one case ----------
@@ -268,7 +287,7 @@ document.addEventListener("click", e => {
   const bl = e.target.closest("#stream .bani-link"); if (bl) { E.openBani(bl.dataset.b); return; }
   const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() ? 9 : 22));
   if (!hit) { tap.n = 0; E.clearMark(); empty(e); return; }
-  const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = hit.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
+  Rounds.touch(lineE); const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = hit.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
   if (braked && live()) { tap.n = 0; return; }
   tap = nextTap(tap, { key, idx, wi, mk: !!hit.closest(".p.mk"), x: e.clientX, y: e.clientY }, performance.now());
   E.clearMark();
@@ -326,7 +345,12 @@ const dropReviewNote = () => { const n = notes.find(x => x.key === "review"); if
 /* ---------- the dock ---------- */
 export function playToggle() { if (player.paused) fullForReading(); E.togglePlay(); }
 $("playBtn").onclick = playToggle;
-const skip = async d => { await keep(); E.skipSection(d); };
+const skip = async d => {
+  await keep(); takeReading(); const r = Rounds.step(d); if (!r) return E.skipSection(d);
+  const from = { pos: Rounds.pos(), idx: getHead().idx }; await goRound(r); flung({ go: () => goRound(from), on: () => goRound(r) });
+};
+/* the round before or after, from its beginning (the place sheet) */
+export function toRound(d) { const r = Rounds.near(d), from = { pos: Rounds.pos(), idx: getHead().idx }, here = r && { pos: r.pos, idx: 0 }; if (r) goRound(here).then(() => flung({ go: () => goRound(from), on: () => goRound(here) })); }
 $("prevSecBtn").onclick = () => skip(-1);
 $("nextSecBtn").onclick = () => skip(1);
 function paintPlay() {
@@ -375,7 +399,7 @@ function setTitles(sec) {
 }
 const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.el.firstChild); if (!todo.length) return; const go = () => todo.forEach(setTitles); if (laying || stream.sections.length === todo.length) go(); else keepAnchor(go); };
 ["stream:mounted", "stream:changed"].forEach(ev => bus.on(ev, dress));
-function relayout(line) { laying = true; try { streamRelayout(line); dress(); } finally { laying = false; } }
+function relayout(line) { laying = true; try { streamRelayout(line); dress(); if (Rounds.on()) keepAnchor(Rounds.again_, line || lineAtY(vh() * 0.35)); } finally { laying = false; } }
 
 /* ---------- text size, font, appearance ---------- */
 export function applyFont() { root.style.setProperty("--reader-fs", FONT_SIZES[settings.fontIdx] + "px"); }

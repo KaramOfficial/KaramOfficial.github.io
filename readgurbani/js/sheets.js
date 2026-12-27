@@ -13,7 +13,8 @@ import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, theme, setTheme, themeShown, THEME_NAME, LEVELS, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, lastJump } from "rg/ui.js";
+import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, rename, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
@@ -66,6 +67,11 @@ export function openJump() {
     const go = x => { shut(); E.gotoItem(x); }, from = lastJump();
     if (from && E.canUndo()) b.appendChild(btn("chip way-back", ico("undo") + "Back to " + esc(placeName(from.key)), () => { shut(); E.undo(); }));
     if (k.kind === "ang") b.appendChild(angPicker(k.id, a => go(angKey(a)), { word: "Go to" }));
+    else if (Rounds.on(key) && Rounds.label()) {
+      const r = h("div", { class: "pair" }), l = Rounds.label(), nx = Rounds.after(key);
+      r.append(btn("chip", ico("chev-l") + `${l.no - 1}/${l.n}`, () => { shut(); toRound(-1); }, { hidden: l.no < 2 }), l.no < l.n ? btn("chip", `${l.no + 1}/${l.n}` + ico("chev-r"), () => { shut(); toRound(1); }) : btn("chip pa", nx ? esc(placeName(nx)) + ico("chev-r") : "", () => go(nx), { hidden: !nx }));
+      b.appendChild(r);
+    }
     else if (!solo && (prevKey(key) || nextKey(key))) {
       const r = h("div", { class: "pair" });
       [[prevKey(key), "chev-l"], [nextKey(key), "chev-r"]].forEach(([x, i], n) => r.appendChild(btn("chip pa", x ? (n ? esc(placeName(x)) + ico(i) : ico(i) + esc(placeName(x))) : "", () => x && go(x), { hidden: !x })));

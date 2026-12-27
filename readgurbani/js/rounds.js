@@ -1,0 +1,157 @@
+/* The rounds of the daily goal on the page (DESIGN 5e). To the reader's engine there
+   is one Bani on the page, as ever. The rounds before and after it are copies, and the
+   one under the reading line is the real one: crossing over only changes which piece of
+   the page the engine's section stands for, so places, taps, the voice and Follow me
+   need to know nothing of it. While rounds are left the Bani stands after itself in the
+   reader's Nitnem order; with the last one the order is its own again.
+   Loaded before the engine: when the voice or Follow me goes from the end to the
+   beginning, the next round has to be the real one before the engine moves the page. */
+import { bus } from "gr/util.js";
+import { BANI_CHAIN, baniById } from "gr/config.js";
+import { activeCtx, getHead } from "gr/store.js";
+import * as S from "gr/stream.js";
+import { player } from "gr/audio.js";
+
+let ask = () => null; export const init = f => { ask = f; sync(); };
+let laps = [], at = 0, sec = null, id = "", eye = null;           // laps: {el, pos, no, read} from the top down; at: the real one
+const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
+/* the Bani after this one in the Nitnem order, whatever rounds there are */
+export const after = k => { const i = order.indexOf(k.slice(2)); return i >= 0 && order[i + 1] ? "b:" + order[i + 1] : null; };
+function again(on) {
+  const want = !on ? order : order.includes(id) ? order.flatMap(x => x === id ? [x, x] : [x]) : [...order, null, id, id];
+  if (want.join() !== BANI_CHAIN.join()) BANI_CHAIN.splice(0, BANI_CHAIN.length, ...want);
+}
+const real = () => laps[at];
+export const on = k => !!sec && laps.length > 0 && (!k || k === key());
+export const pos = () => sec ? real().pos : 0;
+export const more = k => on(k) && left();
+/* rounds to come after the real one, and nothing else of the page below it already */
+const left = () => { const G = ask(); return !!G && G.bani === id && real().no < G.n && S.stream.sections[S.stream.sections.length - 1] === sec; };
+export const label = () => { const G = on() && ask(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
+export const sign = (no, n) => `<b class="rd">${no}<i>/${n}</i></b>`;
+
+/* ---------- which rounds, and their numbers ---------- */
+export function sync() {
+  const G = ask(), s = G && S.sectionOf("b:" + G.bani);
+  if (!s) { quit(); return; }
+  if (s !== sec) {
+    quit(); if (G.reached && !G.tail) return;
+    id = G.bani; sec = s; laps = [{ el: s.el, pos: 0, read: false }]; at = 0; again(false);
+  }
+  number(G);
+}
+/* no rounds any more: the Bani on the page is the plain one again */
+function quit() {
+  if (!sec) return; const s = sec, b = baniById(id), on = S.stream.sections.includes(s);
+  if (on) S.keepAnchor(() => { alone(); const e = s.el.querySelector(":scope > .book-head .en-title"), p = s.el.querySelector(":scope > .ang-sep"); if (e) e.textContent = b.en; if (p) p.outerHTML = S.sepHTML(s.item); s.dressed = s.el.firstChild; }, S.lineAtY(innerHeight * 0.35));
+  sec = null; laps = []; again(false); if (on && S.stream.sections[S.stream.sections.length - 1] === s) S.stream.ended.tail = !after("b:" + id); bus.emit("round");
+}
+function number(G = ask()) {
+  if (!sec || !G) return; let n = G.done; const c = real();
+  c.no = c.read ? c.no : n + 1;
+  laps.forEach((l, i) => { if (!l.read) l.no = i <= at ? n + 1 : 0; }); let no = c.read ? n : n + 1;
+  laps.slice(at + 1).forEach(l => { if (!l.read) l.no = ++no; });
+  while (laps.length > at + 1 && laps[laps.length - 1].no > G.n) laps.pop().el.remove();
+  const go = left() || laps.length > at + 1; again(go);
+  if (go) { S.stream.mode = "chain"; S.stream.ended.tail = true; } else if (S.stream.ended.tail && after(key()) && S.stream.sections[S.stream.sections.length - 1] === sec) S.stream.ended.tail = false;
+  laps.forEach((l, i) => paint(l, G)); bus.emit("round");
+}
+/* what stands over a round, and under the last one once it is read */
+function paint(l, G) {
+  const b = baniById(id), en = l.el.querySelector(":scope > .book-head .en-title"), sp = l.el.querySelector(":scope > .ang-sep:not(.reached)"), ok = l.no <= G.n;
+  if (en) { const t = ok ? sign(l.no, G.n) : b.en; if (en.innerHTML !== t) en.innerHTML = t; }
+  if (sp) round(sp, b, l.no, G, Math.min(l.no - 1, G.done));
+  let end = l.el.querySelector(":scope > .reached"); const want = l.read && l.no === G.n;
+  if (want && !end) { end = document.createElement("div"); end.innerHTML = S.sepHTML(sec.item); end = end.firstChild; end.removeAttribute("id"); end.classList.add("reached"); round(end, b, G.n, G, G.n - 1); l.el.appendChild(end); void end.offsetWidth; }
+  if (end) want ? round(end, b, G.n, G, G.n) : end.remove();
+}
+function round(el, b, no, G, done) {
+  el.classList.toggle("round", no <= G.n); el.style.setProperty("--day", Math.min(1, done / G.n).toFixed(4));
+  const t = `<b>${b.pa}</b>` + (no <= G.n ? sign(no, G.n) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
+  if (x.dataset.t !== t) { x.dataset.t = t; x.innerHTML = t; el.setAttribute("aria-label", b.en + (no <= G.n ? `, ${no} of ${G.n}` : "")); }
+}
+/* a copy of the Bani as it stands on the page, without what is lit in it */
+function copy() {
+  const el = real().el.cloneNode(true); el.querySelectorAll(":scope > .reached").forEach(x => x.remove());
+  el.querySelectorAll(".mark,.read,.cur,.lite,.found,.playing").forEach(x => x.classList.remove("mark", "read", "cur", "lite", "found", "playing"));
+  const head = el.querySelector(":scope > .book-head,:scope > .ang-sep"), d = document.createElement("div"); d.innerHTML = S.sepHTML(sec.item); d.firstChild.removeAttribute("id"); if (head) head.replaceWith(d.firstChild); else el.prepend(d.firstChild);
+  return el;
+}
+/* the round after the real one, ready before it is reached */
+function below() {
+  if (!sec || laps.length > at + 1 || !left()) return laps[at + 1];
+  const last = laps[laps.length - 1], l = { el: copy(), pos: last.pos + 1, read: false }; last.el.after(l.el); laps.push(l); number(); watch(l.el); return l;
+}
+function above() {
+  if (at > 0) return laps[at - 1]; const G = ask(), c = real(); if (!G || c.no < 2 || S.stream.sections[0] !== sec) return null;
+  const l = { el: copy(), pos: c.pos - 1, read: true, no: c.no - 1 };
+  S.keepAnchor(() => { const h = c.el.querySelector(":scope > .book-head"); if (h) { l.el.querySelector(":scope > .ang-sep").replaceWith(h); const d = document.createElement("div"); d.innerHTML = S.sepHTML(sec.item); d.firstChild.removeAttribute("id"); c.el.prepend(d.firstChild); } c.el.before(l.el); laps.unshift(l); at++; sec.first = false; number(); }, S.lineAtY(innerHeight * 0.35)); watch(l.el); return l;
+}
+/* one round is kept above; more go once the page is still, and the page does not move */
+function tidy() {
+  if (!sec || at < 2) return; const go = laps.splice(0, at - 1), h = go[0].el.querySelector(":scope > .book-head"); at = 1;
+  S.keepAnchor(() => { go.forEach(l => l.el.remove()); if (h && S.stream.sections[0] === sec) { const s = laps[0].el.querySelector(":scope > .ang-sep"); if (s) s.replaceWith(h); } number(); }, S.lineAtY(innerHeight * 0.35));
+}
+export function rest() { if (!sec) return; look(); below(); tidy(); }
+
+/* ---------- crossing over ---------- */
+function take(i) {
+  if (!sec || i === at || !laps[i]) return; const was = real().el; at = i; const el = real().el;
+  was.querySelectorAll(".mark,.read,.cur").forEach(x => x.classList.remove("mark", "read", "cur"));
+  sec.el = el; sec.lineEls = null; sec.first = !!el.querySelector(":scope > .book-head"); sec.dressed = el.firstChild;
+  number(); bus.emit("stream:mounted", key()); bus.emit("round:cross", real().no);
+}
+/* the round under the reading line, by hand; the voice and Follow me say it themselves */
+export function look() {
+  if (!sec || steered || laps.length < 2 || !player.paused || document.body.classList.contains("fm-on")) return;
+  const y = innerHeight / 3; let i = laps.findIndex(l => l.el.getBoundingClientRect().bottom > y); if (i < 0) i = laps.length - 1; take(i);
+}
+function watch(el) {
+  if (!eye && window.IntersectionObserver) eye = new IntersectionObserver(look, { rootMargin: "-33% 0px -66% 0px" });
+  if (eye) { laps.forEach(l => eye.observe(l.el)); }
+}
+/* a word pressed in a copy: that round is the real one from here */
+export function touch(el) { const i = sec ? laps.findIndex(l => l.el.contains(el)) : -1; if (i >= 0) take(i); }
+/* which round the saved place is in: the engine knows one Bani only */
+let headPos = 0; bus.on("head", c => { if (sec && c === "bani:" + id) headPos = pos(); });
+export const place = () => { const l = sec && laps.find(x => x.pos === headPos), h = getHead("bani:" + id); return l && l !== real() && h ? { pos: headPos, idx: h.idx, el: l.el.querySelectorAll("p.line")[h.idx] } : null; };
+/* the round before or after, from its beginning */
+export function near(dir) { const l = sec && (dir > 0 ? below() : above()); return l ? { pos: l.pos, no: l.no } : null; }
+let t0 = null, jumped = true;
+bus.on("tracker:reset", () => { jumped = true; });
+bus.on("audio:time", t => {
+  if (!sec || player.key !== key()) { t0 = null; return; }
+  if (!jumped && t0 > player.duration * 0.9 && t < player.duration * 0.1 && below()) { take(at + 1); tidy(); bus.emit("round:ear"); }
+  t0 = t; jumped = false;
+});
+let said = -1;
+bus.on("fm:at", p => { if (!p || !sec || p.key !== key()) { said = -1; return; } if (said > len() - 12 && p.idx < 12 && below()) { take(at + 1); tidy(); } said = p.idx; });
+/* Next at a round's end, Previous at its beginning: where to, or null when it is inside the round */
+export function step(dir) {
+  const h = getHead(), ss = sec && sec.item.sectionStarts; if (!sec || activeCtx() !== "bani:" + id || !h || h.item !== id) return null;
+  if (dir > 0) return ss.some(i => i > h.idx) || !below() ? null : { pos: laps[at + 1].pos, idx: 0 };
+  return h.idx > 0 || !above() ? null : { pos: laps[at - 1].pos, idx: ss[ss.length - 1] };
+}
+/* sent to a round: that one is it, whatever passes on the way there, until a hand moves the page */
+let steered = false; export const free = () => { steered = false; }; bus.on("landed", () => { steered = true; });
+export const to = p => { steered = true; take(laps.findIndex(l => l.pos === p)); };
+/* it has been read: which one, and the number it is */
+export function counted(p, no) { const l = sec && laps.find(x => x.pos === p) || sec && real(); if (l) { l.read = true; l.no = no; } }
+
+/* ---------- opening it ---------- */
+/* gone to from anywhere: one round on the page, the one to read now */
+bus.on("ctx:entered", ctx => {
+  const G = ask(); if (!G || ctx !== "bani:" + G.bani) return; const s = S.sectionOf("b:" + G.bani); if (!s || G.reached && !G.tail) { if (G.reached) quit(); return; }
+  if (s !== sec) sync(); if (!sec) return; alone(); const h = getHead(ctx);
+  while (S.stream.sections[S.stream.sections.length - 1] !== sec) S.stream.sections.pop().el.remove();
+  const c = real(); c.read = G.tail && h && h.idx >= len() - 4; if (c.read) c.no = G.done; number(); soon();
+});
+function alone() {
+  const c = real(), h = laps[0].el.querySelector(":scope > .book-head"); laps.forEach(l => { if (l !== c) l.el.remove(); }); laps = [c]; at = 0; headPos = c.pos;
+  c.el.querySelectorAll(":scope > .reached").forEach(x => x.remove()); const s = c.el.querySelector(":scope > .ang-sep"); if (h && s && S.stream.sections[0] === sec) { s.replaceWith(h); sec.first = true; } sec.lineEls = null;
+}
+let soonT = 0; const soon = () => { clearTimeout(soonT); soonT = setTimeout(rest, 900); };
+bus.on("stream:changed", () => { const was = sec; sync(); if (sec && sec !== was) { headPos = 0; soon(); } });
+bus.on("goal", () => { sync(); if (sec) soon(); }); bus.on("audio:pause", soon);
+/* the layout or the text size changed: the copies are made again from the real one */
+export function again_() { if (!sec) return; laps.forEach(l => { if (l === real()) return; const n = copy(), h = l.el.querySelector(":scope > .book-head"); l.el.className = n.className; if (h) n.firstChild.replaceWith(h); l.el.replaceChildren(...n.childNodes); }); number(); }
