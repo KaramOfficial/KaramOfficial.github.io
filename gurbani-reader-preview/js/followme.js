@@ -1,0 +1,422 @@
+/* Follow me (§13, experimental from t44): for reading Gurbani aloud from a
+   gutka, a screen or memory, not from the app's audio. The island's mic
+   listens all the time; the page finds where the reader is and then
+   scrolls and highlights along with them, until the ✕ on the island's
+   Listening pill closes it.
+
+   This file is the page side: the microphone, the screen and the island.
+   The follower itself (search to find the place, the Cracker window to
+   follow it) is followcore.js, which knows nothing of the page. */
+
+import { $, bus, rlog } from "./util.js?v=t94";
+import { BUILD } from "./config.js?v=t94";
+import { player } from "./audio.js?v=t94";
+import { getItem, peekItem, nextKey, emptyMark } from "./data.js?v=t94";
+import { hasItem, lineEl, ensureItem } from "./stream.js?v=t94";
+import { follow as camFollow, trackerReset, stopGlide } from "./camera.js?v=t94";
+import * as E from "./engine.js?v=t94";
+import { searchPlaces, warmSearch, searchMicStop } from "./search.js?v=t94";
+import { FollowCore, textKey } from "./followcore.js?v=t94";
+import { activeCtx } from "./store.js?v=t94";
+import { flog } from "./fmlog.js?v=t94";
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+export const fmAvailable = !!SR;
+const body = document.body;
+const HOLD_MS = 1200;                     // §13.6 the hand's hold, as in §6.3
+
+let on = false, core = null, recog = null, tickT = 0, phase = "off";
+let recogState = {}, lastFinal = {}, lastFeedAt = 0;
+let pos = null, painted = { line: null, said: [], next: null };
+let handUntil = 0, handDown = false, heldPos = null, arriving = 0, opening = false;
+
+/* §9.1-style lazy vendor load: the Cracker aligner, unedited */
+let alignerP = null;
+function loadAligner() {
+  if (window.CrackerAligner) return Promise.resolve();
+  if (alignerP) return alignerP;
+  alignerP = new Promise((res, rej) => { const s = document.createElement("script"); s.src = "vendor/cracker-aligner.js?v=" + BUILD; s.onload = res; s.onerror = rej; document.head.appendChild(s); })
+    .catch(e => { alignerP = null; throw e; });
+  return alignerP;
+}
+
+function near() { return E.viewedItemKey() || (pos && pos.key) || null; }
+/* §13.2 the pankti heard, in the item the reader is already in: a Bani's line
+   is also on its Ang, and Sohila closes Rehras, so a hit elsewhere is moved
+   to the same text here (nearest the last place) when here has it */
+async function twin(pick) {
+  const ctx = activeCtx(), homes = [];
+  const add = k => { if (k && !homes.includes(k)) homes.push(k); };
+  add(pos && pos.key); add(E.viewedItemKey());
+  if (ctx.startsWith("bani:")) add("b:" + ctx.slice(5));
+  if (homes.includes(pick.key)) return null;
+  const want = textKey(pick.text); if (!want) return null;
+  for (const k of homes) {
+    const it = peekItem(k) || await getItem(k).catch(() => null);
+    if (!it) continue;
+    let best = -1;
+    const from = pos && pos.key === k ? pos.li : 0;
+    it.lines.forEach((l, i) => { if (textKey(l.text) === want && (best < 0 || Math.abs(i - from) < Math.abs(best - from))) best = i; });
+    if (best >= 0) return { key: k, li: best };
+  }
+  return null;
+}
+
+/* ---------- start / stop ---------- */
+export async function start() {
+  if (on) return;
+  if (!SR) { bus.emit("toast", "Follow me needs a browser that can listen, such as Chrome."); return; }
+  if (!player.paused) player.pause();          // §13.7 the app's own audio and the mic never run together
+  searchMicStop();
+  on = true; setPhase("search"); paintBtn();
+  bus.emit("fm", { on: true, phase });
+  try { await loadAligner(); } catch { failStart("Follow me couldn't load — check your connection and try again."); return; }
+  if (!on) return;
+  const A = window.CrackerAligner;
+  core = new FollowCore({
+    Tracker: A.Tracker, foldWord: A.foldWord, sim: A.sim,
+    search: t => searchPlaces(t),
+    getItem: k => getItem(k).catch(() => null),
+    nextKey, near, twin, now: listenNow,
+    onPos: p => show(p), onPhase: p => { setPhase(p); },
+    log: flog,
+  });
+  core.start();
+  warmSearch();
+  trackerReset();
+  startRecog();
+  tickT = setInterval(() => { core && core.tick(); watchMic(); }, 1000);
+  flog("start", { near: near(), view: E.viewedItemKey(), online: navigator.onLine, build: BUILD });
+}
+export function stop(reason) {
+  if (!on) return;
+  on = false;
+  clearInterval(tickT); tickT = 0;
+  stopRecog();
+  if (core) { core.stop(); core = null; }
+  clearPaint(); pos = null; heldPos = null; lastAt = null;
+  bus.emit("fm:at", null);
+  if (playSince) { playSince = 0; body.classList.remove("fm-playing"); }
+  setPhase("off"); paintBtn();
+  E.scheduleViewSave();
+  bus.emit("fm", { on: false, phase });
+  flog("stop", { why: reason || "close", at: lastAt });
+}
+function failStart(msg) { bus.emit("toast", msg); stop("fail"); }
+
+function setPhase(p) {
+  if (phase === p) return;
+  phase = p;
+  body.classList.toggle("fm-on", p !== "off");
+  body.classList.toggle("fm-following", p === "follow");
+  paintBtn();
+  if (on) bus.emit("fm", { on: true, phase: p });
+}
+
+/* ---------- the microphone ----------
+   Cracker's stable-word feeding: an interim transcript is a forecast that
+   keeps changing, so a word goes to the follower only once two snapshots
+   in a row agree on it; the rest lands when the result is final, and a
+   final delivered twice feeds nothing (§13.3).
+
+   §13.9 The browser's speech service ends a session on its own: after a
+   silence, after about a minute, and every few minutes with a "network"
+   error even on a good connection. None of that stops Follow me: the mic
+   restarts quietly, sooner the first time and backing off after repeated
+   failures, the window and the place kept. Only a mic that is blocked or
+   missing stops it at once; a service that keeps failing with no word heard
+   in between stops it after RETRY_MAX tries, with a notice. Offline, it
+   waits for the connection to come back. The time the mic is down does
+   not count toward the quiet that drops the window (13.4). */
+const RETRY_MAX = 14;                      // failed restarts in a row, no word heard (about 1½ minutes of trying), before giving up
+const BACKOFF = [250, 600, 1200, 2500, 4000, 6000, 8000, 10000];
+const FATAL = { "not-allowed": "The microphone is blocked for this site — allow it, then tap Follow me again.",
+  "service-not-allowed": "The microphone is blocked for this site — allow it, then tap Follow me again.",
+  "audio-capture": "No microphone found — check the device's mic, then tap Follow me again.",
+  "language-not-supported": "This browser can't listen in Punjabi — try Chrome." };
+let fails = 0, retryT = 0, live = false, downMs = 0, downSince = 0, heardAt = 0, playMs = 0, playSince = 0;
+const MUTE_MS = 40000;                     // a live mic with no result this long may have gone deaf: restart it
+/* §13.9 now and then the speech service keeps the session open but stops
+   sending anything: restart a mic that has been live and silent this long */
+function watchMic() {
+  if (on && live && recog && Date.now() - heardAt > MUTE_MS) {
+    flog("mic.mute", { silentMs: Date.now() - heardAt });
+    const r = recog; heardAt = Date.now();
+    try { r.abort ? r.abort() : r.stop(); } catch {}          // its onend reopens it, no failure counted
+  }
+}
+/* the follower's clock: wall time minus the time the mic was down and the
+   time the app's own audio played (13.7) */
+function listenNow() { const n = Date.now(); return n - downMs - (downSince ? n - downSince : 0) - playMs - (playSince ? n - playSince : 0); }
+function micDown() { if (!downSince) downSince = Date.now(); live = false; }
+function micUp() { if (downSince) { downMs += Date.now() - downSince; downSince = 0; } live = true; paintBtn(); }
+function startRecog() {
+  fails = 0; downMs = 0; downSince = Date.now(); playMs = 0; playSince = 0;
+  openRecog();
+}
+function openRecog() {
+  clearTimeout(retryT); retryT = 0;
+  if (!on) return;
+  recogState = {}; lastFinal = {};
+  const r = recog = new SR();
+  r.lang = "pa-IN"; r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+  r.onstart = () => { if (recog === r) { flog("mic.on", { downMs: downSince ? Date.now() - downSince : 0, fails }); heardAt = Date.now(); micUp(); } };
+  r.onresult = ev => {
+    if (recog !== r) return;
+    heardAt = Date.now();
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      const tr = ev.results[i][0].transcript.trim();
+      if (tr) { fails = 0; if (ev.results[i].isFinal && lastFinal[i] !== tr) flog("heard", tr); feedStable(i, tr, ev.results[i].isFinal); }
+    }
+  };
+  r.onerror = ev => {
+    if (recog !== r) return;
+    if (FATAL[ev.error]) { flog("mic.error", { err: ev.error, fatal: 1 }); bus.emit("toast", FATAL[ev.error]); stop("mic:" + ev.error); return; }
+    if (ev.error !== "no-speech" && ev.error !== "aborted") fails++;   // silence is not a failure
+    flog("mic.error", { err: ev.error, fails });
+  };
+  r.onend = () => { if (recog === r) { flog("mic.off", { liveMs: Date.now() - (r.__t || Date.now()) }); micDown(); reopen(); } };
+  r.__t = Date.now();
+  try { r.start(); } catch (e) { flog("mic.error", { err: "start: " + String(e && e.message || e) }); micDown(); fails++; reopen(); }
+}
+function reopen() {
+  if (!on || retryT) return;
+  if (fails >= RETRY_MAX) {
+    flog("mic.gaveUp", { fails });
+    bus.emit("toast", "Follow me keeps losing the speech service — check the connection, then tap Follow me again.");
+    stop("mic:gave-up"); return;
+  }
+  paintBtn();
+  if (navigator.onLine === false) { flog("mic.offline", {}); window.addEventListener("online", onOnline); return; }
+  const wait = fails ? BACKOFF[Math.min(fails - 1, BACKOFF.length - 1)] : 0;
+  if (fails) flog("mic.retry", { inMs: wait, fails });
+  retryT = setTimeout(openRecog, wait);
+}
+function onOnline() { window.removeEventListener("online", onOnline); flog("mic.online", {}); if (on && !live && !retryT) { fails = 0; openRecog(); } }
+function stopRecog() {
+  clearTimeout(retryT); retryT = 0; window.removeEventListener("online", onOnline);
+  live = false; downSince = 0;
+  if (recog) { const r = recog; recog = null; r.onend = null; r.onerror = null; r.onresult = null; try { r.abort ? r.abort() : r.stop(); } catch {} }
+}
+function feedStable(i, tr, isFinal) {
+  const ws = tr.split(/\s+/);
+  if (isFinal && lastFinal[i] === tr) { delete recogState[i]; return; }
+  const st = recogState[i] || (recogState[i] = { last: [], fed: 0 });
+  if (isFinal) {
+    ws.slice(st.fed).forEach(hear);
+    lastFinal[i] = tr; delete recogState[i];
+  } else {
+    let stable = 0;
+    while (stable < st.last.length && stable < ws.length && st.last[stable] === ws[stable]) stable++;
+    if (stable > st.fed) { ws.slice(st.fed, stable).forEach(hear); st.fed = stable; }
+    st.last = ws;
+  }
+}
+function hear(w) {
+  if (!core) return;
+  const now = Date.now(), pause = lastFeedAt && now - lastFeedAt > 1000;
+  // §13.7, §13.11 the app's own voice (the audio playing, a tapped word) is not the reader
+  if (playSince || now < hushUntil) { flog("word.hushed", { w }); return; }
+  if (lastFeedAt && now - lastFeedAt > 1500) core.gap(now - lastFeedAt);      // Cracker's grace for words arriving late (13.3)
+  lastFeedAt = now;
+  core.heard(w, pause);
+}
+
+/* ---------- the screen ---------- */
+let lastAt = null, lockAt = null, headOk = false;
+async function show(p) {
+  if (!on) return;
+  bus.emit("fm:at", p ? { key: p.key, idx: p.li } : null);   // §14.3 History counts the pankti being read
+  if (!p) { pos = null; clearPaint(); return; }      // dropped: the screen stays where it is (§13.4)
+  const at = p.key + ":" + p.li;
+  if (at !== lastAt || p.arrive) {
+    // §13.6 the head follows once the reader has been followed through a line from where it locked
+    if (p.arrive) { lockAt = at; headOk = false; }
+    else if (at !== lockAt && p.mode !== "diverged") headOk = true;
+    const moved = headOk && p.mode !== "diverged" && E.fmHead(p.key, p.li);
+    flog("place", { at, tok: p.tok, said: p.said.length, mode: p.mode, arrive: p.arrive || undefined, hand: handHeld() ? 1 : undefined, head: moved ? 1 : undefined });
+    lastAt = at;
+  }
+  pos = p;
+  if (handHeld()) { heldPos = p; return; }
+  await place(p);
+}
+async function place(p) {
+  const my = ++arriving;
+  if (!hasItem(p.key) || !lineEl(p.key, p.li)) {
+    // the next Ang or Bani just past the stream's end: grow the stream
+    if (opening) return;                            // an arrival is under way: it places the newest position
+    if (!(await ensureItem(p.key))) {
+      // somewhere else entirely: arrive there like a search hit (§7.6)
+      opening = true;
+      flog("arrive.far", { at: p.key + ":" + p.li, from: E.viewedItemKey() });
+      try { await E.fmArrive(p.key, p.li); } finally { opening = false; }
+      trackerReset();
+      if (on && pos && pos !== p) { place(pos); return; }
+    }
+    if (my !== arriving || !on || pos !== p) return;
+  }
+  paint(p);
+  const w = wordIndexAt(p.key, p.li, p.tok);
+  camFollow(p.key, p.li, w);
+  E.scheduleViewSave();
+}
+/* the token's span → its data-w (timed words), else −1 (the line is placed, not the row) */
+function tokEls(key, li) { const el = lineEl(key, li); return el ? el.querySelectorAll(":scope > .w, :scope > .p") : []; }
+function wordIndexAt(key, li, tok) {
+  if (tok < 0) return -1;
+  const s = tokEls(key, li)[tok];
+  return s && s.dataset.w != null ? +s.dataset.w : -1;
+}
+/* §13.5 the reader's line holds the highlight band; the words of it
+   already said step back; the next word to say carries a soft underline */
+function paint(p) {
+  const lineE = lineEl(p.key, p.li);
+  if (painted.line !== lineE) { painted.line && painted.line.classList.remove("fm-line"); lineE && lineE.classList.add("fm-line"); painted.line = lineE; }
+  const toks = tokEls(p.key, p.li);
+  const said = new Set(p.said);
+  const nowSaid = [];
+  toks.forEach((s, i) => { if (said.has(i)) nowSaid.push(s); });
+  painted.said.forEach(s => { if (!nowSaid.includes(s)) s.classList.remove("fm-said"); });
+  nowSaid.forEach(s => s.classList.add("fm-said"));
+  painted.said = nowSaid;
+  const nx = p.tok >= 0 ? toks[p.tok] || null : null;
+  if (painted.next !== nx) { painted.next && painted.next.classList.remove("fm-next"); nx && nx.classList.add("fm-next"); painted.next = nx; }
+}
+function clearPaint() {
+  painted.line && painted.line.classList.remove("fm-line");
+  painted.said.forEach(s => s.classList.remove("fm-said"));
+  painted.next && painted.next.classList.remove("fm-next");
+  painted = { line: null, said: [], next: null };
+}
+/* a re-rendered stream (layout, font, a prepend's re-render) drops the classes: paint again */
+bus.on("stream:changed", () => { if (on && pos && painted.line && !painted.line.isConnected) { painted = { line: null, said: [], next: null }; paint(pos); } });
+
+/* §13.6 the reader's hand: while a finger is on the page or it is moving,
+   the camera holds; once still for HOLD_MS it follows again, from wherever
+   the voice is by then */
+function handHeld() { return handDown || Date.now() < handUntil; }
+function touched() {
+  if (!on) return;
+  if (!handHeld()) flog("hand.hold", {});
+  handUntil = Date.now() + HOLD_MS; stopGlide();
+  clearTimeout(touched.t);
+  touched.t = setTimeout(() => { if (on && !handHeld()) flog("hand.free", { follows: heldPos ? heldPos.key + ":" + heldPos.li : null }); if (on && !handHeld() && heldPos) { const p = heldPos; heldPos = null; if (p === pos) place(p); } }, HOLD_MS + 30);
+}
+window.addEventListener("touchstart", () => { handDown = true; touched(); }, { passive: true });
+["touchend", "touchcancel"].forEach(ev => window.addEventListener(ev, e => { if (!e.touches.length) { handDown = false; touched(); } }, { passive: true }));
+window.addEventListener("touchmove", e => { if (!(e.target.closest && e.target.closest("#island, #sheet, #popup"))) touched(); }, { passive: true });
+window.addEventListener("wheel", e => { if (!(e.target.closest && e.target.closest("#sheet, #popup"))) touched(); }, { passive: true });
+
+/* ---------- the island button ---------- */
+function paintBtn() {
+  const b = $("followBtn"); if (!b) return;
+  b.classList.toggle("live", on);
+  b.classList.toggle("locked", phase === "follow");
+  b.setAttribute("aria-pressed", on ? "true" : "false");
+  b.setAttribute("aria-label", on ? "Stop Follow me" : "Follow me — listen and follow along as you recite");
+  b.title = on ? "Stop Follow me" : "Follow me — recite from your own gutka or screen, the page follows";
+  // §13.9 a restart that is taking a while shows; a quick one (most of them) does not
+  const l = b.querySelector(".fm-label"); if (l) l.textContent = on && playSince ? "Paused" : on && !live && navigator.onLine === false ? "Offline" : on && !live && fails >= 2 ? "Reconnecting" : phase === "follow" ? "Following" : "Listening";
+}
+const btn = $("followBtn");
+if (btn) btn.onclick = () => { on ? stop("close") : start(); };
+
+/* §13.7 the app's audio inside Follow me: every ordinary way to play (Play,
+   a double tap, a triple tap's preview) works as always and Follow me stays
+   on. While the audio plays, what the mic hears is the app's voice, not the
+   reader's, so nothing is followed and the quiet clock stands still; when it
+   pauses, Follow me listens again from the reader's own place. */
+bus.on("audio:play", () => {
+  if (!on || playSince) return;
+  endClip();
+  playSince = Date.now(); body.classList.add("fm-playing"); paintBtn();
+  flog("audio.play", { at: lastAt, audio: player.key });
+});
+bus.on("audio:pause", () => {
+  if (!playSince) return;
+  playMs += Date.now() - playSince; playSince = 0; body.classList.remove("fm-playing");
+  hushUntil = Date.now() + HUSH_AFTER;           // words the service is still sending are the audio's
+  paintBtn();
+  if (on) flog("audio.pause", { at: lastAt, playedMs: playMs });
+});
+bus.on("fm:stop", () => stop("search-mic"));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && on) stop("hidden"); });
+window.addEventListener("online", () => { if (on) flog("net.online", {}); });
+window.addEventListener("offline", () => { if (on) flog("net.offline", {}); });
+
+/* ---------- §13.11 a tap on a word while following: hear that word alone ----------
+   The word's own stretch of the recitation (its timing, a breath of 30 ms
+   before and 80 ms after) plays through a separate Web Audio voice, not the
+   app's player, so nothing else moves: Follow me stays on, the place, the
+   highlight and the screen stay where they are, and the app's audio head
+   is untouched. While it plays (and a moment after), words the mic hears
+   are the app's own voice, not the reader's, so they are not followed. */
+let actx = null, clip = null, tapEl = null, hushUntil = 0;
+const POST = 0.22, HUSH_AFTER = 900;                  // a word's timing can end early: a fuller tail, never into the next word
+/* where a tapped word stops: at the next sung word's start (the next line's
+   first, after a line's last; empty markers are not sung), or POST after its
+   own end, whichever is first. Pure, for the self-check */
+export function wordStop(item, li, wi) {
+  const w = item.lines[li].words[wi];
+  for (let i = li, j = wi + 1; i < item.lines.length && i <= li + 3; i++, j = 0)
+    for (const W = item.lines[i].words; j < W.length; j++)
+      if (!emptyMark(W[j]) && W[j].start > w.start + 1e-3) return Math.min(w.end + POST, W[j].start);
+  return w.end + POST;
+}
+/* the clip's edges: in over 15 ms, quick at first so a soft ਹ is heard, and out over 12 ms, rounded */
+const FADE_IN = 0.015, FADE_OUT = 0.012, CURVE = 32;
+const inCurve = Float32Array.from({ length: CURVE }, (_, i) => Math.sin(Math.PI / 2 * i / (CURVE - 1)));
+const outCurve = Float32Array.from({ length: CURVE }, (_, i) => i === CURVE - 1 ? 0 : Math.cos(Math.PI / 2 * i / (CURVE - 1)));
+const decoded = new Map();                 // url → Promise<AudioBuffer | null>; the newest two
+function bufferOf(url) {
+  if (decoded.has(url)) { const p = decoded.get(url); decoded.delete(url); decoded.set(url, p); return p; }
+  const p = fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.arrayBuffer(); })
+    .then(ab => new Promise((res, rej) => { try { const q = actx.decodeAudioData(ab, res, rej); if (q && q.catch) q.catch(rej); } catch (e) { rej(e); } }))
+    .catch(e => { flog("tap.fail", { url, err: String(e && e.message || e) }); decoded.delete(url); return null; });
+  decoded.set(url, p);
+  while (decoded.size > 2) decoded.delete(decoded.keys().next().value);
+  return p;
+}
+export function stopWord() { endClip(); }
+function endClip() {
+  if (clip) { const c = clip; clip = null; try { c.onended = null; c.stop(); } catch {} }
+  if (tapEl) { tapEl.classList.remove("fm-tap"); tapEl = null; }
+}
+/* §13.11 one word alone, while following; §7.2 also while reading by hand (free) */
+export async function sayWord(key, li, wi, el, { free = false } = {}) {
+  if (!on && !free) return;
+  const item = peekItem(key) || await getItem(key).catch(() => null);
+  const line = item && item.lines[li], w = line && line.words && line.words[wi];
+  if (!item || item.kind === "text" || !w || !item.segs || !item.segs.length) { bus.emit("toast", "This has no audio to play."); flog("tap.noAudio", { at: key + ":" + li + "." + wi }); return; }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) { bus.emit("toast", "This browser can't play a single word."); return; }
+  if (!actx) actx = new Ctx();
+  try { if (actx.state === "suspended") actx.resume(); } catch {}
+  let seg = item.segs[0];
+  for (const sg of item.segs) if (sg.start <= w.start + 1e-3) seg = sg;
+  const off = (seg.from || 0) + (w.start - seg.start), dur = wordStop(item, li, wi) - w.start;
+  endClip();
+  tapEl = el || null; if (tapEl) tapEl.classList.add("fm-tap");
+  const mine = tapEl;
+  flog("tap", { at: key + ":" + li + "." + wi, word: (line.text || "").split(/\s+/)[wi] || "", t: Math.round(w.start * 100) / 100, dur: Math.round(dur * 100) / 100 });
+  let buf = null;
+  for (const url of seg.urls || []) { buf = await bufferOf(url); if (buf) break; }
+  if ((!on && !free) || tapEl !== mine || !player.paused) { if (tapEl === mine) endClip(); return; }   // stopped, another word tapped, or the audio started meanwhile
+  if (!buf) { endClip(); bus.emit("toast", "Couldn't load that word's audio — check your connection."); return; }
+  const src = actx.createBufferSource();
+  const from = Math.max(0, off), len = Math.min(dur, buf.duration - from);
+  if (!(len > 0)) { endClip(); return; }
+  const g = actx.createGain(), t0 = actx.currentTime + 0.005, k = Math.min(1, len / (FADE_IN + FADE_OUT));
+  src.buffer = buf; src.connect(g); g.connect(actx.destination);
+  g.gain.value = 0;
+  g.gain.setValueCurveAtTime(inCurve, t0, FADE_IN * k * 0.99);
+  g.gain.setValueCurveAtTime(outCurve, t0 + len - FADE_OUT * k, FADE_OUT * k);
+  hushUntil = Date.now() + len * 1000 + HUSH_AFTER;
+  src.onended = () => { if (clip === src) { clip = null; if (tapEl === mine) { tapEl.classList.remove("fm-tap"); tapEl = null; } } };
+  clip = src;
+  src.start(t0, from, len);
+}
+bus.on("fm", f => { if (!f || !f.on) { endClip(); hushUntil = 0; } });
+
+export const fmOn = () => on;
