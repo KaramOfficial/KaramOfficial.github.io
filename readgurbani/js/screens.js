@@ -234,12 +234,17 @@ function renderHome(el) {
     const { d } = s, it = peekItem(d.key);
     s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><b>${d.count[0]}</b> of ${d.count[1]} today</span>` : "");
         /* a reading not begun shows its first pankti, not its title */
-    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && (x.lines[j].hdr || x.lines[j].mool || /^ੴ/.test(x.lines[j].text))) j++; s.j = j; if (x.lines[j]) put(s, x.lines[j].text); };
+    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && (x.lines[j].hdr || x.lines[j].mool || /^ੴ/.test(x.lines[j].text))) j++; s.j = j; const l = x.lines[j]; if (l) put(s, l.text, marked(l)); };
     if (d.text) put(s, d.text); else if (it) show_(it);
     else { if (d.pv) put(s, d.pv); getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); }
   }
-  function put(s, text) {
-    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), html = ws.map(w => `<span>${esc(w).replace(/\u00a0(\S+)$/, '<i class="dn">$1</i>')}</span>`).join(" ");
+  /* in Review, the words marked there: each as its text and which of the same words it is */
+  function marked(l) {
+    const W = l.mw && l.mw.length ? (l.words || []).map(w => cleanText(w.word)) : [];
+    return W.length ? l.mw.filter(n => W[n]).map(n => W[n] + "/" + W.slice(0, n).filter(x => x === W[n]).length) : [];
+  }
+  function put(s, text, marks = []) {
+    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), seen = {}, html = ws.map(w => { const t = w.split("\u00a0")[0], n = seen[t] = (seen[t] ?? -1) + 1, on = marks.includes(t + "/" + n); return `<span>${(on ? `<mark>${esc(t)}</mark>` + esc(w.slice(t.length)) : esc(w)).replace(/\u00a0(\S+)$/, '<i class="dn">$1</i>')}</span>`; }).join(" ");
     if (s.html === html) return; s.html = html; s.words = ws.length;
     s.line.style.setProperty("--n", ws.length > 22 ? 0.72 : ws.length > 13 ? 0.84 : 1);
     s.line.innerHTML = html; s.line.style.opacity = greeted.has(s.d.key + ":" + s.d.idx) || calm() ? "" : 0;   // not seen yet: hidden until it arrives, so a swipe doesn't show it twice
