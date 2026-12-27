@@ -30,7 +30,7 @@ export async function boot({ ls = {}, lh = 44, now = new Date(2026, 11, 26, 20, 
   };
   const E2 = { lh, wrap: 60, frame: 16 };
   const rect = (t, h) => ({ top: t, bottom: t + h, height: h, left: 20, right: 380, width: 360, x: 20, y: t });
-  w.Element.prototype.getBoundingClientRect = function () { measure(); let e = this; const s = e.closest && e.closest("#stream"); if (!s) return rect(0, 0); while (e && !tops.has(e)) e = e.parentElement; if (!e || e === s) return rect(80 - sy, H); const [t, h] = tops.get(e); return rect(t - sy, h); };
+  w.Element.prototype.getBoundingClientRect = function () { measure(); let e = this; if (e.className === "post") return rect(parseFloat(e.style.top) / 100 * vh, 0); const s = e.closest && e.closest("#stream"); if (!s) return rect(0, 0); while (e && !tops.has(e)) e = e.parentElement; if (!e || e === s) return rect(80 - sy, H); const [t, h] = tops.get(e); return rect(t - sy, h); };
   w.Element.prototype.getClientRects = function () { return [this.getBoundingClientRect()]; };
   w.Element.prototype.scrollTo = function (a) { this.scrollTop = typeof a === "object" ? a.top || 0 : 0; }; w.Element.prototype.scrollIntoView = () => {}; w.Element.prototype.setPointerCapture = () => {}; w.Element.prototype.animate = () => ({ finished: Promise.resolve(), cancel() {}, onfinish: null });
   Object.defineProperty(d.documentElement, "scrollHeight", { get: () => (measure(), H) }); Object.defineProperty(d.documentElement, "clientHeight", { get: () => vh });

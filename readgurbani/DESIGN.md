@@ -457,6 +457,51 @@ itself, and nobody looked at the whole screen beside the first build.
    If the older one is calmer, the new one is not done.
 5. **Count what is on the screen.** More than before means something else has to go.
 
+## 8b. Encouragement: one idea and one voice (27 December; drawn in a preview, not in the app)
+
+Karam: "Idea is good, but needs refinement in terms of text content and overall cohesiveness, and catchiness and
+coziness. Think about superhit how self help apps do it." Until his yes nothing of this is in the app.
+
+**What the big ones do, and what is taken.** Headspace puts a warm feeling before everything, in plain words, with one
+tap for the time of day. Finch has one living thing that grows and is never punished for a day away; but reviewers leave
+it for its nudging. Duolingo found that a low bar keeps more people than a high one, that early days feel bigger than
+late ones, and that a moment worth seeing on a few days beats a small one on all. Taken: one thing that grows, a low bar,
+care on the first days, few moments. Left: countdowns, loss, coins, a mascot that misses you.
+
+**The idea: a light for every day you read. It stays on.** One sentence explains all of it, the kindness too: a day away
+puts out nothing. Everything is that one light, gold on dusk blue: one in Home's corner; seven at the end of a Bani,
+today's coming on last; a month of them like windows in the evening; the raags of a Sehaj Paath, lit one after another;
+on a page that comes once, all of them together. A day of rest is a low light, not a gap. A minute with any Bani, by eye
+or by ear, lights the day. The lights stand for a day or a raag that was read, and for nothing else: never for
+merit, and never beside a pankti as if they said something of it.
+
+**The voice: someone at home who left the light on for you.**
+
+1. *Welcome, don't report.* "Welcome back. Your lights stayed on.", not "Reading resumed after 4 days".
+2. *One true thing, seen by a friend.* The Bani, the hour, the day of rest. Never general praise.
+3. *Short enough to remember.* A headline of five words or so, one line under it, then silence.
+4. *The next thing is always small, and never owed.* "Come and sit for a minute."
+5. *Not a word of:* missed, lost, broken, behind, only, still haven't, don't forget, keep it up.
+6. *Nothing about what Gurbani means or what reading it earns.* That is not the app's to say.
+7. *One language to a sentence.* The app speaks English. Names of Banis, raags and Angs stand by themselves in Gurmukhi,
+   never in the middle of an English line.
+
+| Where | Words |
+|---|---|
+| End of the first Bani ever | Your first light. / It stays on, whatever tomorrow brings. |
+| The second day | Two lights now. / They keep each other company. |
+| Any day | Today's light is on. / 12 days now. |
+| With a day of rest in it | A week of lights. / One day off, and that's part of it. |
+| After days away | Welcome back. / Your lights stayed on. That's 20 this month. |
+| Forty, once | Forty lights. / Look how bright it is in here. |
+| A raag read, once | Siree Raag, lit from end to end. / Raag Maajh is next door. |
+| A Sehaj Paath read, once | All 1430 Angs, and you were there for every one. |
+| A reminder | Good morning. / Japji Sahib is ready when you are. |
+| The one reminder after days away; then none | Your lights are still on. / Come and sit for a minute. No catching up. |
+
+**Movement.** The seven lights look up one after another, and today's comes on: a second and a half, once. On a page
+that comes once, dusk lifts a little as the lights rise into their places. Then everything is still.
+
 ## 9. Never
 
 A gradient. A box around Gurbani. A control on top of a line you are reading.
