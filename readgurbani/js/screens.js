@@ -16,6 +16,7 @@ import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand } from "rg/ui.js";
 import { toPankti, toLatest } from "rg/arrive.js";
 import * as One from "rg/shabad.js";
+import * as Rounds from "rg/rounds.js";
 import * as Find from "rg/find.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
@@ -54,7 +55,7 @@ export function show(name, { keep = false } = {}) {
     if (was === "read" && name !== "home" && !one && !back) openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
     if (name === "home") { at = ""; lucky = null; slid = 0; }   // the last place first, a new hukam, the Banis in order
-    letSleep(); $(EL[name]).scrollTop = 0; render(name); if (back) sameSearch();
+    letSleep(); if (was === "read") Rounds.fresh(); $(EL[name]).scrollTop = 0; render(name); if (back) sameSearch();
   }
   paintMini(); paintThemeColor();
 }

@@ -203,6 +203,13 @@ whole ceremony. No message, no praise, no button: the next round is already ther
   saved place in that Bani, one place; a round is not a place. Next and Previous at a
   round's two ends go into the round after and before. With the controls away the
   name and `6/15` pass softly at the top as the page crosses over, as for any Bani.
+- **The numbers on an open page stand.** Down the page they run 5, 6, 7, and nothing the reader
+  does while scrolling changes one, whichever way and however fast, counted or not. A
+  round crossed out of without being read is not counted; Undo goes back into it, at its
+  pankti. Home always says the round to read now: after an unread 5/15 that is 5/15 still,
+  from where he is in the Bani, and the page says the same when it is opened again. So the
+  two agree every time the page opens. A count from another device, or a new day at 2, waits
+  for that moment too. If the page's numbers run out before the count does, Home says how many are left.
 - **By ear** the recitation runs into the next round the same way, and the page with it.
 - **Reached:** under the last round the rule is whole, with `15/15` and a tick, and the page
   goes on as the Nitnem order always does. Home stops asking.
@@ -215,8 +222,7 @@ whole ceremony. No message, no praise, no button: the next round is already ther
 
 **What counts.** A round is counted once, when its end is reached and four fifths of it went
 by since the last one: by hand, with Follow me or by ear. Flicking through counts none,
-and then the number does not go up either: the next line says the same round again.
-Scrolling back takes nothing away. A day starts at 2 in the morning; a round read across
+and the day's part of the rule does not grow. Scrolling back takes nothing away. A day starts at 2 in the morning; a round read across
 it belongs to the day it ends in. Signed in, the goal, each device's counts and the round
 under way are on the account, so one begun on the phone can be finished on the laptop.
 A missed day is an empty place among the bars. No streaks, no red.

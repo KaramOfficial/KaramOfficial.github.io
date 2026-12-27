@@ -43,7 +43,7 @@ bus.on("went", (id, x, y, n, pos) => {
   if (!r || r.bani !== id || r.d !== d && now - (r.at || 0) > OLD) r = { bani: id, r: [] };
   if (r.tail) { if (x >= n - 4) return; r = { bani: id, r: [] }; }
   r = { bani: id, d, r: addRange(r.r, x, y), at: now };
-  if (y >= n - 3 && rangeCount(closed(r.r, Math.min(40, Math.ceil(n * 0.1)))) >= n * 0.8) { saveRound({ bani: id, d, r: [], at: now, tail: true }); Rounds.counted(pos, countOf(d) + 1); addRound(); return; }
+  if (y >= n - 3 && rangeCount(closed(r.r, Math.min(40, Math.ceil(n * 0.1)))) >= n * 0.8) { saveRound({ bani: id, d, r: [], at: now, tail: true }); Rounds.counted(pos); addRound(); return; }
   round = r; clearTimeout(saveT); saveT = setTimeout(() => { ls.set("rg-goal-round", round); bus.emit("goal:part"); }, 1500);
 });
 addEventListener("pagehide", () => { if (round) ls.set("rg-goal-round", round); });

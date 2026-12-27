@@ -100,7 +100,7 @@ function handOn(at, hand) {
 const tooFar = el => !el || Math.abs(lineTop(el) - E.readingY()) > 2 * vh();
 function nextRound(p, at) {
   const far = tooFar(p.el), here = { pos: Rounds.pos(), idx: at.idx }, h = headOf(at.key, at.idx); if (!h) return; setHead(activeCtx(), h, { follow: true });
-  if (far) flung({ go: () => goRound(p), on: () => goRound(here) });
+  if (far || here.pos > p.pos && !Rounds.wasRead(p.pos)) flung({ go: () => goRound(p), on: () => goRound(here) });     // out of a round not read: back into it, at its pankti
 }
 async function goRound({ pos, idx }) {
   const h = getHead(), key = h && headKey(h), s = key && sectionOf(key); if (!s || !Rounds.on(key)) return; Rounds.to(pos);
