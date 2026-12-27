@@ -48,7 +48,7 @@ only a round under way stays on its device. Without a goal it changes nothing. C
 Whole journeys, with the reader's real engine and this app's real modules in Node and no
 browser: `tools/app.mjs` (what it needs is at its top) and `tools/test-lost.mjs`, which
 walks the lost place of 26 December: read, leave, come back by the slide and by name,
-an evening of other pages behind, flings.
+an evening of other pages behind, long flicks with Undo and Redo.
 
 **Places from another device** (`js/arrive.js`, `today.js`). Whatever was
 pressed to open a reading, the page opens on its pankti; until it is there a

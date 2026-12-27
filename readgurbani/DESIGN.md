@@ -175,14 +175,12 @@ the reading page it takes up the lower half, so a change shows on the text as it
 ### 5d. The way back
 
 Back to the line, Undo and Redo stand over it. Undo and Redo come only after a
-real jump, never after an ordinary scroll, and leave by themselves, with a scroll or
-with a swipe. A fling is a look, not reading: when two dozen
-panktis or more have gone by at over three a second and it ends more than two screens
-away, the place stays where it was, and Undo, which goes back to it, stands for 15
-seconds or until the page goes a screen on. Eight seconds there, or the first ordinary
-scroll on from there, is reading: the place comes along, and Undo still goes back.
-Everything slower moves the place at once, at every text size. This differs from the
-Gurbani Reader on purpose, where the place goes with the page. One press is always one move.
+real jump, never after an ordinary scroll. They come and go by the Gurbani Reader's own
+rule: called up for 4.5 seconds, then there whenever the controls are up, until the next
+jump, or until they are swiped away. A long flick that comes to rest more than two
+screens from the pankti being read is a jump too: the place goes along at once and the
+pankti left behind is on Undo. The place is never held back (r1.17 and r1.18 did, for a
+night; Karam: "simple and fast"). One press is always one move.
 
 ### 5e. The daily goal (r1.10)
 
