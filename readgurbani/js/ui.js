@@ -287,7 +287,9 @@ document.addEventListener("dblclick", e => { if (inStream(e)) e.preventDefault()
 let liteEl = null, liteT = 0;
 function lite(el) { liteEl && liteEl.classList.remove("lite"); liteEl = el; if (!el) return; el.classList.add("lite"); clearTimeout(liteT); liteT = setTimeout(() => el.classList.remove("lite"), 900); }
 document.addEventListener("click", e => {
-  if (body.dataset.screen !== "read" || e.target.closest(UI_SEL)) return;
+  /* asked of the way the press came, not of where its target is now: a button that draws itself again as it is
+     pressed (the theme) has thrown the pressed icon away by then, and that was taken for a tap on the page */
+  if (body.dataset.screen !== "read" || e.composedPath().some(n => n.matches && n.matches(UI_SEL))) return;
   const bl = e.target.closest("#stream .bani-link"); if (bl) { E.openBani(bl.dataset.b); return; }
   const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() ? 9 : 22));
   if (!hit) { tap.n = 0; E.clearMark(); empty(e); return; }

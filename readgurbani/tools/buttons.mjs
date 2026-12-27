@@ -1,0 +1,16 @@
+/* Every button in the pill, the full bar and the top bar, pressed on its icon as a finger does, in every state: what it does, and
+   whether the bars stay. buttons.json is what is right (SPEC 3); node tools/buttons.mjs --write makes it anew, only when Karam has asked for a change */
+import { boot, checker } from "./app.mjs"; import fs from "fs";
+const F = new URL("./buttons.json", import.meta.url), out = {};
+const STATES = { "by hand": ["followBtn", "saveBtn", "playBtn", "themeBtn", "moreBtn", "topBack", "topTitle", "topSearch", "topFull", "topSet"], "playing": ["prevSecBtn", "playBtn", "nextSecBtn", "speedMini", "themeBtn", "moreBtn"], "full bar": ["followBtn", "prevSecBtn", "playBtn", "nextSecBtn", "saveBtn", "speedBtn"], "full bar, playing": ["followBtn", "prevSecBtn", "playBtn", "nextSecBtn", "saveBtn", "speedBtn"] };
+for (const st in STATES) for (const id of STATES[st]) {
+  const a = await boot({ phone: true, mic: true, ls: { "gurbani-reader:rg-own": { toldFull: 1 } } }), B = a.d.body.classList, hit = el => el.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true, cancelable: true, clientX: 200, clientY: 700 })), press = el => { el.dispatchEvent(new a.w.Event("pointerdown", { bubbles: true })); hit(el); };
+  await a.scr.read(() => a.scr.openBani("japji")); await a.pass(2500); await a.E.openTarget("b:japji", 60); await a.pass(2500); a.ui.setBars(true); await a.pass(300);
+  if (/playing/.test(st)) { a.full.refuse = true; a.E.togglePlay(); await a.pass(2500); a.full.refuse = false; a.ui.setBars(true); } if (/full bar/.test(st)) a.ui.setBars(true, { full: true }); await a.pass(500);
+  const b = a.$("#" + id); if (!b) { out[st + " · " + id] = "not there"; continue; } const see = () => ({ bars: !B.contains("bars-hidden"), full: B.contains("dock-full"), plays: !a.player.paused, screen: a.d.body.dataset.screen, sheet: B.contains("sheet-open"), find: !!a.d.querySelector(".fd-open"), glass: a.full.on, speed: a.txt("#speedMini"), mic: b.ownerDocument.getElementById("followBtn").classList.contains("live"), look: [...a.d.documentElement.classList].filter(c => /^(dark|night)/.test(c)).join(" "), at: a.idx ? a.idx() : a.head() });
+  const was = see(), icon = b.querySelector("use") || b.querySelector("svg,span,b") || b; press(icon); await a.pass(1400); const now = see(), diff = Object.keys(now).filter(k => now[k] !== was[k]).map(k => k + ": " + now[k]); out[st + " · " + id] = diff.join(", ") || "nothing seen";
+  if (a.errs.length) out[st + " · " + id] += " ERROR " + String(a.errs[0] && a.errs[0].stack || a.errs[0]).slice(0, 200);
+  if (id === "themeBtn") { let n = 0; for (let i = 0; i < 6; i++) { press(b.querySelector("use")); await a.pass(400); if (!B.contains("bars-hidden") && !a.full.on) n++; } out[st + " · " + id] += `; pressed on, the bars stayed ${n} of 6 times`; }
+}
+if (process.argv.includes("--write")) { fs.writeFileSync(F, JSON.stringify(out, null, 1) + "\n"); console.log("written"); process.exit(0); } if (process.argv.includes("--print")) { console.log(JSON.stringify(out, null, 1)); process.exit(0); }
+const ok = checker(), right = JSON.parse(fs.readFileSync(F, "utf8")); for (const k of new Set([...Object.keys(right), ...Object.keys(out)])) ok(k, right[k] === out[k], `it did "${out[k]}", right is "${right[k]}"`); ok.end();
