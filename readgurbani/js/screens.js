@@ -242,10 +242,12 @@ function renderHome(el) {
     const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), html = ws.map(w => `<span>${esc(w).replace(/\u00a0(\S+)$/, '<i class="dn">$1</i>')}</span>`).join(" ");
     if (s.html === html) return; s.html = html; s.words = ws.length;
     s.line.style.setProperty("--n", ws.length > 22 ? 0.72 : ws.length > 13 ? 0.84 : 1);
-    s.line.innerHTML = html; if (slides[i] === s) { arrive(s); wait(); }
+    s.line.innerHTML = html; s.line.style.opacity = greeted.has(s.d.key + ":" + s.d.idx) || calm() ? "" : 0;   // not seen yet: hidden until it arrives, so a swipe doesn't show it twice
+    if (slides[i] === s) { arrive(s); wait(); }
   }
   /* a pankti comes a word at a time, once */
   function arrive(s) {
+    s.line.style.opacity = "";
     const id = s.d.key + ":" + s.d.idx; if (greeted.has(id) || calm() || !s.words) return; greeted.add(id);
     [...s.line.children].forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = 120 + n * 90 + "ms"; });
   }
