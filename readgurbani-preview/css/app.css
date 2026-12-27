@@ -128,7 +128,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 .lay-lines .line.title .w{color:inherit}
 .lay-para .line,.lay-print .line{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lay-para .line.mool,.lay-print .line.mool{display:block}
-.pbrk{display:none}.lay-para .pbrk{display:block;height:.9em}
+.pbrk{display:none}.lay-para .pbrk{display:block;height:.9em}.lay-para .pbrk.row{height:0}
 .lay-para .line.hdr,.lay-print .line.hdr{font-weight:700;color:var(--ink-2)}
 .lay-para .line.hdr.own{display:block;margin:1.2em 0 .3em}
 

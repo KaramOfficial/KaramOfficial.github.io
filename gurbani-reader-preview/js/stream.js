@@ -116,13 +116,14 @@ function wordHTML(item, li, line) {
 }
 
 /* §7.5d where paragraphs end: at every verse end (॥੧॥), at every ਰਹਾਉ, and before
-   a title; a run of titles (the ਰਾਗੁ ਮਹਲਾ line, then its ੴ) stays with what it opens */
+   a title; a run of titles (the ਰਾਗੁ ਮਹਲਾ line, its ੴ under it) stays with what it
+   opens, each on its own row with no gap ("row") */
 const VERSE_END = /॥\s*[੦-੯]+\s*॥\s*$/, RAHAO_END = /ਰਹਾਉ[^॥]*॥[\s੦-੯॥]*$/;
 export function paraBreaks(lines) {
   const brk = {};
   lines.forEach((l, i) => {
     const next = lines[i + 1]; if (!next) return;
-    if (l.hdr) { if (next.groupStart && !next.hdr) brk[i] = true; return; }
+    if (l.hdr) { if (next.hdr) brk[i] = "row"; else if (next.groupStart) brk[i] = true; return; }
     if (next.hdr || next.groupStart || VERSE_END.test(l.text) || RAHAO_END.test(l.text)) brk[i] = true;
   });
   return brk;
@@ -195,7 +196,7 @@ function sectionHTML(item, first) {
     else if (l.text.charAt(0) === "ੴ") cls += " ikl";
     if (l.hdr && flow) cls += ownHead ? " hdr own" : " hdr";
     h += `<p class="${cls}" data-i="${i}">${wordHTML(item, i, l)}</p>`;
-    if (flow) h += brk[i] ? `<span class="pbrk"></span>` : " ";
+    if (flow) h += brk[i] ? `<span class="pbrk${brk[i] === "row" ? " row" : ""}"></span>` : " ";
   });
   if (fav && item.lines.length) h += `</div>`;
   if (fav && !item.lines.length) h += isReview(item.id)

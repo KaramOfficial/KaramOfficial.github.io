@@ -103,7 +103,7 @@ export async function runSelfTest() {
     for (const a of [26, 611]) {
       const L = (await getItem(angKey(a))).lines, b = paraBreaks(L);
       L.forEach((l, i) => {
-        if (l.hdr) { assert(!b[i] || L[i + 1].groupStart, `Ang ${a} line ${i}: a title is cut from what it opens`); return; }
+        if (l.hdr) { assert(!b[i] || b[i] === "row" || L[i + 1].groupStart, `Ang ${a} line ${i}: a title is cut from what it opens`); return; }
         if (i + 1 < L.length && /॥\s*[੦-੯]+\s*॥\s*$/.test(l.text)) { verses++; assert(b[i], `Ang ${a} line ${i}: a verse end with no gap`); }
         if (i + 1 < L.length && /ਰਹਾਉ/.test(l.text)) assert(b[i], `Ang ${a} line ${i}: a ਰਹਾਉ with no gap`);
       });
