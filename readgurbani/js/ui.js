@@ -361,7 +361,7 @@ $("prevSecBtn").onclick = () => skip(-1);
 $("nextSecBtn").onclick = () => skip(1);
 function paintPlay() {
   const p = player.paused, h = p ? "#i-play" : "#i-pause";
-  $("playUse").setAttribute("href", h); $("miniUse").setAttribute("href", h); $("playBtn").setAttribute("aria-label", p ? "Play" : "Pause");
+  $("playUse").setAttribute("href", h); $("miniUse").setAttribute("href", h); $("playBtn").setAttribute("aria-label", p ? "Listen" : "Pause");
   body.classList.toggle("playing", !p);
 }
 const seek = $("seek"); let seeking = false;

@@ -132,7 +132,10 @@ colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less bl
   clear space comes after it. A short verse number (॥੧॥) never splits.
 - Radius 28 for what floats, 20 for tiles, full for pills. Rows have no boxes:
   a hairline and space separate them.
-- Press targets are 48 px or more (46 in the pill on a phone under 350 px).
+- Press targets are 48 px or more (44 in the pill on a phone under 350 px).
+- **A pressed sign gets a true circle, 44 px, round its middle** (Karam, r1.36: "squished oval highlight instead of
+  circle"), however wide or tall the button's own room is; the ring for keys is the same circle. A button with a shape
+  of its own, Play, Following, a chip, a row, is lit or drawn in in that shape. The browser's own tap flash is off.
 - **Under a camera or the phone's clock** the title bar's row starts 12 px inside
   that strip, since a button carries that much air of its own; nothing you can see
   goes into it. A notice covers the title row exactly.
@@ -185,7 +188,7 @@ day it is now, then what is still open from earlier, then what is ahead.
 
 ### 5b. The dock
 
-A small pill, 24 px over the bottom edge (12 until r1.5; it sat too low). By hand: Follow me, Listen, save, theme, more. While it plays:
+A small pill, 24 px over the bottom edge (12 until r1.5; it sat too low). By hand: Follow me, Play, save, theme, more. While it plays:
 previous, pause, next, speed, theme, more. More opens the full bar with the seek bar.
 One slider to a bar: the volume (0 to 200%, a notch at 100%) is set once and left,
 so it is in Settings, under Listening (Karam, r1.5). The pill's
@@ -198,8 +201,10 @@ issue"). The mic opens into the yellow "Following ×": the state in a word, and 
 wrong was only the room it took: Listen was pushed aside and, on a phone 360 px wide, the arrow out of the pill.
 
 - **The pill keeps its size.** By hand and with Follow me on, playing or not, it is one width: 340 px, or the screen less 20.
-- **It opens into the word "Listen".** Play becomes its round sign and its right edge stays where it was; the
-  yellow button takes the rest. Save (or the speed), theme and the arrow don't move. Both are 48 px high.
+- **Play is always the same round gold button**, no word on it (Karam, r1.36: "can be just circle no text"). By hand and while
+  the voice plays every button has an equal share of the row, so Pause comes up under the finger that pressed Play.
+- **It opens from the mic's place** and the others close up to the right of it, evenly; Play then stays put while the
+  voice starts and stops. Both are 48 px high.
 - **In the full bar it takes the places of the mic and Previous.** Play stays in the exact middle, Next and
   Save where they were.
 - **On narrow phones** the paddings go first, then the dot; the word, the × and every button stay, from 320 px up.

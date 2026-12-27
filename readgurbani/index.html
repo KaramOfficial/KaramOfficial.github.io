@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.35 -->
+<!-- readgurbani:r1.36 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -69,7 +69,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.35" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.36" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -147,7 +147,7 @@ try {
   <div class="dk-row">
     <button id="followBtn" class="ic" aria-pressed="false" aria-label="Follow me"><svg><use href="#i-mic"/></svg><i class="fm-dot" aria-hidden="true"></i><span class="fm-label">Listening</span><svg class="fm-x" aria-hidden="true"><use href="#i-close"/></svg></button>
     <button id="prevSecBtn" class="ic" aria-label="Previous shabad"><svg><use href="#i-prev"/></svg></button>
-    <button id="playBtn" aria-label="Play"><svg><use href="#i-play" id="playUse"/></svg><span class="play-t">Listen</span></button>
+    <button id="playBtn" aria-label="Listen"><svg><use href="#i-play" id="playUse"/></svg></button>
     <button id="nextSecBtn" class="ic" aria-label="Next shabad"><svg><use href="#i-next"/></svg></button>
     <button id="saveBtn" class="ic" aria-label="Save this pankti"><svg><use href="#i-yours"/></svg></button>
     <button id="loopBtn" class="ic" aria-label="Loop" aria-pressed="true" hidden><svg><use href="#i-loop"/></svg></button>
@@ -186,7 +186,7 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.35", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.36", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;

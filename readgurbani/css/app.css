@@ -104,8 +104,11 @@ svg{width:24px;height:24px;display:block;flex:none}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--act) 60%,transparent);outline-offset:3px}
 .gb{font-family:"Noto Sans Gurmukhi",sans-serif;font-weight:600}
-.ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--act);flex:none;transition:background .15s,transform .15s}
-.ic:active,.chip:active,.row:active{background:var(--wash)}
+.ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--act);flex:none;transition:transform .15s}
+.chip:active,.row:active{background:var(--wash)}
+/* pressed, or reached with the keys: one true circle round the sign, 44 px, whatever width the button has (DESIGN 4) */
+.ic:not(.live):active{background:radial-gradient(closest-side,var(--wash) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
+.ic:not(.live):focus-visible{outline:0;background:radial-gradient(closest-side,#0000 calc(100% - 4px),color-mix(in srgb,var(--act) 60%,transparent) calc(100% - 3px) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
 .ic:active{transform:scale(.94)}
 
 /* ---------- the page ---------- */
@@ -246,18 +249,14 @@ body.fm-playing .fm-line :is(.w,.p){opacity:1}
 .dock-full #island{width:min(520px,calc(100% - 24px));border-radius:28px;padding:8px 14px 10px}
 .bars-hidden #island{transform:translate(-50%,130%);visibility:hidden}
 body:not(.dock-full) .dk-seek,.dock-full :is(#moreBtn,#speedMini),body:not(.playing) #speedMini,body:not(.dock-full):not(.playing) :is(#prevSecBtn,#nextSecBtn),.playing:not(.dock-full) :is(#followBtn:not(.live),#saveBtn,#loopBtn){display:none}
-#speedMini{min-width:52px;height:52px;white-space:nowrap;text-align:center;color:var(--act);font-weight:600;font-size:16px}
-.play-t{display:none;font-weight:650;font-size:15.5px}
-body:not(.dock-full) #playBtn{width:52px;height:52px}
-body:not(.dock-full):not(.playing) #playBtn{width:auto;border-radius:99px;display:flex;align-items:center;gap:8px;padding:0 15px 0 10px;margin:0 4px;height:46px!important;gap:5px}
-body:not(.dock-full):not(.playing) .play-t{display:block;line-height:46px}
-/* The pill by hand, and with Follow me on, playing or not: one width in every state. Save, theme and the arrow stand
-   where they are; Listen fills what the mic leaves. With Follow me on its wide button opens from the left and Play is
-   its round sign, its right edge where it was (DESIGN 5b). tools/pill.py reckons every width */
-body:not(.dock-full):is(.fm-dock,:not(.playing)) #island{width:min(340px,calc(100% - 20px))}
-body:not(.dock-full):is(.fm-dock,:not(.playing)) .dk-row :is(.ic,#speedMini){width:46px;min-width:0;flex:none}
-body:not(.dock-full):not(.playing):not(.fm-dock) #playBtn{flex:1;min-width:44px;flex-wrap:wrap;justify-content:center;align-content:flex-start;overflow:hidden}body:not(.dock-full):not(.playing) #playBtn>svg{height:46px}
-body.fm-dock:not(.dock-full):is(.playing,:not(.playing)) #playBtn{width:48px;height:48px!important;padding:0;margin:0 4px;flex:none;border-radius:50%;display:grid}body.fm-dock:not(.dock-full):is(.playing,:not(.playing)) .play-t{display:none}
+#speedMini{height:52px;white-space:nowrap;text-align:center;color:var(--act);font-weight:600;font-size:16px}
+/* The pill has one width in every state, and Play one shape: the round sign, 48 px. Its buttons stand evenly, each with
+   an equal share of the row; with Follow me on the wide button opens from the left and the rest close up behind Play
+   (DESIGN 5b). tools/pill.py reckons every width */
+body:not(.dock-full) #island{width:min(340px,calc(100% - 20px))}
+body:not(.dock-full) #playBtn{width:48px;height:48px;justify-self:center;flex:none}
+body:not(.dock-full) .dk-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}body:not(.dock-full) .dk-row :is(.ic,#speedMini){width:100%;min-width:0}
+body.fm-dock:not(.dock-full) .dk-row{display:flex}body.fm-dock:not(.dock-full) .dk-row :is(.ic,#speedMini){width:46px;flex:none}body.fm-dock:not(.dock-full) #playBtn{margin:0 4px}
 body.fm-dock:not(.dock-full) .dk-row #followBtn.live{width:auto;flex:1;height:48px}
 body:not(.dock-full) #playBtn svg{width:26px;height:26px}
 .dk-seek{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--ink-2);font-variant-numeric:tabular-nums}
@@ -284,7 +283,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .theme-btn .lv-dots{position:absolute;bottom:6px;left:50%;translate:-50% 0}
 :is(.night,.sepia) .theme-btn svg{transform:translateY(-4px) scale(.88)}
 .lv-dots{display:flex;gap:4px}.lv-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.32}.lv-dots i.on{opacity:1}
-@media (max-width:350px){body.playing:not(.fm-dock):not(.dock-full) .dk-row .ic{width:46px}body:not(.dock-full) #speedMini{min-width:46px}body:not(.dock-full) #island{padding-inline:6px}#way #wholeBtn,#way #recenterBtn{padding:0 14px}body:not(.dock-full):is(.fm-dock,:not(.playing)) .dk-row :is(.ic,#speedMini),body.fm-dock:not(.dock-full):is(.playing,:not(.playing)) #playBtn{width:44px}}
+@media (max-width:350px){body:not(.dock-full) #island{padding-inline:6px}body:not(.dock-full) #playBtn{width:44px;height:44px}body.fm-dock:not(.dock-full) .dk-row :is(.ic,#speedMini){width:44px}#way #wholeBtn,#way #recenterBtn{padding:0 14px}}
 #playBtn{width:64px;height:64px;border-radius:50%;background:var(--act);color:var(--on-act);display:grid;place-items:center;transition:transform .15s}
 #playBtn:active{transform:scale(.94)}
 #playBtn svg{width:32px;height:32px}

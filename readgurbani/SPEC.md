@@ -30,7 +30,7 @@ the button draws itself again while it is pressed. [buttons*]
 ## 3. Follow me (R 13)
 
 3.1 A tap on the mic opens it into the yellow "Following ×"; a tap on that stops it. The word says what it is doing: Listening, Following, Paused while the voice plays, Offline. [test-followme]
-3.2 The pill has one size with it on, off, or playing meanwhile. Play is its round sign; save (or the speed), theme and the arrow don't move. In the full bar it takes the places of the mic and Previous, and Play stays in the middle. No word but "Reconnecting" is cut. [pill*]
+3.2 The pill has one size in every state and Play one shape, the round button, 48 px (44 under 350). Its buttons stand evenly, and Pause is under the finger that pressed Play. With Follow me on nothing moves as the voice starts or stops. In the full bar it takes the places of the mic and Previous, and Play stays in the middle. No word but "Reconnecting" is cut. [pill*]
 3.3 The bars come up when it starts. Put away after that, they stay away while it goes from finding to following. [test-followme]
 
 ## 4. Full screen (R 7.9)
