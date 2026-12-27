@@ -6,21 +6,24 @@
      back at the end. Run it on every build before it goes live:
      /readgurbani-preview/tools/compare.html            (this app against the reader)
      ?apps=/gurbani-reader/,/some-copy/         (other copies)
-     ?only=jumps,taps                           (some of the checks) -->
+     ?only=jumps,taps                           (some of the checks)
+     ?lay=para                                  (in Paragraph, or print)
+     ?eng=/gurbani-reader-preview/              (the engine a copy of this app runs on) -->
 <style>body{font:15px/1.5 system-ui;margin:20px;max-width:1300px}iframe{width:390px;height:760px;border:1px solid #999}#f{display:flex;gap:10px}td,th{border:1px solid #bbb;padding:3px 8px;text-align:left;vertical-align:top;font-size:13px}.no{background:#fbd5d5}.ok{background:#dcf3dc}button{font-size:18px;padding:12px 22px}</style>
 <p><button id="go">Compare</button> <b id="now"></b></p><table id="t"></table><div id="f"></div>
 <script>
 var Q = new URLSearchParams(location.search), APPS = (Q.get("apps") || "/gurbani-reader/,/readgurbani-preview/").split(","), ONLY = (Q.get("only") || "").split(",").filter(Boolean);
 var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, $ = function (i) { return document.getElementById(i); };
 async function boot(app, keep) {
-  var mine = app === "/gurbani-reader/" ? "gurbani-reader:" : app.replace(/\//g, "") + ":";
+  var mine = /^\/gurbani-reader/.test(app) ? "gurbani-reader:" : app.replace(/\//g, "") + ":";
   if ($("f").firstChild) { $("f").innerHTML = ""; await wait(300); }      // the app saves once more as it closes, so it goes before its storage does
   if (!keep) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(mine) === 0) localStorage.removeItem(k); });
+  if (Q.get("lay")) localStorage.setItem(mine + "layout-narrow-v1", JSON.stringify(Q.get("lay")));
   $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; f.src = app + "?fresh=" + Date.now(); $("f").append(f);
   await new Promise(function (r) { f.onload = r; });
-  var w = f.contentWindow, d = w.document, orig = app === "/gurbani-reader/";
-  var html = await fetch("/gurbani-reader/index.html", { cache: "no-store" }).then(function (r) { return r.text(); }), v = /reader-build:([\w.-]+)/.exec(html)[1];
-  var mod = function (n) { return w.eval('import("/gurbani-reader/js/' + n + ".js?v=" + v + '")'); };
+  var w = f.contentWindow, d = w.document, orig = /^\/gurbani-reader/.test(app), base = orig ? app : Q.get("eng") || "/gurbani-reader/";
+  var html = await fetch(base + "index.html", { cache: "no-store" }).then(function (r) { return r.text(); }), v = /reader-build:([\w.-]+)/.exec(html)[1];
+  var mod = function (n) { return w.eval('import("' + base + 'js/' + n + ".js?v=" + v + '")'); };
   for (var i = 0; i < 100 && (orig ? !d.querySelector("p.line") : !d.body.dataset.screen || d.body.dataset.screen === "boot"); i++) await wait(100);
   await wait(1500);
   var a = { w: w, d: d, orig: orig, E: await mod("engine"), S: await mod("store"), St: await mod("stream"), P: (await mod("audio")).player, name: app };

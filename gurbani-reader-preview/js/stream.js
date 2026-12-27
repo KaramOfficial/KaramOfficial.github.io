@@ -15,11 +15,11 @@
      scrollTo during a fling fights the fling and the text jumps. Append
      only adds below and runs at once. */
 
-import { getItem, peekItem, nextKey, prevKey, parseKey, itemPlace, sungMark, emptyMark, FOOT } from "./data.js?v=t94c";
-import { esc, paNum, rlog, bus, cleanText } from "./util.js?v=t94c";
-import { toAscii } from "./ascii.js?v=t94c";
-import { settings, isReview, GUR_ASCII } from "./store.js?v=t94c";
-import { sourceBadge } from "./sources.js?v=t94c";
+import { getItem, peekItem, nextKey, prevKey, parseKey, itemPlace, sungMark, emptyMark, FOOT } from "./data.js?v=t94d";
+import { esc, paNum, rlog, bus, cleanText } from "./util.js?v=t94d";
+import { toAscii } from "./ascii.js?v=t94d";
+import { settings, isReview, GUR_ASCII } from "./store.js?v=t94d";
+import { sourceBadge } from "./sources.js?v=t94d";
 
 const MAX_ITEMS = 7;             // §3.3
 const LOAD_AHEAD_SCREENS = 2;    // append/prepend when this close to an edge
@@ -117,7 +117,7 @@ function wordHTML(item, li, line) {
 
 /* §7.5d where paragraphs end: at every verse end (॥੧॥), at every ਰਹਾਉ, and before
    a title; a run of titles (the ਰਾਗੁ ਮਹਲਾ line, its ੴ under it) stays with what it
-   opens, each on its own row with no gap ("row") */
+   opens, each on its own row and close together ("row") */
 const VERSE_END = /॥\s*[੦-੯]+\s*॥\s*$/, RAHAO_END = /ਰਹਾਉ[^॥]*॥[\s੦-੯॥]*$/;
 export function paraBreaks(lines) {
   const brk = {};
