@@ -42,7 +42,7 @@ export function showFloat(text, acts = [], ms = 8000, key = "") {
   const f = n.el, s = document.createElement("span"), card = Array.isArray(text); f.innerHTML = "";
   if (card) text.forEach(([c, t]) => { const d = document.createElement("span"); d.className = c; d.textContent = t; s.appendChild(d); }); else s.textContent = text;
   f.classList.toggle("place", card); f.appendChild(s);
-  acts.forEach(([l, run]) => { const b = document.createElement("button"); b.className = "note-act"; b.textContent = l; b.onclick = () => { closeNote(n); run(); }; f.appendChild(b); });
+  acts.forEach(([l, run]) => { const b = document.createElement("button"); b.className = "note-act"; b.textContent = l; b.onclick = () => { if (!notes.includes(n)) return; closeNote(n); run(); }; f.appendChild(b); });      // once: pressed twice fast, Undo took back two
   const x = document.createElement("button"); x.className = "note-x"; x.setAttribute("aria-label", "Dismiss"); x.innerHTML = ico("close"); x.onclick = () => closeNote(n); f.appendChild(x);
   if (fresh) {
     $("float").prepend(f); notes.unshift(n);
@@ -384,7 +384,7 @@ $("loopBtn").onclick = () => { const id = folderOfCtx(); if (!id) return; const 
 ["ctx", "favs", "favs:loop"].forEach(ev => bus.on(ev, paintLoop));
 $("followBtn").classList.toggle("none", !fmAvailable);
 bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) setBars(true);      // told at each change of state too: put away, the bars stay away
-  paintWay(); paintFocus(); });
+  paintThemeColor(); paintWay(); paintFocus(); });
 
 bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });
 bus.on("audio:pause", () => { paintPlay(); paintMedia(); if (body.dataset.screen === "read") setBars(true); paintFocus(); });
@@ -477,9 +477,12 @@ export function applyAppearance() {
   body.classList.toggle("falloff-full", settings.falloff === "full"); body.classList.toggle("falloff-partial", settings.falloff === "partial");
   paintThemeColor(); placeVeils(); paintThemes(); bus.emit("theme");
 }
-/* the phone's own bar takes the colour of what is under it */
+/* the phone's own bar takes the colour of what is under it: the title bar's only while that is there. It isn't while the
+   voice plays and only the pill is up, and it is while the small search stands in its place */
+const topUp = () => body.classList.contains("finding") || !hidden && (player.paused || full_() || body.classList.contains("fm-dock"));
+export const strip = () => body.dataset.screen === "home" ? "--hero" : body.dataset.screen === "read" ? (topUp() ? "--bar" : "--paper") : "--ground";
 export function paintThemeColor() {
-  const m = document.querySelector('meta[name="theme-color"]'), v = body.dataset.screen === "home" ? "--hero" : body.dataset.screen === "read" ? (hidden ? "--paper" : "--bar") : "--ground";
+  const m = document.querySelector('meta[name="theme-color"]'), v = strip();
   if (m) m.content = getComputedStyle(root).getPropertyValue(v).trim() || "#ffffff";
 }
 phoneDark.addEventListener("change", applyAppearance);

@@ -17,6 +17,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 1.5 A saved place changes only by reading, playing or a jump (R 5). Leaving for Home, a sheet, a theme, a size or a layout doesn't move it. [test-places, smoke*]
 1.6 Everything that can be pressed shows it while it is pressed (DESIGN 4b). [polish*]
 1.7 A sheet over the page holds the page still; a switch or a tick changes only what it is for: rows keep their place sideways, the keys keep theirs. [polish*]
+1.8 A press on a message's Undo works once, however fast it is pressed again. [polish*]
 
 ## 2. The bars and the pill (R 7.1, 7.2, 7.4)
 
@@ -28,6 +29,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 2.6 From 320 px up, every button inside the pill, 44 px or more, none over another. [pill*]
 2.7 The full bar comes with the arrow and goes with the bars. The speed in the pill steps to the next; in the full bar it opens Listening.
 2.8 The row over the pill (Undo, Redo, Back to the line, See in…) goes to a second line before it leaves the screen. [pill*]
+2.9 The strip under the phone's clock has the colour of what it stands on: the title bar's while that is there, the page's when it isn't, also while the voice plays with only the pill up. [polish*]
 
 ## 3. Follow me (R 13)
 

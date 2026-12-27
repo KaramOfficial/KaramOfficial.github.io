@@ -7,7 +7,7 @@ import { activeCtx, getHead, headKey } from "gr/store.js";
 import { player } from "gr/audio.js";
 import { searchPlaces } from "gr/search.js";
 import * as E from "gr/engine.js";
-import { ctxName, takeReading, flung, setBars } from "rg/ui.js";
+import { ctxName, takeReading, flung, setBars, paintThemeColor } from "rg/ui.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import * as One from "rg/shabad.js";
 import { indexOf, enough, good } from "rg/find-lines.js";
@@ -83,7 +83,7 @@ export function open() {
   box.focus(); box.select(); unfold(true);
 }
 export function close() {
-  if (!on) return; on = false; seq++; start = null; fold(); body.classList.remove("finding"); closeSurface("find"); box.value = asked = ""; hits = []; at = -1; list.innerHTML = ""; delete box.dataset.of; paint();
+  if (!on) return; on = false; seq++; start = null; fold(); body.classList.remove("finding"); paintThemeColor(); closeSurface("find"); box.value = asked = ""; hits = []; at = -1; list.innerHTML = ""; delete box.dataset.of; paint();
 }
 box.addEventListener("input", soon); box.addEventListener("focus", () => { if (on) unfold(true); });
 box.addEventListener("keydown", e => {
