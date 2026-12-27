@@ -8,6 +8,7 @@
      ?apps=/gurbani-reader/,/some-copy/         (other copies)
      ?only=jumps,taps                           (some of the checks)
      ?lay=para                                  (in Paragraph, or print)
+     ?size=1280x720                             (the frame: a laptop's window)
      ?eng=/gurbani-reader-preview/              (the engine a copy of this app runs on) -->
 <style>body{font:15px/1.5 system-ui;margin:20px;max-width:1300px}iframe{width:390px;height:760px;border:1px solid #999}#f{display:flex;gap:10px}td,th{border:1px solid #bbb;padding:3px 8px;text-align:left;vertical-align:top;font-size:13px}.no{background:#fbd5d5}.ok{background:#dcf3dc}button{font-size:18px;padding:12px 22px}</style>
 <p><button id="go">Compare</button> <b id="now"></b></p><table id="t"></table><div id="f"></div>
@@ -19,7 +20,7 @@ async function boot(app, keep) {
   if ($("f").firstChild) { $("f").innerHTML = ""; await wait(300); }      // the app saves once more as it closes, so it goes before its storage does
   if (!keep) Object.keys(localStorage).forEach(function (k) { if (k.indexOf(mine) === 0) localStorage.removeItem(k); });
   if (Q.get("lay")) localStorage.setItem(mine + "layout-narrow-v1", Q.get("lay"));
-  $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; f.src = app + "?fresh=" + Date.now(); $("f").append(f);
+  $("f").innerHTML = ""; var f = document.createElement("iframe"); f.allow = "autoplay;fullscreen"; if (Q.get("size")) { f.style.width = Q.get("size").split("x")[0] + "px"; f.style.height = Q.get("size").split("x")[1] + "px"; } f.src = app + "?fresh=" + Date.now(); $("f").append(f);
   await new Promise(function (r) { f.onload = r; });
   var w = f.contentWindow, d = w.document, orig = /^\/gurbani-reader/.test(app), base = orig ? app : Q.get("eng") || "/gurbani-reader/";
   var html = await fetch(base + "index.html", { cache: "no-store" }).then(function (r) { return r.text(); }), v = /reader-build:([\w.-]+)/.exec(html)[1];
@@ -133,6 +134,26 @@ var CHECKS = {
       await a.E.openTarget(at[0], at[1]); await a.read(); await a.shown(at[0], at[1]); a.E.playFrom(at[0], at[1], 0); await wait(2500); var L = [], off = [], n = 0, wrong = 0;
       for (var i = 0; i < at[2]; i++) { await wait(1000); var h = a.S.getHead(), k = a.S.headKey(h), it = k && (await a.D.getItem(k)), l = it && it.lines[h.idx], c = a.d.querySelector(".w.cur"), t = a.P.currentTime, id = k + "/" + h.idx; n++; if (L[L.length - 1] !== id) L.push(id); if (l && (t < l.start - .6 || t > l.end + 2.5)) wrong++; var b = (c || a.St.lineEl(k, h.idx) || a.d.body).getBoundingClientRect(); if (b.top < a.w.innerHeight * .06 || b.bottom > a.w.innerHeight * .82) off.push(id + " " + Math.round(b.top)); }
       a.P.pause(); say("from " + at[0] + "/" + at[1], "lines in order: " + L.every(function (x, q) { return !q || L[q - 1].split("/")[0] !== x.split("/")[0] || +x.split("/")[1] === +L[q - 1].split("/")[1] + 1; }) + ", lit out of time " + wrong + ", off the screen " + off.length); say("  read", L.length + " lines, " + L[0] + " to " + L[L.length - 1] + (off.length ? ", off: " + off.join(" ") : ""), 1); await wait(400);
+    }
+  },
+  synced: async function (a, say) {                                 // Karam, 26 December: read on the phone, then opened on the laptop from Home; it opened a little behind, and that was saved over his place
+    var P = a.S.getPaaths().list[0] || a.S.addPaath(), ctx = "paath:" + P.id, KEY = function (n) { return "a:" + n; };
+    var lines = {}, load = async function (n) { return lines[n] || (lines[n] = (await a.D.getItem(KEY(n))).lines); };
+    var far = async function (x, y) { var p = x.split(/[:\/]/), q = y.split(/[:\/]/), n = 0; if (p[0] !== q[0]) return 999; for (var k = Math.min(p[1], q[1]); k < Math.max(p[1], q[1]) && n < 400; k++) n += (await load(k)).length; return Math.abs((+p[1] < +q[1] ? -n : +p[1] > +q[1] ? n : 0) + (+p[2] - +q[2])); };
+    var arrive = async function (n, idx) { var L = await load(n); idx = Math.min(idx, L.length - 1); a.S.setHead(ctx, { mode: "ang", item: n, idx: idx, start: L[idx].start, t: L[idx].start, ts: Date.now(), pv: L[idx].text.slice(0, 60) }, { remote: true }); return KEY(n) + "/" + idx; };
+    var WAYS = { "the button": async function () { a.d.querySelector("#scrHome .cta").click(); }, "the pankti": async function () { a.d.querySelectorAll("#scrHome .hero-line")[a.slide || 0].click(); }, "the Paath's card": async function () { a.d.querySelector("#scrHome .paath-go").click(); }, "back from Library": async function () { a.scr.show("read"); await wait(300); } };
+    var CASES = [["the same Ang", 1376, 3, 1376, 30], ["the next Ang", 1376, 12, 1377, 9], ["two Angs on", 1376, 12, 1378, 20], ["an Ang back", 1378, 6, 1377, 4], ["ten Angs on", 1370, 5, 1380, 14]];
+    for (var other of [false, true]) for (var c of CASES) for (var way of Object.keys(WAYS)) {
+      if (a.orig && way !== "the button" || other && way === "back from Library" || Q.get("quick") && way !== "the button" && c[0] !== "the next Ang") continue;
+      a.E.app.hist[ctx] = { undo: [], redo: [] }; await a.E.openTarget(KEY(c[1]), c[2], ctx); await a.read(); await a.shown(KEY(c[1]), c[2]); a.by(30); await wait(1300);
+      if (other) { await a.E.openTarget("a:50", 4); await wait(900); }
+      if (a.scr) { a.scr.show("home"); await wait(500); }
+      var to = await arrive(c[3], c[4]); await wait(700);
+      if (a.orig) { if (other) await a.E.enterCtx(ctx); else await (await a.w.eval('import("' + a.base + 'js/sync.js?v=' + /reader-build:([\w.-]+)/.exec(await (await fetch(a.base + "index.html")).text())[1] + '")')).goThere(); }
+      else { a.slide = [...a.d.querySelectorAll("#scrHome .slide")].findIndex(function (x) { return x.textContent.indexOf(P.name) > -1; }); if (other && way !== "the Paath's card") { var dot = a.d.querySelectorAll("#scrHome .dots button")[a.slide]; dot && dot.click(); await wait(800); } await WAYS[way](); }
+      await wait(2600); var p = to.split("/"), el = a.St.lineEl(p[0], +p[1]), r = el && el.getBoundingClientRect(), on = !!r && r.top > 20 && r.top < a.w.innerHeight * .55, at = a.eye();
+      await wait(9500); a.by(24); await wait(1500); var h = a.head(), d_ = await far(h, to), say_ = (on ? "opens on it" : "opens at " + at + ", not " + to) + "; a small scroll later the place is " + (d_ <= 14 ? "still there" : h + ", " + d_ + " lines off");
+      say((other ? "another reading open, " : "") + c[0] + ", " + way, say_, a.orig ? 0 : way !== "the button");
     }
   },
   resume: async function (a, say) {
