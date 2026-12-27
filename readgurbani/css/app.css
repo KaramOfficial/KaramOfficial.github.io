@@ -121,13 +121,14 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ik{line-height:0;font-size:calc(var(--ik-s,1) * 1em)}
 .lay-lines .line.ikl{padding-top:var(--ik-pad,0)}
 .line.mool,.lay-lines .line.mool{display:block;padding:var(--ik-pad,0) 0 0;margin:0 0 .9em;font-weight:600}
-/* a title: smaller, quieter, with air before it, so shabads stand apart */
-.lay-lines .line.title{color:var(--ink-2);font-weight:var(--gwt);font-size:min(calc(var(--reader-fs) * .8 * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)))}
-.lay-lines .line.title.opens{margin-top:2.6em}
+/* a title: as large as the panktis, told apart by its grey and its weight, as in
+   Paragraph and Print; with air before it, so shabads stand apart */
+.lay-lines .line.title{color:var(--ink-2);font-weight:700}
+.lay-lines .line.title.opens{margin-top:2.1em}
 .lay-lines .line.title .w{color:inherit}
 .lay-para .line,.lay-print .line{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lay-para .line.mool,.lay-print .line.mool{display:block}
-.pbrk{display:none}.lay-para .pbrk{display:block;height:.9em}
+.pbrk{display:none}.lay-para .pbrk{display:block;height:.9em}.lay-para .pbrk.tie{height:.3em}
 .lay-para .line.hdr,.lay-print .line.hdr{font-weight:700;color:var(--ink-2)}
 .lay-para .line.hdr.own{display:block;margin:1.2em 0 .3em}
 

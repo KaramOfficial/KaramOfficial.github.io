@@ -81,6 +81,8 @@ colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less bl
 - **Gurbani:** Noto Sans Gurmukhi, semibold, which is Learn Shudh Gurbani's
   letter (identified by eye against its screenshots). Every other font stays
   in Settings, each at one visual size.
+- **A title** (ਰਾਗੁ, ਮਹਲਾ, ਘਰੁ and the ੴ under it) is as large as the panktis in
+  every layout. Its grey and its weight say what it is, never a smaller size.
 - **Small numbers below the line** (ਪੰਚਪਦੇ₂) are the font's own Gurmukhi number made
   smaller, never another font's. Hardly any of the fonts holds them, Likhti included,
   so `tools/small-numbers.py` makes them from each font's own numbers.
@@ -95,6 +97,9 @@ colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less bl
 
 - Gutter 22 px, column 720 px at most. 72 px of air before a new Ang, two
   lines before a new shabad.
+- **Paragraph** gives every verse and every ਰਹਾਉ its own paragraph, .9 em apart.
+  A title stays close to its ੴ and to the verse it opens. The reader's engine
+  says where they end (its SPEC 7.5d).
 - **The dandi** stands with the pankti it closes and never starts a row; the
   clear space comes after it. A short verse number (॥੧॥) never splits.
 - Radius 28 for what floats, 20 for tiles, full for pills. Rows have no boxes:
