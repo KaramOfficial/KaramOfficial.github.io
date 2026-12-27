@@ -12,7 +12,7 @@ sync:"export const goThere=()=>{T.go++},offerPlace=()=>{};",ui:"export const sho
 history:"export const sessions=()=>T.hist,addRange=(r,a,b)=>{const q=[...r,[a,b]].sort((x,y)=>x[0]-y[0]),o=[];for(const [x,y] of q){const l=o[o.length-1];l&&x<=l[1]+1?l[1]=Math.max(l[1],y):o.push([x,y])}return o},rangeCount=r=>r.reduce((s,[a,b])=>s+b-a+1,0);"};
 T.player={paused:true,el:{playbackRate:1},get loops(){return !!(this.loopFn&&this.loopFn(this.key))}}; T.item={lines:Array.from({length:400},(_,i)=>({start:i*3,text:"l"+i}))};
 for(const k in M)fs.writeFileSync(D0+"/"+k+".mjs",M[k]);
-for(const f of ["today","goal"])fs.writeFileSync(D0+"/"+f+".mjs",fs.readFileSync(R+f+".js","utf8").replace(/"(gr|rg)\/(\w+)\.js"/g,'"./$2.mjs"'));
+for(const f of ["today","goal","goalsync"])fs.writeFileSync(D0+"/"+f+".mjs",fs.readFileSync(R+f+".js","utf8").replace(/"(gr|rg)\/(\w+)\.js"/g,'"./$2.mjs"'));
 let now=new Date(2026,11,26,20,0,0).getTime(); Date.now=()=>now; globalThis.scrollY=0; document.documentElement={scrollHeight:1e6};
 const D=await import(D0+"/today.mjs"),G=await import(D0+"/goal.mjs"),P=T.player; let bad=0; const ok=(n,v,x="")=>{console.log(v?"ok  ":"FAIL",n,v?"":x);if(!v)bad++},done=()=>G.goal().done;
 const at=(i,k="b:japji",s=1)=>{now+=s*1000;T.eye={key:k,idx:i};EV.scroll()},land=(i,k="b:japji")=>{T.bus.emit("landed",k,i);at(i,k)},walk=(a,b)=>{for(let i=a;i<=b;i+=2)at(i);at(b)};
@@ -29,4 +29,9 @@ P.paused=false;P.key="b:japji";P.duration=1200;P.currentTime=0; let loops=0,went
 ok("by ear: three rounds, two of them led into the next, then on to the next Bani",done()===3&&loops===2,done()+" rounds, "+loops+" loops");
 P.key="b:japji";P.currentTime=0; ok("the day's number reached: no more by itself",!P.loops); G.setGoal({n:5,auto:false}); ok("Keep playing off: never by itself",!P.loops); G.setGoal({auto:true}); ok("on again: it does",P.loops); P.key="b:jaap"; ok("only that Bani",!P.loops);
 G.addRound(1);G.addRound(-1); ok("Add one and its Undo",done()===3); G.setGoal(null); P.key="b:japji"; ok("stopped: as if never set",!P.loops&&G.goal()===null&&!Object.keys(T.heads).length);
+// two devices on one account
+const Y=await import(D0+"/goalsync.mjs"),day=Object.keys(G.goalState().days).pop(); G.setGoal({bani:"japji",n:15}); let doc={}; const mine=G.goalState(),up=()=>Object.assign(doc,Y.toDoc(doc,G.goalState(),"rg_goal_d_me")),down=()=>{const x=Y.fromDoc(doc,"rg_goal_d_me");G.takeGoal(x.goal,x.others)},t=()=>G.goal()&&done(),had=t();
+up(); ok("what was counted here goes up",JSON.parse(doc.rg_goal_d_me)[day].japji===had&&JSON.parse(doc.rg_goal).g.n===15); ok("nothing more to send",!Object.keys(Y.toDoc(doc,G.goalState(),"rg_goal_d_me")).length);
+doc.rg_goal_d_phone=JSON.stringify({[day]:{japji:4}}); down(); ok("the phone's four add up",t()===had+4,t()); down(); down(); ok("heard again, not counted again",t()===had+4); G.addRound(1); up(); down(); ok("one more here: one more in all, the phone's untouched",t()===had+5&&JSON.parse(doc.rg_goal_d_phone)[day].japji===4);
+for(let i=0;i<40;i++)G.addRound(-1); ok("taken back, never below none",t()===0,t()); now+=1000; doc.rg_goal=JSON.stringify({g:{bani:"jaap",n:2,auto:true},ts:now}); down(); ok("a later goal from the phone is taken",G.goal().bani==="jaap"&&G.goal().n===2); doc.rg_goal=JSON.stringify({g:{bani:"japji",n:9,auto:true},ts:5}); down(); ok("an older one is not",G.goal().bani==="jaap"); now+=1000; G.setGoal(null); up(); ok("stopping it goes up too",JSON.parse(doc.rg_goal).g===null); down(); ok("and stays stopped",G.goal()===null);
 console.log(bad?"BAD":"ALL OK"); process.exit(bad);

@@ -196,7 +196,8 @@ last count, by hand, with Follow me or by ear. A jump to the end is no round. By
 ear one round runs into the next until the day's last one, which then goes on to
 the next Bani as always. By hand, a small line at the end offers the next one.
 A day starts at 2 in the morning, as in Nitnem. No streaks, no praise, no red:
-a missed day is an empty place among the bars.
+a missed day is an empty place among the bars. Signed in, the goal is the same on
+every device and the day is the sum of what each counted.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

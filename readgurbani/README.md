@@ -41,9 +41,9 @@ settings are copied across once. After that the two go their own ways until
 the same Google account is signed in on both, in Settings; then the reader's
 own sync keeps them in step. Signing in or out here does not touch the reader.
 
-**The daily goal** (`js/goal.js`, DESIGN 5e) keeps its number, its counts and the
-round under way on this device only; the account does not carry them. Without a
-goal it changes nothing. Check: `node readgurbani/tools/test-goal.mjs`.
+**The daily goal** (`js/goal.js`, DESIGN 5e) keeps its number and its counts in the
+account, in the same `progress/{uid}` document as the places (`js/goalsync.js`);
+only a round under way stays on its device. Without a goal it changes nothing. Check: `node readgurbani/tools/test-goal.mjs`.
 
 **Places from another device** (`js/arrive.js`, `today.js`). Whatever was
 pressed to open a reading, the page opens on its pankti; until it is there a
