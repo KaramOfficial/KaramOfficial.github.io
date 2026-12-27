@@ -578,8 +578,8 @@ document.addEventListener("pointermove", e => { if (drag && e.pointerId === drag
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 export const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 let left = false, ours = false;
-function goFull() { askingFull(); try { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); p && p.catch && p.catch(() => {}); } catch {} }
-export function toggleFull() { if (isFull()) { left = true; try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } else { left = false; goFull(); } }
+function goFull() { turnFull(() => { askingFull(); try { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); p && p.catch && p.catch(() => {}); } catch {} }); }
+export function toggleFull() { if (isFull()) { left = true; turnFull(() => { try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} }); } else { left = false; goFull(); } }
 ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { root.classList.toggle("is-full", isFull()); $("topFull").setAttribute("aria-label", isFull() ? "Leave full screen" : "Full screen"); if (!isFull()) { if (ours) left = true; ours = false; } }));
 function fullForReading() { if (left || isFull() || !canFull || !settings.autoScroll || !matchMedia("(pointer:coarse)").matches || body.dataset.screen !== "read") return; ours = true; goFull(); }
 if (canFull) initFull({ isFull, changed: placeVeils });

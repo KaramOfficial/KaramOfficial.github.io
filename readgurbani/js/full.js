@@ -6,7 +6,9 @@
    way down. (Karam's video, 27 December: 128, then 81 back.) Here the text is set lower
    by exactly what the page moved up, in the same frame, by layout and not by scrolling:
    so nothing is scrolled, no place moves, and it holds at the page's two ends as well.
-   No page can draw in the instant before Android tells it: that one frame is Android's. */
+   No page can draw between Android moving it and Android telling it, so the text is not
+   on the glass at all while that goes on: it fades out just before full screen is asked
+   for, and fades back in at the same height once nothing has moved for a moment. */
 import { ls } from "gr/util.js";
 
 const root = document.documentElement, KEEP = "rg-strip";
@@ -25,6 +27,21 @@ let known = ls.get(KEEP, {}) || {};                                  // width ->
 let on = false, leaving = 0, waiting = 0, plain = 0, freeT = 0, asked = 0, hT = 0;
 /* full screen was asked for: the page can grow before it is told that it is in it */
 export const asking = () => { asked = performance.now() + 1500; };
+/* the text goes, then comes back when the phone has settled: nothing it does meanwhile can be seen */
+const FADE = 90, STILL = 170, KNOWN = 90, MOST = 1400;                // the camera's strip is told last; once it is known nothing waits for it
+let veiled = false, seen = "", stillAt = 0, till = 0, measure = null, quick = 0, before = null;
+const wants = () => !!measure && /Android/i.test(navigator.userAgent);
+function veil() { stillAt = performance.now(); till = stillAt + MOST; seen = ""; before = null; if (veiled) return; veiled = true; root.classList.add("fs-turn"); }
+function watch() {
+  if (!veiled) return; const t = performance.now(), m = measure(), sure = (known[innerWidth] || {}).up != null, k = m.slice(0, sure ? 2 : 3).join(); if (k !== seen) { seen = k; stillAt = t; }
+  if (t < till && (t - stillAt < (sure ? KNOWN : STILL) || waiting || before != null && before === m[0] && t < till - MOST + 800)) { setTimeout(watch, 30); return; }
+  veiled = false; root.classList.remove("fs-turn");
+}
+/* run: asks the phone for it; false: it can't be */
+export function turn(run) {
+  if (!wants()) { run(); return; } if (quick) return; veil();
+  quick = setTimeout(() => { quick = 0; veil(); before = measure()[0]; run(); watch(); }, FADE);
+}
 export function initFull({ isFull, changed }) {
   if (!matchMedia("(pointer:coarse)").matches || !window.ResizeObserver) return;
   const probe = document.createElement("i"); probe.className = "strip"; probe.setAttribute("aria-hidden", "true"); document.body.appendChild(probe);
@@ -42,9 +59,9 @@ export function initFull({ isFull, changed }) {
     }
     waiting = 0; if (on) { on = false; set("--safe-t", plain); set("--lift", 0); settle(); changed(); }
   }
-  plain = isFull() ? 0 : inset();
+  plain = isFull() ? 0 : inset(); measure = () => [isFull(), innerHeight, inset()];
   new ResizeObserver(() => { const k = here(), i = inset(); if (isFull() && on && i > plain + 1 && Math.abs(i - k.inset) > 1) { k.up = null; look(); } else if (isFull()) look(); else if (!on && !leaving) plain = i; }).observe(probe);
   addEventListener("resize", look);
-  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { asked = 0; if (!isFull()) { leaving = performance.now() + 700; setTimeout(() => { leaving = 0; look(); }, 720); } look(); }));
+  ["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { if (wants() && !veiled) { veil(); watch(); } asked = 0; if (!isFull()) { leaving = performance.now() + 700; setTimeout(() => { leaving = 0; look(); }, 720); } look(); }));
   look();
 }
