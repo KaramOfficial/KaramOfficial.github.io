@@ -2,7 +2,7 @@
 import "rg/switch.js";                                            // first: it must hear of a change before History does
 import "rg/rounds.js";                                            // and this one the voice, before the engine
 import "rg/install.js";
-import "rg/keep.js";
+import { viewOf } from "rg/keep.js";
 import { $, rlog, ls, bus } from "gr/util.js";
 import { ANG_MAX, baniById } from "gr/config.js";
 import { angKey, baniKey } from "gr/data.js";
@@ -27,7 +27,7 @@ function link() {
   const idx = n >= 0 ? n : 0;
   return bani && baniById(bani) ? { key: baniKey(bani), idx } : ang >= 1 && ang <= ANG_MAX ? { key: angKey(ang), idx } : null;
 }
-const keep = () => { E.saveViewNow(); flushPlace(); };
+const keep = () => { E.saveViewNow(); viewOf(); flushPlace(); };
 addEventListener("pagehide", keep);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keep(); });
 
@@ -46,7 +46,7 @@ addEventListener("focus", fresh);
   initStream($("stream")); initUI();
   const to = link(); let was = null; try { was = sessionStorage.getItem("gurbani-reader:screen"); } catch {}
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
-  if (to) await E.openTarget(to.key, to.idx); else await E.enterCtx(activeCtx());
+  if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
   bus.emit("booted");
   initSync();
   if (/:copied$/.test(ls.raw("first") || "") && !ls.raw("told")) { ls.set("told", 1); showFloat("Your places and Paaths came across from the Gurbani Reader.", [], 5000); }

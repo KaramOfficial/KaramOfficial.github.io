@@ -15,7 +15,7 @@ import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand } from "rg/ui.js";
 import { toPankti, toLatest } from "rg/arrive.js";
-import { keep as keepText } from "rg/keep.js";
+import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
 import { goal, goalWeek, setGoal, addRound } from "rg/goal.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
@@ -38,7 +38,7 @@ export function cover() { body.classList.toggle("sheet-open", now !== "read" || 
 export function show(name, { keep = false } = {}) {
   const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (was === "search") closeSearchPanel();
-  if (was === "read") takeReading();                             // the pankti being read, before anything shows it
+  if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); }                             // the pankti being read, before anything shows it
   document.documentElement.classList.toggle("still", name !== "read");
   now = name; body.dataset.screen = name; cover();
   TABS.forEach(t => { $(EL[t]).classList.toggle("on", t === name); document.querySelector(`#tabs [data-tab="${t}"]`).setAttribute("aria-current", t === name ? "page" : "false"); });

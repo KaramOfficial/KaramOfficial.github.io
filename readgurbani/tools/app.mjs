@@ -6,9 +6,9 @@ import fs from "fs"; import os from "os"; import path from "path"; import { crea
 const { JSDOM } = createRequire(process.env.JSDOM || "/tmp/jd/")("jsdom");
 const RG = process.env.RG || new URL("..", import.meta.url).pathname, GR = process.env.GR || "../gurbani-reader", GC = process.env.GC || "../gurbani-checker";
 const real = { setTimeout: globalThis.setTimeout, setImmediate: globalThis.setImmediate };
-export async function boot({ ls = {}, lh = 44, now = new Date(2026, 11, 26, 20, 0).getTime(), vh = 800, quiet = true } = {}) {
+export async function boot({ ls = {}, lh = 44, now = new Date(2026, 11, 26, 20, 0).getTime(), vh = 800, quiet = true, reader = false } = {}) {     // reader: the Gurbani Reader itself, to compare with
   const D = fs.mkdtempSync(os.tmpdir() + "/rgj-"); fs.mkdirSync(D + "/gr"); fs.mkdirSync(D + "/rg"); fs.writeFileSync(D + "/package.json", '{"type":"module"}');
-  const own = fs.readdirSync(RG + "/js").filter(f => f.endsWith(".js")), swap = ["ui", "sheets", "nav", "install"], html = fs.readFileSync(RG + "/index.html", "utf8");
+  const own = fs.readdirSync(RG + "/js").filter(f => f.endsWith(".js")), swap = reader ? [] : ["ui", "sheets", "nav", "install"], html = fs.readFileSync((reader ? GR : RG) + "/index.html", "utf8");
   const shim = /search-engine/.test(html) && own.includes("search-engine.js");
   for (const f of fs.readdirSync(GR + "/js").filter(f => f.endsWith(".js"))) fs.writeFileSync(D + "/gr/" + f, fs.readFileSync(GR + "/js/" + f, "utf8").replace(/(["'])\.\/([\w-]+)\.js(\?[^"'`]*)?\1/g, (m, q, n) => f === "search.js" && n === "engine" && shim ? '"../rg/search-engine.js"' : swap.includes(n) ? `"../rg/${n}.js"` : `"./${n}.js"`));
   for (const f of own) fs.writeFileSync(D + "/rg/" + f, fs.readFileSync(RG + "/js/" + f, "utf8").replace(/(["'])(gr|rg)\/([\w-]+)\.js\1/g, (m, q, a, n) => `"../${a}/${n}.js"`));
@@ -17,7 +17,7 @@ export async function boot({ ls = {}, lh = 44, now = new Date(2026, 11, 26, 20, 
   let T = now, q = [], id = 0; const t0 = T;
   const RD = Date; class FD extends RD { constructor(...a) { a.length ? super(...a) : super(T); } static now() { return T; } }
   const add = (f, ms, every) => (q.push({ id: ++id, at: T + Math.max(0, +ms || 0), f, every }), id), del = i => { q = q.filter(x => x.id !== i); };
-  const G = { Date: FD, setTimeout: (f, ms, ...a) => add(() => f(...a), ms), clearTimeout: del, setInterval: (f, ms) => add(f, ms, Math.max(ms, 50)), clearInterval: del, requestAnimationFrame: f => add(() => f(T - t0), E2.frame), cancelAnimationFrame: del, performance: { now: () => T - t0 + 1000 }, requestIdleCallback: f => add(() => f({ timeRemaining: () => 9 }), 30) };
+  const G = { Date: FD, setTimeout: (f, ms, ...a) => add(() => f(...a), ms), clearTimeout: del, setInterval: (f, ms) => add(f, ms, Math.max(ms, 50)), clearInterval: del, requestAnimationFrame: f => add(() => f(T - t0 + 1000), E2.frame), cancelAnimationFrame: del, performance: { now: () => T - t0 + 1000 }, requestIdleCallback: f => add(() => f({ timeRemaining: () => 9 }), 30) };
   const breathe = () => new Promise(r => real.setImmediate(r));
   const settle = async () => { for (let i = 0; i < 6; i++) await breathe(); };
   async function pass(ms) { const end = T + ms; for (;;) { await breathe(); await breathe(); q.sort((a, b) => a.at - b.at || a.id - b.id); if (!q.length || q[0].at > end) break; const x = q[0]; T = Math.max(T, x.at); if (x.every) x.at = T + x.every; else q.shift(); try { x.f(); } catch (e) { errs.push(e); } } T = end; await settle(); }
@@ -63,8 +63,8 @@ export async function boot({ ls = {}, lh = 44, now = new Date(2026, 11, 26, 20, 
   process.on("unhandledRejection", e => errs.push(e)); w.addEventListener("error", e => errs.push(e.error || e.message));
   const imp = n => import("file://" + D + "/" + n + ".js");
   if (quiet) for (const k of ['log','info','warn','debug','error']) { const f = console[k]; console[k] = (...a) => String(a[0]).startsWith("[reader") && (log.push(a.map(x => String(x && x.stack || JSON.stringify(x))).join(" ")), 1) ? 0 : f.apply(console, a); }
-  globalThis.LOG = log; const main = imp("rg/main"); let ok = false; main.then(() => { ok = true; }, e => { errs.push(e); ok = true; }); while (!ok) await breathe(); await pass(3000);
-  const E = await imp("gr/engine"), store = await imp("gr/store"), S = await imp("gr/stream"), data = await imp("gr/data"), util = await imp("gr/util"), { player } = await imp("gr/audio"), ui = await imp("rg/ui"), scr = await imp("rg/screens");
+  globalThis.LOG = log; const main = imp(reader ? "gr/main" : "rg/main"); let ok = false; main.then(() => { ok = true; }, e => { errs.push(e); ok = true; }); while (!ok) await breathe(); await pass(3000);
+  const E = await imp("gr/engine"), store = await imp("gr/store"), S = await imp("gr/stream"), data = await imp("gr/data"), util = await imp("gr/util"), { player } = await imp("gr/audio"), ui = await imp(reader ? "gr/ui" : "rg/ui"), scr = reader ? null : await imp("rg/screens");
   const eye = () => S.lineAtY(E.readingY()), head = c => { const h = store.getHead(c); return h && store.headKey(h) + "/" + h.idx; };
   const wheel = () => d.dispatchEvent(new w.Event("wheel", { bubbles: true })), press = el => { (typeof el === "string" ? d.querySelector(el) : el).dispatchEvent(new w.Event("pointerdown", { bubbles: true })); (typeof el === "string" ? d.querySelector(el) : el).click(); };
   /* a hand: px over ms, a frame each 16 ms, then ms at rest */
