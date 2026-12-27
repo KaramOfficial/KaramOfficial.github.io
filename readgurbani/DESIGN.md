@@ -296,20 +296,10 @@ No screen, no sheet, no new colour.
 - **Closing**: the cross, Escape, Back, or leaving the page. The tab stays on the pankti.
 - **Keys.** Ctrl or Cmd F on the reading page. Enter is the next match, Shift Enter the one before.
 
-### 5h. Full screen (r1.26 to r1.28)
+### 5h. Full screen, and the phone's own bars
 
-Going in and out, **the pankti does not move on the glass**. Only the phone's bars and ours
-come and go. The page begins higher when the clock's strip goes, so the text is set lower
-by that much, by layout and in the same frame; nothing is scrolled and no place moves, at
-the page's two ends too. The title bar, the notices and Home use the same measure, so
-they come in where they will stand. How deep the strip is, is learned the first time and
-kept. Between Android moving the page and telling it so, no page can draw, and on a real
-phone that shows (Karam, 27 December: "still there"). So since r1.27 the text is off the
-glass while the phone moves: full screen is asked for in the tap itself, before anything
-else, the text fades out in the same moment,
-and it fades back in at the same height once nothing has moved for a moment. Never a
-slide, never a second step. The paper, the bars and the voice stay. Left with the phone's
-own Back, it does the same from the moment the page hears of it.
+Full screen is asked for as the original reader asks for it, inside the tap. Android moves the page a little
+as its bars go and come; Karam has settled that this small jump is fine (r1.30), so nothing is built around it.
 
 **The phone's own bars.** The clock's strip takes the colour of what is under it, in each
 theme, at once. The strip with Android's back, home and recents buttons takes one
