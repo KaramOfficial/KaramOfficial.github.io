@@ -11,7 +11,7 @@ engine:"export const app={landingUntil:0},readingY=()=>200,handReading=()=>true,
 sync:"export const goThere=()=>{T.go++},offerPlace=()=>{};",ui:"export const holdHand=()=>()=>{},showFloat=(t)=>T.notes.push(t);",config:"export const BANIS=[{id:'japji'},{id:'jaap'}];",rounds:"export const after=k=>k==='b:japji'?'b:jaap':null,pos=()=>0;",audio:"export const player={paused:true,el:{}};",
 history:"export const sessions=()=>T.hist,addRange=(r,a,b)=>[...r,[a,b]],rangeCount=r=>r.reduce((s,[a,b])=>s+b-a+1,0);"};
 for(const k in M)fs.writeFileSync(D0+"/"+k+".mjs",M[k]);
-for(const f of ["switch","arrive","today"])fs.writeFileSync(D0+"/"+f+".mjs",fs.readFileSync(R+f+".js","utf8").replace(/"(gr|rg)\/(\w+)\.js"/g,'"./$2.mjs"'));
+for(const f of ["switch","arrive","today","days"])fs.writeFileSync(D0+"/"+f+".mjs",fs.readFileSync(R+f+".js","utf8").replace(/"(gr|rg)\/(\w+)\.js"/g,'"./$2.mjs"'));
 const A=await import(D0+"/arrive.mjs"),D=await import(D0+"/today.mjs"); let bad=0; const ok=(n,v)=>{console.log(v?"ok  ":"FAIL",n);if(!v)bad++};
 // 37: the phone's pankti is in the page but below the screen
 T.set("paath:p",{mode:"ang",item:1377,idx:9},{remote:true}); T.tops["a:1377/9"]=1900;

@@ -11,12 +11,12 @@ import { getHead, setHead, getView, activeCtx } from "gr/store.js";
 import { player } from "gr/audio.js";
 import { stream, lineAtY } from "gr/stream.js";
 import { readingY, handReading } from "gr/engine.js";
+import { DAY_FROM, dayStart, dayOf, dayOn, startOf, markOf, setMark } from "rg/days.js";
 
 /* ---------- the day: from 2 in the morning to 2 in the morning ----------
    Sohila read after midnight still belongs to the evening before it, and
    Japji Sahib at amritvela to the day it begins. */
-export const DAY_FROM = 2;
-export function dayStart(now = Date.now()) { const d = new Date(now); if (d.getHours() < DAY_FROM) d.setDate(d.getDate() - 1); d.setHours(DAY_FROM, 0, 0, 0); return d.getTime(); }
+export { DAY_FROM, dayStart };
 export const dayId = (now = Date.now()) => new Date(dayStart(now)).toDateString();
 /* morning till noon; the afternoon has no Bani of its own, so what the morning left stands first */
 export function part(d = new Date()) { const t = d.getHours(); return t < DAY_FROM || t >= 21 ? "night" : t < 12 ? "morning" : t < 17 ? "afternoon" : "evening"; }
@@ -29,14 +29,21 @@ let mine = ls.get("rg-nitnem-set", null); if (!Array.isArray(mine)) mine = USUAL
 export const mySet = () => ORDER.filter(id => mine.includes(id));
 export function setMine(id, on) { mine = on ? [...new Set([...mine, id])] : mine.filter(x => x !== id); ls.set("rg-nitnem-set", mine); bus.emit("nitnem"); }
 
-/* ---------- ticks by hand, for this day only ---------- */
+/* ---------- ticks by hand, for any day (days.js) ----------
+   hand: what of today went by under the eye (below). Until r1.41 the day's ticks were kept with
+   it, and gone the next day: those of the day it says are taken over once. */
 let hand = ls.get("rg-nitnem-day", null);
-const book = () => { const d = dayId(); if (!hand || hand.day !== d) hand = { day: d, on: {}, off: {} }; return hand; };
-const keep = () => { ls.set("rg-nitnem-day", hand); bus.emit("nitnem"); };
-export function tick(ids, on = true) {
-  const b = book(), was = JSON.stringify(b);
-  ids.forEach(id => { if (on) { b.on[id] = 1; delete b.off[id]; } else { delete b.on[id]; b.off[id] = Date.now(); if (b.went) delete b.went[id]; } });
-  keep(); return () => { hand = JSON.parse(was); keep(); };
+if (hand && (hand.on || hand.off)) {
+  const d = hand.day && !isNaN(new Date(hand.day)) ? dayOf(new Date(hand.day).setHours(12)) : null;
+  if (d) { for (const id in hand.on || {}) if (!markOf(d, id)) setMark(d, id, 1); for (const id in hand.off || {}) if (!markOf(d, id)) setMark(d, id, -1, +hand.off[id] || 0); }
+  delete hand.on; delete hand.off; ls.set("rg-nitnem-day", hand);
+}
+const book = () => { const d = dayId(); if (!hand || hand.day !== d) hand = { day: d }; return hand; };
+export function tick(ids, on = true, day = dayOf()) {
+  const now = day === dayOf(), b = now ? book() : {}, was = ids.map(id => { const m = markOf(day, id); return [id, m ? m[0] : 0, b.went && b.went[id]]; });
+  ids.forEach(id => { setMark(day, id, on ? 1 : -1); if (!on && b.went) delete b.went[id]; });
+  if (now) ls.set("rg-nitnem-day", hand); bus.emit("nitnem");
+  return () => { was.forEach(([id, v, w]) => { setMark(day, id, v); if (w && now && day === dayOf()) (book().went = hand.went || {})[id] = w; }); if (now) ls.set("rg-nitnem-day", hand); bus.emit("nitnem"); };
 }
 
 /* ---------- what History lets go ----------
@@ -47,9 +54,10 @@ export function tick(ids, on = true) {
    quick stretch. A fling is still a jump. */
 let went_ = 0, eye = null, spare = 40;
 function went(key, x, y, n, pos = round()) {
-  const b = book(), W = b.went || (b.went = {}), id = key.slice(2), g = W[id] || (W[id] = { n, r: [] }); g.n = n || g.n; g.r = addRange(g.r, x, y);
+  const b = book(), W = b.went || (b.went = {}), id = key.slice(2), m = markOf(dayOf(), id); if (W[id] && m && m[0] === -1 && !(W[id].t > m[1])) delete W[id];      // taken back since, here or on another device: it begins again
+  const g = W[id] || (W[id] = { n, r: [], t: Date.now() }); g.n = n || g.n; g.r = addRange(g.r, x, y);
   bus.emit("went", id, x, y, g.n, pos);
-  clearTimeout(went_); went_ = setTimeout(() => ls.set("rg-nitnem-day", hand), 1500);
+  clearTimeout(went_); went_ = setTimeout(() => { ls.set("rg-nitnem-day", hand); keepDone(); }, 1500);
 }
 /* the last Bani on the page can't bring its last pankti up to the reading line: at
    the very bottom of the page it has been reached all the same */
@@ -107,15 +115,20 @@ setInterval(listen, 5000); document.addEventListener("visibilitychange", listen)
    counts, and a tick taken back starts that Bani again. */
 export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
 function reader() { const h = window.readerHistory && window.readerHistory(); return h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []) : []; }
-export function today(list = sessions(), now = Date.now()) {
-  const d0 = dayStart(now), b = book(), got = {}, out = {}, seen = new Set(list.map(s => s.id));
+/* a round of the goal read or counted is that Bani read (goal.js says how many) */
+let countOn = () => 0; export const setCounts = f => { countOn = f; };
+export const inDay = (s, day) => { const m = s.start + (s.act || 0) / 2; return m >= startOf(day) && m < startOf(dayOn(day, 1)); };
+export const today = (list = sessions(), now = Date.now()) => dayState(dayOf(now), list);
+export function dayState(day, list = sessions()) {
+  const b = day === dayOf() ? book() : {}, got = {}, out = {}, seen = new Set(list.map(s => s.id));
   const put = (id, n, r, at) => { const g = got[id] || (got[id] = { n: 0, r: [], at: 0, on: false }); g.n = Math.max(g.n, n || 0); g.at = Math.max(g.at, at); r.forEach(([x, y]) => { g.r = addRange(g.r, x, y); }); return g; };
-  list.concat(reader().filter(s => s && s.id && !seen.has(s.id))).filter(s => s.start + (s.act || 0) / 2 >= d0).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
-    const id = k.slice(2); if (!k.startsWith("b:") || !it.r.length || b.off[id] && s.start <= b.off[id]) return;
+  list.concat(reader().filter(s => s && s.id && !seen.has(s.id))).filter(s => inDay(s, day)).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
+    const id = k.slice(2); if (!k.startsWith("b:") || !it.r.length) return; const m = markOf(day, id); if (m && m[0] === -1 && s.start <= m[1]) return;
     const g = put(id, it.n, it.r, s.end), nx = after(k), next = nx && s.items[nx];
     if (it.n && it.r[it.r.length - 1][1] >= it.n - 2 && next && next.r.length && next.r[0][0] <= 1) g.on = true;
   }));
   for (const id in b.went || {}) {
+    const m = markOf(day, id); if (m && m[0] === -1 && !(b.went[id].t > m[1])) continue;
     const W = b.went, g = put(id, W[id].n, W[id].r, 0), nx = after("b:" + id), next = nx && W[nx.slice(2)];
     if (W[id].r[W[id].r.length - 1][1] >= W[id].n - 2 && next && next.r[0][0] <= 1) g.on = true;
   }
@@ -124,9 +137,20 @@ export function today(list = sessions(), now = Date.now()) {
     const r = closed(got[id].r, Math.min(40, Math.ceil(n * 0.1))), read = rangeCount(r), end = r[r.length - 1][1] >= n - 3, done = read >= n * 0.95 || end && read >= n * 0.8 || on && read >= n * 0.25;
     out[id] = { pct: done ? 100 : Math.min(99, Math.round(read / n * 100)), done, at, r: got[id].r };
   }
-  for (const id in b.on) out[id] = { pct: 100, done: true, hand: !(out[id] && out[id].done), at: 0 };
+  BANIS.forEach(({ id }) => {
+    const m = markOf(day, id), v = m ? m[0] : 0, o = out[id];
+    if (v === 1) out[id] = { pct: 100, done: true, hand: !(o && o.done), at: 0 };
+    else if (v === 2 && !(o && o.done)) out[id] = { at: 0, ...o, pct: 100, done: true };
+    else if (v !== -1 && !(o && o.done) && countOn(day, id) > 0) out[id] = { at: 0, ...o, pct: 100, done: true, counted: true };
+  });
   return out;
 }
+/* A Bani read to its end is written down for its day. What passed under the eye is kept for today only, and
+   History keeps no more than its last four hundred sittings: without this a Bani read today could be half read tomorrow */
+function keepDone(day = dayOf()) {
+  const t = dayState(day); for (const id in t) { const o = t[id], m = markOf(day, id); if (o.done && !o.hand && !o.counted && !(m && m[0] > 0)) setMark(day, id, 2); }
+}
+let doneT = 0; bus.on("history", () => { clearTimeout(doneT); doneT = setTimeout(keepDone, 800); }); bus.on("booted", () => { keepDone(); keepDone(dayOn(dayOf(), -1)); });
 
 /* ---------- what comes first, and why ----------
    The Banis come in their parts of the day. First the part it is now, unless a

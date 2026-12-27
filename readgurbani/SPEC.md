@@ -92,3 +92,12 @@ the button draws itself again while it is pressed. The tap that folds the small 
 - Dark as a look of its own beside the reader's Sepia and Night, and one button through all looks (R 7.7). Nitnem by the time of day, ticks and the daily goal.
 - Volume to 200%. Titles at the size of the panktis in Lines. A pankti counts in History only for the Paath it was read in (R 14).
 - Its own storage; the same account.
+
+## 13. History, and what a day holds (DESIGN 5i)
+
+13.1 A day runs from 2 in the morning to 2 in the morning; a sitting belongs to the day that holds most of it. [test-history*]
+13.2 A tick or a count can be given to any day, and taken back. It never adds or takes away reading time, an Ang or a place, and one for another day never changes the round under way or the open page. [test-history*]
+13.3 A Bani read to its end stays read for that day, on every device of the account. [test-history*]
+13.4 The goal's start changes only which days its total takes in; each day keeps the number the goal asked for on it. [test-history*]
+13.5 Ticks, starts and numbers carry when they were written; the later one wins and any two devices come to the same. A device still on r1.41 loses nothing and overwrites nothing. [test-history*]
+13.6 Sittings are the reader's own and are only read. Nothing older is rewritten by an update. [test-history*]
