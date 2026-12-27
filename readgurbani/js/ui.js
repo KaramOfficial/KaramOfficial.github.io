@@ -13,6 +13,7 @@ import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCt
 import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { switching, arrived } from "rg/switch.js";
+import * as Fling from "rg/fling.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
@@ -82,20 +83,28 @@ $("moreBtn").onclick = () => setBars(true, { full: true });
    the first one. So it is handed on here: the Bani left behind stands at its
    end, and the one on the page is the one being read. */
 const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
-function handOn(at, hand) {
+function handOn(at, flew) {
   const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:")) return;
   const to = at.key.slice(2), was = from.slice(5), here = headOf(at.key, at.idx); if (to === was || !here) return;
-  const it = peekItem("b:" + was), h0 = getHead(from), el0 = h0 && lineEl("b:" + was, h0.idx);
-  /* flung over the end of a Bani from far inside it: the way back is into that Bani */
-  if (hand && h0 && h0.ts > 1 && (!el0 || Math.abs(lineTop(el0) - E.readingY()) > 2 * vh())) flung({ go: () => E.arriveIn(from, "b:" + was, h0.idx) });
-  if (it && BANI_CHAIN.indexOf(to) > BANI_CHAIN.indexOf(was)) setHead(from, headOf("b:" + was, it.lines.length - 1), { follow: true });
+  const it = peekItem("b:" + was);
+  if (!flew && it && BANI_CHAIN.indexOf(to) > BANI_CHAIN.indexOf(was)) setHead(from, headOf("b:" + was, it.lines.length - 1), { follow: true });
   clearView(from); setActiveCtx("bani:" + to); setHead("bani:" + to, here, { follow: true });
 }
 /* paused, the place is where the voice stopped, until a hand moves the page: just
    over a Bani's end the page still shows the last lines of the one before */
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); });
 const atEye = () => E.handReading() && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
-export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
+export function takeReading() { Fling.judgeNow(); if (Fling.held()) return; handOn(atEye()); E.takeReadingNow(); }
+/* a fling leaves the place where it was; the Bani it flew out of keeps its place too */
+let quiet = false;
+Fling.init({
+  take(flew) {
+    if (flew) { quiet = true; handOn(atEye(), true); E.takeReadingNow(); quiet = false; if (offer) setOffer(false); }
+    else if (!covered()) handOn(atEye());
+    if (!E.following()) E.scheduleViewSave();
+  },
+  offer(back) { flung({ go: back }); }
+});
 bus.on("fm:at", at => handOn(at));
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
 bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
@@ -150,7 +159,7 @@ export function lastJump() {
   return from.key !== to.key || Math.abs(from.idx - to.idx) > NEAR ? from : null;
 }
 bus.on("recenter", r => { if (r.show && !rec.show) call(); rec = r; paintWay(); paintFocus(); });
-bus.on("hand:jump", () => { byScroll = Date.now(); flung(); });
+bus.on("hand:jump", () => { byScroll = Date.now(); if (!quiet) flung(); });
 bus.on("hist", () => {
   if (!ownJump) wayBack = null;
   if (E.walking()) { setOffer(true); return; }
@@ -170,6 +179,7 @@ $("recenterBtn").onclick = () => { takeReading(); E.recenter(); };
    passed over, so a press is never spent on the same line */
 let stepping = Promise.resolve();
 export function step(back) {
+  if (back && Fling.held()) { setOffer(false); Fling.back(); return stepping; }
   stepping = stepping.then(() => {
     const h = E.app.hist[activeCtx()], L = h && (back ? h.undo : h.redo), at = E.headRef(); if (!L) return;
     while (at && L.length && L[L.length - 1].key === at.key && L[L.length - 1].idx === at.idx) L.pop();
@@ -207,7 +217,7 @@ let handHeld = 0;
    finger still down, neither stops it there nor moves the place (arrive.js) */
 export function holdHand() { const t = handHeld = performance.now() + 6000; return () => { if (handHeld === t) handHeld = 0; }; }
 function gesture() {
-  if (performance.now() < handHeld) return; lastGesture = performance.now(); E.userGesture();
+  if (performance.now() < handHeld) return; lastGesture = performance.now(); E.userGesture(); Fling.guard();
   if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }   // still the old page: it saves nothing
 }
 const away = e => e.target.closest && e.target.closest("#screens, #sheet, .fav-grip, #island, #top, #float");
@@ -229,8 +239,8 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); if (offer && readOn()) setOffer(false); }
-  trackView(); if (dy) E.handMoved(); E.evaluate();
-  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) handOn(atEye(), true); if (!E.following()) E.scheduleViewSave(); }, 250);
+  if (dy) Fling.moved(!covered() && performance.now() - lastGesture < 450, dy); trackView(); if (dy) E.handMoved(); E.evaluate();
+  clearTimeout(idle); idle = setTimeout(Fling.rested, 250);
 }); }, { passive: true });
 
 /* ---------- taps (§7.2, §12.9, §13.11): the reader's, but for one case ----------
@@ -322,7 +332,7 @@ async function toReview(key, idx, wi) {
 const dropReviewNote = () => { const n = notes.find(x => x.key === "review"); if (n) closeNote(n); };
 
 /* ---------- the dock ---------- */
-export function playToggle() { if (player.paused) fullForReading(); E.togglePlay(); }
+export function playToggle() { if (player.paused) { Fling.accept(); fullForReading(); } E.togglePlay(); }
 $("playBtn").onclick = playToggle;
 $("prevSecBtn").onclick = () => E.skipSection(-1);
 $("nextSecBtn").onclick = () => E.skipSection(1);
@@ -578,7 +588,7 @@ function paintMedia() {
 let mpT = 0;
 function mediaPosition() { if (!MS || !MS.setPositionState || Date.now() - mpT < 1000) return; mpT = Date.now(); try { const d = player.duration; if (d) MS.setPositionState({ duration: d, playbackRate: player.el.playbackRate || 1, position: Math.min(player.currentTime, d) }); } catch {} }
 bus.on("head", paintMedia);
-if (MS) Object.entries({ play: () => E.togglePlay(), pause: () => player.pause(), seekbackward: () => E.nudge(-5), seekforward: () => E.nudge(5), previoustrack: () => E.skipSection(-1), nexttrack: () => E.skipSection(1), seekto: d => d && d.seekTime != null && E.seekTo(d.seekTime) })
+if (MS) Object.entries({ play: () => { Fling.accept(); E.togglePlay(); }, pause: () => player.pause(), seekbackward: () => E.nudge(-5), seekforward: () => E.nudge(5), previoustrack: () => E.skipSection(-1), nexttrack: () => E.skipSection(1), seekto: d => d && d.seekTime != null && E.seekTo(d.seekTime) })
   .forEach(([a, f]) => { try { MS.setActionHandler(a, f); } catch {} });
 
 /* ---------- keyboard ---------- */
@@ -588,7 +598,7 @@ addEventListener("keydown", e => {
   if (["arrowdown", "arrowup", "pagedown", "pageup", "home", "end"].includes(k)) gesture();
   if (mod && k === "z") { e.preventDefault(); step(!e.shiftKey); }
   else if (mod && k === "y") { e.preventDefault(); step(false); }
-  else if (e.key === " " && !e.shiftKey && !mod && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); E.togglePlay(); }
+  else if (e.key === " " && !e.shiftKey && !mod && !(e.target.closest && e.target.closest("button"))) { e.preventDefault(); if (player.paused) Fling.accept(); E.togglePlay(); }
 });
 
 export function initUI() {
