@@ -82,10 +82,12 @@ $("moreBtn").onclick = () => setBars(true, { full: true });
    the first one. So it is handed on here: the Bani left behind stands at its
    end, and the one on the page is the one being read. */
 const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
-function handOn(at) {
+function handOn(at, hand) {
   const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:")) return;
   const to = at.key.slice(2), was = from.slice(5), here = headOf(at.key, at.idx); if (to === was || !here) return;
-  const it = peekItem("b:" + was);
+  const it = peekItem("b:" + was), h0 = getHead(from), el0 = h0 && lineEl("b:" + was, h0.idx);
+  /* flung over the end of a Bani from far inside it: the way back is into that Bani */
+  if (hand && h0 && h0.ts > 1 && (!el0 || Math.abs(lineTop(el0) - E.readingY()) > 2 * vh())) flung({ go: () => E.arriveIn(from, "b:" + was, h0.idx) });
   if (it && BANI_CHAIN.indexOf(to) > BANI_CHAIN.indexOf(was)) setHead(from, headOf("b:" + was, it.lines.length - 1), { follow: true });
   clearView(from); setActiveCtx("bani:" + to); setHead("bani:" + to, here, { follow: true });
 }
@@ -93,8 +95,8 @@ function handOn(at) {
    over a Bani's end the page still shows the last lines of the one before */
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); });
 const atEye = () => E.handReading() && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
-export function takeReading() { handOn(atEye()); E.takeReadingNow(); }
-bus.on("fm:at", handOn);
+export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
+bus.on("fm:at", at => handOn(at));
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
 bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
 
@@ -131,19 +133,24 @@ bus.on("arrive", k => { viewed = null; trackView(); paintTitle(k); });
    after a real jump (a search result, another Ang, the seek bar), never after
    a scroll or a tap a few panktis away; they leave by themselves, with the
    next scroll, or with a swipe. The last jump stays under the title. */
-const NEAR = 12, OFFER = 6000;
+const NEAR = 12, OFFER = 6000, OFFER_FLUNG = 15000;
 let rec = { show: false }, called = false, calledT = 0, offer = false, offerT = 0, byScroll = 0;
 function call() { called = true; clearTimeout(calledT); calledT = setTimeout(() => { called = false; paintWay(); }, STAY); }
 /* a tap that moved the audio: Undo goes back to the very moment it was at, on the same line too */
 let wayBack = null, ownJump = false;
-function setOffer(on) { clearTimeout(offerT); offer = on; if (!on) wayBack = null; if (on) offerT = setTimeout(() => setOffer(false), OFFER); paintWay(); }
+function setOffer(on, ms = OFFER) { clearTimeout(offerT); offer = on; flungAt = null; if (!on) wayBack = null; if (on) offerT = setTimeout(() => setOffer(false), ms); paintWay(); }
+/* a fling left the reading far behind and the place went along (§5.5): Undo stands a
+   little longer than after a jump, and a small scroll to look around leaves it there */
+let flungAt = null;
+function flung(back) { if (back) wayBack = back; setOffer(true, OFFER_FLUNG); flungAt = scrollY; }
+const readOn = () => flungAt == null || Math.abs(scrollY - flungAt) > innerHeight;
 /* how far the last jump went, once the place has settled */
 export function lastJump() {
   const h = E.app.hist[activeCtx()], from = h && h.undo[h.undo.length - 1], to = E.headRef(); if (!from || !to) return null;
   return from.key !== to.key || Math.abs(from.idx - to.idx) > NEAR ? from : null;
 }
 bus.on("recenter", r => { if (r.show && !rec.show) call(); rec = r; paintWay(); paintFocus(); });
-bus.on("hand:jump", () => { byScroll = Date.now(); });
+bus.on("hand:jump", () => { byScroll = Date.now(); flung(); });
 bus.on("hist", () => {
   if (!ownJump) wayBack = null;
   if (E.walking()) { setOffer(true); return; }
@@ -172,6 +179,7 @@ export function step(back) {
 }
 $("undoBtn").onclick = async () => {
   const b = wayBack; wayBack = null; if (!b) return step(true);
+  if (b.go) { setOffer(false); return b.go(); }
   clearTimeout(markT); if (b.unmark) { b.unmark(); dropReviewNote(); }
   if (b.pushed) await step(true); else setOffer(false);
   if (player.key === b.key && !player.paused) E.seekTo(b.t, { jump: false });
@@ -220,9 +228,9 @@ let lastY = scrollY, raf = 0, idle = 0, ranAt = -Infinity;
 addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = requestAnimationFrame(() => {
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
-  if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); if (offer) setOffer(false); }
+  if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); if (offer && readOn()) setOffer(false); }
   trackView(); if (dy) E.handMoved(); E.evaluate();
-  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) handOn(atEye()); if (!E.following()) E.scheduleViewSave(); }, 250);
+  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) handOn(atEye(), true); if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
 /* ---------- taps (§7.2, §12.9, §13.11): the reader's, but for one case ----------

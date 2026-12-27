@@ -173,8 +173,9 @@ the reading page it takes up the lower half, so a change shows on the text as it
 ### 5d. The way back
 
 Back to the line, Undo and Redo stand over it. Undo and Redo come only after a
-real jump, never after a scroll, and leave by themselves, with a scroll or with a
-swipe. One press is always one move.
+real jump, never after an ordinary scroll, and leave by themselves, with a scroll or
+with a swipe. A fling that ends more than two screens from the pankti being read is
+a jump too: Undo stands for 15 seconds, or until the reading goes a screen on. One press is always one move.
 
 ### 5e. The daily goal (r1.10)
 
