@@ -151,6 +151,8 @@ day it is now, then what is still open from earlier, then what is ahead.
   straight to the end is not reading it.
 - **A place moves only by reading or by a press that goes somewhere.** A Bani opens
   where it was left. It opens at its beginning only when it was read to the end.
+- **Home and a Bani's name open the same place.** Continue and Begin are read from it,
+  never kept beside it. A Bani not begun shows its first pankti, ੴ where it opens so.
 - The words invite. Nothing is missed, late or lost.
 
 ### 5b. The dock
@@ -174,10 +176,12 @@ the reading page it takes up the lower half, so a change shows on the text as it
 
 Back to the line, Undo and Redo stand over it. Undo and Redo come only after a
 real jump, never after an ordinary scroll, and leave by themselves, with a scroll or
-with a swipe. A fling is a look, not reading: when it ends more than two screens away
-the place stays where it was, and Undo, which goes back to it, stands for 15
-seconds or until the page goes a screen on. The place moves only after eight
-panktis read on from there at reading pace, or with Play. This differs from the
+with a swipe. A fling is a look, not reading: when two dozen
+panktis or more have gone by at over three a second and it ends more than two screens
+away, the place stays where it was, and Undo, which goes back to it, stands for 15
+seconds or until the page goes a screen on. Eight seconds there, or the first ordinary
+scroll on from there, is reading: the place comes along, and Undo still goes back.
+Everything slower moves the place at once, at every text size. This differs from the
 Gurbani Reader on purpose, where the place goes with the page. One press is always one move.
 
 ### 5e. The daily goal (r1.10)

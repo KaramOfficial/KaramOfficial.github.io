@@ -4,7 +4,7 @@ globalThis.innerHeight=700; globalThis.document={body:{dataset:{screen:"home"},c
 const L={},T=globalThis.T={heads:{},active:"paath:p",tops:{},lands:[],go:0,notes:[],hist:[],ls:{"history-dev":"lap"}};
 T.bus={on:(e,f)=>(L[e]=L[e]||[]).push(f),emit:(e,...a)=>(L[e]||[]).forEach(f=>f(...a))};
 T.set=(id,h,o={})=>{T.heads[id]=h;T.bus.emit("head",id,h,o)};
-const M={util:"export const bus=T.bus,ls={get:(k,d)=>T.ls[k]??d,set(){}},previewText=x=>x;",store:"export const activeCtx=()=>T.active,headKey=h=>(h.mode==='bani'?'b:':'a:')+h.item,clearView=()=>{},getHead=(i=T.active)=>T.heads[i],setHead=T.set;",
+const M={util:"export const bus=T.bus,ls={get:(k,d)=>T.ls[k]??d,set(){}},previewText=x=>x;",store:"export const activeCtx=()=>T.active,headKey=h=>(h.mode==='bani'?'b:':'a:')+h.item,clearView=()=>{},getHead=(i=T.active)=>T.heads[i],getView=()=>null,setHead=T.set;",
 stream:"export const stream={sections:[]},lineAtY=()=>null,lineEl=(k,i)=>k+'/'+i in T.tops?{getBoundingClientRect:()=>({top:T.tops[k+'/'+i]})}:null;",
 data:"export const itemPlace=k=>k,peekItem=()=>null,baniKey=x=>'b:'+x,nextKey=()=>null,getItem=async()=>({lines:Array.from({length:800},(_,i)=>({start:i,text:'l'+i}))});",
 engine:"export const app={landingUntil:0},readingY=()=>200,handReading=()=>true,arriveIn=()=>{},land=async(k,i)=>{T.lands.push(k+'/'+i);T.tops[k+'/'+i]=60;T.bus.emit('landed',k,i);return true};",

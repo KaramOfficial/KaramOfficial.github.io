@@ -6,7 +6,7 @@ import { bus, ls, previewText } from "gr/util.js";
 import { peekItem, getItem, baniKey, nextKey } from "gr/data.js";
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
-import { getHead, setHead, activeCtx } from "gr/store.js";
+import { getHead, setHead, getView, activeCtx } from "gr/store.js";
 import { player } from "gr/audio.js";
 import { stream, lineAtY } from "gr/stream.js";
 import { readingY, handReading } from "gr/engine.js";
@@ -187,3 +187,8 @@ bus.on("history", bring); bus.on("booted", bring);
 export function fromStart(id, t = today()) { const h = getHead("bani:" + id); return atEnd(id) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()); }
 /* read, and not begun again: its place says nothing more, so the next Bani has the say */
 export function over(id, t = today()) { const h = getHead("bani:" + id); return fromStart(id, t) || !!(h && h.idx <= 2 && t[id] && t[id].done); }
+/* where a Bani opens: 0 when it was never opened or was read to its end */
+export function placeOf(id, t = today()) {
+  const h = getHead("bani:" + id), v = getView("bani:" + id); if (!h || !(h.ts > 1) || fromStart(id, t)) return { idx: 0 };
+  return v && v.key === "b:" + id && v.at > h.ts && Math.abs(v.idx - h.idx) > 6 ? { idx: v.idx } : { idx: h.idx, pv: h.idx ? h.pv : null };
+}

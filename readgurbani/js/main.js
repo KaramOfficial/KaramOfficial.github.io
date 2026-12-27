@@ -1,6 +1,7 @@
 /* Boot: the place first, the page behind, Home in front. */
 import "rg/switch.js";                                            // first: it must hear of a change before History does
 import "rg/install.js";
+import "rg/keep.js";
 import { $, rlog, ls, bus } from "gr/util.js";
 import { ANG_MAX, baniById } from "gr/config.js";
 import { angKey, baniKey } from "gr/data.js";

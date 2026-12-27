@@ -7,13 +7,14 @@ import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_S
 import { player } from "gr/audio.js";
 import { workById } from "gr/texts.js";
 import { peekItem, parseKey, textTitle } from "gr/data.js";
-import { stream, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
+import { stream, sectionOf, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
 import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
 import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { switching, arrived } from "rg/switch.js";
 import * as Fling from "rg/fling.js";
+import { keep } from "rg/keep.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
@@ -82,7 +83,7 @@ $("moreBtn").onclick = () => setBars(true, { full: true });
    by itself; read by hand or with Follow me, the engine leaves it at the end of
    the first one. So it is handed on here: the Bani left behind stands at its
    end, and the one on the page is the one being read. */
-const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
+const headOf = (key, idx) => { const s = sectionOf(key), it = s ? s.item : peekItem(key), l = it && it.lines[idx], k = parseKey(key); return l && { mode: k.kind, item: k.id, idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
 function handOn(at, flew) {
   const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:")) return;
   const to = at.key.slice(2), was = from.slice(5), here = headOf(at.key, at.idx); if (to === was || !here) return;
@@ -94,14 +95,28 @@ function handOn(at, flew) {
    over a Bani's end the page still shows the last lines of the one before */
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); });
 const atEye = () => E.handReading() && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
-export function takeReading() { Fling.judgeNow(); if (Fling.held()) return; handOn(atEye()); E.takeReadingNow(); }
+export function takeReading() { Fling.judgeNow(); if (Fling.held()) return; handOn(atEye()); E.takeReadingNow(); sure(); }
+/* The page rests, moved by hand, and nothing is held: then the pankti at reading
+   height is the place, always. The engine sees to it (its SPEC 5.2) but stands down
+   without a word where it has lost the text, or for nine seconds after it was told to
+   forget a scroll (fling.js); so it is looked at once more here. Only a place that has
+   just come from another device is left alone, as the engine does. */
+let landedAt = 0, cameAt = 0, sureT = 0;
+bus.on("landed", () => { landedAt = performance.now(); }); bus.on("head", (id, h, o) => { if (o && o.remote && !o.reset && id === activeCtx()) cameAt = performance.now(); });
+function sure() {
+  clearTimeout(sureT); const now = performance.now(), at = Fling.held() || switching() || lastGesture < landedAt || cameAt && now - cameAt < 9000 ? null : atEye(); if (!at) return;
+  const h = getHead(), a = activeCtx(); if (h && headKey(h) === at.key && h.idx === at.idx) return;
+  if (a.startsWith("bani:") ? at.key !== "b:" + a.slice(5) : a.startsWith("fav:") || a.startsWith("text:") || !at.key.startsWith("a:")) return;
+  const to = headOf(at.key, at.idx); if (to) setHead(a, to, { follow: true });
+}
+const sureSoon = () => { clearTimeout(sureT); sureT = setTimeout(() => { if (!covered()) { keep(); sure(); } }, 800); };
 /* a fling leaves the place where it was; the Bani it flew out of keeps its place too */
 let quiet = false;
 Fling.init({
   take(flew) {
-    if (flew) { quiet = true; handOn(atEye(), true); E.takeReadingNow(); quiet = false; if (offer) setOffer(false); }
+    if (flew) { quiet = true; handOn(atEye(), true); E.takeReadingNow(); quiet = false; sure(); wayBack = null; setOffer(true, OFFER_FLUNG); }
     else if (!covered()) handOn(atEye());
-    if (!E.following()) E.scheduleViewSave();
+    if (!E.following()) E.scheduleViewSave(); if (!flew) sureSoon();
   },
   offer(back) { flung({ go: back }); }
 });
@@ -239,7 +254,7 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); if (offer && readOn()) setOffer(false); }
-  if (dy) Fling.moved(!covered() && performance.now() - lastGesture < 450, dy); trackView(); if (dy) E.handMoved(); E.evaluate();
+  if (dy) Fling.moved(!covered() && performance.now() - lastGesture < 450); trackView(); if (dy) E.handMoved(); E.evaluate();
   clearTimeout(idle); idle = setTimeout(Fling.rested, 250);
 }); }, { passive: true });
 
@@ -334,8 +349,9 @@ const dropReviewNote = () => { const n = notes.find(x => x.key === "review"); if
 /* ---------- the dock ---------- */
 export function playToggle() { if (player.paused) { Fling.accept(); fullForReading(); } E.togglePlay(); }
 $("playBtn").onclick = playToggle;
-$("prevSecBtn").onclick = () => E.skipSection(-1);
-$("nextSecBtn").onclick = () => E.skipSection(1);
+const skip = async d => { await keep(); E.skipSection(d); };
+$("prevSecBtn").onclick = () => skip(-1);
+$("nextSecBtn").onclick = () => skip(1);
 function paintPlay() {
   const p = player.paused, h = p ? "#i-play" : "#i-pause";
   $("playUse").setAttribute("href", h); $("miniUse").setAttribute("href", h); $("playBtn").setAttribute("aria-label", p ? "Play" : "Pause");
@@ -588,7 +604,7 @@ function paintMedia() {
 let mpT = 0;
 function mediaPosition() { if (!MS || !MS.setPositionState || Date.now() - mpT < 1000) return; mpT = Date.now(); try { const d = player.duration; if (d) MS.setPositionState({ duration: d, playbackRate: player.el.playbackRate || 1, position: Math.min(player.currentTime, d) }); } catch {} }
 bus.on("head", paintMedia);
-if (MS) Object.entries({ play: () => { Fling.accept(); E.togglePlay(); }, pause: () => player.pause(), seekbackward: () => E.nudge(-5), seekforward: () => E.nudge(5), previoustrack: () => E.skipSection(-1), nexttrack: () => E.skipSection(1), seekto: d => d && d.seekTime != null && E.seekTo(d.seekTime) })
+if (MS) Object.entries({ play: () => { Fling.accept(); E.togglePlay(); }, pause: () => player.pause(), seekbackward: () => E.nudge(-5), seekforward: () => E.nudge(5), previoustrack: () => skip(-1), nexttrack: () => skip(1), seekto: d => d && d.seekTime != null && E.seekTo(d.seekTime) })
   .forEach(([a, f]) => { try { MS.setActionHandler(a, f); } catch {} });
 
 /* ---------- keyboard ---------- */

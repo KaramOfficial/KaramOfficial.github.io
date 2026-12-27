@@ -15,7 +15,8 @@ import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand } from "rg/ui.js";
 import { toPankti, toLatest } from "rg/arrive.js";
-import { today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
+import { keep as keepText } from "rg/keep.js";
+import { placeOf, today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
 import { goal, goalWeek, setGoal, addRound } from "rg/goal.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
@@ -44,7 +45,7 @@ export function show(name, { keep = false } = {}) {
   try { sessionStorage.setItem("gurbani-reader:screen", name); } catch {}
   if (name === "read") {
     if (keep) closeSurface("tab"); else resetTo("read", () => show("home"));
-    keepAwake(); setBars(true); paintTitle(); hintFull(); if (keep) toLatest();
+    keepAwake(); setBars(true); paintTitle(); hintFull(); keepText(); if (keep) toLatest();
   } else {
     if (was === "read" && name !== "home") openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
@@ -176,8 +177,10 @@ function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1).sort((a, b) => b.hd.ts - a.hd.ts);
   const out = [], seen = new Set(), G = goal(), aim = G && G.done < G.n ? G.bani : null, done = id => id.startsWith("bani:") && id !== "bani:" + aim && over(id.slice(5), t);
-  /* a Bani not under way yet, or read before: from its beginning. Else from its place */
-  const at_ = id => { const hd = getHead("bani:" + id), on = hd && hd.ts > 1 && hd.idx > 0 && !fromStart(id, t); return { id: "bani:" + id, bani: id, key: "b:" + id, idx: on ? hd.idx : 0, first: !on, pv: on && hd.pv, names: [placeName("b:" + id), ctxName("bani:" + id)], cta: on ? "Continue" : "Begin" }; };
+  /* a Bani opens as its name in the list does, where the reader has it: its place, or the
+     screen it was left on where the place did not come along. It begins only when it was
+     never opened or was read to its end */
+  const at_ = id => { const { idx, pv } = placeOf(id, t), on = idx > 0; return { id: "bani:" + id, bani: id, key: "b:" + id, idx, first: !on, pv, names: [placeName("b:" + id), ctxName("bani:" + id)], cta: on ? "Continue" : "Begin" }; };
   /* the Bani just finished gives its place to the next one */
   if (done(now_)) { const n = nextBani(now_.slice(5), t); if (n) { const x = at_(n); seen.add(x.key + ":" + x.idx); out.push(x); } }
   [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
@@ -234,8 +237,8 @@ function renderHome(el) {
   function fill(s) {
     const { d } = s, it = peekItem(d.key);
     s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><b>${d.count[0]}</b> of ${d.count[1]} today</span>` : "");
-        /* a reading not begun shows its first pankti, not its title */
-    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && (x.lines[j].hdr || x.lines[j].mool || /^ੴ/.test(x.lines[j].text))) j++; s.j = j; const l = x.lines[j]; if (l) put(s, l.text, marked(l)); };
+        /* a reading not begun shows its first pankti: ੴ where it opens with it (Japji Sahib), never a raag's title */
+    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (l) put(s, l.text, marked(l)); };
     if (d.text) put(s, d.text); else if (it) show_(it);
     else { if (d.pv) put(s, d.pv); getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); }
   }
@@ -262,7 +265,7 @@ function renderHome(el) {
   function carry() {
     const s = slides[i], { d, line } = s, here = d.id === activeCtx() && !(d.bani && d.first), hd = here && getHead(), key = hd ? headKey(hd) : d.key, idx = () => hd ? getHead().idx : s.j; hold();
     const run = !here ? () => d.id === "any" ? E.openTarget(d.key, d.open) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : null;
-    read(run, { from: line, key, idx }).then(() => { if (here) E.evaluate(); });
+    read(run, { from: line, key: d.bani && !here ? null : key, idx }).then(() => { if (here) E.evaluate(); });
   }
   function select(n) {
     const was = slides[i]; i = n; const s = slides[i]; at = s.d.id;
