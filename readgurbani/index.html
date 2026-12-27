@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.25 -->
+<!-- readgurbani:r1.26 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -59,6 +59,8 @@ try {
   if (me.serif && (!gf || gf === "noto")) R.classList.add("gf-notoserif");
   if (ap === "night") R.classList.add(ap);
   else if (ap !== "day" && (me.dark || matchMedia("(prefers-color-scheme: dark)").matches)) R.classList.add("dark");
+  /* the phone's clock strip opens in the theme's own colour too, not in Light's blue */
+  document.querySelector('meta[name="theme-color"]').content = R.classList.contains("night") ? "#000000" : R.classList.contains("dark") ? "#112c5e" : "#2352a0";
   if (ap === "night" && (nl === "1" || nl === "2")) R.classList.add(nl === "1" ? "night-2" : "night-3");
   if (L("vishraam-v1") === "0") R.classList.add("no-vis");
   if (gf && gf !== "noto") R.classList.add("gf-" + (gf === "likhit" ? "utara" : gf));
@@ -66,7 +68,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.25" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.26" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -183,13 +185,13 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.25", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.26", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;
     var im = {}, q = "?v=" + t, v = "?v=" + V;
     "util config data stream store engine camera audio followme history historyview search sync texts sources fmlog ascii download followcore meaning".split(" ").forEach(function (n) { im["gr/" + n + ".js"] = E + n + ".js" + q; });
-    "main ui sheets screens nav raags meanings install today volume arrive goal goalsync rounds switch keep shabad shabad-range search-engine sync-store find find-lines".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
+    "main ui sheets screens nav raags meanings install today volume arrive goal goalsync rounds switch keep shabad shabad-range search-engine sync-store find find-lines full".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
     ["ui", "sheets", "nav", "install"].forEach(function (n) { im[E + n + ".js" + q] = M + n + ".js" + v; });
     var sc = {}; sc[E + "search.js" + q] = {}; sc[E + "search.js" + q][E + "engine.js" + q] = M + "search-engine.js" + v;      // a result opens as one Shabad
     sc[E + "sync.js" + q] = {}; sc[E + "sync.js" + q][E + "store.js" + q] = M + "sync-store.js" + v;

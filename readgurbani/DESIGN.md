@@ -36,9 +36,9 @@ none.
 | `tile` | #FFFFFF | #152649 | #060505 | cards |
 | `ink` | #17428E | #E6EBF6 | #39352D | Gurbani, titles |
 | `text`, `ink-2` | #2B2F38, #4F5665 | #D5DBE8, #A7B4CF | as ink | English, secondary words |
-| `bar` | #17428E | #143372 | #000 | title bar, dock, tabs, now playing |
+| `bar` | #17428E | #0F244A | #000 | title bar, dock, tabs, now playing |
 | `gold` | #F8D340 | #F8D340 | bone | press on blue, the place on Home |
-| `hero` | #2352A0 | #17428E | #000 | the Continue screen |
+| `hero` | #2352A0 | #112C5E | #000 | the Continue screen |
 | `voice` | #BCCAE4 | rgba(150,178,232,.34) | bone at .2 | the word being sung |
 
 - One control, the same everywhere: Auto, Light, Dark, Night, for the whole app.
@@ -283,6 +283,24 @@ No screen, no sheet, no new colour.
 - **No match**: it says so, and offers the whole Search with the same words.
 - **Closing**: the cross, Escape, Back, or leaving the page. The tab stays on the pankti.
 - **Keys.** Ctrl or Cmd F on the reading page. Enter is the next match, Shift Enter the one before.
+
+### 5h. Full screen (r1.26)
+
+Going in and out, **the pankti does not move on the glass**. Only the phone's bars and ours
+come and go. The page begins higher when the clock's strip goes, so the text is set lower
+by that much, by layout and in the same frame; nothing is scrolled and no place moves, at
+the page's two ends too. The title bar, the notices and Home use the same measure, so
+they come in where they will stand. How deep the strip is, is learned the first time and
+kept. One frame, between Android moving the page and telling it so, no page can draw.
+
+**The phone's own bars.** The clock's strip takes the colour of what is under it, in each
+theme, at once. The strip with Android's back, home and recents buttons takes one
+colour from the app's manifest, and Chrome doesn't let a page change that while it runs.
+It is the Dark page's own blue, #0C1730: one with the page in Dark, close to it in Night,
+and a quiet base under Light's blue tabs. In full screen it is gone.
+
+**Dark's blue** went down in r1.26 (Karam, 27 December: "should be darker"): Home #112C5E, the
+bars #0F244A, in the page's own hue. White on Home 13.8 to 1, gold on the bars 10.6.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

@@ -56,8 +56,8 @@
   --bar-t:max(6px,calc(var(--safe-t) - 12px))}
 :root.dark{
   --ground:#0a1326;--paper:#0c1730;--tile:#152649;--ink:#e6ebf6;--text:#d5dbe8;--ink-2:#a7b4cf;--ink-3:#7d8cac;--rule:rgba(200,216,255,.15);
-  --act:#a9c1f0;--on-act:#0c1a3a;--wash:rgba(169,193,240,.15);--voice:rgba(150,178,232,.34);--mark:#a9c1f0;--bar:#143372;
-  --hero:#17428e;--hero-2:#b3c5e8;--on-cta:#12306b;--v1:#d7a3c5;--v2:#dcc98a;--v3:#eeaa7d;
+  --act:#a9c1f0;--on-act:#0c1a3a;--wash:rgba(169,193,240,.15);--voice:rgba(150,178,232,.34);--mark:#a9c1f0;--bar:#0f244a;
+  --hero:#112c5e;--hero-2:#b3c5e8;--on-cta:#12306b;--v1:#d7a3c5;--v2:#dcc98a;--v3:#eeaa7d;
   --float:0 18px 48px rgba(0,0,0,.6),0 0 0 1px rgba(200,216,255,.08);color-scheme:dark}
 /* the bars are blue with gold to press, by day and in the dark, as in Learn
    Shudh Gurbani; Night keeps its black */
@@ -97,7 +97,8 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ic:active{transform:scale(.94)}
 
 /* ---------- the page ---------- */
-#content{max-width:764px;margin:0 auto;padding:calc(70px + var(--bar-t)) 22px calc(60vh)}
+#content{max-width:764px;margin:0 auto;padding:calc(70px + var(--bar-t) + var(--lift,0px)) 22px calc(60vh)}
+.strip{position:fixed;top:0;left:0;width:1px;height:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none}
 #stream{overflow-anchor:none}
 .line{font-family:var(--gur-font);font-weight:var(--gwt);font-variation-settings:"wdth" var(--gwdth);
   font-size:min(calc(var(--reader-fs) * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)));line-height:calc(1.86em / var(--gs));
