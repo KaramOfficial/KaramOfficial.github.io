@@ -12,6 +12,7 @@ import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
 import { settings, setSetting, GUR_FONTS_ALL, GUR_FONTS_ADV, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
 import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
 import * as E from "gr/engine.js";
+import { switching, arrived } from "rg/switch.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
@@ -197,7 +198,10 @@ let handHeld = 0;
 /* a page on its way to a pankti is not being read yet: a wheel still turning, or a
    finger still down, neither stops it there nor moves the place (arrive.js) */
 export function holdHand() { const t = handHeld = performance.now() + 6000; return () => { if (handHeld === t) handHeld = 0; }; }
-function gesture() { if (performance.now() < handHeld) return; lastGesture = performance.now(); E.userGesture(); }
+function gesture() {
+  if (performance.now() < handHeld) return; lastGesture = performance.now(); E.userGesture();
+  if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }   // still the old page: it saves nothing
+}
 const away = e => e.target.closest && e.target.closest("#screens, #sheet, .fav-grip, #island, #top, #float");
 const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 addEventListener("touchstart", e => { touchY = e.touches[0] ? e.touches[0].clientY : null; pinch = e.touches.length === 2 && !away(e) ? gap(e) : 0; E.setHandDown(true); }, { passive: true });

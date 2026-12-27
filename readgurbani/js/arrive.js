@@ -12,7 +12,8 @@ import { lineEl } from "gr/stream.js";
 import { itemPlace } from "gr/data.js";
 import * as E from "gr/engine.js";
 import { goThere } from "gr/sync.js";
-import { showFloat } from "rg/ui.js";
+import { showFloat, holdHand } from "rg/ui.js";
+import { switching } from "rg/switch.js";
 
 const came = {};                                                  // reading -> the place that came, until the page has shown it
 /* where it is read: from the top of the page to a little past its middle */
@@ -22,6 +23,10 @@ export async function toPankti(key, idx) { if (onPage(key, idx)) return; clearVi
 /* back to the page from another screen: the reader's own "Go there", with its Undo */
 export function toLatest() { const a = came[activeCtx()]; if (a && !onPage(a.key, a.idx)) goThere(); }
 
+/* on the way to another reading: no hand, and nothing saved, until the page is there (switch.js) */
+let free = null;
+bus.on("ctx", () => { if (switching()) { E.app.landingUntil = Infinity; free = holdHand(); } });
+["landed", "audio:play", "fm"].forEach(ev => bus.on(ev, () => { if (switching()) return; if (free) free(); free = null; if (E.app.landingUntil === Infinity) E.app.landingUntil = 0; }));
 bus.on("landed", (key, idx) => { const a = came[activeCtx()]; if (a && a.key === key && a.idx === idx) delete came[activeCtx()]; });
 bus.on("head", (id, h, o) => {
   if (o && o.remote) { came[id] = { key: headKey(h), idx: h.idx }; return; }
