@@ -13,8 +13,10 @@ that holds a rule; those marked * run before every build goes live, and a build 
 1.2 Every module asked for is there, one version throughout, no name used that doesn't exist. [check-files*, lint*, check-engine*]
 1.3 Play starts and stops the voice from the pill, the full bar, Home's mini player, a word and the phone's media card. [smoke*]
 1.4 **A press does its own work and nothing after it.** It is never also a tap on the page under it, even when
-the button draws itself again while it is pressed. [buttons*]
+the button draws itself again while it is pressed. The tap that folds the small search's list, or puts its keyboard away, does nothing else. [buttons*, polish*]
 1.5 A saved place changes only by reading, playing or a jump (R 5). Leaving for Home, a sheet, a theme, a size or a layout doesn't move it. [test-places, smoke*]
+1.6 Everything that can be pressed shows it while it is pressed (DESIGN 4b). [polish*]
+1.7 A sheet over the page holds the page still; a switch or a tick changes only what it is for: rows keep their place sideways, the keys keep theirs. [polish*]
 
 ## 2. The bars and the pill (R 7.1, 7.2, 7.4)
 

@@ -37,13 +37,15 @@ const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const TABS = ["home", "library", "search", "yours"], EL = { home: "scrHome", library: "scrLibrary", search: "scrSearch", yours: "scrYours" };
 let now = "boot";
 export const screen = () => now;
-export function cover() { body.classList.toggle("sheet-open", now !== "read" || body.classList.contains("sheet-on")); }   // the engine's word for "the page is covered"
+export function cover() {
+  const on = now !== "read" || body.classList.contains("sheet-on"); body.classList.toggle("sheet-open", on);      // the engine's word for "the page is covered"
+  document.documentElement.classList.toggle("still", on);                                                        // and a finger on what covers it doesn't move it
+}
 export function show(name, { keep = false } = {}) {
-  const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); return; }
   if (was === "search") closeSearchPanel(); if (was === "read") Find.close();
   const back = was === "read" && name === "search" && One.fromResults(), one = was === "read" && One.viewing();
   if (one) One.leave(); else if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); One.leave(); }                             // the pankti being read, before anything shows it
-  document.documentElement.classList.toggle("still", name !== "read");
   if (name === "read") Rounds.fresh(); now = name; body.dataset.screen = name; cover();
   TABS.forEach(t => { $(EL[t]).classList.toggle("on", t === name); document.querySelector(`#tabs [data-tab="${t}"]`).setAttribute("aria-current", t === name ? "page" : "false"); });
   try { sessionStorage.setItem("gurbani-reader:screen", name); } catch {}
@@ -96,7 +98,19 @@ $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
 /* the small search found nothing here: the whole one, with the same words */
 Find.init(q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } });
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
-const again = n => { if (now === n && !document.activeElement.matches("#screens input")) { const el = $(EL[n]), y = el.scrollTop; render(n); el.scrollTop = y; } };
+const again = n => { if (now === n && !document.activeElement.matches("#screens input")) redraw($(EL[n]), () => render(n)); };
+/* A list drawn again keeps what the eye and the hand were on: its place, each row's own, and the key's. What changed
+   goes over to its new state instead of standing there at once: a switch slides, a choice fades, a tick lands (DESIGN 7) */
+const keyOf = b => b.dataset.k || ((b.closest("[role=group]") || b).getAttribute("aria-label") || "") + "|" + (b.getAttribute("aria-label") || b.textContent);
+export function redraw(el, draw) {
+  const ROWS = ".carousel,.chips,.fonts", y = el.scrollTop, side = [...el.querySelectorAll(ROWS)].map(r => r.scrollLeft), was = new Map(), foc = el.contains(document.activeElement) && document.activeElement !== el ? keyOf(document.activeElement) : null, all = () => el.querySelectorAll(".switch,.seg button,.tickbox");
+  const st = b => b.getAttribute(b.matches(".switch") ? "aria-checked" : "aria-pressed"); all().forEach(b => was.set(keyOf(b), st(b)));
+  draw(); el.scrollTop = y; const rows = [...el.querySelectorAll(ROWS)]; if (rows.length === side.length) rows.forEach((r, i) => { if (side[i]) { r.scrollLeft = side[i]; r.dataset.kept = "1"; } });
+  const moved = [...all()].filter(b => was.has(keyOf(b)) && was.get(keyOf(b)) !== st(b)), sw = moved.filter(b => b.matches(".switch")), sg = moved.filter(b => b.closest(".seg"));
+  moved.forEach(b => { if (b.matches(".tickbox") && st(b) === "true") b.classList.add("just"); });
+  if (sw.length + sg.length) { sw.forEach(b => b.setAttribute("aria-checked", was.get(keyOf(b)))); sg.forEach(b => b.classList.toggle("on")); void el.offsetWidth; sw.forEach(b => b.setAttribute("aria-checked", was.get(keyOf(b)) === "true" ? "false" : "true")); sg.forEach(b => b.classList.toggle("on")); }
+  if (foc && !el.contains(document.activeElement)) { const b = [...el.querySelectorAll("button,a,[tabindex]")].find(x => keyOf(x) === foc); if (b) b.focus({ preventScroll: true }); }
+}
 /* the same two buttons at the top of every screen: the theme, and Settings */
 function tools(box) {
   const t = btn("ic theme-btn", "", nextTheme); paintThemeBtn(t);
@@ -121,7 +135,7 @@ export async function openBani(id) {
 /* a Bani and its day: the circle says how far it has been read today and, pressed,
    ticks it (read from a gutka, heard elsewhere) or takes the tick back */
 function mark(ids, on, said) { const undo = tick(ids, on); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
-const tickBtn = (b, done, pct = 0) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en });
+const tickBtn = (b, done, pct = 0) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "data-k": "tick:" + b.id, "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en });
 /* the goal's Bani: its circle is the day, the round under way with it, and pressed it counts one read elsewhere.
    Beside 5/15 stands how far that round is, as beside any Bani: 5/15 · 40% */
 const goalOf = id => { const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null; };
@@ -129,7 +143,7 @@ const howFar = p => p ? `<span class="pt"><i> · </i>${p}%</span>` : "";      //
 function roundBtn(b, G) {
   return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" style="--p:${G.pct}"></i>` : "<i></i>", () => {
     const by = G.reached ? -1 : 1, t = today()[b.id], un = by > 0 && !(t && t.done) ? tick([b.id]) : null; changeDone(by); const x = goal(); showFloat(b.en + ", " + x.done + " of " + x.n + " done", [["Undo", () => { changeDone(-by); if (un) un(); }]], 6000, "goal");
-  }, { "aria-pressed": G.reached ? "true" : "false", "aria-label": `${b.en}, ${G.done} of ${G.n} read today. ${G.reached ? "Take one back" : "Count one read elsewhere"}` });
+  }, { "data-k": "tick:" + b.id, "aria-pressed": G.reached ? "true" : "false", "aria-label": `${b.en}, ${G.done} of ${G.n} read today. ${G.reached ? "Take one back" : "Count one read elsewhere"}` });
 }
 function baniRow(b, t) {
   const s = t[b.id], G = goalOf(b.id), done = G ? G.reached : !!(s && s.done), pct = G ? G.pct : s && !done ? s.pct : 0, n = G ? G.sign : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
@@ -172,7 +186,7 @@ function goalBox(c) {
   const n = h("input", { class: "step-n", inputmode: "numeric", autocomplete: "off", maxlength: "3", "aria-label": "Times a day" }), st = h("div", { class: "step" }), row = h("div", { class: "set" }, "<div><b>Times a day</b></div>");
   n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ n: v >= 1 ? v : G.n }); });
   st.append(btn("ic", ico("minus"), () => setGoal({ n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
-  c.appendChild(pick); requestAnimationFrame(() => { const x = pick.querySelector(".on"); if (x) pick.scrollLeft = x.offsetLeft - pick.offsetLeft - (pick.clientWidth - x.offsetWidth) / 2; });
+  c.appendChild(pick); requestAnimationFrame(() => { const x = pick.querySelector(".on"); if (x) pick.scrollTo({ left: x.offsetLeft - pick.offsetLeft - (pick.clientWidth - x.offsetWidth) / 2, behavior: pick.dataset.kept && !calm() ? "smooth" : "auto" }); });
   c.appendChild(btn("textbtn", "Stop the goal", () => { const old = { bani: G.bani, n: G.n }; setGoal(null); showFloat("The goal is off", [["Undo", () => setGoal(old)]], 7000, "goal"); }));
 }
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
@@ -410,11 +424,14 @@ export function angPicker(start, go, { word = "Read" } = {}) {
 }
 
 /* ---------- Library ---------- */
-let openPart = "";
+let openPart = "", turned = "";
 function fold(id, pa, en, fill, scr = "scrLibrary") {
   const w = h("div", { class: "fold" }), on = openPart === id;
-  const b = btn("row big", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(pa) ? "pa" : "lat"}">${esc(pa)}</b><span>${Array.isArray(en) ? `${esc(en[0])} <span class="cnt">${en[1]}</span>${howFar(en[2])}` : esc(en)}</span></span>${ico("chev-r")}`, () => { openPart = openPart === id ? "" : id; const el = $(scr), y = el.scrollTop; render(now); el.scrollTop = y; const n = el.querySelector(".fold.open"); if (n && n.getBoundingClientRect().top < 0) n.scrollIntoView(); }, { "aria-expanded": on ? "true" : "false" });
-  w.appendChild(b);
+  const b = btn("row big", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(pa) ? "pa" : "lat"}">${esc(pa)}</b><span>${Array.isArray(en) ? `${esc(en[0])} <span class="cnt">${en[1]}</span>${howFar(en[2])}` : esc(en)}</span></span>${ico("chev-r")}`, () => {
+    const el = $(scr), top = b.getBoundingClientRect().top; openPart = openPart === id ? "" : id; turned = id; redraw(el, () => render(now)); turned = "";
+    const n = el.querySelector(`[data-k="fold:${id}"]`); if (n) el.scrollTop += n.getBoundingClientRect().top - top;      // the name that was pressed stays under the finger
+  }, { "data-k": "fold:" + id, "aria-expanded": on ? "true" : "false" });
+  w.appendChild(b); if (turned === id) w.classList.add("just");
   if (on) { w.classList.add("open"); const c = h("div", { class: "fold-in" }); fill(c); w.appendChild(c); }
   return w;
 }

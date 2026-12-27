@@ -93,6 +93,9 @@ box.addEventListener("keydown", e => {
 });
 addEventListener("keydown", e => { if (on && e.key === "Escape" && !e.defaultPrevented && !body.classList.contains("sheet-on")) close(); });
 $("fdPrev").onclick = () => step(-1); $("fdNext").onclick = () => step(1); $("fdX").onclick = close; $("topSearch").onclick = open;
-document.addEventListener("pointerdown", e => { if (on && !e.target.closest("#top")) fold(); }, { capture: true, passive: true });
+/* the tap that puts the list or the keyboard away does nothing else: it is no tap on the page under it (SPEC 1.4) */
+let put = -Infinity;
+document.addEventListener("pointerdown", e => { put = -Infinity; if (on && !e.target.closest("#top")) { if (body.classList.contains("fd-open") || document.activeElement === box) put = performance.now(); fold(); } }, { capture: true, passive: true });
+addEventListener("click", e => { if (performance.now() - put < 700 && e.target.closest && !e.target.closest("#top, button, a, input, label")) { e.preventDefault(); e.stopPropagation(); } put = -Infinity; }, true);
 /* read or sent on into another Bani: the field says where it looks now */
 bus.on("ctx", () => { if (on && document.activeElement !== box && box.dataset.of !== name()) { const n = name(); box.dataset.of = n; box.placeholder = "Search in " + n; box.value = asked = ""; hits = []; at = -1; list.innerHTML = ""; paint(); } });

@@ -142,6 +142,25 @@ colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less bl
   goes into it. A notice covers the title row exactly.
 - In a list, a lit row is a rounded tile with 16 px of air above the first.
 
+### 4b. What a control shows (r1.39)
+
+Written after reading the public "awesome-design" collection of design files (Karam's own pointer). What those files
+have and this one lacked: every control's states in one table, and one press for the whole app. No look was taken from
+them. The browser's own tap flash is off here, so whatever isn't in this table answers a finger with nothing.
+
+| Kind | At rest | Pressed | Chosen | Off | Reached by key |
+|---|---|---|---|---|---|
+| A sign alone (mic, save, gear, speed) | bare | 44 px circle of `wash`, drawn in to .94 | its own colour | .35 | a ring, the same circle |
+| A shape (Play, chip, button, speed, notice over the dock) | its fill | drawn in to .96 | `act` with `on-act` | .35 | a ring round it |
+| A large shape (Home's button, a Paath's card) | its fill | drawn in to .98 | | | a ring round it |
+| A row (a Bani, a result, a sitting) | a hairline under it | `wash`, 12 px past the words on both sides | a rounded tile of `wash` | | a ring round it |
+| A place in a strip (tab, Off / Pankti / Word) | bare | `wash` in its own room | `tile`, or `act` for a tab | | a ring round it |
+| A tick, a switch, a theme, a font | its own sign | the sign draws in, not its label | filled with `act`, or a 3 px line round it | | a ring round it |
+| Words alone (Undo in a notice, Tick all) | `act` or gold | stepped back to .6 | | | a ring round it |
+
+A press shows within the same frame and lets go in .15 s. Nothing grows, nothing bounces. A press on one thing never
+lights another. `tools/polish.mjs` goes through every screen and sheet and fails if a button has no pressed state.
+
 ## 5. Screens
 
 - **Home** opens on one pankti, alone on blue with air above and below it: the
@@ -400,7 +419,24 @@ more than these.
 - A sheet leaves the way it came. Its height, and the clear page behind Settings,
   stay as they are until it is down.
 - The page glides to a new pankti; the ink changes in 0.45 s.
+- **A list drawn again stands still** (r1.39). A tick or a count draws Home and Yours again; each row keeps its own
+  place sideways, the name that was pressed stays under the finger, and the keys stay where they were. Only what changed
+  moves: a switch slides over, a choice fades, a tick lands, an opened part's arrow turns and what it holds comes in.
+- **A sheet over the page holds the page.** A finger on it, or beside it, never moves what is behind. It comes down with
+  a pull of 90 px or a quick flick, in the middle of a wide screen too.
 - With reduced motion asked for, all of it is still.
+
+| What moves | How long |
+|---|---|
+| a press; what is let go | the same frame; .15 s |
+| a switch, a choice, a tick; an opened part | .2 to .34 s; .3 s |
+| the title bar, the pill, a sheet | .32 to .36 s, one curve: fast, then slow |
+| a notice; the whisper at the top | .25 s; .4 s |
+| the ink from pankti to pankti | .45 s |
+| Home to the page | .5 s |
+| the day's part of the rule, once a round | .9 s |
+
+Nothing else moves, and nothing moves at rest but Home's row and the dot of Follow me while it listens.
 
 ## 8. Adding without spoiling (after r1.5)
 

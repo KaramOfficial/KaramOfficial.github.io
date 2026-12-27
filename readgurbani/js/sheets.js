@@ -15,27 +15,28 @@ import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, SEPIAS, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
-import { h, angPicker, show, read, screen, cover, fillEntry, mySet, setMine } from "rg/screens.js";
+import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
 
 const body = document.body, sheet = $("sheet");
-let kind = null, fill = null, leaving = 0;
+let kind = null, fill = null, leaving = 0, opener = null; sheet.tabIndex = -1;
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 
 /* ---------- the sheet itself ---------- */
 export function open(k, title, paint, { clear = false } = {}) {
-  if (kind && kind !== k) closeSurface("sheet");
+  if (kind && kind !== k) closeSurface("sheet"); if (!kind) opener = document.activeElement;
   kind = k; fill = paint; clearTimeout(leaving);
   $("shTitle").textContent = title; $("shBody").innerHTML = ""; paint($("shBody")); $("shBody").scrollTop = 0;
-  sheet.dataset.kind = k; sheet.style.transform = "";
+  sheet.dataset.kind = k; sheet.style.translate = "";
   body.classList.add("sheet-on"); body.classList.toggle("see-through", clear); cover();
   openSurface("sheet", shut);
+  setTimeout(() => { if (kind === k && !sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true }); }, 60);      // the keys go to the sheet once it can be seen, and back to what opened it (shut)
 }
-const redo = () => { if (!kind) return; const b = $("shBody"), y = b.scrollTop; b.innerHTML = ""; fill(b); b.scrollTop = y; };
+const redo = () => { if (!kind) return; const b = $("shBody"); redraw(b, () => { b.innerHTML = ""; fill(b); }); };
 export function shut() {
   if (!kind) return;
-  if (document.activeElement && sheet.contains(document.activeElement)) document.activeElement.blur();
+  if (document.activeElement && sheet.contains(document.activeElement)) { document.activeElement.blur(); if (opener && opener.isConnected && opener.matches("button")) opener.focus({ preventScroll: true }); } opener = null;
   kind = null; closeSurface("sheet"); body.classList.remove("sheet-on"); cover();
   leaving = setTimeout(() => body.classList.remove("see-through"), 400);   // its height and its clear ground stay until it is down, or it grows and the page dims on the way out
  
@@ -46,12 +47,12 @@ export function closeSheet() { shut(); if (screen() !== "read") show("read", { k
 export function openFolderPeek(id, eid) { openPeek(id, eid); }
 $("shClose").onclick = shut; $("scrim").onclick = shut;
 addEventListener("keydown", e => { if (e.key === "Escape" && kind) shut(); });
-let y0 = null, dy = 0;
+let y0 = null, dy = 0, t0 = 0;
 const grab = [$("shGrab"), sheet.querySelector("header")];
 grab.forEach(g => {
-  g.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; y0 = e.clientY; dy = 0; sheet.classList.add("held"); g.setPointerCapture(e.pointerId); });
-  g.addEventListener("pointermove", e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sheet.style.transform = `translateY(${dy}px)`; });
-  ["pointerup", "pointercancel"].forEach(ev => g.addEventListener(ev, () => { if (y0 == null) return; y0 = null; sheet.classList.remove("held"); sheet.style.transform = ""; if (dy > 90) shut(); }));
+  g.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; y0 = e.clientY; dy = 0; t0 = e.timeStamp; sheet.classList.add("held"); g.setPointerCapture(e.pointerId); });
+  g.addEventListener("pointermove", e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sheet.style.translate = `0 ${dy}px`; });      // beside its transform, which on a wide screen holds it in the middle
+  ["pointerup", "pointercancel"].forEach(ev => g.addEventListener(ev, e => { if (y0 == null) return; y0 = null; sheet.classList.remove("held"); sheet.style.translate = ""; if (ev === "pointerup" && (dy > 90 || dy > 24 && dy / (e.timeStamp - t0) > .5)) shut(); }));      // far enough, or a quick flick
 });
 
 const seg = (opts, val, pick, label) => { const s = h("div", { class: "seg", role: "group", "aria-label": label }); opts.forEach(([v, t]) => s.appendChild(btn(v === val ? "on" : "", esc(t), () => { pick(v); redo(); }, { "aria-pressed": v === val ? "true" : "false" }))); return s; };
@@ -134,7 +135,7 @@ function follow(b) {
   b.appendChild(line("The page follows the audio", sw(settings.autoScroll, v => setSetting("autoScroll", v), "Follow the audio")));
   b.appendChild(line("Show what is being sung", seg([["off", "Off"], ["sentence", "Pankti"], ["word", "Word"]], settings.hlMode, v => setSetting("hlMode", v), "Show what is being sung")));
   if (settings.hlMode !== "off") b.appendChild(line("Quieten the other panktis", sw(own.focus, v => setOwn("focus", v), "Quieten the other panktis")));
-  b.appendChild(line("Faster speeds and more fonts", sw(settings.advanced, v => setSetting("advanced", v), "Advanced"), "Up to 4×, and seven Ek Type faces"));
+  b.appendChild(line("Faster speeds", sw(settings.advanced, v => setSetting("advanced", v), "Faster speeds"), "Up to 4×"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
 $("speedBtn").onclick = openListen;
