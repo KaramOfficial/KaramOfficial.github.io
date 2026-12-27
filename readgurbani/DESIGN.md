@@ -377,8 +377,11 @@ as its bars go and come; Karam has settled that this small jump is fine (r1.30),
 **The phone's own bars.** The clock's strip takes the colour of what is under it, in each
 theme, at once. The strip with Android's back, home and recents buttons takes one
 colour from the app's manifest, and Chrome doesn't let a page change that while it runs.
-It is the Dark page's own blue, #0C1730: one with the page in Dark, close to it in Night,
-and a quiet base under Light's blue tabs. In full screen it is gone.
+It is black (r1.46; Karam, 27 December: "Make nav bar black", "Or transparent if possible", "So that it takes in
+theme colors"). Black is one with Night and belongs to no other look, so it reads as the phone's, not the app's.
+See through is better, and the page is ready for it (`viewport-fit=cover`, `--safe-b` under the tabs and the pill), but
+Chrome lets an installed app draw there only behind a flag of its own (WebAppShortEdgesCutoutMode, off by default, read in
+its source that day). Nothing in a site or its manifest turns it on. In full screen the strip is gone.
 
 **The media card's cover** (r1.29) is its own picture, not the app's icon: some phones stretch
 it across the whole card and set the words over it. ੴ is about a third of the width, in a lighter

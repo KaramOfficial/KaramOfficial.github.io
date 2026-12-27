@@ -83,7 +83,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 11.2 The app opens in the look it was left in, before anything is painted. [test-themes*]
 11.3 Sepia is the reader's two base palettes, every colour its own and none blue. [test-themes*]
 11.4 Six fonts: Noto Sans, Anek, Sant Lipi, Mukta, Riyasti, Likhti. Whoever had one that is gone reads in Anek; nothing else of theirs changes. [test-themes*]
-11.5 Android's strip of buttons has one colour in every look; Chrome takes it from the manifest.
+11.5 Android's strip of buttons is black in every look; Chrome takes it from the manifest's theme_color, and nothing else in the app reads that value. The clock's strip follows the look, from the page. [test-themes*]
 
 ## 12. Where it differs from the reader on purpose
 
