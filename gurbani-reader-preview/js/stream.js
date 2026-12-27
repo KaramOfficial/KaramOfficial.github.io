@@ -15,11 +15,11 @@
      scrollTo during a fling fights the fling and the text jumps. Append
      only adds below and runs at once. */
 
-import { getItem, peekItem, nextKey, prevKey, parseKey, itemPlace, sungMark, emptyMark, FOOT } from "./data.js?v=t94b";
-import { esc, paNum, rlog, bus, cleanText } from "./util.js?v=t94b";
-import { toAscii } from "./ascii.js?v=t94b";
-import { settings, isReview, GUR_ASCII } from "./store.js?v=t94b";
-import { sourceBadge } from "./sources.js?v=t94b";
+import { getItem, peekItem, nextKey, prevKey, parseKey, itemPlace, sungMark, emptyMark, FOOT } from "./data.js?v=t94c";
+import { esc, paNum, rlog, bus, cleanText } from "./util.js?v=t94c";
+import { toAscii } from "./ascii.js?v=t94c";
+import { settings, isReview, GUR_ASCII } from "./store.js?v=t94c";
+import { sourceBadge } from "./sources.js?v=t94c";
 
 const MAX_ITEMS = 7;             // §3.3
 const LOAD_AHEAD_SCREENS = 2;    // append/prepend when this close to an edge
@@ -196,7 +196,7 @@ function sectionHTML(item, first) {
     else if (l.text.charAt(0) === "ੴ") cls += " ikl";
     if (l.hdr && flow) cls += ownHead ? " hdr own" : " hdr";
     h += `<p class="${cls}" data-i="${i}">${wordHTML(item, i, l)}</p>`;
-    if (flow) h += brk[i] ? `<span class="pbrk${brk[i] === "row" ? " row" : ""}"></span>` : " ";
+    if (flow) h += brk[i] ? `<span class="pbrk${brk[i] === "row" ? " tie" : ""}"></span>` : " ";
   });
   if (fav && item.lines.length) h += `</div>`;
   if (fav && !item.lines.length) h += isReview(item.id)
