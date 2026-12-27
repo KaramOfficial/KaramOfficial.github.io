@@ -13,6 +13,7 @@ import { initUI, own, showFloat } from "rg/ui.js";
 import { show } from "rg/screens.js";
 import "rg/sheets.js";
 import "gr/history.js";
+import { recover } from "rg/shabad.js";
 import { initSync } from "gr/sync.js";
 import "rg/goalsync.js";
 
@@ -46,6 +47,7 @@ addEventListener("focus", fresh);
   initStream($("stream")); initUI();
   const to = link(); let was = null; try { was = sessionStorage.getItem("gurbani-reader:screen"); } catch {}
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
+  recover();
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
   bus.emit("booted");
   initSync();

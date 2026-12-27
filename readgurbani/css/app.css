@@ -168,6 +168,11 @@ body.hand .line.cur,body.hand .w.cur{background:none;box-shadow:none}
 .line{position:relative}
 .lay-lines .line:is(.mark,.read)::before,.rv-card .line:is(.mark,.read)::before{content:"";position:absolute;left:-14px;top:.42em;bottom:.42em;width:4px;border-radius:9px;background:var(--ink-3);animation:fade .3s}
 .lay-lines .line.title:is(.mark,.read)::before{top:.3em;bottom:.3em}
+/* the pankti searched for: a tab at the page's own left edge, clear of the bar above */
+.lay-lines .line.found::after,.item:is(.lay-para,.lay-print) .line.found::before{content:"";position:absolute;left:-22px;width:8px;height:1.1em;border-radius:0 6px 6px 0;background:var(--act)}
+.lay-lines .line.found::after{top:.36em}.lay-lines .line.found{position:relative}.item:is(.lay-para,.lay-print) .lines{position:relative}
+.item:is(.lay-para,.lay-print) .line.found::before{margin-top:.32em}
+.post{position:fixed;left:0;width:1px;height:1px;margin:0;visibility:hidden;pointer-events:none}
 @keyframes fade{from{opacity:0}}
 .lay-para .line:is(.mark,.read),.lay-print .line:is(.mark,.read){background:var(--wash)}
 .w:is(.lite,.tap,.fm-tap){background:var(--wash);box-shadow:0 0 0 .1em var(--wash)}

@@ -12,7 +12,9 @@ import { activeCtx, getHead } from "gr/store.js";
 import * as S from "gr/stream.js";
 import { player } from "gr/audio.js";
 
-let ask = () => null; export const init = f => { ask = f; sync(); };
+let from = () => null, away = false; const ask = () => away ? null : from(); export const init = f => { from = f; sync(); };
+/* one Shabad of the Bani is on the page (shabad.js): no rounds meanwhile */
+export function stand(on) { away = on; sync(); }
 let laps = [], at = 0, sec = null, id = "", eye = null;           // laps: {el, pos, no, read} from the top down; at: the real one
 const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
 /* the Bani after this one in the Nitnem order, whatever rounds there are */

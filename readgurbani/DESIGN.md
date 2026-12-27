@@ -229,6 +229,31 @@ the reading line.
 In **Centered** the lines between Angs, Banis and rounds, the page's heading and the
 names of parts stand in the middle too, and the day's part of the rule grows from there.
 
+### 5f. One Shabad, from Search (r1.22)
+
+A result opens the page with that Shabad and nothing around it. It is the same
+page: the type, the themes, Lines and Paragraph, taps, audio and Review all work as
+they do anywhere. What changes is only this:
+
+- **The edge tab.** The pankti searched for has a short solid tab at the very left
+  edge of the page, like the ribbon in a pothi, in the colour of actions. The
+  active line is a thin grey bar beside the text and a sung word is a wash, so the
+  three never look alike, and one pankti can carry all of them. The tab stays when
+  the reading goes on in the Granth, and goes when the page is left.
+- **One way out to the whole.** Over the dock, where the way back stands: "See in
+  Sri Guru Granth Sahib Ji" (or the Bani's name). It opens on the same pankti.
+- **The title** says Shabad where the reading's name stands. No other label.
+- **Next and Previous** go to the next Shabad and the one before, each by itself too.
+- **It is a look-up.** No saved place moves, not even Default's, until he goes on
+  into the Granth. Back returns to the results as they were.
+- **The audio** ends with the Shabad and stands ready at its beginning.
+
+What one Shabad is: from its title to the next, Rahao included, over Ang edges. In
+a Vaar the saloks and their pauri are one; in Sukhmani Sahib the salok and its
+astpadi. Saloks that stand alone, and pauris of a long Bani under one title (Japji
+Sahib, Anand Sahib), come one at a time. Banis outside Sri Guru Granth Sahib Ji open
+by their own parts. Texts with no recording open whole, as before.
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |

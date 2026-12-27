@@ -169,7 +169,7 @@ export function atEnd(id, hd = getHead("bani:" + id)) {
 const mark3 = ls.get("history-dev", null);
 export async function bringPlaces() {
   const best = {};
-  sessions().filter(s => !("live" in s)).concat(reader()).forEach(s => Object.entries(s && s.items || {}).forEach(([k, it]) => {
+  sessions().filter(s => !("live" in s) && !String(s.id).endsWith(mark3)).concat(reader()).forEach(s => Object.entries(s && s.items || {}).forEach(([k, it]) => {
     if (k.startsWith("b:") && it.r && rangeCount(it.r) >= 5 && !(best[k] && best[k].at >= s.end)) best[k] = { at: s.end, idx: it.last, own: String(s.id).endsWith(mark3) };
   }));
   let any = false;

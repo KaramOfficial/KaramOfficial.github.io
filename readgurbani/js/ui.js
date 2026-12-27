@@ -15,6 +15,7 @@ import * as E from "gr/engine.js";
 import { switching, arrived } from "rg/switch.js";
 import { keep } from "rg/keep.js";
 import * as Rounds from "rg/rounds.js";
+import * as One from "rg/shabad.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 
 const body = document.body, root = document.documentElement;
@@ -85,7 +86,7 @@ $("moreBtn").onclick = () => setBars(true, { full: true });
    end, and the one on the page is the one being read. */
 const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
 function handOn(at, hand) {
-  const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:")) return;
+  const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:") || One.viewing()) return;
   const p = Rounds.on(at.key) && Rounds.place(); if (p) { nextRound(p, at); return; }
   const to = at.key.slice(2), was = from.slice(5), here = headOf(at.key, at.idx); if (to === was || !here) return;
   const it = peekItem("b:" + was), h0 = getHead(from), el0 = h0 && lineEl("b:" + was, h0.idx);
@@ -134,7 +135,7 @@ export function ctxName(ctx = activeCtx()) {
 let viewed = null, whisperT = 0;
 export function paintTitle(key = E.viewedItemKey() || (getHead() && headKey(getHead()))) {
   if (!key) return;
-  const r = Rounds.on(key) && Rounds.label(); $("ttPlace").textContent = placeName(key); $("ttName").textContent = r ? r.no + "/" + r.n : ctxName();
+  const r = Rounds.on(key) && Rounds.label(); $("ttPlace").textContent = placeName(key); $("ttName").textContent = One.viewing() ? "Shabad" : r ? r.no + "/" + r.n : ctxName();
 }
 /* crossing into another Ang or Bani with the controls away: its name, softly, for a moment */
 function trackView() {
@@ -184,7 +185,10 @@ function paintWay() {
   if ($("undoBtn").hidden === u) $("undoBtn").hidden = !u;
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;
+  const w = on && !hidden && !fm && !c && One.viewing(), wb = $("wholeBtn");
+  if (w) { const k = One.wholeName() || "a:"; wb.textContent = "See in " + (k.startsWith("b:") ? baniById(k.slice(2)).en : "Sri Guru Granth Sahib Ji"); } if (wb.hidden === w) wb.hidden = !w;
 }
+$("wholeBtn").onclick = () => One.seeWhole();
 $("recenterBtn").onclick = () => { takeReading(); E.recenter(); };
 /* one press, one move: the engine's own Undo and Redo, one after the other when
    pressed fast, and a step that would land where the reader already stands is
@@ -346,7 +350,7 @@ const dropReviewNote = () => { const n = notes.find(x => x.key === "review"); if
 export function playToggle() { if (player.paused) fullForReading(); E.togglePlay(); }
 $("playBtn").onclick = playToggle;
 const skip = async d => {
-  await keep(); takeReading(); const r = Rounds.step(d); if (!r) return E.skipSection(d);
+  await keep(); if (One.viewing()) return One.step(d); takeReading(); const r = Rounds.step(d); if (!r) return E.skipSection(d);
   const from = { pos: Rounds.pos(), idx: getHead().idx }; await goRound(r); flung({ go: () => goRound(from), on: () => goRound(r) });
 };
 /* the round before or after, from its beginning (the place sheet) */

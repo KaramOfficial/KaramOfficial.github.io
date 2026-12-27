@@ -1,0 +1,138 @@
+/* One Shabad on the page, opened from Search (DESIGN 5f).
+   It is the reading page itself with everything around the Shabad taken out: the
+   stream's own sections, cut to the lines that belong. The engine still counts every
+   line of an Ang, so the ones taken out are answered for by two posts, one far above
+   the screen and one far below. Nothing here is a place: what the reading it borrows
+   (Default, or a Bani) stood at is put back when the page is left, or at the next
+   opening if the app was closed on it. */
+import { bus, ls } from "gr/util.js";
+import { activeCtx, setActiveCtx, getHead, setHead, headKey, getView, setView, clearView } from "gr/store.js";
+import * as S from "gr/stream.js";
+import { getItem, peekItem, nextKey, prevKey } from "gr/data.js";
+import { player } from "gr/audio.js";
+import * as E from "gr/engine.js";
+import { shabadRange } from "rg/shabad-range.js";
+import * as Rounds from "rg/rounds.js";
+
+let view = null, found = null, snap = null, seq = 0, mine = false, coming = false, leaving = null;
+let hooks = { settled() {} }; export const init = h => { hooks = h; };
+/* one Shabad is on the page, or on its way */
+export const viewing = () => !!view || coming;
+/* the page was reached from Search: Back goes there */
+export const fromResults = () => !!found || coming;
+export const wholeName = () => found && found.key;
+export let last = null;                                           // the search as it was: { q, y }
+
+/* ---------- which lines ---------- */
+export async function partsOf(key, idx) {
+  const ang = key.startsWith("a:"), before = [], after = [];
+  if (ang) { for (let k = prevKey(key), n = 0; k && n < 2; n++, k = prevKey(k)) before.push(k); for (let k = nextKey(key), n = 0; k && n < 3; n++, k = nextKey(k)) after.push(k); }
+  const got = async ks => { const r = await Promise.all(ks.map(k => getItem(k).catch(() => null))), i = r.indexOf(null); return i < 0 ? r : r.slice(0, i); };
+  const [it, up, down] = await Promise.all([getItem(key), got(before), got(after)]), items = [...up.reverse(), it, ...down];
+  const F = items.flatMap(x => x.lines.map((l, i) => ({ key: x.key, idx: i, text: l.text, hdr: l.hdr, group: !ang && l.groupStart })));
+  const at = F.findIndex(x => x.key === key && x.idx === Math.min(idx, it.lines.length - 1));
+  const [a, b] = shabadRange(F, at, { start: ang && !!prevKey(items[0].key), end: ang && !!nextKey(items[items.length - 1].key) }), parts = [];
+  for (let i = a; i <= b; i++) { const p = parts[parts.length - 1]; if (p && p.key === F[i].key) p.to = F[i].idx; else parts.push({ key: F[i].key, from: F[i].idx, to: F[i].idx }); }
+  return parts;
+}
+const has = (key, idx) => view.parts.some(p => p.key === key && idx >= p.from && idx <= p.to);
+
+/* ---------- the page, cut to them ---------- */
+let above = null, below = null;
+function post(vh) { const p = document.createElement("p"); p.className = "post"; p.style.top = vh + "vh"; p.setAttribute("aria-hidden", "true"); document.body.appendChild(p); return p; }
+function cut(sec) {
+  const box = sec.el.querySelector(".lines"), p = view.parts.find(x => x.key === sec.key); if (!box || !p || box.dataset.cut) return;
+  above = above || post(-200); below = below || post(200); box.dataset.cut = "1";
+  [...sec.el.children].forEach(x => { if (x !== box) x.remove(); });
+  const els = [...box.querySelectorAll("p.line")]; let i = -1;
+  [...box.childNodes].forEach(n => {
+    const is = q => n.nodeType === 1 && n.matches(q); if (is("p.line")) i = +n.dataset.i;
+    const at = is(".section-head") ? i + 1 : i; if (at < p.from || at > p.to || at === p.to && is(".pbrk")) n.remove();
+  });
+  sec.lineEls = els.map((e, j) => j < p.from ? above : j > p.to ? below : e);
+}
+function ink() {
+  document.querySelectorAll("#stream .line.found").forEach(x => x.classList.remove("found"));
+  const el = found && S.lineEl(found.key, found.idx); if (el && el !== above && el !== below) el.classList.add("found");
+}
+bus.on("stream:mounted", key => { if (view) { const s = S.sectionOf(key); if (s) cut(s); } ink(); });
+bus.on("stream:changed", () => {
+  if (view) { S.stream.ended.head = S.stream.ended.tail = true; S.keepAnchor(() => S.stream.sections.forEach(cut), view.at); }
+  ink();
+});
+
+/* ---------- in ---------- */
+export function fromSearch(key, idx) {
+  const box = document.getElementById("searchInput"), scr = document.getElementById("scrSearch");
+  last = { q: box ? box.value : "", y: scr ? scr.scrollTop : 0 }; return open(key, idx, true);
+}
+async function open(key, idx, mark) {
+  const my = ++seq; coming = true;
+  try {
+    if (leaving) await leaving;
+    const parts = await partsOf(key, idx).catch(() => null); if (my !== seq) return;
+    if (!parts) { if (view) return; found = null; coming = false; return E.openTarget(key, idx); }      // no connection: the engine says so
+    if (!player.paused) player.pause();
+    const ctx = key.startsWith("b:") ? "bani:" + key.slice(2) : "free";
+    if (!snap) { snap = { active: activeCtx(), ctx, head: getHead(ctx), view: getView(ctx) }; ls.set("rg-shabad", snap); }
+    if (mark) found = { key, idx }; view = { parts, at: { key, idx } }; mine = true;
+    Rounds.stand(true); E.app.landingUntil = Infinity;             // the reading before this one saves nothing from this page
+    await S.open(key); if (my !== seq) return;
+    await E.enterCtx(ctx, { target: { key, idx } }); if (my !== seq) return;
+    document.body.classList.toggle("popup-open", ctx !== "free");  // looked up, so it is no sitting of that Bani
+    const i = parts.findIndex(p => p.key === key), grow = async (p, run, side) => { for (let n = 0; n < 3 && view && my === seq && !S.hasItem(p.key); n++) { S.stream.ended[side] = false; await run(); } if (view) S.stream.ended[side] = true; };
+    for (const p of parts.slice(i + 1)) await grow(p, S.append, "tail");
+    for (const p of parts.slice(0, i).reverse()) await grow(p, S.prepend, "head");
+  } finally { if (my === seq) { mine = false; coming = false; hooks.settled(); } }
+}
+/* Next and Previous: the Shabad after this one, or its own beginning and then the one before, each by itself too */
+export async function step(dir) {
+  if (!view || coming) return; const a = view.parts[0], z = view.parts[view.parts.length - 1], h = getHead();
+  if (dir < 0 && h && !(headKey(h) === a.key && h.idx <= a.from + 2)) return open(a.key, a.from);
+  const n = dir > 0 ? (z.to + 1 < peekItem(z.key).lines.length ? { key: z.key, idx: z.to + 1 } : { key: z.key.startsWith("a:") && nextKey(z.key), idx: 0 }) : a.from ? { key: a.key, idx: a.from - 1 } : { key: a.key.startsWith("a:") && prevKey(a.key), idx: Infinity };
+  if (!n.key) return; if (dir > 0) return open(n.key, n.idx);
+  const it = await getItem(n.key).catch(() => null); if (!it || !view) return; const p = (await partsOf(n.key, Math.min(n.idx, it.lines.length - 1)))[0]; return open(p.key, p.from);
+}
+/* what the account is told of a reading that is only borrowed (sync-store.js) */
+export const placeFor = (id = activeCtx()) => snap && id === snap.ctx ? snap.head : getHead(id);
+
+/* ---------- out ---------- */
+const start = ctx => ctx === "free" ? { mode: "ang", item: 1, idx: 0, ts: 1 } : { mode: "bani", item: ctx.slice(5), idx: 0, ts: 1 };
+function putBack(s) { setHead(s.ctx, s.head || start(s.ctx)); if (s.view) setView(s.ctx, s.view); else clearView(s.ctx); }
+function finish(back) {
+  const s = snap; seq++; view = snap = null; mine = coming = false; ls.set("rg-shabad", null); document.body.classList.remove("popup-open"); Rounds.stand(false);
+  if (back) putBack(s);
+  S.stream.ended.head = S.stream.ended.tail = false; S.relayout(); return s;
+}
+/* the page is left: the reading that was on it comes back behind */
+export function leave() {
+  if (!view) { found = null; ink(); if (coming) { seq++; coming = false; } return; }
+  if (!player.paused) player.pause();
+  E.takeReadingNow();                                               // a scroll made here is not left over for the page behind
+  const s = finish(true); found = null; ink(); E.app.landingUntil = Infinity;
+  leaving = E.enterCtx(s.active).catch(() => {}).then(() => { leaving = null; });
+}
+/* the same pankti in the whole Granth (or Bani); its tab stays on it */
+export function seeWhole() {
+  if (!view) return; if (!player.paused) player.pause();
+  const h = getHead(), f = !found || !has(found.key, found.idx) ? { key: headKey(h), idx: h.idx } : found; finish(true); E.app.landingUntil = Infinity; return E.openTarget(f.key, f.idx).then(hooks.settled);
+}
+/* closed on a Shabad: the places are put back before the page opens */
+export function recover() { const s = ls.get("rg-shabad", null); if (!s) return; ls.set("rg-shabad", null); putBack(s); setActiveCtx(s.active); }
+
+/* anything that goes elsewhere (another Ang, the next Shabad, Undo) goes there in the whole */
+bus.on("ctx:entered", ctx => { if (view && !mine) finish(ctx !== snap.ctx); });
+bus.on("head", (id, h, o) => {
+  if (!snap || id !== snap.ctx) return;
+  if (o && o.remote && !o.reset) { snap.head = { ...h }; ls.set("rg-shabad", snap); return; }      // newer, from another device
+  if (view && !mine && !(o && (o.follow || o.remote)) && !has(headKey(h), h.idx)) finish(false);
+});
+
+/* ---------- its end ---------- */
+bus.on("audio:time", () => {
+  if (!view || mine || player.paused) return;
+  const a = view.parts[0], z = view.parts[view.parts.length - 1], it = peekItem(z.key), next = it && it.lines[z.to + 1];
+  const over = !view.parts.some(p => p.key === player.key) || player.key === z.key && it && player.currentTime >= (next ? next.start : it.duration) - (next ? 0.05 : 0.2);
+  if (!over) return;
+  const first = peekItem(a.key); if (!first) return; mine = true; player.pause(); player.park(a.key, first.segs, first.lines[a.from].start); mine = false;
+});

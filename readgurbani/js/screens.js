@@ -15,6 +15,7 @@ import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
 import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand } from "rg/ui.js";
 import { toPankti, toLatest } from "rg/arrive.js";
+import * as One from "rg/shabad.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
 import { goal, goalWeek, setGoal, addRound } from "rg/goal.js";
@@ -38,19 +39,20 @@ export function cover() { body.classList.toggle("sheet-open", now !== "read" || 
 export function show(name, { keep = false } = {}) {
   const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: "smooth" }); return; }
   if (was === "search") closeSearchPanel();
-  if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); }                             // the pankti being read, before anything shows it
+  const back = was === "read" && name === "search" && One.fromResults(), one = was === "read" && One.viewing();
+  if (one) One.leave(); else if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); One.leave(); }                             // the pankti being read, before anything shows it
   document.documentElement.classList.toggle("still", name !== "read");
   now = name; body.dataset.screen = name; cover();
   TABS.forEach(t => { $(EL[t]).classList.toggle("on", t === name); document.querySelector(`#tabs [data-tab="${t}"]`).setAttribute("aria-current", t === name ? "page" : "false"); });
   try { sessionStorage.setItem("gurbani-reader:screen", name); } catch {}
   if (name === "read") {
-    if (keep) closeSurface("tab"); else resetTo("read", () => show("home"));
+    if (One.fromResults()) onePage(); else if (keep) closeSurface("tab"); else resetTo("read", () => show("home"));
     keepAwake(); setBars(true); paintTitle(); hintFull(); keepText(); if (keep) toLatest();
   } else {
-    if (was === "read" && name !== "home") openSurface("tab", () => show("read", { keep: true }));
+    if (was === "read" && name !== "home" && !one && !back) openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
     if (name === "home") { at = ""; lucky = null; slid = 0; }   // the last place first, a new hukam, the Banis in order
-    letSleep(); $(EL[name]).scrollTop = 0; render(name);
+    letSleep(); $(EL[name]).scrollTop = 0; render(name); if (back) sameSearch();
   }
   paintMini(); paintThemeColor();
 }
@@ -80,7 +82,14 @@ function meet(key, idx) {
   const at_ = lineAtY(E.readingY()); return at_ && lineEl(at_.key, at_.idx);
 }
 document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.onclick = () => show(b.dataset.tab); });
-$("topBack").onclick = () => show("home");
+/* a page opened from a result: Back is the results, as they were */
+const onePage = () => resetTo("read", () => show(One.fromResults() ? "search" : "home"));
+One.init({ settled: () => { if (now === "read") { onePage(); paintTitle(); setBars(true); } } });
+function sameSearch() {
+  const inp = $("searchInput"), was = One.last; if (!inp || !was || !was.q) return; inp.value = was.q; inp.dispatchEvent(new Event("input", { bubbles: true }));
+  let n = 0; const t = setInterval(() => { if (now !== "search" || ++n > 60) { clearInterval(t); return; } if ($("searchResults").children.length) { clearInterval(t); $("scrSearch").scrollTop = was.y; } }, 100);
+}
+$("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
 $("topSearch").onclick = () => show("search");
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) { const el = $(EL[n]), y = el.scrollTop; render(n); el.scrollTop = y; } };

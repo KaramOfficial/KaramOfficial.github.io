@@ -48,6 +48,12 @@ engine there is one Bani. Without a goal none of it does anything. Check:
 `tools/test-goal.mjs`, eight journeys: leaving and coming back, round after round, Next
 and Previous, flicks, by ear, reaching the number, the day's edge, two devices.
 
+**One Shabad from Search** (DESIGN 5f). `js/shabad-range.js` says which lines are one Shabad
+(no page, no state); `js/shabad.js` cuts the page to them and puts every place back after.
+Two small stand-ins, wired by the import map's scopes, let the reader's own files stay as
+they are: `search-engine.js` (a result opens here) and `sync-store.js` (a look-up is not
+told to the account). Check: `tools/test-shabad.mjs`, and `ONE=0.12 tools/monkey.mjs`.
+
 Whole journeys, with the reader's real engine and this app's real modules in Node and no
 browser: `tools/app.mjs` (what it needs is at its top) and `tools/test-lost.mjs`, which
 walks the lost place of 26 December: read, leave, come back by the slide and by name,
