@@ -214,6 +214,11 @@ a missed day is an empty place among the bars.
 Since one tap moves the audio, a finger that stops a running page is no tap, and
 while listening only a touch on a word itself, or within 9 px of it, counts as one.
 
+**Keys, on a computer:** left and right move Home's preview as a swipe does;
+Space plays and pauses on the page; Ctrl or Cmd with Z and Y undo and redo; Ctrl
+or Cmd with F opens Search. None while a word is typed or a sheet is open. No
+more than these.
+
 ## 7. Motion
 
 - Home's pankti arrives a word at a time, once. By itself it changes with a fade;

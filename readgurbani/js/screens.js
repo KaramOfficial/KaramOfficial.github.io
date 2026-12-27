@@ -170,6 +170,7 @@ export { mySet, setMine };
    by itself. */
 const MAX_PLACES = 6, HOLD = 12000;
 const greeted = new Set();
+let slideBy = () => {};
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
@@ -290,7 +291,13 @@ function renderHome(el) {
   }
   track.addEventListener("scroll", () => { if (turning || !track.clientWidth) return; const n = Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth))); if (n !== i) select(n); }, { passive: true });
   ["pointerdown", "touchmove", "wheel"].forEach(ev => track.addEventListener(ev, hold, { passive: true }));
-  track.addEventListener("keydown", e => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); hold(); turn((i + d + slides.length) % slides.length); } });
+  /* an arrow key moves the row as a swipe does, one slide on; pressed quickly, as many slides as it was pressed */
+  let aim = -1, aimT = 0;
+  slideBy = d => {
+    if (turning) return; hold(); const n = Math.min(slides.length - 1, Math.max(0, (aim < 0 ? i : aim) + d));
+    aim = n; clearTimeout(aimT); aimT = setTimeout(() => { aim = -1; }, 600);
+    track.scrollTo({ left: slides[n].box.offsetLeft - track.offsetLeft, behavior: calm() ? "auto" : "smooth" });
+  };
   let far = false; const onScroll = () => { const f = el.scrollTop >= 60; if (f !== far) { far = f; wait(); } };
   const onSee = () => wait(), onSize = () => put_(i);
   el.addEventListener("scroll", onScroll, { passive: true }); document.addEventListener("visibilitychange", onSee); addEventListener("resize", onSize);
@@ -431,6 +438,23 @@ function renderSearch(el) {
   pg.appendChild(any); const see = () => { any.hidden = !!inp.value.trim(); }; inp.addEventListener("input", see); see();
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
+
+/* ---------- keys, on a computer ----------
+   Left and right move Home's preview; Ctrl or Cmd with F opens Search, its box
+   ready. Space, undo and redo are the page's own (ui.js). None of them while a
+   word is being typed or a sheet is open: then Ctrl F is the browser's find. */
+export function keyFor(e, { screen, sheet }) {
+  const t = e.target, mod = e.ctrlKey || e.metaKey, k = String(e.key).toLowerCase();
+  if (e.defaultPrevented || sheet || screen === "boot" || e.altKey || e.shiftKey || t && t.matches && t.matches("input, textarea, select, [contenteditable]")) return "";
+  if (mod) return k === "f" || e.code === "KeyF" ? "search" : "";
+  if (screen !== "home" || t && t.closest && t.closest(".chips, .carousel")) return "";
+  return k === "arrowright" ? "next" : k === "arrowleft" ? "prev" : "";
+}
+addEventListener("keydown", e => {
+  const what = keyFor(e, { screen: now, sheet: body.classList.contains("sheet-on") }); if (!what) return; e.preventDefault();
+  if (what !== "search") { slideBy(what === "next" ? 1 : -1); return; }
+  if (now !== "search") show("search"); const box = $("searchInput"); if (box) box.focus();
+});
 
 /* ---------- Yours ---------- */
 function renderYours(el) {

@@ -571,7 +571,7 @@ if (MS) Object.entries({ play: () => E.togglePlay(), pause: () => player.pause()
 
 /* ---------- keyboard ---------- */
 addEventListener("keydown", e => {
-  if (body.dataset.screen !== "read" || (e.target.matches && e.target.matches("input, textarea, select"))) return;
+  if (body.dataset.screen !== "read" || body.classList.contains("sheet-on") || (e.target.matches && e.target.matches("input, textarea, select"))) return;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
   if (["arrowdown", "arrowup", "pagedown", "pageup", "home", "end"].includes(k)) gesture();
   if (mod && k === "z") { e.preventDefault(); step(!e.shiftKey); }
