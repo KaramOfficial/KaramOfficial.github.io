@@ -47,12 +47,23 @@ export function tick(ids, on = true) {
 let went_ = 0, eye = null, spare = 40;
 function went(key, x, y, n) {
   const b = book(), W = b.went || (b.went = {}), id = key.slice(2), g = W[id] || (W[id] = { n, r: [] }); g.n = n || g.n; g.r = addRange(g.r, x, y);
+  bus.emit("went", id, x, y, g.n);
   clearTimeout(went_); went_ = setTimeout(() => ls.set("rg-nitnem-day", hand), 1500);
 }
+/* the last Bani on the page can't bring its last pankti up to the reading line: at
+   the very bottom of the page it has been reached all the same */
+let keen = false; export const setKeen = on => { keen = on; };        // a goal is set: only then is it looked at this closely
+const atEye = () => { const at = lineAtY(readingY()); if (!keen) return at; const it = at && peekItem(at.key), foot = scrollY + innerHeight >= document.documentElement.scrollHeight - 4; return foot && it && at.key === stream.sections[stream.sections.length - 1].key ? { key: at.key, idx: it.lines.length - 1 } : at; };
+let footT = 0;
 function follow() {
   if (document.body.classList.contains("sheet-open") || !handReading() || !stream.sections.length) { eye = null; return; }
-  const now = Date.now(); if (eye && now - eye.t < 250) return;
-  const at = lineAtY(readingY()), was = eye; if (!at || !at.key.startsWith("b:")) { eye = null; return; }
+  clearTimeout(footT); if (keen) footT = setTimeout(follow, 400);           // and once more where it came to rest
+  if (eye && Date.now() - eye.t < 250) return;
+  passed(atEye());
+}
+function passed(at) {
+  const now = Date.now(), was = eye; if (!at || !at.key.startsWith("b:")) { eye = null; return; }
+  if (was && was.key === at.key && was.idx === at.idx) { spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3); was.t = now; return; }
   eye = { key: at.key, idx: at.idx, t: now }; if (!was) return;
   spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3);
   const it = peekItem(at.key), from = peekItem(was.key); if (!it || !from) return;
@@ -60,7 +71,7 @@ function follow() {
   if (d <= 0 || d > spare) return; spare -= d;
   if (same) went(at.key, was.idx, at.idx, it.lines.length); else { went(was.key, was.idx, from.lines.length - 1, from.lines.length); went(at.key, 0, at.idx, it.lines.length); }
 }
-addEventListener("scroll", follow, { passive: true }); bus.on("landed", () => { eye = null; });
+addEventListener("scroll", follow, { passive: true }); bus.on("landed", () => { eye = null; }); bus.on("fm:at", a => { if (keen && a) passed(a); else eye = null; });
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
 /* ---------- heard with the screen off ----------
@@ -71,13 +82,14 @@ addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); })
 let ear = null;
 const lineOf = (it, t) => { let i = it.lines.findIndex(l => l.start > t); return Math.max(0, (i < 0 ? it.lines.length : i) - 1); };
 function listen() {
-  const was = ear, key = player.key, it = key && key.startsWith("b:") && !player.loops ? peekItem(key) : null;
+  const was = ear, key = player.key, it = key && key.startsWith("b:") ? peekItem(key) : null;
   ear = it && !player.paused ? { key, t: player.currentTime, at: Date.now(), n: it.lines.length, dur: player.duration, rate: player.el.playbackRate || 1 } : null;
-  if (!was || !it || Date.now() - was.at < 20e3) { if (was && ear && ear.key === was.key && ear.rate === was.rate && Date.now() - was.at < 20e3) ear = was; return; }
-  const t = player.currentTime, on = nextKey(was.key) === key, moved = key === was.key ? t - was.t : on ? was.dur - was.t + t : -1, due = (Date.now() - was.at) / 1000 * was.rate;
+  if (!was || !it) return;
+  if (!keen && Date.now() - was.at < 20e3) { if (ear && ear.key === was.key && ear.rate === was.rate) ear = was; return; }
+  const t = player.currentTime, on = nextKey(was.key) === key, again = key === was.key && t < was.t - 1 && player.loops, moved = again ? was.dur - was.t + t : key === was.key ? t - was.t : on ? was.dur - was.t + t : -1, due = (Date.now() - was.at) / 1000 * was.rate;
   if (moved <= 0 || Math.abs(moved - due) > Math.max(4, due * 0.08)) return;
   const from = peekItem(was.key), a = from ? lineOf(from, was.t) : was.n - 1;
-  if (key === was.key) went(key, a, lineOf(it, t), was.n); else { went(was.key, a, was.n - 1, was.n); went(key, 0, lineOf(it, t), it.lines.length); }
+  if (key === was.key && !again) went(key, a, lineOf(it, t), was.n); else { went(was.key, a, was.n - 1, was.n); went(key, 0, lineOf(it, t), it.lines.length); }
 }
 setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; });
 
@@ -91,7 +103,7 @@ setInterval(listen, 5000); document.addEventListener("visibilitychange", listen)
    passed over; or read on over its end into the next Bani, with a quarter of it
    or more recorded. A jump straight to the end is none of these. A tick by hand
    counts, and a tick taken back starts that Bani again. */
-const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
+export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
 function reader() { const h = window.readerHistory && window.readerHistory(); return h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []) : []; }
 export function today(list = sessions(), now = Date.now()) {
   const d0 = dayStart(now), b = book(), got = {}, out = {}, seen = new Set(list.map(s => s.id));

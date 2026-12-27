@@ -176,6 +176,28 @@ Back to the line, Undo and Redo stand over it. Undo and Redo come only after a
 real jump, never after a scroll, and leave by themselves, with a scroll or with a
 swipe. One press is always one move.
 
+### 5e. The daily goal (r1.10)
+
+One Bani, as many times a day as its reader chose, like fifteen Japji Sahib. It
+brings no section of its own to Home. It shows in the parts that are there:
+
+- **Home's preview:** the Bani's slide comes second while the number isn't
+  reached. Its place line says "4 of 15 today" after the name. The gold button
+  says Continue in the middle of a round, Begin at the start of one.
+- **Nitnem on Home:** the Bani's row or chip carries the count in place of its
+  percentage. Its tick is still the day's first full reading.
+- **Yours:** the fold Daily goal, under Nitnem, holds everything else: the Bani,
+  times a day, playing straight into the next one, seven days as bars with their
+  numbers, one read elsewhere, and stop. What was read stands first; the
+  Banis are one sliding row. The closed row is the stat for today.
+
+A round counts when its end is reached and four fifths of it went by since the
+last count, by hand, with Follow me or by ear. A jump to the end is no round. By
+ear one round runs into the next until the day's last one, which then goes on to
+the next Bani as always. By hand, a small line at the end offers the next one.
+A day starts at 2 in the morning, as in Nitnem. No streaks, no praise, no red:
+a missed day is an empty place among the bars.
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |
