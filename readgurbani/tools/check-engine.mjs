@@ -12,6 +12,8 @@ const src = f => readFileSync(f, "utf8"), clean = s => s.replace(/\/\*[\s\S]*?\*
 const at = (spec, from) => {
   if (/^https?:/.test(spec)) return null;
   const f = basename(spec.split("?")[0]);
+  if (f === "data-own.js") return join(reader, "js/data.js");
+  if (f === "data.js" && basename(from) !== "data-keep.js") return join(app, "js/data-keep.js");      // what is open stays known
   if (spec.startsWith("rg/")) return join(app, "js", f);
   if (spec.startsWith("gr/")) return join(reader, "js", f);
   const inReader = from.startsWith(join(reader, "js"));
@@ -22,6 +24,7 @@ const exportsOf = f => {
   for (const m of s.matchAll(/export\s+(?:async\s+)?(?:function\*?|class)\s+([\w$]+)/g)) out.add(m[1]);
   for (const m of s.matchAll(/export\s+(?:const|let|var)\s+([^;]*)/g)) for (const n of (" ," + m[1]).matchAll(/[,]\s*([\w$]+)\s*(?==|,|$)/g)) out.add(n[1]);
   for (const m of s.matchAll(/export\s*\{([^}]*)\}/g)) m[1].split(",").forEach(x => x.trim() && out.add(x.trim().split(/\s+as\s+/).pop()));
+  for (const m of s.matchAll(/export\s+\*\s+from\s+["']([^"']+)["']/g)) exportsOf(at(m[1], f)).forEach(x => out.add(x));
   if (/export\s+default/.test(s)) out.add("default");
   return out;
 };

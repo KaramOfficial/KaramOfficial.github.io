@@ -51,7 +51,10 @@ export function placesOf(list) {
 }
 const where = p => p.lo != null ? "ਅੰਗ " + paNum(p.lo) + (p.hi > p.lo ? " – " + paNum(p.hi) : "") : p.key.startsWith("f:") ? p.n + (p.n === 1 ? " pankti" : " panktis") : itemPlace(p.key);
 const pvOf = p => [p.s.to, p.s.from].map(x => x && x.key === p.key && x.idx === p.idx && x.pv).find(Boolean) || "";
-function line(el, p) { const put = it => { const l = it && it.lines[p.idx]; if (l) el.textContent = cleanText(l.text); }; el.textContent = pvOf(p); const it = peekItem(p.key); if (it) put(it); else getItem(p.key).then(put).catch(() => {}); }
+/* its whole text: four at a time, and none any more once the list is gone from sight */
+const waits = []; let busy = 0;
+function next() { while (busy < 4 && waits.length) { const [el, key, put] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; getItem(key).then(put, () => {}).then(() => { busy--; next(); }); } }
+function line(el, p) { const put = it => { const l = it && it.lines[p.idx]; if (l) el.textContent = cleanText(l.text); }; el.textContent = pvOf(p); const it = peekItem(p.key); if (it) put(it); else { waits.push([el, p.key, put]); requestAnimationFrame(next); } }
 function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;
   if (k === "paath") return (paathById(g.slice(6)) || {}).name || was || "ਸਹਜ ਪਾਠ"; if (k === "text") return (workById(g.slice(5)) || {}).en || "Text";

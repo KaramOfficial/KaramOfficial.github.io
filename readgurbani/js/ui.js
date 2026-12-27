@@ -113,7 +113,7 @@ bus.on("round:cross", () => {
 });
 /* paused, the place is where the voice stopped, until a hand moves the page: just
    over a Bani's end the page still shows the last lines of the one before */
-let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); });
+let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (player.el.paused && !player.switching) player.wantPlay = false; });      // stopped by a call or a pulled plug too: it waits for Play, and does not begin by itself when the place moves on
 const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
 bus.on("fm:at", at => handOn(at));
@@ -235,7 +235,7 @@ function gesture() {
   if (performance.now() < handHeld) return; lastGesture = performance.now(); Rounds.free(); E.userGesture();
   if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }   // still the old page: it saves nothing
 }
-const away = e => e.target.closest && e.target.closest("#screens, #sheet, #scrim, .fav-grip, #island, #top, #float, #way, #count");
+const away = e => e.target.closest && e.target.closest("#screens, #sheet, #scrim, .fav-grip, #island, #fdList, #way, #count");
 const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 addEventListener("touchstart", e => { touchY = e.touches[0] ? e.touches[0].clientY : null; pinch = e.touches.length === 2 && !away(e) ? gap(e) : 0; E.setHandDown(true); }, { passive: true });
 ["touchend", "touchcancel"].forEach(ev => addEventListener(ev, e => { if (e.touches.length < 2) pinch = 0; if (!e.touches.length) E.setHandDown(false); }, { passive: true }));
@@ -254,7 +254,7 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); }
-  trackView(); if (dy) E.handMoved(); E.evaluate();
+  trackView(); if (dy) { E.handMoved(); if (E.handReading()) E.scheduleViewSave(); } E.evaluate();      // one flick after another: the place is taken where the page comes to rest, not on the way there
   clearTimeout(idle); idle = setTimeout(() => { if (!covered()) { handOn(atEye(), true); Rounds.rest(); } if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
