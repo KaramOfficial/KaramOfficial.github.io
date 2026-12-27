@@ -147,7 +147,7 @@ export function dayState(day, list = sessions()) {
 }
 /* A Bani read to its end is written down for its day. What passed under the eye is kept for today only, and
    History keeps no more than its last four hundred sittings: without this a Bani read today could be half read tomorrow */
-function keepDone(day = dayOf()) {
+export function keepDone(day = dayOf()) {
   const t = dayState(day); for (const id in t) { const o = t[id], m = markOf(day, id); if (o.done && !o.hand && !o.counted && !(m && m[0] > 0)) setMark(day, id, 2); }
 }
 let doneT = 0; bus.on("history", () => { clearTimeout(doneT); doneT = setTimeout(keepDone, 800); }); bus.on("booted", () => { keepDone(); keepDone(dayOn(dayOf(), -1)); });

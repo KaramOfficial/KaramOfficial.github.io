@@ -387,6 +387,26 @@ blue on the blue, so white words read over it wherever they fall. The icon keeps
 **Dark's blue** went down in r1.26 (Karam, 27 December: "should be darker"): Home #112C5E, the
 bars #0F244A, in the page's own hue. White on Home 13.8 to 1, gold on the bars 10.6.
 
+### 5i. History, by day (r1.43; Karam, 27 December: "rethink how to better present the history")
+
+It was a list of sittings: every Bani hid under one Nitnem, "stopped" was wherever the page last stood, and the way back
+was two presses deep. Now it is a list of days, and a day says what was read in it.
+
+- **A day:** its name, and at the right the time read in it. Under it always in this order: Nitnem, the goal, then each
+  other reading once, the newest first. The right end always says how much: a time, or for the goal its number.
+- **Nitnem:** "4 of 7", the time, and the Banis by Morning, Evening and Night: a tick for one that was read, a ring for one
+  begun, a small circle for one still open. Pressed, it folds out into the rows it has always had, to tick or to open; so a
+  day long past can be put right, read from a gutka or heard elsewhere. A Bani has no time of its own (a sitting holds
+  several), so none is shown. Days before yesterday say it in one line: Morning 4 of 5, Evening ✓, Night ○.
+- **The goal:** its number, "6/15". The number is the control, as everywhere: the same small pill, for that day.
+- **A reading** (a Sehaj Paath, a folder, a text): its name and time, the last pankti really read, the Angs and the hour.
+  Where fewer than five panktis went by is not where one read. The row goes there, with Undo waiting on the page. The
+  three dots hold the other places of that day, and taking the reading out of the day.
+- **What the hand changes** is a tick, a count, a start. Minutes, Angs and places come only from reading.
+- A day with nothing says "Nothing here yet" in one line and folds out the same way; none is shown from before the first.
+  Two weeks at a time. "Pick a day" goes to any day. Stops of under two minutes and eight panktis share one line.
+- Nitnem's own fold in Yours is gone: today is it, and "Choose your Banis" stands at its foot.
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |

@@ -101,3 +101,6 @@ the button draws itself again while it is pressed. The tap that folds the small 
 13.4 The goal's start changes only which days its total takes in; each day keeps the number the goal asked for on it. [test-history*]
 13.5 Ticks, starts and numbers carry when they were written; the later one wins and any two devices come to the same. A device still on r1.41 loses nothing and overwrites nothing. [test-history*]
 13.6 Sittings are the reader's own and are only read. Nothing older is rewritten by an update. [test-history*]
+13.7 History shows days, newest first, two weeks at a time; the last seven also when empty, none from before the first. A day says its time, its Nitnem, each Bani counted, and each reading once. [test-history*]
+13.8 A reading opens at the last pankti really read that day (five panktis or more of a place); the place it had before is on Undo. [test-history*]
+13.9 Taking a reading, or Nitnem's time, out of a day removes its sittings, on every device, with Undo. What was read, ticked or counted stays. So it is when all the times are cleared. [test-history*]

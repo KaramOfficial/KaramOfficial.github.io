@@ -9,7 +9,7 @@ import { lineEl, lineAtY } from "gr/stream.js";
 import { activeCtx, getHead, headKey, getPaaths, addPaath, renamePaath, getFavs, favById, addFolder, renameFolder, removeFolder, restoreFolder, isReview, REVIEW, entryWords } from "gr/store.js";
 import * as E from "gr/engine.js";
 import { sessions } from "gr/history.js";
-import { renderHistory } from "gr/historyview.js";
+import { renderDays } from "rg/histday.js";
 import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
@@ -19,8 +19,9 @@ import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
 import * as Find from "rg/find.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
-import { placeOf, today, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
-import { goal, goalWeek, setGoal, changeDone } from "rg/goal.js";
+import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
+import { goal, goalWeek, setGoal, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
+import { dayOf } from "rg/days.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
 const body = document.body;
@@ -141,20 +142,24 @@ export async function openBani(id) {
 }
 /* a Bani and its day: the circle says how far it has been read today and, pressed,
    ticks it (read from a gutka, heard elsewhere) or takes the tick back */
-function mark(ids, on, said) { const undo = tick(ids, on); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
-const tickBtn = (b, done, pct = 0) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again") : mark([b.id], true, b.en + " ticked for today"), { "data-k": "tick:" + b.id, "aria-pressed": done ? "true" : "false", "aria-label": (done ? "Read today: " : "Tick as read today: ") + b.en });
+function mark(ids, on, said, day) { const undo = tick(ids, on, day); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
+const tickBtn = (b, done, pct = 0, day) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again", day) : mark([b.id], true, b.en + (day ? " ticked" : " ticked for today"), day), { "data-k": "tick:" + (day || "") + b.id, "aria-pressed": done ? "true" : "false", "aria-label": (done ? day ? "Read: " : "Read today: " : day ? "Tick as read: " : "Tick as read today: ") + b.en });
 /* the goal's Bani: its circle is the day, the round under way with it, and pressed it counts one read elsewhere.
    Beside 5/15 stands how far that round is, as beside any Bani: 5/15 · 40% */
-const goalOf = id => { const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null; };
+const goalOf = (id, day) => {
+  if (day && day !== dayOf()) { const G = goal(), done = countOf(day, id), n = goalTimes(day, id); return done || G && G.bani === id && day >= goalSince() ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
+  const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
+};
 const howFar = p => p ? `<span class="pt"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
-function roundBtn(b, G) {
+function roundBtn(b, G, day) {
   return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" data-goal style="--p:${G.pct}"></i>` : "<i></i>", () => {
-    const by = G.reached ? -1 : 1, t = today()[b.id], un = by > 0 && !(t && t.done) ? tick([b.id]) : null; changeDone(by); const x = goal(); showFloat(b.en + ", " + x.done + " of " + x.n + " done", [["Undo", () => { changeDone(-by); if (un) un(); }]], 6000, "goal");
-  }, { "data-k": "tick:" + b.id, "aria-pressed": G.reached ? "true" : "false", "aria-label": `${b.en}, ${G.done} of ${G.n} read today. ${G.reached ? "Take one back" : "Count one read elsewhere"}` });
+    const by = G.reached ? -1 : 1, t = dayState(day || dayOf())[b.id], un = by > 0 && !(t && t.done) ? tick([b.id], true, day) : null; changeDone(by, day, b.id); const x = countOf(day || dayOf(), b.id), of = goalTimes(day || dayOf(), b.id); showFloat(b.en + ", " + x + (of ? " of " + of + " done" : " done"), [["Undo", () => { changeDone(-by, day, b.id); if (un) un(); }]], 6000, "goal");
+  }, { "data-k": "tick:" + (day || "") + b.id, "aria-pressed": G.reached ? "true" : "false", "aria-label": `${b.en}, ${G.done} of ${G.n} read${day ? "" : " today"}. ${G.reached ? "Take one back" : "Count one read elsewhere"}` });
 }
-function baniRow(b, t) {
-  const s = t[b.id], G = goalOf(b.id), done = G ? G.reached : !!(s && s.done), pct = G ? G.pct : s && !done ? s.pct : 0, n = G ? G.sign : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
-  w.append(G ? roundBtn(b, G) : tickBtn(b, done, pct), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st"><span class="cnt">${n}</span>${howFar(G.part)}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
+/* day: another day than today, in History */
+export function baniRow(b, t, day) {
+  const s = t[b.id], G = goalOf(b.id, day), done = G ? G.reached : !!(s && s.done), pct = G ? G.pct : s && !done ? s.pct : 0, n = G ? G.sign : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
+  w.append(G ? roundBtn(b, G, day) : tickBtn(b, done, pct, day), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st"><span class="cnt"${day ? ` data-day="${day}" data-bani="${b.id}"` : ""}>${n}</span>${howFar(G.part)}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : day ? "Read" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
   return w;
 }
 const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" };
@@ -172,16 +177,22 @@ function nitnem(t) {
   chips.addEventListener("scroll", () => { if (chips.isConnected) slid = chips.scrollLeft; }, { passive: true }); requestAnimationFrame(() => { chips.scrollLeft = slid; });
   box.appendChild(chips); return box;
 }
-/* Yours: the same Banis in full, by the part of the day */
-function nitnemList(c) {
-  const t = today(), P = plan(t);
-  ["morning", "evening", "night"].map(p => P.groups.find(g => g.part === p)).filter(Boolean).forEach(g => {
-    const top = h("div", { class: "part" }, `<h3>${{ morning: "Morning", evening: "Evening", night: "Before sleep" }[g.part]}</h3>`); c.appendChild(top);
-    if (g.open.length > 1) top.appendChild(btn("textbtn", "Tick all", () => mark(g.open, true, (g.part === "morning" ? "The morning" : "These") + " Banis are ticked for today")));
-    g.ids.forEach(id => c.appendChild(baniRow(baniById(id), t)));
+/* History: a day's Banis in full, by the part of the day (histday.js) */
+export function nitnemList(c, day, groups, t) {
+  const now = day === dayOf(), d = now ? undefined : day;
+  groups.forEach(g => {
+    const top = h("div", { class: "part" }, `<h3>${{ morning: "Morning", evening: "Evening", night: "Before sleep" }[g.part]}</h3>`), open = g.ids.filter(id => !(t[id] && t[id].done)); c.appendChild(top);
+    if (open.length > 1) top.appendChild(btn("textbtn", "Tick all", () => mark(open, true, (g.part === "morning" ? "The morning" : "These") + " Banis are ticked" + (now ? " for today" : ""), d), { "data-k": "all:" + day + g.part }));
+    g.ids.forEach(id => c.appendChild(baniRow(baniById(id), t, d)));
   });
-  c.appendChild(btn("row add", `${ico("edit")}<span class="r-t">Choose your Banis</span>`, editNitnem));
+  if (now) c.appendChild(btn("row add", `${ico("edit")}<span class="r-t">Choose your Banis</span>`, editNitnem));
 }
+/* a part that folds in History: what is pressed stays under the finger (data-k names it) */
+export function refold(k, change) {
+  const el = $(EL.yours), of = () => el.querySelector(`[data-k="${k}"]`), a = of(), y = a ? a.getBoundingClientRect().top : 0; redraw(el, () => { change(); render("yours"); }); const b = of(); if (b && a) el.scrollTop += b.getBoundingClientRect().top - y;
+}
+/* Home's days, and Pick a day: History at that day */
+export function toDay(day) { if (now !== "yours") show("yours"); const el = $(EL.yours), x = el.querySelector(`[data-day-head="${day}"]`) || el.querySelector(".hist"); if (x) el.scrollTop += x.getBoundingClientRect().top - el.getBoundingClientRect().top - 24; }
 /* Yours: the goal itself: the Bani, its seven days, how many, which, and stop (DESIGN 5e) */
 function goalBox(c) {
   const G = goal(), pick = h("div", { class: "chips" + (G ? "" : " wrap") });
@@ -511,11 +522,8 @@ function renderYours(el) {
   });
   rows.appendChild(btn("row add", `${ico("plus")}<span class="r-t">New folder</span>`, () => { const f = addFolder(); rename(f.name, "Name this folder", v => renameFolder(f.id, v)); }));
   pg.appendChild(rows);
-  const T = plan(); rows.after(fold("mine", "ਨਿਤਨੇਮ", T.done ? `${T.done} of ${T.all} read today` : "Your Banis for the day", nitnemList, "scrYours"));
-  const G = goal(); rows.nextSibling.after(fold("goal", "Daily goal", G ? [baniById(G.bani).en, goalOf(G.bani).sign, G.part] : "One Bani, several times a day", goalBox, "scrYours"));
-  const hs = h("section", { class: "blk hist" }, `<h2><span>History</span></h2>`), box = h("div"); hs.appendChild(box); pg.appendChild(hs);
-  const paint = () => { const y = el.scrollTop; box.innerHTML = ""; renderHistory(box, { done: () => read(), rerender: paint, back: () => {} }); el.scrollTop = y; };
-  paint();
+  const G = goal(); rows.after(fold("goal", "Daily goal", G ? [baniById(G.bani).en, goalOf(G.bani).sign, G.part] : "One Bani, several times a day", goalBox, "scrYours"));
+  const hs = h("section", { class: "blk hist" }); pg.appendChild(hs); renderDays(hs);
 }
 
 /* ---------- what is playing, while you are elsewhere ---------- */

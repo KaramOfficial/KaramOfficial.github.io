@@ -42,6 +42,8 @@ export const goalTotal = () => { const s = goalSince(), all = new Set([days, ...
 export const goalWeek = () => [...Array(7)].map((_, i) => { const day = dayOn(dayOf(), i - 6); return { day, t: noonOf(day), n: countOf(day), of: goalTimes(day) }; });
 /* the Banis counted on a day, the goal's own first: also on a day before it was a goal, or after */
 export const countedOn = day => { const ids = new Set([days, ...Object.values(others)].flatMap(x => Object.keys(x[day] || {}))); return [...ids].filter(id => baniById(id) && countOf(day, id) > 0).sort((a, b) => (g && b === g.bani) - (g && a === g.bani)); };
+/* every day there is a count of */
+export const goalDays = () => [...new Set([days, ...Object.values(others)].flatMap(x => Object.keys(x)))].filter(d => countedOn(d).length);
 export function setGoalSince(day) { if (!g || !(day <= dayOf())) return; setSince(g.bani, day); news(); }
 /* a goal from before r1.42 is written down as it is, once: from its first day on, that many */
 function noteTimes() { if (g && !timesOn(g.bani, dayOf())) setTimes(g.bani, goalSince(), g.n, Math.max(1, changed)); }
