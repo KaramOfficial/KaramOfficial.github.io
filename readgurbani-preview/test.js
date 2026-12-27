@@ -78,6 +78,30 @@
         ["landed", "ctx", "audio:ended", "audio:pause", "audio:play", "ctx:entered"].forEach(function (e) { bus_.on(e, function (a, b) { out("  " + e, a + " " + b + " -> " + st_()); }); });
         await E.openTarget("b:japji", 380); scr.show("read"); await wait(1200); out("click now", ""); await new Promise(function (r) { addEventListener("click", r, { once: true, capture: true }); }); E.playFrom("b:japji", 382, 0); await wait(2500); E.seekTo(P.duration - 4); for (var o_1 = 0; o_1 < 14; o_1++) { await wait(1000); out("t" + o_1, st_()); } P.pause(); await wait(500); out("paused", st_()); scr.show("home"); await wait(600); out("home", st_()); document.querySelector("#scrHome .cta").click(); await wait(2500); out("continue", st_()); location.hash = ""; await E.enterCtx("free"); await wait(800); await E.enterCtx("bani:jaap"); await wait(1500); out("left and back", st_());
       }
+      if (t === "rounds" || t === "ears") {
+        var GO_ = await import("rg/goal.js"), P_ = (await import("gr/audio.js")).player, bs_ = (await import("gr/util.js")).bus, off_ = 0, fast_ = 1, r0 = Date.now(), v0 = r0, real_ = Date.now.bind(Date);
+        Date.now = function () { return Math.round(v0 + (real_() - r0) * fast_ + off_); }; var speed_ = function (x) { v0 = Date.now() - off_; r0 = real_(); fast_ = x; };
+        var g_ = function () { var g = GO_.goal(), a = St.lineAtY(E.readingY()), notes = [...document.querySelectorAll(".note.on,.toast.on,.note,.toast")].filter(function (x) { return x.offsetParent && x.textContent.trim(); }).map(function (x) { return x.textContent.trim().slice(0, 70); }); return (g ? g.done + " of " + g.n : "no goal") + " | at " + (a ? a.key + "/" + a.idx : "-") + (P_.key ? " | plays " + P_.key + " " + Math.round(P_.currentTime) + "/" + Math.round(P_.duration) + (P_.paused ? " paused" : "") : "") + " | notes " + JSON.stringify([...new Set(notes)]) + " | round " + (localStorage.getItem("rg-goal-round") || "-").slice(0, 90); };
+        var bani_ = Q.get("b") || "japji"; GO_.setGoal(null); var Lz = (await import("gr/util.js")).ls; GO_.setGoal({ bani: bani_, n: +(Q.get("n") || 2), auto: true }); while (GO_.goal().done > 0) GO_.addRound(-1);
+        bs_.on("goal", function (x) { if (x) out("  counted", g_()); });
+        var walk = async function (to) { speed_(40); var key = "b:" + bani_, last_ = -1, still = 0; for (var i = 0; i < 6000; i++) { var a = St.lineAtY(E.readingY()); if (a && a.key !== key || a && to != null && a.idx >= to) break; var y = scrollY; window.scrollBy(0, 34); await wait(24); if (scrollY === y) { if (++still > 40) break; } else still = 0; } speed_(1); await wait(900); };
+        await E.openTarget("b:" + bani_, 0); scr.show("read"); await wait(1500); out("begin", g_());
+        if (t === "rounds") {
+          await walk(); out("read to the end", g_());
+          var nx = [...document.querySelectorAll("button")].find(function (b) { return b.offsetParent && /^Next /.test(b.textContent); }); if (nx) { nx.click(); await wait(1800); out("pressed Next", g_()); } else { out("NO NEXT BUTTON", ""); await E.openTarget("b:" + bani_, 0); await wait(1200); }
+          await walk(); out("read again", g_()); [...document.querySelectorAll("button")].filter(function (b) { return b.offsetParent && /^Next /.test(b.textContent); }).forEach(function (b) { out("button", b.textContent); });
+          await E.openTarget("b:" + bani_, 0); await wait(900); var it9 = await D.getItem("b:" + bani_); await E.openTarget("b:" + bani_, it9.lines.length - 6); await wait(900); await walk(); out("jump to the end", g_());
+          scr.show("home"); await wait(900); out("home", document.querySelector("#scrHome .hero").textContent.slice(0, 200)); scr.show("yours"); await wait(500); out("yours", [...document.querySelectorAll("#scrYours .fold")].map(function (x) { return x.textContent.slice(0, 60); }).join(" | "));
+        } else {
+          out("click now", ""); await new Promise(function (r) { addEventListener("click", r, { once: true, capture: true }); }); E.playFrom("b:" + bani_, 0, 0); await wait(2500); out("playing", g_());
+          for (var rd = 0; rd < +(Q.get("n") || 2) + 1; rd++) {
+            var k9 = P_.key; if (k9 !== "b:" + bani_) break;
+            while (P_.key === k9 && P_.duration - P_.currentTime > 40) { off_ += 30000; E.seekTo(P_.currentTime + 30); await wait(420); document.dispatchEvent(new Event("visibilitychange")); }
+            var leftS = P_.duration - P_.currentTime - 6; off_ += leftS * 1000; E.seekTo(P_.duration - 6); await wait(500); document.dispatchEvent(new Event("visibilitychange")); out("near the end", g_()); for (var o9 = 0; o9 < 14; o9++) { await wait(1000); if (o9 % 3 === 2) out("t" + o9, g_()); }
+          }
+          P_.pause(); await wait(500); out("paused", g_());
+        }
+      }
       if (t === "theme") {
         var look = function () { var c = document.documentElement.classList, b = $("themeBtn"); return (c.contains("night") ? "night" + (c.contains("night-3") ? " bright" : c.contains("night-2") ? " medium" : " dim") : c.contains("dark") ? "dark" : "light") + " | " + b.getAttribute("aria-label") + " | " + b.querySelector("use").getAttribute("href") + " dots " + b.querySelectorAll(".lv-dots i").length + " lit " + [...b.querySelectorAll(".lv-dots i")].findIndex(function (x) { return x.className === "on"; }) + " | bg " + getComputedStyle(document.body).backgroundColor + " | notes " + document.querySelectorAll(".note,#themeBar,.toast.on").length; };
         await E.openTarget("a:26", 8); scr.show("read"); await wait(900); (await import("rg/ui.js")).setTheme("light"); out("start", look()); for (var th = 1; th < 8; th++) { $("themeBtn").click(); await wait(150); out("tap " + th, look()); }

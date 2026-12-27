@@ -153,10 +153,10 @@ function goalBox(c) {
   const n = h("input", { class: "step-n", inputmode: "numeric", autocomplete: "off", maxlength: "3", "aria-label": "Times a day" }), st = h("div", { class: "step" }), row = h("div", { class: "set" }, "<div><b>Times a day</b></div>");
   n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ n: v >= 1 ? v : G.n }); });
   st.append(btn("ic", ico("minus"), () => setGoal({ n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
-  const on = h("div", { class: "set" }, "<div><b>Keep playing</b><span>Straight into the next one, until the day's last</span></div>");
+  const on = h("div", { class: "set" }, "<div><b>Keep playing</b><span>Into the next one, until the day's last</span></div>");
   on.appendChild(btn("switch", "<i></i>", () => setGoal({ auto: !G.auto }), { role: "switch", "aria-checked": G.auto ? "true" : "false", "aria-label": "Keep playing into the next one" })); c.appendChild(on);
   c.appendChild(pick); requestAnimationFrame(() => { const x = pick.querySelector(".on"); if (x) pick.scrollLeft = x.offsetLeft - pick.offsetLeft - (pick.clientWidth - x.offsetWidth) / 2; });
-  const two = h("div", { class: "pair" }); two.append(btn("chip", ico("plus") + "One read elsewhere", () => { addRound(); showFloat(b.en + ", " + goal().done + " of " + G.n, [["Undo", () => addRound(-1)]], 6000, "goal"); }), btn("chip", "Stop this goal", () => { const old = { bani: G.bani, n: G.n, auto: G.auto }; setGoal(null); showFloat("The goal is off", [["Undo", () => setGoal(old)]], 7000, "goal"); })); c.appendChild(two);
+  const two = h("div", { class: "pair" }); two.append(btn("chip", ico("plus") + "Add one", () => { addRound(); showFloat(b.en + ", " + goal().done + " of " + G.n, [["Undo", () => addRound(-1)]], 6000, "goal"); }), btn("chip", "Stop goal", () => { const old = { bani: G.bani, n: G.n, auto: G.auto }; setGoal(null); showFloat("The goal is off", [["Undo", () => setGoal(old)]], 7000, "goal"); })); c.appendChild(two);
 }
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
@@ -438,7 +438,7 @@ function renderYours(el) {
   rows.appendChild(btn("row add", `${ico("plus")}<span class="r-t">New folder</span>`, () => { const f = addFolder(); rename(f.name, "Name this folder", v => renameFolder(f.id, v)); }));
   pg.appendChild(rows);
   const T = plan(); rows.after(fold("mine", "ਨਿਤਨੇਮ", T.done ? `${T.done} of ${T.all} read today` : "Your Banis for the day", nitnemList, "scrYours"));
-  const G = goal(); rows.nextSibling.after(fold("goal", "Daily goal", G ? `${G.done} of ${G.n} ${baniById(G.bani).en} today` : "One Bani, as many times a day as you choose", goalBox, "scrYours"));
+  const G = goal(); rows.nextSibling.after(fold("goal", "Daily goal", G ? `${G.done} of ${G.n} ${baniById(G.bani).en} today` : "One Bani, several times a day", goalBox, "scrYours"));
   const hs = h("section", { class: "blk hist" }, `<h2><span>History</span></h2>`), box = h("div"); hs.appendChild(box); pg.appendChild(hs);
   const paint = () => { const y = el.scrollTop; box.innerHTML = ""; renderHistory(box, { done: () => read(), rerender: paint, back: () => {} }); el.scrollTop = y; };
   paint();

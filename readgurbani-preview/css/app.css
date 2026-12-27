@@ -437,7 +437,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .switch{width:58px;height:48px;flex:none;display:grid;place-items:center}
 .switch i{width:54px;height:32px;border-radius:99px;background:var(--ink-3);padding:3px;transition:background .2s}
 .switch i::after{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .22s}
-.switch[aria-checked=true] i{background:var(--act)}.switch[aria-checked=true] i::after{transform:translateX(22px)}
+.switch[aria-checked=true] i{background:var(--act)}.switch[aria-checked=true] i::after{transform:translateX(22px)}html.night .switch i::after{background:var(--ink)}
 .sizes{display:flex;align-items:center;justify-content:space-between;color:var(--ink-2);font-size:14.5px}.sizes .ic{width:64px;font-weight:600}
 .themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}.theme-note{margin-bottom:12px}
 .level{display:flex;align-items:center;gap:12px;flex:1;max-width:250px}.level .lv{min-width:58px;font-size:14.5px;color:var(--ink-2);text-align:right}
