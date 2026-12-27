@@ -235,7 +235,7 @@ function gesture() {
   if (performance.now() < handHeld) return; lastGesture = performance.now(); Rounds.free(); E.userGesture();
   if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }   // still the old page: it saves nothing
 }
-const away = e => e.target.closest && e.target.closest("#screens, #sheet, .fav-grip, #island, #top, #float");
+const away = e => e.target.closest && e.target.closest("#screens, #sheet, #scrim, .fav-grip, #island, #top, #float, #way, #count");
 const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
 addEventListener("touchstart", e => { touchY = e.touches[0] ? e.touches[0].clientY : null; pinch = e.touches.length === 2 && !away(e) ? gap(e) : 0; E.setHandDown(true); }, { passive: true });
 ["touchend", "touchcancel"].forEach(ev => addEventListener(ev, e => { if (e.touches.length < 2) pinch = 0; if (!e.touches.length) E.setHandDown(false); }, { passive: true }));
@@ -383,7 +383,8 @@ function paintLoop() { const id = folderOfCtx(); $("loopBtn").hidden = !id; $("s
 $("loopBtn").onclick = () => { const id = folderOfCtx(); if (!id) return; const on = !folderLoops(id); setFolderLoop(id, on); toast(on ? "Loop on: the folder repeats" : "Loop off: stops at the end"); };
 ["ctx", "favs", "favs:loop"].forEach(ev => bus.on(ev, paintLoop));
 $("followBtn").classList.toggle("none", !fmAvailable);
-bus.on("fm", f => { body.classList.toggle("fm-dock", !!f.on); if (f.on) setBars(true); paintWay(); paintFocus(); });
+bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) setBars(true);      // told at each change of state too: put away, the bars stay away
+  paintWay(); paintFocus(); });
 
 bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });
 bus.on("audio:pause", () => { paintPlay(); paintMedia(); if (body.dataset.screen === "read") setBars(true); paintFocus(); });

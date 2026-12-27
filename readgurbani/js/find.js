@@ -1,7 +1,7 @@
 /* The small search on the reading page (DESIGN 5g): the title bar turned into a field,
    the matches under it, and a walk from one to the next. */
 import { $, bus, esc, paNum, cleanText, debounce } from "gr/util.js";
-import { BUILD, baniById } from "gr/config.js";
+import { BUILD } from "gr/config.js";
 import { getItem, nextKey, prevKey, parseKey } from "gr/data.js";
 import { activeCtx, getHead, headKey } from "gr/store.js";
 import { player } from "gr/audio.js";

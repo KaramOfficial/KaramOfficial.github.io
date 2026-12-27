@@ -2,7 +2,7 @@
 
 A redesign of the [Gurbani Reader](https://github.com/KaramOfficial/gurbani-reader),
 at https://karamofficial.github.io/readgurbani/. The look and its rules are in
-[DESIGN.md](DESIGN.md), written before the code. The reader itself is not
+[DESIGN.md](DESIGN.md), written before the code; how it behaves is in [SPEC.md](SPEC.md), one rule to a line, each with its check. The reader itself is not
 changed by anything here.
 
 ## It runs on the reader's own engine

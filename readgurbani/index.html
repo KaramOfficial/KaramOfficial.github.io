@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.33 -->
+<!-- readgurbani:r1.34 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -68,7 +68,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.33" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.34" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -107,7 +107,6 @@ try {
   <symbol id="i-night" viewBox="0 0 24 24"><path class="s" d="M18.500 15A7.600 7.600 0 0 1 9.200 5.600 7.600 7.600 0 1 0 18.500 15zM17 3.500v4M15 5.500h4M20.500 9.500v2.400M19.300 10.700h2.400"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path class="s" d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
   <symbol id="i-fold-in" viewBox="0 0 24 24"><path class="s" d="m7 20 5-5 5 5M7 4l5 5 5-5"/></symbol>
-  <symbol id="i-fold-out" viewBox="0 0 24 24"><path class="s" d="m7 15 5 5 5-5M7 9l5-5 5 5"/></symbol>
 </defs></svg>
 
 <!-- the reading page: the stream is the reader's own -->
@@ -185,7 +184,7 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.33", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.34", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;

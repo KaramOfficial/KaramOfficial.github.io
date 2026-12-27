@@ -26,5 +26,9 @@
  "full bar, playing · playBtn": "plays: false",
  "full bar, playing · nextSecBtn": "at: b:japji/66",
  "full bar, playing · saveBtn": "sheet: true",
- "full bar, playing · speedBtn": "sheet: true"
+ "full bar, playing · speedBtn": "sheet: true",
+ "the theme pressed every 3 s while it plays": "there: true, 4 s after: true, 5.2 s after: false",
+ "the number's pill put away by a tap on the page": "it was open: true, is gone: true, the bars as they were: true, the place: true",
+ "and the next tap there": "turns the bars: true",
+ "a new version": "said: 1, after it was put away: 0"
 }

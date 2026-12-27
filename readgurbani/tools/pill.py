@@ -57,6 +57,10 @@ for width in range(320, 481, 2):
     r, px = word_room(width, b[0][0][2], True)
     for t in ("Following", "Listening", "Paused", "Offline"):
         if tw(t, px, 600) > r: bad.append(f"full bar {width}: {t} is cut, {tw(t, px, 600):.0f} in {r:.0f}")
+if "#way{position:fixed;z-index:39;left:50%;width:max-content;max-width:calc(100% - 20px);flex-wrap:wrap" not in css: bad.append("the row over the pill doesn't wrap")
+for width in (320, 344, 360):
+    for t in ("Back to the line", "See in Sri Guru Granth Sahib Ji"):
+        if tw(t, 16, 600) + (28 if width <= 350 else 44) > width - 20: bad.append(f"{width} px: '{t}' is wider than the screen")
 print("\n".join(bad) if bad else "the pill and the bar, 320 to 480 px: ALL OK")
 if len(sys.argv) > 1:
     import cairosvg

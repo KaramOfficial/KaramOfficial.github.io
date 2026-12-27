@@ -1,0 +1,80 @@
+# ReadGurbani: how it behaves
+
+The rules of what this app has of its own. Everything else (the engine: texts, audio, places, the
+camera, History, Follow me, sync) follows the [Gurbani Reader's SPEC](https://github.com/KaramOfficial/gurbani-reader/blob/main/SPEC.md),
+written here as R and its number. How things look is in [DESIGN.md](DESIGN.md).
+
+A change to what the app does changes its rule here in the same commit. `[name]` is the check in `tools/`
+that holds a rule; those marked * run before every build goes live, and a build that fails one doesn't go.
+
+## 1. Always
+
+1.1 It starts with no script error, new or with what was saved, and again after an update. [smoke*]
+1.2 Every module asked for is there, one version throughout, no name used that doesn't exist. [check-files*, lint*, check-engine*]
+1.3 Play starts and stops the voice from the pill, the full bar, Home's mini player, a word and the phone's media card. [smoke*]
+1.4 **A press does its own work and nothing after it.** It is never also a tap on the page under it, even when
+the button draws itself again while it is pressed. [buttons*]
+1.5 A saved place changes only by reading, playing or a jump (R 5). Leaving for Home, a sheet, a theme, a size or a layout doesn't move it. [test-places, smoke*]
+
+## 2. The bars and the pill (R 7.1, 7.2, 7.4)
+
+2.1 By hand: the title bar and the pill. While the voice plays: the pill only.
+2.2 They come up with a tap on an empty spot or on a word by hand, on opening the page, when a sheet closes and when the voice stops.
+2.3 They go with the same tap, a scroll by hand, or, while the voice plays, 4.5 s after the last press (7 s with the full bar). Nothing else puts them away.
+2.4 The theme button: the next look, and the bars stay for as long as it is pressed on. [buttons*]
+2.5 No button of the pill, the full bar or the title bar puts the bars away but Full screen going in, Search, and Back. [buttons*]
+2.6 From 320 px up, every button inside the pill, 44 px or more, none over another. [pill*]
+2.7 The full bar comes with the arrow and goes with the bars. The speed in the pill steps to the next; in the full bar it opens Listening.
+2.8 The row over the pill (Undo, Redo, Back to the line, See in…) goes to a second line before it leaves the screen. [pill*]
+
+## 3. Follow me (R 13)
+
+3.1 A tap on the mic opens it into the yellow "Following ×"; a tap on that stops it. The word says what it is doing: Listening, Following, Paused while the voice plays, Offline. [test-followme]
+3.2 The pill has one size with it on, off, or playing meanwhile. Play is its round sign; save (or the speed), theme and the arrow don't move. In the full bar it takes the places of the mic and Previous, and Play stays in the middle. No word but "Reconnecting" is cut. [pill*]
+3.3 The bars come up when it starts. Put away after that, they stay away while it goes from finding to following. [test-followme]
+
+## 4. Full screen (R 7.9)
+
+4.1 Asked for inside the tap: the title bar's button, two taps on an empty spot, Settings, and Play or two taps on a word when the page follows the voice. Refused, all the rest still works. [test-fullways, smoke*]
+4.2 Left by hand, it doesn't come back by itself until it is asked for. The page's small jump as Android's bars go is left alone (Karam, 27 December).
+
+## 5. Taps on the page (R 7.2, 12.9, 13.11)
+
+5.1 By hand and with Follow me, as in the reader. While the voice plays and the page follows: DESIGN 6.
+5.2 A tap that stops a running flick is no tap on a word.
+
+## 6. The way back (R 5.5, 6.4)
+
+6.1 The place is never held back: after a far jump by any hand it follows at once, and Undo and Redo are there for 4.5 s, then whenever the bars are up, until the next jump or a swipe on them. [test-lost]
+6.2 One press, one move; Undo right after Undo never lands on the same line. [test-lost]
+
+## 7. Home, and going between screens
+
+7.1 A pankti, a name or a button there opens the page on the place it shows. [test-places, smoke*]
+7.2 The slides turn by themselves only when nobody has touched them for 12 s and nothing is open over them.
+7.3 Back: a sheet, then the reading before, then Home, then out. Search results come back as they were. [test-shabad]
+
+## 8. The daily goal (DESIGN 5e)
+
+8.1 `5/15` is the round being read. A round counts once, at its end, with four fifths of it gone by. [test-goal]
+8.2 On an open page the numbers change only when he changes the count himself. [test-goal]
+8.3 A tap on the number, anywhere: fewer, how many are done, more. The place doesn't move; every number follows at once. The tap that puts it away does nothing else. [test-goal, buttons*]
+8.4 Counts add up over devices; the day starts at 2 in the morning. [test-goal]
+
+## 9. One Shabad, and the small search (DESIGN 5f, 5g)
+
+9.1 A search result opens its own Shabad. No saved place moves, whatever is done there. [test-shabad]
+9.2 The small search looks in what is being read; in a Sehaj Paath it stays in that Paath. However many matches are walked, one Undo goes back to the start. [test-find]
+
+## 10. Updates
+
+10.1 On coming back to the app, at most once a minute, it looks for a newer version and offers Refresh. Put away, that version isn't offered again until the next opening. [buttons*]
+10.2 A cold start never shows a kept copy.
+
+## 11. Where it differs from the reader on purpose
+
+- The bars: one state for all, a small pill, the full bar behind an arrow (R 7.1, 7.4, 7.10).
+- While the voice plays: one tap on a word plays from it, two play it slower and put it in Review (R 7.2).
+- Dark as a look of its own, and one button through all looks (R 7.7). Nitnem by the time of day, ticks and the daily goal.
+- Volume to 200%. Titles at the size of the panktis in Lines. A pankti counts in History only for the Paath it was read in (R 14).
+- Its own storage; the same account.

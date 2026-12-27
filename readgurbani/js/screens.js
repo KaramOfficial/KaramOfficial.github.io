@@ -280,7 +280,7 @@ function renderHome(el) {
     read(run, { from: line, key: d.bani && !here ? null : key, idx }).then(() => { if (here) E.evaluate(); });
   }
   function select(n) {
-    const was = slides[i]; i = n; const s = slides[i]; at = s.d.id;
+    i = n; const s = slides[i]; at = s.d.id;
     slides.forEach((x, k) => { x.dot.classList.toggle("on", k === i); x.dot.setAttribute("aria-current", k === i ? "true" : "false"); });
     go.textContent = s.d.cta; arrive(s); wait();
   }
@@ -447,7 +447,7 @@ function renderSearch(el) {
   openSearchPanel(el.querySelector("#searchBox"));
   const inp = el.querySelector("#searchInput");
   const hint = () => { if (inp) inp.placeholder = inp.placeholder.startsWith("What") ? "What does it say?" : "English or ਪੰਜਾਬੀ"; };   // short enough for a phone
-  hint(); el.addEventListener("click", hint);
+  hint(); pg.addEventListener("click", hint);
   el.querySelector("#searchMic").innerHTML = ico("mic");
   const any = btn("row big hukam", `${ico("home")}<span class="r-t"><b>Personal hukam</b><span>A shabad opened at random from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam);
   pg.appendChild(any); const see = () => { any.hidden = !!inp.value.trim(); }; inp.addEventListener("input", see); see();

@@ -96,7 +96,7 @@ await run("other Banis, layouts, taps", async () => {
 /* a tap on the number, from everywhere it stands (DESIGN 5e) */
 await run("the number done, by a tap", async () => {
   const a = await open(), tap = el => el.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true, cancelable: true })), box = () => a.$("#count"), up = () => { const b = box(); return b.hidden ? "" : b.querySelector("p").textContent; }, press = i => { box().querySelectorAll("button")[i].click(); }, less = () => press(0), more = () => press(1);
-  const away = async el => { (el || a.d.body).dispatchEvent(new a.w.Event("pointerdown", { bubbles: true })); await a.pass(100); };
+  const away = async el => { (el || a.d.body).dispatchEvent(new a.w.Event("pointerdown", { bubbles: true })); await a.pass(800); };
   /* Home */
   await a.home(); await a.slide(); const el = () => [...a.d.querySelectorAll(".hero-place .cnt")][0]; tap(el()); await a.pass(300); ok("Home's slide: the pill, 4 of 15 done", up() === "4 of 15 done", up()); ok("the slide did not open", a.d.body.dataset.screen === "home");
   more(); await a.pass(400); ok("one more: 5 done, the slide says 6/15", up() === "5 of 15 done" && el().textContent === "6/15" && a.done() === 5, up() + " " + (el() && el().textContent)); less(); less(); await a.pass(400); ok("two fewer: 3 done, 4/15", up() === "3 of 15 done" && el().textContent === "4/15", up() + el().textContent);

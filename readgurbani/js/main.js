@@ -34,12 +34,13 @@ addEventListener("pagehide", keep);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keep(); });
 
 /* a newer version, of this app or of the reader's engine under it */
-let looked = Date.now();
+let looked = Date.now(), told = "";
 async function fresh() {
   if (Date.now() - looked < 60000) return; looked = Date.now();
   const get = (u, re) => fetch(u, { cache: "no-store" }).then(r => r.text()).then(t => (re.exec(t) || [])[1]).catch(() => null);
   const [mine, engine] = await Promise.all([get("/readgurbani/", /readgurbani:([\w.-]+)/), get("/gurbani-reader/index.html", /reader-build:([\w.-]+)/)]);
-  if (mine && mine !== RG.version || engine && engine !== RG.engine) showFloat("A new version is ready", [["Refresh", () => location.reload()]], 0, "version");
+  const is = [mine || RG.version, engine || RG.engine].join(); if (is === told || is === [RG.version, RG.engine].join()) return; told = is;      // put away, it is not said again
+  showFloat("A new version is ready", [["Refresh", () => location.reload()]], 0, "version");
 }
 addEventListener("focus", fresh);
 

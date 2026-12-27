@@ -15,7 +15,7 @@ import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
-import { h, angPicker, show, read, screen, cover, rename, fillEntry, mySet, setMine } from "rg/screens.js";
+import { h, angPicker, show, read, screen, cover, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 import { meaningOf } from "rg/meanings.js";
 
