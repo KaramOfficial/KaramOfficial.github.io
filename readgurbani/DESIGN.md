@@ -270,10 +270,10 @@ No screen, no sheet, no new colour.
 - **A match pressed**: the list folds back into the bar, the page goes to that pankti, and
   the pankti has Search's own tab at the left edge (5f). The bar now shows 2/7 and two
   arrows, to the next match and the one before. Pressing the field brings the list back.
-- **Places.** From a Sehaj Paath it opens in Default, as a result of Search always has, and
-  the Paath stays where it was. In a Bani the place goes along, like any jump. Either way
-  one Undo goes back to where the search began, however many matches were looked at.
-  From a Shabad it opens the match's own Shabad, and no place moves at all.
+- **Places.** Whatever is open, a Sehaj Paath too, the page stays in it and the place goes
+  along, like any jump (his word, Dec 27). One Undo goes back to where the search began,
+  however many matches were looked at, and the saved place with it. From a Shabad it opens
+  the match's own Shabad, and no place moves at all.
 - **No match**: it says so, and offers the whole Search with the same words.
 - **Closing**: the cross, Escape, Back, or leaving the page. The tab stays on the pankti.
 - **Keys.** Ctrl or Cmd F on the reading page. Enter is the next match, Shift Enter the one before.

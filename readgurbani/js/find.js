@@ -3,7 +3,7 @@
 import { $, bus, esc, paNum, cleanText, debounce } from "gr/util.js";
 import { BUILD, baniById } from "gr/config.js";
 import { getItem, nextKey, prevKey, parseKey } from "gr/data.js";
-import { activeCtx, getHead, setHead, clearView, headKey } from "gr/store.js";
+import { activeCtx, getHead, headKey } from "gr/store.js";
 import { player } from "gr/audio.js";
 import { searchPlaces } from "gr/search.js";
 import * as E from "gr/engine.js";
@@ -67,14 +67,11 @@ const go = i => (going = going.then(() => land(i)).catch(() => {}));
 async function land(i) {
   const h = hits[i]; if (!h || !on) return; at = i; paint(); fold();
   if (One.viewing()) { const was = getHead(), k = headKey(was); start = start || { one: true, key: k, idx: was.idx }; const s = start; await One.look(h.key, h.idx); flung({ go: () => { start = null; return One.look(s.key, s.idx); }, on: () => One.look(h.key, h.idx) }); return; }
-  takeReading(); const from = activeCtx(), to = whole(from) ? "free" : from, first = !start || start.one || start.ctx !== from && start.to !== from;
-  if (first) { const f = getHead(to); start = { ctx: from, to, free: f && { ...f } }; }
-  One.mark(h.key, h.idx);
-  if (first && from === to) await E.arriveIn(to, h.key, h.idx);                 // one jump, however many matches follow it
-  else { if (!player.paused) player.pause(); await E.enterCtx(to, { target: { key: h.key, idx: h.idx } }); }
-  One.mark(h.key, h.idx); const s = start; if (!s) return; if (s.ctx === s.to) { flung(); return; }
-  /* out of a Sehaj Paath: the way back is the Paath, and Default is put back too */
-  flung({ go: async () => { start = null; await E.enterCtx(s.ctx); if (s.free && s.free.ts > 1) { setHead("free", { ...s.free, ts: Date.now() }); clearView("free"); } }, on: () => E.enterCtx("free", { target: { key: h.key, idx: h.idx } }) });
+  /* any reading, a Sehaj Paath too: the place goes along, and the first match is one jump, however many follow it */
+  takeReading(); const ctx = activeCtx(), first = !start || start.ctx !== ctx; start = { ctx }; One.mark(h.key, h.idx);
+  if (first) await E.arriveIn(ctx, h.key, h.idx);
+  else { if (!player.paused) player.pause(); await E.enterCtx(ctx, { target: { key: h.key, idx: h.idx } }); }
+  One.mark(h.key, h.idx); flung();
 }
 bus.on("hist", () => { if (E.walking()) start = null; });
 const step = d => { if (hits.length) go(at < 0 ? 0 : (at + d + hits.length) % hits.length); };
