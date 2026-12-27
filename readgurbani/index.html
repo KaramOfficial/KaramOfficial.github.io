@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.34 -->
+<!-- readgurbani:r1.35 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -58,9 +58,10 @@ try {
   if (me.look !== 2) { me.look = 2; me.serif = false; gf = "noto"; localStorage.setItem("gurbani-reader:gurfont-v1", gf); localStorage.setItem("gurbani-reader:rg-own", JSON.stringify(me)); }
   if (me.serif && (!gf || gf === "noto")) R.classList.add("gf-notoserif");
   if (ap === "night") R.classList.add(ap);
+  else if (ap !== "day" && !me.dark && me.sepia) R.classList.add("sepia", me.sepia === 2 ? "sepia-2" : "sepia");
   else if (ap !== "day" && (me.dark || matchMedia("(prefers-color-scheme: dark)").matches)) R.classList.add("dark");
   /* the phone's clock strip opens in the theme's own colour too, not in Light's blue */
-  document.querySelector('meta[name="theme-color"]').content = R.classList.contains("night") ? "#000000" : R.classList.contains("dark") ? "#112c5e" : "#2352a0";
+  document.querySelector('meta[name="theme-color"]').content = R.classList.contains("night") ? "#000000" : R.classList.contains("dark") ? "#112c5e" : R.classList.contains("sepia-2") ? "#2e2412" : R.classList.contains("sepia") ? "#e9dcc6" : "#2352a0";
   if (ap === "night" && (nl === "1" || nl === "2")) R.classList.add(nl === "1" ? "night-2" : "night-3");
   if (L("vishraam-v1") === "0") R.classList.add("no-vis");
   if (gf && gf !== "noto") R.classList.add("gf-" + (gf === "likhit" ? "utara" : gf));
@@ -68,7 +69,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.34" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.35" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -104,6 +105,7 @@ try {
   <symbol id="i-vol" viewBox="0 0 24 24"><path class="s" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.200 6.300a8 8 0 0 1 0 11.400"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path class="s" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
   <symbol id="i-moon" viewBox="0 0 24 24"><path class="s" d="M20 14.200A8.300 8.300 0 0 1 9.800 4a8.300 8.300 0 1 0 10.200 10.200z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path class="s" d="M12.300 2.800c.4 3.700 5.500 5.800 5.500 11.200a5.800 5.800 0 0 1-11.600 0c0-2.700 1.500-4.300 2.500-6 .5 1.400 1.100 2.100 2 2.400C11.400 8 11.200 5.400 12.300 2.800z"/></symbol>
   <symbol id="i-night" viewBox="0 0 24 24"><path class="s" d="M18.500 15A7.600 7.600 0 0 1 9.200 5.600 7.600 7.600 0 1 0 18.500 15zM17 3.500v4M15 5.500h4M20.500 9.500v2.400M19.300 10.700h2.400"/></symbol>
   <symbol id="i-download" viewBox="0 0 24 24"><path class="s" d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M5 20h14"/></symbol>
   <symbol id="i-fold-in" viewBox="0 0 24 24"><path class="s" d="m7 20 5-5 5 5M7 4l5 5 5-5"/></symbol>
@@ -184,7 +186,7 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.34", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.35", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   window.RG = { version: V, engine: "" };
   function start(t) {
     window.RG.engine = t;

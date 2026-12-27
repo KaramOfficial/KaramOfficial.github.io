@@ -61,7 +61,19 @@
   --float:0 18px 48px rgba(0,0,0,.6),0 0 0 1px rgba(200,216,255,.08);color-scheme:dark}
 /* the bars are blue with gold to press, by day and in the dark, as in Learn
    Shudh Gurbani; Night keeps its black */
-:root:not(.night) :is(#top,#island,#tabs,#mini){--tile:var(--bar);--ink:#fff;--ink-2:#c6d4ee;--ink-3:#92a9d6;--act:#f8d340;--on-act:#17428e;--wash:rgba(255,255,255,.13);--rule:rgba(255,255,255,.24);color:var(--ink)}
+:root:not(.night,.sepia) :is(#top,#island,#tabs,#mini){--tile:var(--bar);--ink:#fff;--ink-2:#c6d4ee;--ink-3:#92a9d6;--act:#f8d340;--on-act:#17428e;--wash:rgba(255,255,255,.13);--rule:rgba(255,255,255,.24);color:var(--ink)}
+/* Sepia: the reader's own two paper palettes, light and dark (DESIGN 2b). The bars are paper too */
+:root.sepia{
+  --ground:#f7f2e9;--paper:#f7f2e9;--tile:#fffdf7;--bar:#fffdf7;--ink:#241a0e;--text:#4d3f2d;--ink-2:#4d3f2d;--ink-3:#8a7860;--rule:rgba(74,56,28,.13);
+  --act:#7e4e00;--on-act:#fff;--mark:#7e4e00;--gold:#7e4e00;--wash:rgba(156,98,0,.15);--voice:rgba(156,98,0,.15);--note:#fffdf7;
+  --hero:#e9dcc6;--on-hero:#241a0e;--hero-2:#4d3f2d;--cta:#9c6200;--on-cta:#fff;--v1:#a0728e;--v2:#c9a634;--v3:#d18d5b;
+  --float:0 12px 32px rgba(64,42,4,.16),0 2px 8px rgba(64,42,4,.10)}
+:root.sepia.sepia-2{
+  --ground:#131009;--paper:#131009;--tile:#1c1710;--bar:#211a12;--ink:#eee3cd;--text:#cdbda0;--ink-2:#cdbda0;--ink-3:#9c8b6f;--rule:rgba(238,227,205,.14);
+  --act:#e6a94e;--on-act:#1c1406;--mark:#f0bc6d;--gold:#e6a94e;--wash:rgba(230,169,78,.2);--voice:rgba(230,169,78,.2);--note:#211a12;
+  --hero:#2e2412;--on-hero:#eee3cd;--hero-2:#cdbda0;--cta:#e6a94e;--on-cta:#1c1406;--v1:#c99db6;--v2:#e0c56a;--v3:#e5a87c;
+  --float:0 10px 34px rgba(0,0,0,.55),0 0 0 1px rgba(238,227,205,.09);color-scheme:dark}
+.sepia :is(#top,#island,#tabs,#mini){--tile:var(--bar);--act:var(--cta);color:var(--ink)}.sepia #top{box-shadow:0 1px var(--rule)}
 /* Night: the least light that still reads (DESIGN.md 4 has the numbers). The
    reader's three warm inks on black, unchanged. What can be pressed or is lit is
    the same ink a few steps lighter and has no colour of its own, so the only
@@ -151,7 +163,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 #ttName.cnt{overflow:visible;width:max-content}#ttName.cnt::after{inset:-6px -26px -20px -10px}
 #count{position:fixed;z-index:85;display:flex;align-items:center;gap:2px;padding:4px;border-radius:99px;background:var(--note);color:#fff;box-shadow:var(--float);animation:pill .16s ease-out}
 #count p{min-width:118px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;white-space:nowrap}#count p b{font-size:21px;font-weight:800;margin-right:2px}
-#count .ic{width:52px;height:52px;color:var(--gold)}#count .ic:disabled{opacity:.35}.night #count{color:var(--ink);border:1px solid var(--rule)}
+#count .ic{width:52px;height:52px;color:var(--gold)}#count .ic:disabled{opacity:.35}:is(.night,.sepia) #count{color:var(--ink);border:1px solid var(--rule)}
 @keyframes pill{from{opacity:0;transform:scale(.86)}}
 .book-head .rd{font:800 26px/1.2 var(--ui);font-stretch:115%;color:var(--ink)}
 .centred .lay-lines .ang-sep.round{background-position:50% 0,50% 1px}.centred .lay-lines .ang-sep.round .ang-sep-label{justify-content:center}
@@ -167,10 +179,10 @@ svg{width:24px;height:24px;display:block;flex:none}
 .sung #stream .line{opacity:var(--rest)}
 .sung #stream .line:is(.cur,:has(.w.cur)){opacity:1}
 .w.cur{background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
-.night .w.cur{color:var(--mark)}
+:is(.night,.sepia) .w.cur{color:var(--mark)}
 .sung .line .w.cur ~ :is(.w,.p){opacity:var(--next)}
 body.hand .line.cur,body.hand .w.cur{background:none;box-shadow:none}
-.night body.hand .w.cur{color:inherit}
+:is(.night,.sepia) body.hand .w.cur{color:inherit}
 /* the line you are at: a mark in the margin, never a box around it */
 .line{position:relative}
 .lay-lines .line:is(.mark,.read)::before,.rv-card .line:is(.mark,.read)::before{content:"";position:absolute;left:-14px;top:.42em;bottom:.42em;width:4px;border-radius:9px;background:var(--ink-3);animation:fade .3s}
@@ -193,7 +205,7 @@ body.fm-on:not(.fm-playing) :is(.line.cur,.w.cur){background:none;box-shadow:non
 .fm-line .w,.fm-line .p{opacity:var(--next)}
 .fm-line :is(.fm-said,.fm-next,.fm-tap){opacity:1!important}
 .w.fm-next{background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
-.night .w.fm-next{color:var(--mark)}
+:is(.night,.sepia) .w.fm-next{color:var(--mark)}
 body.fm-playing .w.fm-next{background:none;box-shadow:none}
 body.fm-playing .fm-line :is(.w,.p){opacity:1}
 
@@ -270,7 +282,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .dock-full #themeBtn{display:none}
 .theme-btn{position:relative}
 .theme-btn .lv-dots{position:absolute;bottom:6px;left:50%;translate:-50% 0}
-.night .theme-btn svg{transform:translateY(-4px) scale(.88)}
+:is(.night,.sepia) .theme-btn svg{transform:translateY(-4px) scale(.88)}
 .lv-dots{display:flex;gap:4px}.lv-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.32}.lv-dots i.on{opacity:1}
 @media (max-width:350px){body.playing:not(.fm-dock):not(.dock-full) .dk-row .ic{width:46px}body:not(.dock-full) #speedMini{min-width:46px}body:not(.dock-full) #island{padding-inline:6px}#way #wholeBtn,#way #recenterBtn{padding:0 14px}body:not(.dock-full):is(.fm-dock,:not(.playing)) .dk-row :is(.ic,#speedMini),body.fm-dock:not(.dock-full):is(.playing,:not(.playing)) #playBtn{width:44px}}
 #playBtn{width:64px;height:64px;border-radius:50%;background:var(--act);color:var(--on-act);display:grid;place-items:center;transition:transform .15s}
@@ -400,12 +412,12 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .chip small{font-size:14px;font-weight:600;color:var(--ink-2)}.chip .ring{margin-left:-4px}
 .chip.on{background:var(--act);color:var(--on-act)}.night .chip.on{background:var(--wash);color:var(--mark)}
 .chip.done{color:var(--ink-2)}.chip.done svg{color:var(--act)}
-.night .chip{border:1px solid var(--rule)}
+:is(.night,.sepia) .chip{border:1px solid var(--rule)}
 #sheet .chip{background:var(--wash)}
 .pair{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.pair .chip{flex:1 0 auto}
 .carousel{display:flex;gap:12px;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding:22px;margin:12px -22px 0;padding:0 22px;scrollbar-width:none}
 .paath{position:relative;flex:0 0 min(258px,74vw);scroll-snap-align:start;background:var(--tile);border-radius:20px}
-.night .paath{border:1px solid var(--rule)}
+:is(.night,.sepia) .paath{border:1px solid var(--rule)}
 .paath:not(.add){width:min(258px,74vw)}
 .paath-go{display:block;width:100%;padding:18px 20px 18px}
 .paath .edit{position:absolute;top:8px;right:8px;color:var(--ink-3)}
@@ -471,7 +483,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .search-download{min-height:52px;padding:0 24px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:600;margin-top:14px}
 
 /* ---------- a sheet ---------- */
-#scrim{position:fixed;inset:0;z-index:60;background:rgba(6,18,48,.46);opacity:0;pointer-events:none;transition:opacity .3s}
+.sepia #scrim{background:rgba(24,16,4,.46)}#scrim{position:fixed;inset:0;z-index:60;background:rgba(6,18,48,.46);opacity:0;pointer-events:none;transition:opacity .3s}
 .sheet-on #scrim{opacity:1;pointer-events:auto}.see-through #scrim{background:none}
 #sheet{position:fixed;z-index:61;left:50%;bottom:0;width:min(560px,100%);max-height:min(88dvh,820px);margin-left:max(-280px,-50vw);background:var(--ground);border-radius:28px 28px 0 0;box-shadow:var(--float);display:flex;flex-direction:column;transform:translateY(105%);visibility:hidden;transition:transform .36s cubic-bezier(.25,.85,.3,1),visibility .36s}
 .sheet-on #sheet{transform:none;visibility:visible}#sheet.held{transition:none}
@@ -491,13 +503,13 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .switch i::after{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .22s}
 .switch[aria-checked=true] i{background:var(--act)}.switch[aria-checked=true] i::after{transform:translateX(22px)}html.night .switch i::after{background:var(--ink)}
 .sizes{display:flex;align-items:center;justify-content:space-between;color:var(--ink-2);font-size:14.5px}.sizes .ic{width:64px;font-weight:600}
-.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}.theme-note{margin-bottom:12px}
+.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 6px}.theme-note{margin-bottom:12px}
 .level{display:flex;align-items:center;gap:12px;flex:1;max-width:250px}.level .lv{min-width:58px;font-size:14.5px;color:var(--ink-2);text-align:right}
 .theme{text-align:center;font-size:13px;color:var(--ink-2)}
 .theme i{display:grid;place-items:center;height:58px;border-radius:16px;font-style:normal;font-size:20px;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;background:#e8e8e8;color:#17428e}
 .t-auto i{background:linear-gradient(115deg,#e8e8e8 50%,#0c1730 50.5%);color:#7690c4}
 .night .theme:not(.t-night) i{filter:brightness(.4)}.set+.fonts{margin-top:14px}
-.t-dark i{background:#0c1730;color:#e6ebf6}.t-night i{background:#000;color:#8a8170}
+.t-sepia i{background:linear-gradient(115deg,#f7f2e9 50%,#131009 50.5%);color:#b07a2c}.t-dark i{background:#0c1730;color:#e6ebf6}.t-night i{background:#000;color:#8a8170}
 .theme.on i,.font.on i{outline:3px solid var(--act);outline-offset:-1px}.theme.on span,.font.on span{color:var(--act);font-weight:600}
 .fonts{display:flex;gap:8px;overflow:auto hidden;margin:0 -22px 8px;padding:3px 22px;scrollbar-width:none}
 .font{flex:none;text-align:center;font-size:13px;color:var(--ink-2)}
@@ -524,7 +536,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 /* ---------- notices ---------- */
 #float{position:fixed;z-index:80;top:var(--bar-t);left:50%;width:min(520px,calc(100% - 20px));transform:translateX(-50%);display:grid;gap:8px;pointer-events:none}
 .note{pointer-events:auto;display:flex;align-items:center;gap:4px;background:var(--note);color:#fff;border-radius:20px;padding:0 2px 0 18px;min-height:52px;font-size:15.5px;line-height:1.3;box-shadow:var(--float);transition:opacity .25s,transform .25s}
-.night .note{background:var(--note);color:var(--ink);border:1px solid var(--rule)}
+:is(.night,.sepia) .note{background:var(--note);color:var(--ink);border:1px solid var(--rule)}
 .note.in,.note.out{opacity:0;transform:translateY(-14px)}
 .note>span{flex:1;min-width:0;padding:8px 0}
 .note-act{color:var(--gold);min-height:48px;padding:0 10px;font-weight:700;flex:none}
@@ -532,7 +544,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .note.place{flex-wrap:wrap}.note.place>span span{display:block}.pl-top,.pl-meta{font-size:13px;opacity:.75}.pl-sec{font-weight:700}.pl-line{font:600 19px/1.55 "Noto Sans Gurmukhi",sans-serif}
 .pill-note{position:fixed;z-index:81;left:50%;bottom:calc(112px + var(--safe-b));transform:translate(-50%,10px);background:var(--note);color:#fff;border-radius:99px;padding:12px 20px;font-size:15px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .dock-full .pill-note{bottom:calc(162px + var(--safe-b))}
-.night .pill-note{background:var(--note);color:var(--ink);border:1px solid var(--rule)}
+:is(.night,.sepia) .pill-note{background:var(--note);color:var(--ink);border:1px solid var(--rule)}
 .pill-note.on{opacity:1;transform:translate(-50%,0)}
 #bootMsg{position:fixed;inset:0;z-index:99;background:var(--paper);display:grid;place-content:center;justify-items:center;gap:18px;padding:30px;text-align:center}#bootMsg button{min-height:52px;padding:0 28px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:600}
 

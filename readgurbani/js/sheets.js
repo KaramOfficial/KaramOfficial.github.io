@@ -13,7 +13,7 @@ import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, SEPIAS, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
@@ -93,10 +93,10 @@ export function openJump() {
 $("topTitle").onclick = openJump;
 
 /* ---------- how it looks: changes show on the page behind, live ---------- */
-const THEMES = ["auto", "light", "dark", "night"];
+const THEMES = ["auto", "light", "dark", "sepia", "night"];
 const THEME_NOTE = {
   auto: () => `Follows your phone, which is ${themeShown()} now.`, light: () => "The whole app, light at all hours.",
-  dark: () => "The whole app, deep blue at all hours.", night: () => "Black, with dim letters, for a dark room.",
+  dark: () => "The whole app, deep blue at all hours.", sepia: () => "Warm paper, brown letters and gold.", night: () => "Black, with dim letters, for a dark room.",
 };
 function look(b) {
   const size = h("div", { class: "sizes" });
@@ -105,6 +105,7 @@ function look(b) {
   const th = h("div", { class: "themes" }), now = theme();
   THEMES.forEach(t => th.appendChild(btn("theme t-" + t + (t === now ? " on" : ""), `<i class="gb">ਸਤਿ</i><span>${THEME_NAME[t]}</span>`, () => { setTheme(t); redo(); }, { "aria-pressed": t === now ? "true" : "false" })));
   b.append(th, h("p", { class: "sh-sub theme-note" }, THEME_NOTE[now]()));
+  if (now === "sepia") b.appendChild(line("Shade", seg(SEPIAS.map((n, i) => [i + 1, n]), own.sepia, v => setTheme("sepia", v), "Sepia shade")));
   if (now === "night") {
     b.appendChild(line("Level", seg(LEVELS.map((n, i) => [i, n]), settings.nightLift, v => setSetting("nightLift", v), "Night level")));
   }

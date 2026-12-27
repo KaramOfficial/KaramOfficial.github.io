@@ -41,14 +41,42 @@ none.
 | `hero` | #2352A0 | #112C5E | #000 | the Continue screen |
 | `voice` | #BCCAE4 | rgba(150,178,232,.34) | bone at .2 | the word being sung |
 
-- One control, the same everywhere: Auto, Light, Dark, Night, for the whole app.
+- One control, the same everywhere: Auto, Light, Dark, Sepia, Night, for the whole app.
   Auto follows the phone between Light and Dark. The button on every screen, and in
-  the pill, is one tap to the next look and nothing comes up: Light, Dark, Night dim,
-  medium, bright, and Light again. The icon says which is on: sun, moon, or moon and
-  star with three dots, one lit (Karam, r1.7). Auto and a direct choice of any are in
+  the pill, is one tap to the next look and nothing comes up: Light, Dark, Sepia light, dark, Night dim,
+  medium, bright, and Light again. The icon says which is on: sun, moon, flame with two dots, or moon and
+  star with three, one lit (Karam, r1.7). Auto and a direct choice of any are in
   Settings.
 - Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
   mauve, `,` gold, `.` clay.
+
+### 2b. Sepia (r1.35)
+
+The original reader's own paper look, asked for by Karam: "Put in the two themes from original
+reader ... Sepia ... just like night mode had 3 toggles, Sepia will have two". Its two base
+palettes, taken whole, each colour in the place it has there. One look with two steps, light and
+dark, as Night is one with three.
+
+| Token | Sepia light | Sepia dark | From the reader's |
+|---|---|---|---|
+| `ground`, `paper` | #F7F2E9 | #131009 | page |
+| `tile`; `bar` | #FFFDF7 | #1C1710; #211A12 | paper; sheet |
+| `ink`; `text`, `ink-2`; `ink-3` | #241A0E; #4D3F2D; #8A7860 | #EEE3CD; #CDBDA0; #9C8B6F | ink; soft; muted |
+| buttons: Play, Following, Home's | #9C6200 | #E6A94E | accent |
+| `act` in lists, `mark`, the lit word | #7E4E00 | #E6A94E, #F0BC6D | accent, strong |
+| `voice`, `wash` | accent at .15 | accent at .20 | soft accent |
+| `hero` | #E9DCC6 | #2E2412 | the accent laid over the page |
+| vishraams `;` `,` `.` | #A0728E #C9A634 #D18D5B | #C99DB6 #E0C56A #E5A87C | the same |
+
+- **The bars are paper, not a colour**, as in the reader: brown letters, gold to press, a hairline where they end.
+  Home's top half is the same paper steeped in the gold, so the pankti still has a place of its own.
+- **The lit word** takes the strong gold as well as its ground, as in the reader. Messages are paper with brown letters.
+- **No blue anywhere**, shadows and the shade behind a sheet included.
+- Letters on what they stand on, the least of each kind, light and dark: Gurbani 12.6 and 9.0 to 1; English and second
+  lines 7.5 and 6.2; what can be pressed, also on its tint, 5.2 and 5.5; the word on a button 5.0 and 8.8; quiet labels 3.8
+  and 5.2. Vishraams 3.6, 2.1, 2.5 by light and 8.1 to 11.2 in the dark: by light they are as pale as in the reader, on
+  the same page colour, and kept so because it is that look he asked for.
+- **Its sign is a lamp's flame**, with two dots under it, one lit, as Night has three.
 
 ### 2a. Night (r1.5)
 

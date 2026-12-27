@@ -21,7 +21,7 @@ the button draws itself again while it is pressed. [buttons*]
 2.1 By hand: the title bar and the pill. While the voice plays: the pill only.
 2.2 They come up with a tap on an empty spot or on a word by hand, on opening the page, when a sheet closes and when the voice stops.
 2.3 They go with the same tap, a scroll by hand, or, while the voice plays, 4.5 s after the last press (7 s with the full bar). Nothing else puts them away.
-2.4 The theme button: the next look, and the bars stay for as long as it is pressed on. [buttons*]
+2.4 The theme button: the next look at once, in this order: Light, Dark, Sepia light, dark, Night dim, medium, bright, and round again. The bars stay for as long as it is pressed on; the page and the place don't move. [test-themes*, buttons*]
 2.5 No button of the pill, the full bar or the title bar puts the bars away but Full screen going in, Search, and Back. [buttons*]
 2.6 From 320 px up, every button inside the pill, 44 px or more, none over another. [pill*]
 2.7 The full bar comes with the arrow and goes with the bars. The speed in the pill steps to the next; in the full bar it opens Listening.
@@ -71,10 +71,17 @@ the button draws itself again while it is pressed. [buttons*]
 10.1 On coming back to the app, at most once a minute, it looks for a newer version and offers Refresh. Put away, that version isn't offered again until the next opening. [buttons*]
 10.2 A cold start never shows a kept copy.
 
-## 11. Where it differs from the reader on purpose
+## 11. The looks
+
+11.1 Settings chooses Auto, Light, Dark, Sepia or Night; Sepia has two steps, Night three. Auto is Light or Dark, as the phone. [test-themes*]
+11.2 The app opens in the look it was left in, before anything is painted. [test-themes*]
+11.3 Sepia is the reader's two base palettes, every colour its own and none blue. [test-themes*]
+11.4 Android's strip of buttons has one colour in every look; Chrome takes it from the manifest.
+
+## 12. Where it differs from the reader on purpose
 
 - The bars: one state for all, a small pill, the full bar behind an arrow (R 7.1, 7.4, 7.10).
 - While the voice plays: one tap on a word plays from it, two play it slower and put it in Review (R 7.2).
-- Dark as a look of its own, and one button through all looks (R 7.7). Nitnem by the time of day, ticks and the daily goal.
+- Dark as a look of its own beside the reader's Sepia and Night, and one button through all looks (R 7.7). Nitnem by the time of day, ticks and the daily goal.
 - Volume to 200%. Titles at the size of the panktis in Lines. A pankti counts in History only for the Paath it was read in (R 14).
 - Its own storage; the same account.

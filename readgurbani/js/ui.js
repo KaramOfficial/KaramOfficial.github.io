@@ -441,33 +441,35 @@ async function switchFont() {
   const ref = settleRef(); textMode.ascii = GUR_ASCII.has(settings.gurFont); applyAppearance(); fitIk(); relayout(ref.line); settle(ref);
 }
 /* ---------- the theme: one for the whole app ----------
-   Auto (as the phone is), Light, Dark or Night. The reader next door knows
-   auto, day and night; Dark is this app's own, kept beside them. */
+   Auto (as the phone is), Light, Dark, Sepia or Night. The reader next door knows
+   auto, day and night; Dark and Sepia (1 light, 2 dark) are kept beside them. */
 const phoneDark = matchMedia("(prefers-color-scheme: dark)");
-export const theme = () => settings.appearance === "night" ? "night" : settings.appearance === "day" ? "light" : own.dark ? "dark" : "auto";
+export const theme = () => settings.appearance === "night" ? "night" : settings.appearance === "day" ? "light" : own.dark ? "dark" : own.sepia ? "sepia" : "auto";
 export const themeShown = () => { const t = theme(); return t === "auto" ? phoneDark.matches ? "dark" : "light" : t; };
-export function setTheme(t) { setOwn("dark", t === "dark"); setSetting("appearance", t === "night" ? "night" : t === "light" ? "day" : "auto"); applyAppearance(); }
-export const THEME_NAME = { auto: "Auto", light: "Light", dark: "Dark", night: "Night" };
-export const themeIcon = () => ({ light: "sun", dark: "moon", night: "night" })[themeShown()];
+export function setTheme(t, step = 1) { setOwn("dark", t === "dark"); setOwn("sepia", t === "sepia" ? step : 0); setSetting("appearance", t === "night" ? "night" : t === "light" ? "day" : "auto"); applyAppearance(); }
+export const THEME_NAME = { auto: "Auto", light: "Light", dark: "Dark", sepia: "Sepia", night: "Night" };
+export const themeIcon = () => ({ light: "sun", dark: "moon", sepia: "flame", night: "night" })[themeShown()];
 
 /* one button, wherever it stands, and nothing else comes up (Karam, r1.7): each press
-   is the next look, Light, Dark, Night dim, medium, bright, and Light again. Its
-   icon, with three dots in Night, says which one is on. Auto looks like one of
+   is the next look, Light, Dark, Sepia light, dark, Night dim, medium, bright, and Light again. Its
+   icon, with two dots in Sepia and three in Night, says which one is on. Auto looks like one of
    them, so it is in Settings only. */
-export const LEVELS = ["Dim", "Medium", "Bright"];
-const dots = () => `<span class="lv-dots" aria-hidden="true">${LEVELS.map((_, i) => `<i class="${i === settings.nightLift ? "on" : ""}"></i>`).join("")}</span>`;
+export const LEVELS = ["Dim", "Medium", "Bright"], SEPIAS = ["Light", "Dark"];
+const steps = () => ({ sepia: [SEPIAS, own.sepia - 1], night: [LEVELS, settings.nightLift] })[themeShown()];
+const dots = ([names, at]) => `<span class="lv-dots" aria-hidden="true">${names.map((_, i) => `<i class="${i === at ? "on" : ""}"></i>`).join("")}</span>`;
 export function nextTheme() {
   const t = themeShown(), l = settings.nightLift;
-  if (t === "light") setTheme("dark"); else if (t === "dark") { setSetting("nightLift", 0); setTheme("night"); } else if (l < 2) setSetting("nightLift", l + 1); else setTheme("light");
+  if (t === "light") setTheme("dark"); else if (t === "dark") setTheme("sepia"); else if (t === "sepia") { if (own.sepia < 2) setTheme("sepia", 2); else { setSetting("nightLift", 0); setTheme("night"); } } else if (l < 2) setSetting("nightLift", l + 1); else setTheme("light");
   if (body.dataset.screen === "read" && !hidden) setBars(true, { full: full_() });
 }
 const paintThemes = () => document.querySelectorAll(".theme-btn").forEach(paintThemeBtn);
-const LOOK = () => themeShown() === "night" ? "Night, " + LEVELS[settings.nightLift].toLowerCase() : THEME_NAME[themeShown()];
-export function paintThemeBtn(b) { b.innerHTML = ico(themeIcon()) + (themeShown() === "night" ? dots() : ""); b.setAttribute("aria-label", "Theme: " + LOOK() + ". Next one"); }
+const LOOK = () => { const s = steps(); return THEME_NAME[themeShown()] + (s ? ", " + s[0][s[1]].toLowerCase() : ""); };
+export function paintThemeBtn(b) { b.innerHTML = ico(themeIcon()) + (steps() ? dots(steps()) : ""); b.setAttribute("aria-label", "Theme: " + LOOK() + ". Next one"); }
 $("themeBtn").onclick = nextTheme;
 export function applyAppearance() {
   const now = themeShown(), night = now === "night", lift = night ? settings.nightLift : 0;
   root.classList.toggle("dark", now === "dark"); root.classList.toggle("night", night);
+  root.classList.toggle("sepia", now === "sepia"); root.classList.toggle("sepia-2", now === "sepia" && own.sepia === 2);
   root.classList.toggle("night-2", lift === 1); root.classList.toggle("night-3", lift === 2);
   root.classList.toggle("no-vis", !settings.vishraam);
   GUR_FONTS_ALL.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && settings.gurFont === id)); root.classList.toggle("gf-notoserif", serif());
