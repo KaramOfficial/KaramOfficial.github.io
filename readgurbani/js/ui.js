@@ -71,7 +71,7 @@ export function setBars(show, { full = false } = {}) {
   if (full) body.classList.add("dock-full");
   hidden = !show; body.classList.toggle("bars-hidden", hidden); paintThemeColor();
   if (show) {
-    paintTitle(); if (!scrolling()) takeReading(); E.parkIfDue(); E.revealReading();
+    paintTitle(); lightPlace(); E.parkIfDue();
     if (!player.paused && !fmOn()) hideT = setTimeout(() => { if (!covered()) setBars(false); }, full_() ? STAY_FULL : STAY);
   } else foldT = setTimeout(() => body.classList.remove("dock-full"), 360);
   paintWay(); E.evaluateSoon();
@@ -116,6 +116,8 @@ bus.on("round:cross", () => {
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (player.el.paused && !player.switching) player.wantPlay = false; });      // stopped by a call or a pulled plug too: it waits for Play, and does not begin by itself when the place moves on
 const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
+/* the pankti being read, lit: after a scroll it waits for a touch, and any touch will do */
+function lightPlace() { if (!scrolling()) takeReading(); E.revealReading(); }
 bus.on("fm:at", at => handOn(at));
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
 bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
@@ -291,6 +293,7 @@ document.addEventListener("click", e => {
      pressed (the theme) has thrown the pressed icon away by then, and that was taken for a tap on the page */
   if (body.dataset.screen !== "read" || e.composedPath().some(n => n.matches && n.matches(UI_SEL))) return;
   const bl = e.target.closest("#stream .bani-link"); if (bl) { E.openBani(bl.dataset.b); return; }
+  if (E.handReading()) lightPlace();                              // whatever else this tap does: say a word, bring the controls or put them away
   const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() ? 9 : 22));
   if (!hit) { tap.n = 0; E.clearMark(); empty(e); return; }
   Rounds.touch(lineE); const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = hit.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
