@@ -139,6 +139,11 @@ function follow(b) {
   b.appendChild(line("The page follows the audio", sw(settings.autoScroll, v => setSetting("autoScroll", v), "Follow the audio")));
   b.appendChild(line("Show what is being sung", seg([["off", "Off"], ["sentence", "Pankti"], ["word", "Word"]], settings.hlMode, v => setSetting("hlMode", v), "Show what is being sung")));
   if (settings.hlMode !== "off") b.appendChild(line("Quieten the other panktis", sw(own.focus, v => setOwn("focus", v), "Quieten the other panktis")));
+  if (fmAvailable) {
+    const L = own.fmLight, D = own.fmDim;
+    b.appendChild(line("Follow me lights", seg([["none", "Off"], ["line", "Pankti"], ["word", "Word"]], L, v => setOwn("fmLight", v), "Follow me lights")));
+    b.appendChild(line("Follow me dims", seg([["none", "Off"], ["read", "Read"], ["rest", "Others"]], D, v => setOwn("fmDim", v), "Follow me dims"), D === "read" ? "Only what you have read" : D === "rest" ? "All but your pankti" : L === "none" ? "Nothing shows your place" : "Everything stays clear"));
+  }
   b.appendChild(line("Faster speeds", sw(settings.advanced, v => setSetting("advanced", v), "Faster speeds"), "Up to 4×"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }

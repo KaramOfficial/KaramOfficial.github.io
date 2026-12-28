@@ -21,7 +21,8 @@ Four rules carry it:
    within reach of a thumb. It is there when you tap and gone when you read.
 4. **The voice moves the ink.** While the recitation plays, the pankti being
    sung stands in full ink and the rest steps back. In Follow me only what was
-   read steps back: who reads aloud looks ahead (Karam, 28 December, r1.69).
+   read steps back, once he is heard after it: who reads aloud looks ahead, and the
+   pankti he may still be in is never dimmed (Karam, 28 December, r1.72).
    Words fill in as they are sung. No boxes, no bouncing marks.
 
 ## 2. Colour
@@ -274,7 +275,8 @@ wrong was only the room it took: Listen was pushed aside and, on a phone 360 px 
 
 One button, the reader's own sliders, at the top right of the page and of every
 screen, and one sheet with everything in it: text size, theme, font, layout,
-vishraams; then volume and how the page follows; then the app and the account. Over
+vishraams; then volume and how the page follows, what the recitation lights and, beside it,
+what Follow me lights and dims (r1.72: two lines in the same three-part switch); then the app and the account. Over
 the reading page it takes up the lower half, so a change shows on the text as it is made.
 
 ### 5d. The way back
@@ -515,7 +517,7 @@ One place for them: the first part of the Library, folded as its other parts are
 
 | Tap | Does |
 |---|---|
-| once on a word, reading by hand or with Follow me | hear that word, mark it in Review |
+| once on a word, reading by hand or with Follow me | hear that word, mark it in Review; with Follow me it is also the place he reads on from |
 | twice on a word, by hand | play from there, the page follows |
 | three times, by hand | the same words again, slower |
 | **once on a word while listening** | play from there at once. Undo stands for 6 s and goes back to the very moment. A word the audio has already sung goes into Review too, and that Undo takes the mark back with it |

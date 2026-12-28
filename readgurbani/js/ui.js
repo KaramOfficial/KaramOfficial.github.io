@@ -16,7 +16,7 @@ import { switching, arrived } from "rg/switch.js";
 import { keep } from "rg/keep.js";
 import * as Rounds from "rg/rounds.js";
 import * as One from "rg/shabad.js";
-import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
+import { fmOn, fmAvailable, sayWord, stopWord, fmBack, fmTakes } from "gr/followme.js";
 import { flog } from "gr/fmlog.js";
 
 const body = document.body, root = document.documentElement;
@@ -24,7 +24,7 @@ const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /* ---------- this app's own choices, beside the reader's settings ---------- */
-export const own = Object.assign({ focus: true, align: "left", openTo: "home" }, ls.get("rg-own", {}) || {});
+export const own = Object.assign({ focus: true, align: "left", openTo: "home", fmLight: "word", fmDim: "read" }, ls.get("rg-own", {}) || {});
 export function setOwn(k, v) { own[k] = v; ls.set("rg-own", own); if (k === "align") { const r = settleRef(); root.classList.toggle("centred", v === "centre"); settle(r); } paintFocus(); }
 root.classList.toggle("centred", own.align === "centre");
 
@@ -193,7 +193,7 @@ bus.on("hist", () => {
   const t = Date.now(); setTimeout(() => { if (byScroll < t && lastJump()) { jumped = true; setOffer(true); } }, 900);
 });
 function paintWay() {
-  const on = !covered(), fm = fmOn(), far = rec.show && (!hidden || called || fm);
+  const on = !covered(), fm = fmOn(), far = fm && fmTakes && player.paused ? taken : rec.show && (!hidden || called || fm);      // Follow me: the page is with the light until a hand takes it, however long the pankti
   const open = offer || !hidden && jumped, u = on && !fm && open && (E.canUndo() || !!wayBack), r = on && !fm && open && (E.canRedo() || !!wayOn), c = on && far;
   if ($("undoBtn").hidden === u) $("undoBtn").hidden = !u;
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
@@ -203,7 +203,9 @@ function paintWay() {
   if (w) { const k = One.wholeName() || "a:"; wb.textContent = "See in " + (k.startsWith("b:") ? baniById(k.slice(2)).en : "Sri Guru Granth Sahib Ji"); } if (wb.hidden === w) wb.hidden = !w;
 }
 $("wholeBtn").onclick = () => One.seeWhole();
-$("recenterBtn").onclick = () => { takeReading(); E.recenter(); };
+/* Follow me: a finger that scrolls takes the page, and it stays taken (Karam, 28 December): this is the way back to the light */
+let taken = false; bus.on("fm:hand", v => { taken = v; paintWay(); });
+$("recenterBtn").onclick = () => { if (fmOn() && taken && fmBack()) return; takeReading(); E.recenter(); };
 /* Follow me hears him clearly somewhere else in what he reads, further than his pace explains (R 13.3, "What a move costs"): the light stays, and
    this chip goes there. It goes by itself: he reads on here, or nothing more is heard there. Swiped away, that part isn't offered again */
 let there = null; const noThere = [];
@@ -249,7 +251,12 @@ $("redoBtn").onclick = async () => { const f = wayOn; wayOn = null; if (!f) retu
 export function paintFocus() {
   const on = own.focus && settings.hlMode !== "off" && E.following();
   if (body.classList.contains("sung") !== on) body.classList.toggle("sung", on);
+  /* Follow me: what is lit and what steps back, as chosen in Settings */
+  for (const [c, v] of [["fl-line", own.fmLight === "line"], ["fl-none", own.fmLight === "none"], ["fd-rest", own.fmDim === "rest"], ["fd-none", own.fmDim === "none"]]) if (body.classList.contains(c) !== v) body.classList.toggle(c, v);
 }
+/* the pankti a word was last heard in: the panktis before it have been read (R 13.5). The light can be on in the next one by then */
+{ let at = null, el = null; const put = () => { const e = at && lineEl(at.key, at.idx) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
+  bus.on("fm:at", a => { at = a; put(); }); bus.on("fm", f => { if (!f || !f.on) { at = null; put(); } }); ["stream:changed", "stream:mounted"].forEach(ev => bus.on(ev, put)); }
 
 /* ---------- the reader's hand ---------- */
 let lastGesture = -Infinity, touchY = null, pinch = 0;

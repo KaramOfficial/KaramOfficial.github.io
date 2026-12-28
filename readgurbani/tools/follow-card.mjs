@@ -11,11 +11,11 @@ export const CASES = [
   ["Skips nine panktis", { key: "b:japji", li: 20 }, [{ key: "b:japji", li: 20, lines: 5 }, { key: "b:japji", li: 34, lines: 9, ev: "skip" }], { wps: 2.2 }, {}],
 ];
 /* one reading spoken to an app that is open; the place lit on the page, ten times a second */
-export async function speak(a, near, plan, read, hears, seed = 7) {
+export async function speak(a, near, plan, read, { acts = [], ...hears }, seed = 7) {      // acts: [[s, what the reader does then]]
   const words = readAloud(plan, items, { ...read, r: rng(seed) }), { ev, end } = listen(words, { r: rng(seed + 1), ...hears });
   a.d.querySelector("#followBtn").click(); await a.pass(1200); const t0 = a.T, shown = []; let last = null, on = [];
   const look = () => { const l = a.d.querySelector("#stream .fm-line"), w = l && l.querySelector(".fm-now,.fm-next"), s = l && l.closest("[data-k]"), li = l ? [...a.S.sectionOf(s.dataset.k).lineEls || []].indexOf(l) : -1, i = l && l.dataset.i != null ? +l.dataset.i : li, tok = w ? [...l.querySelectorAll(":scope > .w, :scope > .p")].indexOf(w) : 0, k = l ? s.dataset.k + ":" + i + "." + tok : ""; if (k !== last) { last = k; shown.push(l ? { t: (a.T - t0) / 1000, key: s.dataset.k, li: i, tok } : { t: (a.T - t0) / 1000, key: null }); } on.push(a.y); };
-  const till = async t => { while ((a.T - t0) / 1000 < t - 1e-6) { await a.pass(Math.min(100, t * 1000 - (a.T - t0))); look(); } };
+  const todo = acts.slice(), till = async t => { while ((a.T - t0) / 1000 < t - 1e-6) { await a.pass(Math.min(100, t * 1000 - (a.T - t0))); while (todo.length && (a.T - t0) / 1000 >= todo[0][0]) await todo.shift()[1](); look(); } };
   for (const e of ev) { await till(e.t); const r = a.mics[a.mics.length - 1]; if (!r) continue; if (e.type === "speech") r.onspeechstart && r.onspeechstart({}); else if (e.type === "end") r.onend && r.onend({}); else if (e.type === "result" && r.onresult) r.onresult({ resultIndex: e.index, results: e.results.map(x => Object.assign([{ transcript: x.text, confidence: x.conf }], { isFinal: x.final })) }); }
   await till(end + 1); return { words, shown, ys: on, s: score(words, shown) };
 }
