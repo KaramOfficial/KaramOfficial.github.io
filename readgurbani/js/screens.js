@@ -527,7 +527,7 @@ function renderYours(el) {
   getFavs().folders.filter(f => !isReview(f.id)).forEach(f => {
     const w = h("div", { class: "row-w" });
     w.appendChild(btn("row big", `<span class="r-t"><b class="pa">${esc(f.name)}</b><span>${f.items.length ? f.items.length + " saved" : "Empty"}</span></span>`, () => read(() => E.openFav(f.id))));
-    w.appendChild(btn("ic edit", ico("edit"), () => import("rg/sheets.js").then(m => m.openName(f.name, "Name this folder", v => renameFolder(f.id, v), { remove: () => { const u = removeFolder(f.id); if (u) showFloat("Deleted " + f.name, [["Undo", () => restoreFolder(u)]], 7000); } })), { "aria-label": "Edit " + f.name }));
+    w.appendChild(btn("ic edit", ico("dots"), () => import("rg/sheets.js").then(m => m.openName(f.name, "Name this folder", v => renameFolder(f.id, v), { remove: () => { const u = removeFolder(f.id); if (u) showFloat("Deleted " + f.name, [["Undo", () => restoreFolder(u)]], 7000); } })), { "aria-label": "More of " + f.name }));
     rows.appendChild(w);
   });
   rows.appendChild(btn("row add", `${ico("plus")}<span class="r-t">New folder</span>`, () => { const f = addFolder(); rename(f.name, "Name this folder", v => renameFolder(f.id, v)); }));

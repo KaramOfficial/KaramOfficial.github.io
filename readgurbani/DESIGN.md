@@ -177,7 +177,7 @@ swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
 
 | | |
 |---|---|
-| **Letters** | 34 a screen's name; 24 a part of it; 22 a pankti or a Gurmukhi name in a list; 19 an English name; 16 text; 14.5 the second line; 13 a note, and nothing smaller. Only the reading page follows the text size. |
+| **Letters** | 34 a screen's name; 30 a part of Home, 24 of any other; 22 a pankti or a Gurmukhi name in a list; 19 an English name; 16 text; 15 what is pressed in a strip, and a notice; 14.5 the second line; 13 a note, and nothing smaller. Only the reading page follows the text size. |
 | **Air** | 22 at the sides; 4, 8, 12, 16, 24, 34, 44 between things. A part has 44 over it, a group in a list 34. |
 | **A finger** | 48 for whatever is pressed, 44 the least. A press shows in the same frame and lets go in .15 s (4b). |
 | **A row** | 64 high at least, a hairline under it, no box. First line what it is, second line where or how much, `ink-2`, never cut in a word. One press opens it. What else can be done with it is behind three dots, `ink-3`, at the lower right, and behind a swipe to the left. Where that is two things, the dots open the row on the same two; where it is more, they open a sheet that lists all of them. |
