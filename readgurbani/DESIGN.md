@@ -84,29 +84,33 @@ Karam's order of importance: the least light from the screen, words that read,
 vishraams that can be seen. So:
 
 - **Black everywhere**, the bars too. The inks are the ones he tuned, untouched.
-- **One colour on the page, and it belongs to `;`**: gold for the main stop, where the pankti turns, one word in nine; two
-  greys for the others, both over the words, never under them. All three are the original reader's own Night (r1.53; Karam,
-  27 December: "pick the gold from the original reader and make the two greys brighter than normal text, no grey should be
-  dimmer", "you have two brighter greys in original reader as well"). The gold is its accent; the greys are the ones its
-  `;` and `,` have, and here go to `,` and `.`, the stronger stop the brighter. Its third grey, under the words, is gone.
-- In the lit pankti the gold is that reader's stronger one, the gold of its spoken word (in Bright a step lighter, its hue
-  kept), so that there too no stop is under the words.
-- Tried in r1.52: a softer gold and a grey under the words. White gold: too near the greys.
-- Before: rose, olive and rust (r1.5), mauve, gold and clay (r1.51).
-- In the pankti that is lit (6b) the words come up, and its vishraams come up with them.
-- **What is lit has no colour**: the word being sung, buttons and titles are the
+- **Gold means structure, grey means a stop** (r1.56). Karam, 27 December: "Replace gold with a shade of grey as well in
+  dark mode and make headings and the specially highlighted verse markers use the accent gold", then "just make sure the main
+  grey also comes from" the original reader.
+- **The page is the original reader's Night**, to the digit: its words, its greys on `;` and `,`, its accent gold. The words
+  always were the same grey; what differed was a gold `;` between the greys, and grey titles. Its third grey, under the
+  words, stays away ("no grey should be dimmer"): `.` stands between the words and `,`. It is close to both, in Dim too close
+  to tell (.015): there the main stop is what is seen. In the lit pankti (6b) the same steps from the lit word up.
+- **The gold** is for titles and for the verse numbers that hold words sung but not written: ਵਾਹੁ ਵਾਹੁ after each pauri on
+  Angs 947 to 956, the last line sung again on Ang 1430, the end of Jaap Sahib. Every other verse number and Rahao keep the
+  words' grey. A title that is lit wears the reader's stronger gold.
+- Drawn beside it, not built: one grey in even steps. The reader's two stops lean redder than its words (hue 77 to 85) and
+  hold more colour, so on a page without its third grey they look a little pink; with the words' own warmth in all of them the
+  steps are .046, .047 and .054 in Medium and each can be told, Dim too.
+- Before: rose, olive and rust (r1.5), mauve, gold and clay (r1.51), a gold `;` with two greys (r1.52, r1.53).
+- **What is lit has no colour**: the word being sung and buttons are the
   same warm grey, a few steps paler ("bone"). Slate blue (r1.2) was cold here.
   Tried beside it, in pictures: copper, too close to the rust vishraam; straw, too
   close to the olive one and to the old gold.
 
-| Level | Words on black | `;` `,` `.` on black | To the words | Light of the words against r1.52 |
-|---|---|---|---|---|
-| Dim | 1.7 : 1 | 3.7, 2.1, 1.9 | .200, .050, .024 | +28% |
-| Medium | 2.9 : 1 | 4.9, 3.8, 3.3 | .150, .067, .031 | +11% |
-| Bright | 5.5 : 1 | 6.9, 7.0, 6.3 | .104, .067, .040 | +4% |
+| Level | Words on black | `.` `,` `;` on black | To the words | Title | Light of a page against r1.53 |
+|---|---|---|---|---|---|
+| Dim | 1.7 : 1 | 1.8, 1.9, 2.1 | .015, .024, .050 | 3.7 | 16% less |
+| Medium | 2.9 : 1 | 3.1, 3.3, 3.8 | .020, .031, .067 | 4.9 | 4% less |
+| Bright | 5.5 : 1 | 6.0, 6.3, 7.0 | .025, .040, .067 | 6.9 | 2% more |
 
-Distances in OKLab, where about .02 is the least an eye tells apart: the `.` in Dim is near that edge. The light counts how
-often each comes in Sri Guru Granth Sahib: `;` 11.2% of the words, `.` 4.5%, `,` 0.7%. It is the gold that costs it.
+Distances in OKLab, where about .02 is the least an eye tells apart. The light counts how much of Sri Guru Granth Sahib is
+each: words 77%, `;` 14%, `.` 5%, titles 3%, `,` 1%.
 - No gradients. Shadow only under what floats: the dock, a sheet, a notice.
 
 ## 3. Type
