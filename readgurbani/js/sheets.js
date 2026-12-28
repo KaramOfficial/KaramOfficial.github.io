@@ -225,17 +225,18 @@ export function openName(value, label, save, { remove } = {}) {
 
 /* ---------- settings ---------- */
 /* Follow me's record, as in the reader's Menu (R 13.10, 13.14): its day and the voice beside it as files, the words copied, or both cleared */
+const named = () => `ReadGurbani ${window.RG.version}, on the reader named below\n`;      // the log's own first line names the reader it runs on
 function followMe(b) {
   const snd = soundMeta(), mins = snd && snd.pieces ? Math.max(1, Math.round(snd.secs / 60)) : 0, n = fmLogSize(); if (!n && !soundCan()) return;
   b.appendChild(h("h3", {}, "Follow me"));
   if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
   if (!n) return; const voice = mins ? soundFile() : null, p = h("div", { class: "pair" });      // read before the press: a share has to follow it at once
   p.append(btn("chip", "Send the log", async () => {
-    const files = [fmLogFile()].concat(await voice || []);
+    const files = [(f => new File([named(), f], f.name, { type: f.type }))(fmLogFile())].concat(await voice || []);
     if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     for (const f of files) { const a = h("a", { href: URL.createObjectURL(f), download: f.name }); body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
     toast("Saved to your downloads: " + files.map(f => f.name).join(", "));
-  }), btn("chip", "Copy", async () => { try { await navigator.clipboard.writeText(fmLogText()); toast("Follow me log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear", () => {
+  }), btn("chip", "Copy", async () => { try { await navigator.clipboard.writeText(named() + fmLogText()); toast("Follow me log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear", () => {
     const o = clearFmLog(), gone = mins ? setTimeout(() => clearSound(snd.t0), 7500) : 0; redo(); showFloat(mins ? "Follow me log and recording cleared" : "Follow me log cleared", [["Undo", () => { clearTimeout(gone); restoreFmLog(o); redo(); }]], 7000);
   }));
   b.appendChild(p); if (mins) b.appendChild(h("p", { class: "sh-sub" }, `With ${mins} min of your voice.`));

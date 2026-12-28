@@ -322,6 +322,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .bars-hidden #way{bottom:calc(26px + var(--safe-b))}
 #way button{height:48px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:99px;background:var(--tile);color:var(--act);box-shadow:var(--float);font-weight:600;padding:0 22px;white-space:nowrap}
 #way .way-ic{width:48px;padding:0;display:grid;place-items:center}
+/* Follow me's own: where it hears him, and which way that is */
+#way #thereBtn{display:flex;align-items:center;gap:8px;padding:0 20px 0 14px}#thereBtn svg{width:20px;height:20px;flex:none}#thereBtn.on svg{transform:rotate(180deg)}#thereBtn b{font-weight:600;font-size:18px;min-width:0;overflow:hidden;text-overflow:ellipsis}
 /* they come up out of the dock, not from nowhere; a message stands over them, not on them */
 #way button{animation:up .22s cubic-bezier(.2,.7,.2,1)}@keyframes up{from{opacity:0;transform:translateY(10px)}}.dock-full .dk-seek{animation:fade .25s}
 [data-screen=read]:has(#way button:not([hidden])) .pill-note{margin-bottom:60px}

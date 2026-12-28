@@ -198,11 +198,24 @@ function paintWay() {
   if ($("undoBtn").hidden === u) $("undoBtn").hidden = !u;
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;
+  const t = on && fm && !!there; if ($("thereBtn").hidden === t) $("thereBtn").hidden = !t;
   const w = on && !hidden && !fm && !c && One.viewing(), wb = $("wholeBtn");
   if (w) { const k = One.wholeName() || "a:"; wb.textContent = "See in " + (k.startsWith("b:") ? baniById(k.slice(2)).en : "Sri Guru Granth Sahib Ji"); } if (wb.hidden === w) wb.hidden = !w;
 }
 $("wholeBtn").onclick = () => One.seeWhole();
 $("recenterBtn").onclick = () => { takeReading(); E.recenter(); };
+/* Follow me hears him clearly somewhere else in what he reads, further than his pace explains (R 13.3, "What a move costs"): the light stays, and
+   this chip goes there. It goes by itself: he reads on here, or nothing more is heard there. Swiped away, that part isn't offered again */
+let there = null; const noThere = [];
+async function offerThere(o) {
+  if (o && noThere.some(x => x.key === o.key && Math.abs(x.li - o.li) < 2 * NEAR)) o = null; const fresh = o && !there; there = o; if (!o) { paintWay(); return; }
+  const it = await getItem(o.key).catch(() => null), l = it && it.lines[o.li], at = getHead(); if (there !== o || !l) return;
+  const b = $("thereBtn"), w = cleanText(l.text).replace(/[;,.॥।੦-੯]+/g, " ").trim().split(/\s+/).slice(0, 3).join(" "); b.lastElementChild.textContent = w + "…"; b.classList.toggle("on", !at || headKey(at) !== o.key || at.idx < o.li);
+  if (fresh) flog("offer.shown", { at: o.key + ":" + o.li }); paintWay();
+}
+$("thereBtn").onclick = () => { const o = there; there = null; paintWay(); if (o) { o.take(); E.fmHead(o.key, o.li); } };      // his own press: the place goes along at once
+/* a far move of the light, by that press or because he read on there: the pankti left is on Undo, as after any far jump */
+{ let was = null; bus.on("fm:at", at => { const p = was; was = at; if (p && at && p.key === at.key && Math.abs(p.idx - at.idx) > NEAR) E.noteJumpFrom({ key: p.key, idx: p.idx }); }); }
 /* one press, one move: the engine's own Undo and Redo, one after the other when
    pressed fast, and a step that would land where the reader already stands is
    passed over, so a press is never spent on the same line */
@@ -224,7 +237,7 @@ $("undoBtn").onclick = async () => {
 };
 $("redoBtn").onclick = async () => { const f = wayOn; wayOn = null; if (!f) return step(false); await f(); setOffer(true); };
 { let x0 = null, dx = 0; const w = $("way");
-  const end = () => { if (x0 == null) return; x0 = null; w.style.translate = ""; w.classList.remove("held"); if (Math.abs(dx) > 44) { called = jumped = false; wayBack = wayOn = null; setOffer(false); if (!hidden) setBars(false); } };
+  const end = () => { if (x0 == null) return; x0 = null; w.style.translate = ""; w.classList.remove("held"); if (Math.abs(dx) > 44) { if (there) { noThere.push(there); there = null; } called = jumped = false; wayBack = wayOn = null; setOffer(false); if (!hidden) setBars(false); } };
   w.addEventListener("pointerdown", e => { x0 = e.clientX; dx = 0; });
   addEventListener("pointermove", e => { if (x0 == null) return; dx = e.clientX - x0; if (Math.abs(dx) > 6) { w.classList.add("held"); w.style.translate = dx + "px"; } }, { passive: true });
   ["pointerup", "pointercancel"].forEach(ev => addEventListener(ev, end));
@@ -401,8 +414,9 @@ $("loopBtn").onclick = () => { const id = folderOfCtx(); if (!id) return; const 
 $("followBtn").classList.toggle("none", !fmAvailable);
 /* Follow me hears another place clearly: offered on the place card, never gone to by itself. One put away is not offered again until it is started anew (R 13.4) */
 { let card = null; const no = new Set();
-  bus.on("fm", f => { if (!f.on) no.clear(); });
+  bus.on("fm", f => { if (!f.on) { no.clear(); noThere.length = 0; offerThere(null); } });
   bus.on("fm:offer", o => {
+    if (o && o.here) { offerThere(o); return; } if (there) offerThere(null);
     if (!o) { if (card) { if (!card.took && !notes.includes(card.n)) no.add(card.key); card = null; hideFloat("fm-offer"); } return; }
     const say = async c => { const it = await getItem(o.key).catch(() => null), l = it && it.lines[o.li], e = c.n.el.querySelector(".pl-line"); if (l && e) e.textContent = cleanText(l.text); };
     if (card && card.key === o.key) { card.take = o.take; if (notes.includes(card.n)) say(card); return; } if (no.has(o.key)) return;

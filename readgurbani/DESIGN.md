@@ -260,6 +260,12 @@ wrong was only the room it took: Listen was pushed aside and, on a phone 360 px 
   Save where they were.
 - **The light** (r1.61) fills each word from its start to its end in the time this reader takes to say it, so word after
   word is one movement, in the look's own `--voice`. Unsure, it stands and is paler. The page moves at the reader's pace.
+- **Somewhere else in what he reads** (r1.67; Karam, 28 December: "it never jumps ahead or back without asking"): the light
+  stays, and one chip comes up over the pill, where Undo and Back to the line come up too: an arrow the way it is, "Go to"
+  and the pankti's first three words, 18. It is the row's own chip, in its own colours, and moves nothing. It leaves by itself
+  as soon as he reads on where the light is, or after 14 s, or with a swipe. After a press Undo has the pankti left. Another
+  Ang or Bani is a bigger step and keeps its card at the top.
+- **It catches up by running, not by jumping:** a few panktis on, the light goes through them, quicker than he reads.
 - **On narrow phones** the paddings go first, then the dot; the word, the × and every button stay, from 320 px up.
   tools/pill.py reckons every width and draws it.
 
