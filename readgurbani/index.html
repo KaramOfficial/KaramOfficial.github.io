@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.53 -->
+<!-- readgurbani:r1.54 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -72,7 +72,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.53" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.54" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -189,7 +189,7 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.53", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.54", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   /* A start that is slow says so, and one that fails is mended once by itself: every file is fetched anew, past
      whatever the phone had kept, and the page opened again. Nothing that is saved is touched. (SPEC 10.3) */
   var files = ["/readgurbani/css/app.css?v=" + V], begun = false, box = document.getElementById("bootMsg"), again = box.querySelector("button");

@@ -415,7 +415,9 @@ function setTitles(sec) {
   sec.dressed = sec.el.firstChild;
   sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });   // ] and [ are the dandis of the hand-written fonts
   if (it.kind === "fav") return;
-  sec.el.querySelectorAll("p.line").forEach((el, i) => { const l = it.lines[i]; if (l && l.hdr && !l.mool) { el.classList.add("title"); if (i && !(it.lines[i - 1].hdr)) el.classList.add("opens"); } });
+  /* each line by its own number, not by where it stands: on the page of one Shabad the Ang's other lines are gone, and
+     counted from there the Ang's first titles fell on the Shabad's first panktis (Karam, 27 December: ਜਪ ਤਪ ਕਾ ਬੰਧੁ) */
+  sec.el.querySelectorAll("p.line").forEach((el, n) => { const i = +el.dataset.i, l = it.lines[i], is = !!(l && l.hdr && !l.mool); el.classList.toggle("title", is); el.classList.toggle("opens", is && n > 0 && !it.lines[i - 1].hdr); });
 }
 const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.el.firstChild); if (!todo.length) return; const go = () => todo.forEach(setTitles); if (laying || stream.sections.length === todo.length) go(); else keepAnchor(go); };
 ["stream:mounted", "stream:changed"].forEach(ev => bus.on(ev, dress));
