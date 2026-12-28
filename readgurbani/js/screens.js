@@ -89,7 +89,7 @@ function meet(key, idx) {
 }
 document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.onclick = () => show(b.dataset.tab); });
 /* a page opened from a result: Back is the results, as they were */
-const onePage = () => ($("topBack").setAttribute("aria-label", One.fromResults() ? "Search results" : "Home"), resetTo("read", () => show(One.fromResults() ? "search" : "home")));
+const onePage = () => ($("topBack").setAttribute("aria-label", One.fromResults() ? One.last ? "Search results" : "Search" : "Home"), resetTo("read", () => show(One.fromResults() ? "search" : "home")));
 One.init({ settled: () => { if (now === "read") { onePage(); paintTitle(); setBars(true); } } });
 function sameSearch() {
   const inp = $("searchInput"), was = One.last; if (!inp || !was || !was.q) return; inp.value = was.q; inp.dispatchEvent(new Event("input", { bubbles: true }));
@@ -258,8 +258,8 @@ function places() {
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
-/* a personal hukam: a shabad from anywhere in Sri Guru Granth Sahib Ji, opened
-   at its beginning; its first pankti stands on Home */
+/* a personal hukam: a shabad from anywhere in Sri Guru Granth Sahib Ji, whole (in a Vaar the saloks with
+   their pauri), opened by itself at its beginning as a Search result is; its first pankti stands on Home */
 function draw() {
   return luckyP || (luckyP = (async () => {
     for (let n = 0; n < 8; n++) {
@@ -270,14 +270,15 @@ function draw() {
         const w = L[j] ? cleanText(L[j].text).split(" ").length : 0; if (w >= 4 && w <= 22 && !/ੴ/.test(L[j].text)) ok.push([i, j]);
       });
       if (!ok.length) continue;
-      const [open, idx] = ok[Math.floor(Math.random() * ok.length)];
-      return { id: "any", key: angKey(ang), idx, open, text: L[idx].text, names: [placeName(angKey(ang)), partOf(ang)[1]], cta: "Open this hukam" };
+      const w = await One.wholeAt(it.key, ok[Math.floor(Math.random() * ok.length)][0]); if (!w) continue; const { key, idx, text } = w.at;
+      return { ...w, id: "any", key, idx, from: w.key, text, names: [placeName(key), partOf(+key.slice(2))[1]], cta: "Open this hukam" };
     }
     return null;
   })().catch(() => null).then(x => { luckyP = null; return x; }));
 }
 /* the same from Search */
-async function hukam() { const x = await draw(); if (!x) { toast("Couldn't open one. Check your connection and try again."); return; } read(() => E.openTarget(x.key, x.open)); }
+async function hukam() { const x = await draw(); if (!x) { toast("Couldn't open one. Check your connection and try again."); return; } read(() => openHukam(x)); }
+const openHukam = x => One.hukam({ key: x.from, open: x.open, at: x });
 function renderHome(el) {
   stopHero(); el.innerHTML = "";
   const hero = h("div", { class: "hero" }), in_ = h("div", { class: "hero-in" }); hero.appendChild(in_);
@@ -325,7 +326,7 @@ function renderHome(el) {
      place is made ready first where it is not already there */
   function carry() {
     const s = slides[i], { d, line } = s, here = d.id === activeCtx() && !(d.bani && d.first), hd = here && getHead(), key = hd ? headKey(hd) : d.key, idx = () => hd ? getHead().idx : s.j; hold();
-    const run = !here ? () => d.id === "any" ? E.openTarget(d.key, d.open) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : null;
+    const run = !here ? () => d.id === "any" ? openHukam(d) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : null;
     read(run, { from: line, key: d.bani && !here ? null : key, idx }).then(() => { if (here) E.evaluate(); });
   }
   function select(n) {

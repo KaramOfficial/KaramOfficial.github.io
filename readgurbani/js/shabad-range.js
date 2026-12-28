@@ -18,11 +18,14 @@ function kind(title) {
   if (w.some(x => /^(ਪਉੜੀ|ਪਵੜੀ|ਅਸਟਪਦੀ|ਛੰਤੁ?)$/.test(x)) && w.every(x => PAURI.has(x))) return "pauri";
   return w.every(x => SALOK.has(x)) ? "salok" : "";
 }
+export const isT = l => l.hdr || l.text.startsWith("ੴ");               // a title, or the ੴ over or under one
+/* what a title at s leads into: "salok" and "pauri" are read together (a Vaar), "saloks" stand by themselves */
+export function leadsTo(F, s) { let e = s; while (F[e + 1] && isT(F[e + 1])) e++; while (e > s && (!F[e].hdr || F[e].text.startsWith("ੴ"))) e--; return kind(F[e].text) || (/ਸਲੋਕ/.test(F[e].text) ? "saloks" : ""); }
 export function shabadRange(F, at, cut = {}) {
-  const T = p => F[p].hdr || F[p].text.startsWith("ੴ");           // a title, or the ੴ over or under one
+  const T = p => isT(F[p]);
   const starts = p => p === 0 || F[p].group || T(p) && !T(p - 1) || !T(p) && !T(p - 1) && DOUBLE.test(F[p - 1].text);
   const first = p => { while (!starts(p)) p--; return p; }, last = p => { p++; while (p < F.length && !starts(p)) p++; return p - 1; };
-  const kindAt = s => { if (!T(s)) return ""; let e = s; while (F[e + 1] && T(e + 1)) e++; while (e > s && (!F[e].hdr || F[e].text.startsWith("ੴ"))) e--; return kind(F[e].text) || (/ਸਲੋਕ/.test(F[e].text) ? "saloks" : ""); };
+  const kindAt = s => T(s) ? leadsTo(F, s) : "";
   let a = first(at), b = last(at), k = kindAt(a);
   if (k === "salok") {
     let e = b, n = 0; while (e + 1 < F.length && n++ < 12 && kindAt(e + 1) === "salok") e = last(e + 1);

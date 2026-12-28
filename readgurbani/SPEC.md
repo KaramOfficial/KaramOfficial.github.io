@@ -78,6 +78,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 9.2 A title is what the reader's text test says is one, and nothing else is drawn as one, on this page as in ordinary reading. [test-titles*]
 9.3 The small search looks in what is being read; in a Sehaj Paath it stays in that Paath. However many matches are walked, one Undo goes back to the start. [test-find]
 9.4 From a result's page on to another Bani or Ang: that one is read like any other, and is in History. [test-shabad]
+9.5 A personal hukam, from Home's last slide or Search's row, opens on that same page (Karam, 28 December: "Open hukum in Shabad view first similar to search"): at its beginning, the tab on the pankti Home shows, its length the one Search gives. Drawn at a salok or a pauri of a Vaar, it is all the saloks with their pauri, from the first. A heading with nothing under it is never drawn. No saved place moves; Back is where it was opened from. [test-hukam*]
 
 ## 10. Updates
 

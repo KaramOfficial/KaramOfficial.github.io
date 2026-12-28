@@ -188,7 +188,8 @@ lights another. `tools/polish.mjs` goes through every screen and sheet and fails
 - **Yours:** Review, folders, the whole of your Nitnem, History.
 - **Reading:** nothing but Gurbani. A tap brings the title bar and the dock.
 - The last pankti Home offers, and a row in Search, is a **personal hukam**: a
-  whole shabad opened at random, named as that and never as the hukamnama.
+  whole shabad opened at random, named as that and never as the hukamnama. It opens by itself,
+  as a Search result does (5f), from its title, the edge tab on the pankti Home shows.
 
 ### 5a. Nitnem
 
@@ -331,7 +332,7 @@ the reading line.
 In **Centered** the lines between Angs, Banis and rounds, the page's heading and the
 names of parts stand in the middle too, and the day's part of the rule grows from there.
 
-### 5f. One Shabad, from Search (r1.22)
+### 5f. One Shabad, from Search (r1.22) or as a hukam (r1.59)
 
 A result opens the page with that Shabad and nothing around it. It is the same
 page: the type, the themes, Lines and Paragraph, taps, audio and Review all work as
@@ -347,7 +348,7 @@ they do anywhere. What changes is only this:
 - **The title** says Shabad where the reading's name stands. No other label.
 - **Next and Previous** go to the next Shabad and the one before, each by itself too.
 - **It is a look-up.** No saved place moves, not even Default's, until he goes on
-  into the Granth. Back returns to the results as they were.
+  into the Granth. Back returns to the results as they were (from a hukam: to Home, or Search).
 - **The audio** ends with the Shabad and stands ready at its beginning.
 
 What one Shabad is: from its title to the next, Rahao included, over Ang edges. In

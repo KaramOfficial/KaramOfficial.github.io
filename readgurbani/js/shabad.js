@@ -1,4 +1,4 @@
-/* One Shabad on the page, opened from Search (DESIGN 5f).
+/* One Shabad on the page, opened from Search or as a personal hukam (DESIGN 5f).
    It is the reading page itself with everything around the Shabad taken out: the
    stream's own sections, cut to the lines that belong. The engine still counts every
    line of an Ang, so the ones taken out are answered for by two posts, one far above
@@ -12,7 +12,7 @@ import * as S from "gr/stream.js";
 import { getItem, peekItem, nextKey, prevKey } from "gr/data.js";
 import { player } from "gr/audio.js";
 import * as E from "gr/engine.js";
-import { shabadRange } from "rg/shabad-range.js";
+import { shabadRange, leadsTo, isT } from "rg/shabad-range.js";
 import * as Rounds from "rg/rounds.js";
 
 let view = null, found = null, results = false, snap = null, seq = 0, mine = false, coming = false, leaving = null;
@@ -35,6 +35,18 @@ export async function partsOf(key, idx) {
   const [a, b] = shabadRange(F, at, { start: ang && !!prevKey(items[0].key), end: ang && !!nextKey(items[items.length - 1].key) }), parts = [];
   for (let i = a; i <= b; i++) { const p = parts[parts.length - 1]; if (p && p.key === F[i].key) p.to = F[i].idx; else parts.push({ key: F[i].key, from: F[i].idx, to: F[i].idx }); }
   return parts;
+}
+/* a personal hukam before it is opened: where the whole of it begins, and its first pankti. A Shabad begins at its
+   title; only in a Vaar, where saloks lead up to a pauri, can that be on the Ang before, or the pauri on the one after.
+   One pankti alone is the heading of what follows (a Vaar's tune, whose Bani comes next), and no hukam */
+export async function wholeAt(key, idx) {
+  const lines = async k => (await getItem(k)).lines.map((l, i) => ({ key: k, idx: i, text: l.text, hdr: l.hdr })), near = async k => k ? lines(k) : [], L = await lines(key); let F = L;
+  if (/^(salok|pauri)$/.test(leadsTo(L, idx))) {
+    const [a] = shabadRange(L, idx), up = !L.slice(0, a).some(isT), down = !L.some((l, i) => i >= idx && isT(l) && leadsTo(L, i) === "pauri");
+    F = [...await near(up && prevKey(key)), ...L, ...await near(down && nextKey(key))];
+  }
+  const [a, b] = shabadRange(F, F.findIndex(x => x.key === key && x.idx === idx)); let i = a; while (i < b && isT(F[i])) i++;
+  return isT(F[i]) || i === b && b < F.length - 1 ? null : { key: F[a].key, open: F[a].idx, at: F[i] };
 }
 const has = (key, idx) => view.parts.some(p => p.key === key && idx >= p.from && idx <= p.to);
 
@@ -65,13 +77,17 @@ bus.on("stream:changed", () => {
 /* ---------- in ---------- */
 export function fromSearch(key, idx) {
   const box = document.getElementById("searchInput"), scr = document.getElementById("scrSearch");
-  results = true; last = { q: box ? box.value : "", y: scr ? scr.scrollTop : 0 }; return open(key, idx, true);
+  results = true; last = { q: box ? box.value : "", y: scr ? scr.scrollTop : 0 }; return open(key, idx, { key, idx });
+}
+/* a personal hukam, from Home or from Search: its own page from its beginning, the tab on the pankti it is known by */
+export function hukam(x) {
+  results = document.body.dataset.screen === "search"; last = null; return open(x.key, x.open, x.at);
 }
 /* another pankti looked for from here (find.js): its own Shabad again */
-export const look = (key, idx) => open(key, idx, true);
+export const look = (key, idx) => open(key, idx, { key, idx });
 /* the tab, on a pankti of a page that is whole */
 export function mark(key, idx) { found = { key, idx }; ink(); }
-async function open(key, idx, mark) {
+async function open(key, idx, tab) {
   const my = ++seq; coming = true;
   try {
     if (leaving) await leaving;
@@ -80,7 +96,7 @@ async function open(key, idx, mark) {
     if (!player.paused) player.pause();
     const ctx = key.startsWith("b:") ? "bani:" + key.slice(2) : "free";
     if (!snap) { snap = { active: activeCtx(), ctx, head: getHead(ctx), view: getView(ctx) }; ls.set("rg-shabad", snap); }
-    if (mark) found = { key, idx }; view = { parts, at: { key, idx } }; mine = true;
+    if (tab) found = { key: tab.key, idx: tab.idx }; view = { parts, at: { key, idx } }; mine = true;
     Rounds.stand(true); E.app.landingUntil = Infinity;             // the reading before this one saves nothing from this page
     await S.open(key); if (my !== seq) return;
     await E.enterCtx(ctx, { target: { key, idx } }); if (my !== seq) return;
