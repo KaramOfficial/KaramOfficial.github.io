@@ -72,7 +72,8 @@ hukam, folder and Review. Home's small previews stand on Home's blue and stay Gu
 - **The letter** is Dr. Kulbir Singh Thind's Gurbani Akhar in its heavier weight, told by laying the letters over his
   pictures. Here it is AnmolUniBani Heavy, the same drawing by the same hand, made for Unicode and given out under the GNU
   GPL, so the text stays real text to search, copy and keep a place in. It has one weight; a heading is told by its grey.
-- **The setting:** rows 1.43 of the letter's size apart, .36 more between panktis, wide word gaps, and the dandi right after the word. At the size of his
+- **The setting:** rows 1.43 of the letter's size apart, .36 more between panktis and wide word gaps. The old page sets the dandi right after
+  the word; here it stands even, as everywhere (r1.77). At the size of his
   pictures the rows break at the same words.
 - **Its vishraams** (r1.76). On Ang 1, where his pictures are, nothing was coloured: that Ang and Ang 11 had come without any. They
   have them now. All ten of the pictures' orange words are our `;`. Of their twelve green and purple ones our text marks one: a finer
@@ -167,8 +168,9 @@ each: words 77%, `;` 14%, `.` 5%, titles 3%, `,` 1%.
 - **Paragraph** gives every verse and every ਰਹਾਉ its own paragraph, .9 em apart.
   A title stays close to its ੴ and to the verse it opens. The reader's engine
   says where they end (its SPEC 7.5d).
-- **The dandi** stands with the pankti it closes and never starts a row; the
-  clear space comes after it. A short verse number (॥੧॥) never splits.
+- **The dandi** goes to the next row with the last word before it, never alone. The space on both its sides is the
+  same, the letter's own, with nothing added, in every theme, layout and font (Karam, 28 December: the wide space after
+  it "breaks the ਜਪੁ title ... Let's just remove it from the whole app"). A short verse number (॥੧॥) never splits.
 - Radius 28 for what floats, 20 for tiles, full for pills. Rows have no boxes:
   a hairline and space separate them. The one exception is a day in History (5i): all of it stands on one tile.
 - **A pressed sign gets a true circle, 44 px, round its middle** (Karam, r1.36: "squished oval highlight instead of

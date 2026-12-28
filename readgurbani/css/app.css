@@ -125,18 +125,16 @@ svg{width:24px;height:24px;display:block;flex:none}
 .lay-lines .line{display:block}
 .lay-lines .line + .line{margin-top:.46em}
 /* the old page's rows, steps and dandi */
-.gf-legacy .lay-lines .line + .line{margin-top:.36em}.gf-legacy .line{word-spacing:.06em}.gf-legacy .dn{margin-left:-.39em}
+.gf-legacy .lay-lines .line + .line{margin-top:.36em}.gf-legacy :is(.line,.lines){word-spacing:.06em}
 .centred .lay-lines :is(.line,.book-head,.ang-sep,.section-head){text-align:center}
 .w{white-space:nowrap;border-radius:.28em;transition:opacity .3s,background-color .15s,color .2s}
 .p{white-space:nowrap}
 .w.num,.p.num{white-space:normal}
-/* a dandi, alone or round a verse number (.dn, set in ui.js), stands with the
-   pankti it closes and goes to the next row with its last word; the clear space
-   comes after it */
-.dn{white-space:nowrap!important;margin-left:-.1em}
+/* a dandi, alone or round a verse number (.dn, set in ui.js), goes to the next row with the last word before it. On both its
+   sides is the letter's own space and nothing more, ॥ ਜਪੁ ॥; between two panktis in one paragraph too */
+.dn{white-space:nowrap!important}
+:is(.lay-para,.lay-print) :is(.lines:not(.fav-list),.fav-card){font-family:var(--gur-font);font-size:min(calc(var(--reader-fs) * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)));line-height:1}
 .dn.whole wbr{display:none}   /* a short number (॥੧॥) never splits; it takes its last word with it */
-.dn:not(:last-child){margin-right:.34em}
-:is(.lay-para,.lay-print) .line:not(.mool) .dn:last-child{margin-right:.56em}
 .w.large-pause{color:var(--v1)}.w.medium-pause{color:var(--v2)}.w.small-pause{color:var(--v3)}
 .no-vis .w:is(.large-pause,.medium-pause,.small-pause):not(.mw){color:inherit}
 .w.sung{color:var(--ink-2);font-weight:calc(var(--gwt) + 100)}
@@ -150,7 +148,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 .lay-lines .line.title .w{color:inherit}
 .lay-para .line,.lay-print .line{display:inline;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .lay-para .line.mool,.lay-print .line.mool{display:block}
-.pbrk{display:none}.lay-para .pbrk{display:block;height:.9em}.lay-para .pbrk.tie{height:.3em}
+.pbrk{display:none}.lay-para .pbrk{display:block;height:14px}.lay-para .pbrk.tie{height:5px}
 .lay-para .line.hdr,.lay-print .line.hdr{font-weight:700;color:var(--ink-2)}
 .lay-para .line.hdr.own{display:block;margin:1.2em 0 .3em}
 
@@ -362,7 +360,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .hero .ic{color:inherit}
 .tools{display:flex;margin-right:-12px}.hero .tools{margin:0}
 /* what this pankti is: where a reading was left, the next Bani, or a hukam */
-.hero-line .dn{font-style:normal;margin:0 0 0 .16em}
+.hero-line .dn{font-style:normal}
 /* the panktis on Home: one to a screen, swiped by hand or changing by themselves */
 .hero-track{flex:1;min-height:0;display:flex;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;transition:opacity .4s}
 .hero-track::-webkit-scrollbar{display:none}
@@ -593,7 +591,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 /* ---------- a folder on the page ---------- */
 .fav-list{display:flex;flex-direction:column}
 .fav-card{position:relative;padding:14px 0 18px;border-bottom:1px solid var(--rule);background:var(--paper)}
-.fav-meta{display:flex;align-items:center;gap:6px}
+.fav-meta{font:450 16px/1.4 var(--ui);display:flex;align-items:center;gap:6px}
 .fav-fold{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:44px}
 .fav-place{flex:1;min-width:0;font-size:14.5px;line-height:20px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fav-tools{display:flex;margin-right:-12px}.fav-tools button{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-3)}.fav-tools svg{width:20px;height:20px}

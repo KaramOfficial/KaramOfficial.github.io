@@ -318,7 +318,7 @@ function renderHome(el) {
     return W.length ? l.mw.filter(n => W[n]).map(n => W[n] + "/" + W.slice(0, n).filter(x => x === W[n]).length) : [];
   }
   function put(s, text, marks = []) {
-    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), seen = {}, html = ws.map(w => { const t = w.split("\u00a0")[0], n = seen[t] = (seen[t] ?? -1) + 1, on = marks.includes(t + "/" + n); return `<span>${(on ? `<mark>${esc(t)}</mark>` + esc(w.slice(t.length)) : esc(w)).replace(/\u00a0(\S+)$/, '<i class="dn">$1</i>')}</span>`; }).join(" ");
+    const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), seen = {}, html = ws.map(w => { const t = w.split("\u00a0")[0], n = seen[t] = (seen[t] ?? -1) + 1, on = marks.includes(t + "/" + n); return `<span>${(on ? `<mark>${esc(t)}</mark>` + esc(w.slice(t.length)) : esc(w)).replace(/\u00a0(\S+)$/, '\u00a0<i class="dn">$1</i>')}</span>`; }).join(" ");
     if (s.html === html) return; s.html = html; s.words = ws.length;
     s.line.style.setProperty("--n", ws.length > 22 ? 0.72 : ws.length > 13 ? 0.84 : 1);
     s.line.innerHTML = html; s.line.style.opacity = greeted.has(s.d.key + ":" + s.d.idx) || calm() ? "" : 0;   // not seen yet: hidden until it arrives, so a swipe doesn't show it twice

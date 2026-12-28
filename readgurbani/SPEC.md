@@ -87,6 +87,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 ## 9. One Shabad, and the small search (DESIGN 5f, 5g)
 
 9.1 A search result opens its own Shabad. No saved place moves, whatever is done there. [test-shabad]
+9.1b Every dandi has the same space before and after it, that of the letter on the page: ॥ ਜਪੁ ॥, ॥੧॥ ਰਹਾਉ ॥, and between two panktis in Paragraph and Print; on Home too. It never begins a row without the word before it. [test-dandi]
 9.2 A title is what the reader's text test says is one, and nothing else is drawn as one, on this page as in ordinary reading. [test-titles*]
 9.3 The small search looks in what is being read; in a Sehaj Paath it stays in that Paath. However many matches are walked, one Undo goes back to the start. [test-find]
 9.4 From a result's page on to another Bani or Ang: that one is read like any other, and is in History. [test-shabad]
