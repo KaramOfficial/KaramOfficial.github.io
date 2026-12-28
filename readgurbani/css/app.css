@@ -365,7 +365,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .dots.auto .on i::after{animation:fill var(--stay,8s) linear both}
 @keyframes fill{from{transform:scaleX(0)}to{transform:none}}
 .hero-place b{color:var(--on-hero);font-weight:700}
-.hero-line{flex:1;display:block;min-height:0;overflow:hidden;font:600 calc(clamp(30px,9.6vw,54px) * var(--n,1))/1.62 "Noto Sans Gurmukhi",sans-serif;text-align:left;align-content:center;padding:6px 0}
+.hero-line{flex:1;display:block;min-height:0;overflow:hidden;font:600 calc(clamp(24px,7.2vw,38px) * var(--n,1))/1.62 "Noto Sans Gurmukhi",sans-serif;text-align:left;align-content:center;padding:6px 0}
 .hero-line span{display:inline-block}
 /* a word marked in Review, as in Review itself, in the gold that stands on this blue */
 .hero-line mark{--on:color-mix(in srgb,var(--gold) 24%,transparent);background:var(--on);color:inherit;border-radius:.2em;box-shadow:0 0 0 .06em var(--on);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2.5px;text-underline-offset:.2em}
@@ -394,7 +394,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .r-t{flex:1;min-width:0}
 .r-t>b{display:block;font-weight:650;font-size:19px;line-height:1.35}
 .r-t>b.pa{font-size:22px}
-.r-t>b.gb{font-size:22px;font-weight:600;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.r-t>b.gb{font-size:18px;font-weight:600;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .r-t>span{display:block;font-size:14.5px;color:var(--ink-2)}
 /* a Bani of today's Nitnem: its circle, its name, how far it is */
 .part{display:flex;align-items:center;justify-content:space-between;min-height:48px;margin-top:10px}.part h3{font-size:15px;font-weight:600;color:var(--ink-2);margin:0}
@@ -431,7 +431,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .paath-go{display:block;width:100%;padding:18px 20px 18px}
 .paath .edit{position:absolute;top:8px;right:8px;color:var(--ink-3)}
 .p-name{display:block;font-weight:650;font-size:18px;padding-right:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p-line{display:block;height:3.2em;margin:12px 0 10px;overflow:hidden;font-size:22px;font-weight:600;line-height:1.6;color:var(--ink)}
+.p-line{display:block;height:3.2em;margin:12px 0 10px;overflow:hidden;font-size:18px;font-weight:600;line-height:1.6;color:var(--ink)}
 .p-ang{display:flex;align-items:baseline;gap:7px;font-weight:800;font-stretch:112%;font-size:30px;line-height:1.3;letter-spacing:-.02em}
 .p-ang small{font-size:17px;font-weight:650;letter-spacing:0;font-stretch:100%;color:var(--ink-2)}
 .p-part{margin-left:auto;min-width:0;font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.p-part b{font-size:17px;font-weight:650}
@@ -636,7 +636,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 }
 @media (max-height:480px) and (orientation:landscape){
   .dock-full #island{display:flex;align-items:center;gap:14px;width:min(860px,calc(100% - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));padding:4px 14px;bottom:8px}.dk-seek{flex:1}.dk-row{gap:2px}.dk-row .ic{width:44px;height:44px}#playBtn{width:48px;height:48px}
-  #way,.dock-full #way{bottom:78px}.pill-note,.dock-full .pill-note{bottom:84px}.hero{height:auto;min-height:0;position:static}.hero-line{font-size:calc(27px * var(--n,1))}.hero-place{margin:4px 0 12px}#content{padding-inline:max(22px,env(safe-area-inset-left))}#tabs button{height:46px}#tabs svg{display:none}
+  #way,.dock-full #way{bottom:78px}.pill-note,.dock-full .pill-note{bottom:84px}.hero{height:auto;min-height:0;position:static}.hero-line{font-size:calc(24px * var(--n,1))}.hero-place{margin:4px 0 12px}#content{padding-inline:max(22px,env(safe-area-inset-left))}#tabs button{height:46px}#tabs svg{display:none}
 }
 @media (hover:hover){.w:hover,:is(#tabs button,#miniOpen,#topTitle):hover{background:var(--wash)}.row:hover,.search-hit:hover{color:var(--act)}
   :is(.ic:not(.live),#speedMini):hover{background:radial-gradient(closest-side,var(--wash) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}}
