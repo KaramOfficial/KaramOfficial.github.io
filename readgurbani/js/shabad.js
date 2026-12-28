@@ -127,6 +127,8 @@ export function recover() { const s = ls.get("rg-shabad", null); if (!s) return;
 
 /* anything that goes elsewhere (another Ang, the next Shabad, Undo) goes there in the whole */
 bus.on("ctx:entered", ctx => { if (view && !mine) finish(ctx !== snap.ctx); });
+/* the title's sheet goes on to another Bani without entering it anew: that one is read, not looked up (since r1.22 it stayed "looked up", and out of History) */
+bus.on("landed", key => { if (view && !mine && !view.parts.some(p => p.key === key)) finish(activeCtx() !== snap.ctx); });
 bus.on("head", (id, h, o) => {
   if (!snap || id !== snap.ctx) return;
   if (o && o.remote && !o.reset) { snap.head = { ...h }; ls.set("rg-shabad", snap); return; }      // newer, from another device

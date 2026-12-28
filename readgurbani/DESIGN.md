@@ -401,35 +401,36 @@ blue on the blue, so white words read over it wherever they fall. The icon keeps
 **Dark's blue** went down in r1.26 (Karam, 27 December: "should be darker"): Home #112C5E, the
 bars #0F244A, in the page's own hue. White on Home 13.8 to 1, gold on the bars 10.6.
 
-### 5i. History, by day (r1.43; Karam, 27 December: "rethink how to better present the history")
+### 5i. History, by day (r1.43; simpler since r1.56)
 
-It was a list of sittings: every Bani hid under one Nitnem, "stopped" was wherever the page last stood, and the way back
-was two presses deep. Now it is a list of days, and a day says what was read in it.
+Karam, 27 December: "History design needs to be simpler in the overview with detail put behind click to expand or something
+with nice animations, overall befitting the design." By r1.45 every day stood open: Nitnem by its parts, the goal with its
+pankti and share, each reading in three lines, short stops, and "Nothing here yet" for the days between. All of it true, and
+none of it a look. Oura's page is called a printed field journal, and that is the measure here: a list of days, one entry each.
 
-- **A day:** its name, and at the right the time read in it. Under it always in this order: Nitnem, the goal, then each
-  other reading once, the newest first. The right end always says how much: a time, or for the goal its number.
-- **Nitnem:** "4 of 7", the time, and the Banis by Morning, Evening and Night: a tick for one that was read, a ring for one
-  begun, a small circle for one still open. Pressed, it folds out into the rows it has always had, to tick or to open; so a
-  day long past can be put right, read from a gutka or heard elsewhere. A Bani has no time of its own (a sitting holds
-  several), so none is shown. Days before yesterday say it in one line: Morning 4 of 5, Evening ✓, Night ○.
-- **The goal:** its number, "6/15". The number is the control, as everywhere: the same small pill, for that day.
-- **A reading** (a Sehaj Paath, a folder, a text): its name and time, the last pankti really read, the Angs and the hour.
-  Where fewer than five panktis went by is not where one read. The row goes there, with Undo waiting on the page. The
-  three dots hold the other places of that day, and taking the reading out of the day.
-- **What the hand changes** is a tick, a count, a start. Minutes, Angs and places come only from reading.
-- A day with nothing says "Nothing here yet" in one line and folds out the same way; none is shown from before the first.
-  Two weeks at a time. "Pick a day" goes to any day. Stops of under two minutes and eight panktis share one line.
-- Nitnem's own fold in Yours is gone: today is it, and "Choose your Banis" stands at its foot.
+- **Closed, a day is one entry.** Its name, the time at the right, and one line with what was read: ਨਿਤਨੇਮ 3/7, the goal
+  6/15, a Sehaj Paath. A number in full becomes a tick. No pankti, no Ang, no hour, no part of the day.
+- **What is asked of each thing:** does he need it to know what he read that day? The day, the time, the names: yes. How far
+  and where: when he looks into the day. A day with nothing in it is no entry; the seven days above show it, and lead to it.
+- **Open, it is the day as it was:** Nitnem in one line by Morning, Evening and Night; the goal with its number, which is the
+  control; each reading with its last pankti, Angs and hour, its three dots beside it; short stops on one line, last. Nitnem
+  opens once more into its Banis, to tick or to open. An empty day opens right to them.
+- **It opens in place.** The entry stays where it is, its line folds into what comes out beneath it, and the days below make
+  room: .32 s, the sheet's curve. Pressed again halfway, it turns round from there. Nothing is drawn again for it, nothing in
+  a closed day is loaded or kept. Every fold in History is this one.
+- **What the hand changes** is a tick, a count, a start. Minutes, Angs and places come only from reading. Two weeks at a
+  time; "Pick a day" goes to any day.
 
-### 5j. Seven days at a look (r1.44; Karam: "make the last few days overview better")
+### 5j. Seven days at a look (r1.44; one picture since r1.56)
 
-One picture for the week, the same at the top of History and on Home: a day to a column, today last on a pale tile.
+The same at the top of History and on Home: a day to a column, today last on a pale tile. It had three rows of rings and
+numbers with names at the left: twenty-one small facts. Now a day is a bar and its date.
 
-- **Three rows, three questions.** How long (a bar with "2½h" or "43m" on it), was Nitnem read (a ring with the number, a
-  filled circle with a tick for all of it), and the goal (a ring with the number, filled once it is reached). No goal, no
-  third row. The names stand at the left, the weekday and the date below.
-- An empty day is an empty ring and a short line. No red, no streak, nothing said about it.
-- A day pressed goes to that day in History, open to tick where nothing is there yet.
+- **The bar** is how long; the week's sum stands beside the heading on Home. No figure on it: pressed, the day says it.
+- **The date** wears Nitnem: a ring for a part of it, a full circle for all of it, nothing for none. The same ring and circle
+  as beside any Bani.
+- The goal has its own seven days in Yours and is not said twice.
+- An empty day is a short line. No red, no streak, nothing said about it. A day pressed opens in History.
 - **The goal in Yours** (5e): "59 read since Dec 20", then its seven days as bars under a dashed line at the number a day.
   Only a day that reached it has the full colour. A bar pressed opens the small pill for its day. Under Times a day stands
   Started, with the phone's own calendar and Undo; days before it keep their counts and leave the total.
@@ -486,6 +487,7 @@ the voice puts it out; only your own scroll does.
 |---|---|
 | a press; what is let go | the same frame; .15 s |
 | a switch, a choice, a tick; an opened part | .2 to .34 s; .3 s |
+| a day in History, and all that folds in it | .32 s, turned round from where it is |
 | the title bar, the pill, a sheet | .32 to .36 s, one curve: fast, then slow |
 | Undo, Redo and Back to the line, coming up; the seek bar in the full bar | .22 to .25 s |
 | a notice; the whisper at the top | .25 s; .4 s |

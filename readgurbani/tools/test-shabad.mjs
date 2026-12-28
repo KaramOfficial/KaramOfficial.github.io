@@ -29,6 +29,8 @@ if (process.env.GS) {
   a.press("#topBack"); await a.pass(3000); ok("Back: the same words, the same list", a.$("#searchInput").value === "ਜਿਸੁ ਮਿਲਿਐ ਮਨਿ ਹੋਇ ਅਨੰਦੁ" && a.txt("#searchResults .sh-text") === said, a.txt("#searchResults .sh-text")); ok("no place moved", a.head("free") === f0);
   const d2 = await typed("ਬਿਨਵੰਤ ਨਾਨਕ"); d2[d2.length - 1].click(); await a.pass(30); a.scr.show("home"); await a.pass(4000); ok("left while it was opening: nothing follows him Home", a.d.body.dataset.screen === "home" && !One.viewing() && a.head("free") === f0 && a.store.activeCtx() !== "", [a.d.body.dataset.screen, One.viewing(), a.head("free"), f0].join(" "));
 }
+/* from its title on to another Bani: that one is read, not looked up */
+{ a.scr.show("search"); await a.pass(300); await hit("b:anand", 60); a.press("#topTitle"); await a.pass(800); const c = [...a.d.querySelectorAll("#shBody .chip.pa")].find(x => /ਚੌਪਈ/.test(x.textContent)); c.click(); await a.pass(3000); ok("a Bani picked from its title: read like any other", !One.viewing() && !a.d.body.classList.contains("popup-open") && a.store.activeCtx() === "bani:chaupai" && lines().length > 110, [One.viewing(), a.store.activeCtx(), lines().length].join()); a.scr.show("home"); await a.pass(1500); }
 /* closed on it */
 await hit("a:1378", 12); const ls = a.dump(); const b = await boot({ ls }); ok("closed on a Shabad and opened again: his place is his own", b.head("free") === "a:26/" + a.store.getHead("free") && false || b.head("free") !== "a:1378/12" && !b.ls.get("rg-shabad", null), b.head("free"));
 ok("no errors", !a.errs.length && !b.errs.length, a.errs.concat(b.errs).map(e => String(e && e.stack || e)).join("\n").slice(0, 900)); ok.end();

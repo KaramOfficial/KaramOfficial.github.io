@@ -77,6 +77,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 9.1 A search result opens its own Shabad. No saved place moves, whatever is done there. [test-shabad]
 9.2 A title is what the reader's text test says is one, and nothing else is drawn as one, on this page as in ordinary reading. [test-titles*]
 9.3 The small search looks in what is being read; in a Sehaj Paath it stays in that Paath. However many matches are walked, one Undo goes back to the start. [test-find]
+9.4 From a result's page on to another Bani or Ang: that one is read like any other, and is in History. [test-shabad]
 
 ## 10. Updates
 
@@ -112,8 +113,9 @@ the button draws itself again while it is pressed. The tap that folds the small 
 13.4 The goal's start changes only which days its total takes in; each day keeps the number the goal asked for on it. [test-history*]
 13.5 Ticks, starts and numbers carry when they were written; the later one wins and any two devices come to the same. A device still on r1.41 loses nothing and overwrites nothing. [test-history*]
 13.6 Sittings are the reader's own and are only read. Nothing older is rewritten by an update. [test-history*]
-13.7 History shows days, newest first, two weeks at a time; the last seven also when empty, none from before the first. A day says its time, its Nitnem, each Bani counted, and each reading once. [test-history*]
+13.7 History shows days, newest first, two weeks at a time: those with something in them, today, and one that was looked up. Closed, a day is its name, its time and one line: Nitnem and each Bani counted with their number or a tick, and each reading once. A closed day loads no text and keeps nothing on the page. (Karam, 27 December: "simpler in the overview with detail put behind click".) [test-history*]
+13.7a A press opens the day in place, and closes it; pressed halfway it turns round. The row stays where it is and nothing else is drawn again. Inside is all of it: Nitnem by the part of the day and, a press on, its Banis to tick; the goal's number to change; each reading with its last pankti, Angs, hour and dots; short stops. A day opened stays open while a reading is looked at. [test-history*]
 13.8 A reading opens at the last pankti really read that day (five panktis or more of a place); the place it had before is on Undo. [test-history*]
 13.9 Taking a reading, or Nitnem's time, out of a day removes its sittings, on every device, with Undo. What was read, ticked or counted stays. So it is when all the times are cleared. [test-history*]
-13.10 Seven days, on Home and in History, are the same picture from the same numbers: time, Nitnem, and the goal while there is one. A day pressed opens History at it. [test-history*]
+13.10 Seven days, on Home and in History, are the same picture from the same numbers: a bar for the time, and Nitnem round the date, a full circle for all of it. A day pressed opens in History, an empty one right to its Banis. [test-history*]
 13.11 The goal's start can be seen and changed, with Undo; the total counts from it. No count is changed by it. [test-history*]
