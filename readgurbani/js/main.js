@@ -57,6 +57,7 @@ addEventListener("focus", fresh);
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
   bus.emit("booted"); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
   if (Date.now() < Date.UTC(2026, 11, 31)) import("rg/bring-back.js").then(m => m.bringBack()).catch(() => {});
+  setTimeout(() => import("rg/words.js").catch(() => {}), 1500);      // Search's own thread
   initSync();
   if (/:copied$/.test(ls.raw("first") || "") && !ls.raw("told")) { ls.set("told", 1); showFloat("Your places and Paaths came across from the Gurbani Reader.", [], 5000); }
 })().catch(e => { rlog("error", "boot.fail", String(e && e.stack || e)); if (RG.failed) RG.failed(); });

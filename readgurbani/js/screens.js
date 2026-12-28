@@ -504,10 +504,9 @@ function renderLibrary(el) {
 /* ---------- Search: the reader's own, in this app's clothes ---------- */
 function renderSearch(el) {
   el.innerHTML = `<div class="page"><div id="searchBox"></div></div>`; const pg = el.firstChild; pg.prepend(header("Search"));
-  openSearchPanel(el.querySelector("#searchBox"));
-  const inp = el.querySelector("#searchInput");
-  const hint = () => { if (inp) inp.placeholder = inp.placeholder.startsWith("What") ? "What does it say?" : "English or ਪੰਜਾਬੀ"; };   // short enough for a phone
-  hint(); pg.addEventListener("click", hint);
+  const all = el.querySelector("#searchBox"); openSearchPanel(all); all.querySelector(".search-modes").remove();      // by words and by voice; not by meaning (Karam, 28 December)
+  const inp = el.querySelector("#searchInput"), nums = h("div", { id: "numBox" }); inp.placeholder = "A line, or an Ang number";
+  all.querySelector("#searchStatus").before(nums); const count = () => import("rg/numbers.js").then(m => { all.classList.toggle("by-n", m.show(nums, inp.value, small)); }).catch(() => {}); inp.addEventListener("input", count); count();
   el.querySelector("#searchMic").innerHTML = ico("mic");
   const any = btn("row big hukam", `${ico("home")}<span class="r-t"><b>Personal hukam</b><span>A shabad opened at random from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam);
   pg.appendChild(any); const see = () => { any.hidden = !!inp.value.trim(); }; inp.addEventListener("input", see); see();

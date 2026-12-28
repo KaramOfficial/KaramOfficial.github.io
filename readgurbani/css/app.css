@@ -107,8 +107,8 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ic:not(.live):focus-visible{outline:0;background:radial-gradient(closest-side,#0000 calc(100% - 4px),color-mix(in srgb,var(--act) 60%,transparent) calc(100% - 3px) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
 .ic:active{transform:scale(.94)}
 /* everything else that is pressed (DESIGN 4b): a shape of its own draws in; a bare row or tab is lit in its room; bare words step back */
-:is(.chip,.cta,.s-d,.gd,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-download,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.paath,.tickbox>*,.switch i,:is(.theme,.font) i){transition:scale .15s}
-:is(.chip,.s-d,.gd,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-download,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.sw-acts button):active,:is(.switch,.theme,.font):active i{scale:.96}
+:is(.chip,.cta,.s-d,.gd,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.paath,.tickbox>*,.switch i,:is(.theme,.font) i){transition:scale .15s}
+:is(.chip,.s-d,.gd,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.sw-acts button):active,:is(.switch,.theme,.font):active i{scale:.96}
 .cta:active,.row.here:active,.paath.add:active,.paath:has(>.paath-go:active){scale:.98}
 .tickbox:active>*{scale:.86}
 .dots button:active i{background:color-mix(in srgb,var(--on-hero) 60%,transparent)}
@@ -518,10 +518,9 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .search-foot{margin-top:20px;font-size:13px}
 .search-hit{display:block;width:100%;padding:16px 0;border-bottom:1px solid var(--line,var(--rule))}
 .sh-text{display:block;font:600 22px/1.65 "Noto Sans Gurmukhi",sans-serif}
-.sh-en{color:var(--text);display:block;font-size:16px;margin:2px 0 4px}
+.by-n :is(#searchStatus,#searchResults){display:none}
 .sh-meta{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:14.5px;color:var(--ink-2)}
 .blk.hist{margin-top:44px}
-.search-download{min-height:52px;padding:0 24px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:600;margin-top:14px}
 
 /* ---------- a sheet ---------- */
 .sepia #scrim{background:rgba(24,16,4,.46)}#scrim{position:fixed;inset:0;z-index:60;background:rgba(6,18,48,.46);opacity:0;pointer-events:none;transition:opacity .3s}

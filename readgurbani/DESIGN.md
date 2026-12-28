@@ -243,7 +243,7 @@ swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
   your Sehaj Paaths, each with the pankti it stands at, Review, then your last five days (5j).
 - **Library:** every way in. Drag through all 1430 Angs with the raag named as
   you go, or open a raag, a Bani, a Granth.
-- **Search:** by words, by voice, by meaning.
+- **Search:** by words and by voice. A number brings places instead: the Ang on a row of its own, the others (a Bani's pauri, a Vaar, a page) two in a row as in the Library's lists, each its Gurmukhi name with what it is under it. No headings, no counts.
 - **Yours:** Review, folders, the whole of your Nitnem, History.
 - **Reading:** nothing but Gurbani. A tap brings the title bar and the dock.
 - The last pankti Home offers, and a row in Search, is a **personal hukam**: a
