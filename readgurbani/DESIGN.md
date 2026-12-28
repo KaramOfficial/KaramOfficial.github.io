@@ -84,24 +84,25 @@ Karam's order of importance: the least light from the screen, words that read,
 vishraams that can be seen. So:
 
 - **Black everywhere**, the bars too. The inks are the ones he tuned, untouched.
-- **Colour belongs to the vishraams and to nothing else.** They had been shades of
-  the ink and hard to tell apart. Now `;` is rose, `,` olive, `.` rust: at one
-  lightness, a hair over the words, so they are told by colour, not by light.
+- **Colour belongs to the vishraams and to nothing else, and it is the family of every other look** (r1.51; Karam, 27
+  December: "more befitting"): `;` mauve, `,` old gold, `.` clay, as by day, turned down to where the warm greys are. Night
+  had colours of its own until then, rose, olive and rust: the olive was no kin of the greys, and olive and rust were one
+  colour to an eye that is weak in red and green. Gold is the lightest of the three, as in the other looks; none is more
+  than a step over the words.
+- In the pankti that is lit (6b) the words come up, and its vishraams come up with them.
 - **What is lit has no colour**: the word being sung, buttons and titles are the
   same warm grey, a few steps paler ("bone"). Slate blue (r1.2) was cold here.
   Tried beside it, in pictures: copper, too close to the rust vishraam; straw, too
   close to the olive one and to the old gold.
 
-| Level | Words on black | Vishraams on black | Word to vishraam, before and now | Vishraam to vishraam, before and now | Lit word on black | Lit to nearest vishraam |
-|---|---|---|---|---|---|---|
-| Dim | 1.7 : 1 | 1.9 to 2.0 | .024, .069 | .026, .075 | 3.5 : 1 | .149 |
-| Medium | 2.9 : 1 | 3.2 to 3.4 | .031, .076 | .036, .086 | 6.0 : 1 | .153 |
-| Bright | 5.5 : 1 | 5.7 to 6.1 | .040, .075 | .028, .093 | 10.5 : 1 | .165 |
+| Level | Words on black | Vishraams on black, before and now | To the words, before and now | To each other, before and now | To each other, red and green weak, before and now |
+|---|---|---|---|---|---|
+| Dim | 1.7 : 1 | 1.9 to 2.0, 1.8 to 2.2 | .069, .073 | .075, .074 | .005, .046 |
+| Medium | 2.9 : 1 | 3.2 to 3.4, 2.9 to 3.7 | .076, .079 | .086, .082 | .007, .049 |
+| Bright | 5.5 : 1 | 5.7 to 6.1, 5.6 to 6.8 | .075, .079 | .093, .079 | .005, .044 |
 
-The distances are the smallest of each kind, in OKLab, where about .02 is the
-least an eye tells apart. Light from the whole
-screen, measured on the same page (Ang 26, reading, controls up) against r1.4's
-colours: 15% less at Dim, 7% at Medium, 3% at Bright, and 44, 27 and 13% less blue.
+The distances are the smallest of each kind, in OKLab, where about .02 is the least an eye tells apart. The lit word is .12
+or more from every vishraam. The three together give 3% more light at Dim, 2% less at Medium, 4% more at Bright.
 - No gradients. Shadow only under what floats: the dock, a sheet, a notice.
 
 ## 3. Type

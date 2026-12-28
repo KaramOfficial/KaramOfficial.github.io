@@ -4,7 +4,7 @@ import { bus } from "gr/util.js";
 import { sectionOf } from "gr/stream.js";
 import { peekItem, getItem, forgetItem, pageSays } from "gr/data.js";
 import { player } from "gr/audio.js";
-import { favById, activeCtx, getHead, getView, clearView } from "gr/store.js";
+import { favById, activeCtx, getHead, getView, clearView, headKey } from "gr/store.js";
 pageSays(key => { const s = sectionOf(key); return s ? s.item : null; });
 const under = new Set();
 export async function keep() {
@@ -20,7 +20,8 @@ bus.on("favs", id => {
 });
 /* The screen a reading was left on (its view) is older than its place after a jump that
    nobody scrolled after: Home and back would open the old screen over the new place. In
-   the reader there is no Home to come back from */
-export function viewOf(ctx = activeCtx()) { const v = getView(ctx), h = getHead(ctx); if (v && h && h.ts > v.at + 1000) clearView(ctx); }
+   the reader there is no Home to come back from. Nor is a screen kept whose top was still
+   the end of the Bani before: opened again, only that one stood there, and the place went to it */
+export function viewOf(ctx = activeCtx()) { const v = getView(ctx), h = getHead(ctx); if (v && h && (h.ts > v.at + 1000 || ctx.startsWith("bani:") && v.key !== headKey(h))) clearView(ctx); }
 ["landed", "stream:changed", "audio:play"].forEach(ev => bus.on(ev, keep));
 document.addEventListener("visibilitychange", keep);

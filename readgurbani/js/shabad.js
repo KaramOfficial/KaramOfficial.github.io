@@ -5,6 +5,7 @@
    the screen and one far below. Nothing here is a place: what the reading it borrows
    (Default, or a Bani) stood at is put back when the page is left, or at the next
    opening if the app was closed on it. */
+import { viewOf } from "rg/keep.js";
 import { bus, ls } from "gr/util.js";
 import { activeCtx, setActiveCtx, getHead, setHead, headKey, getView, setView, clearView } from "gr/store.js";
 import * as S from "gr/stream.js";
@@ -114,7 +115,7 @@ export function leave() {
   if (!player.paused) player.pause();
   if (activeCtx() === snap.ctx) { E.app.landingUntil = 0; E.takeReadingNow(); }      // a scroll made here is not left over for the page behind; its place is put back below
   const s = finish(true); found = null; ink(); E.app.landingUntil = Infinity;
-  leaving = E.enterCtx(s.active).catch(() => {}).then(() => { leaving = null; });
+  viewOf(s.active); leaving = E.enterCtx(s.active).catch(() => {}).then(() => { leaving = null; });
 }
 /* the same pankti in the whole Granth (or Bani); its tab stays on it */
 export function seeWhole() {
