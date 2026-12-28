@@ -135,8 +135,9 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
 ## Changing it
 
 1. Change the files.
-2. Raise the version (`r1.5`) in `index.html`: the `readgurbani:` comment, `V`,
-   and the stylesheet's `?v=`.
+2. `node tools/stamp.mjs r1.56` raises the version and writes into `index.html` what is in each
+   file, as its address. A file that didn't change keeps its address, so no phone fetches it again:
+   `sw.js` keeps each version whole and opens the app from it (SPEC 10).
 3. `node tools/check-engine.mjs <gurbani-reader checkout>` follows every import
    into the reader and back, and names anything missing. It is worth running
    after a change to the reader's exports too.

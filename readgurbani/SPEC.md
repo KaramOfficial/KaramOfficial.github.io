@@ -80,11 +80,12 @@ the button draws itself again while it is pressed. The tap that folds the small 
 
 ## 10. Updates
 
-10.1 On coming back to the app, at most once a minute, it looks for a newer version and offers Refresh. Put away, that version isn't offered again until the next opening. [buttons*]
-10.2 A cold start never shows a kept copy.
+10.1 Four seconds after it has opened, and on coming back to it, at most once a minute, the app looks for a newer version and offers Refresh once all of it is here. Put away, that version isn't offered again until the next opening. [buttons*]
+10.2 The app opens from the phone: with nothing new, the page, its files, the letters and a text read before wait for no answer from the network, and it opens without a line too. The version it opens is one whole (sw.js): the page, the reader's build and all their files, each named by what is in it (tools/stamp.mjs). A newer one is fetched behind it, only the files that changed, and opens at the next opening or with Refresh. (Karam, 27 December: "Why do refreshes take longer now". Until r1.54 a start never showed a kept copy, and asked the network about every file.) [test-keep*]
 10.3 A start says "Opening ReadGurbani…" after a second and a half, never a blank page. When a file doesn't come, every file is fetched anew and the page opened again, once by itself, then with Try again. Once the app is there no such message stays over it. Nothing saved is touched. [test-start*]
 10.4 Get the latest, and Refresh, fetch all of the new version first and open the page again only then; when a file doesn't come, the version that runs stays and says so. [test-start*]
 10.5 All modules are asked for at once, and as a browser links them: every name found, none twice. [test-start*]
+10.6 Two versions never mix. A file that is not what its name says is not taken; nothing kept, or no room to keep it: all comes from the network as before. Texts and letters are looked at again behind the page, for the next time. The reader, r2, sound and search are left alone, and only names beginning with "rg-" are kept. [test-keep*]
 
 ## 11. The looks
 

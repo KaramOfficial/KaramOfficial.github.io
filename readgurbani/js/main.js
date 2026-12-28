@@ -14,7 +14,7 @@ import { show } from "rg/screens.js";
 import "rg/sheets.js";
 import "gr/history.js";
 import { recover } from "rg/shabad.js";
-import { getLatest } from "rg/latest.js";
+import { getLatest, ask } from "rg/latest.js";
 import { initSync } from "gr/sync.js";
 import "rg/goalsync.js";
 import "rg/count.js";
@@ -36,10 +36,11 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 
 /* a newer version, of this app or of the reader's engine under it */
 let looked = Date.now(), told = "";
-async function fresh() {
-  if (Date.now() - looked < 60000) return; looked = Date.now();
+async function fresh(first) {
+  if (first !== true && Date.now() - looked < 60000) return; looked = Date.now();
   const get = (u, re) => fetch(u, { cache: "no-store" }).then(r => r.text()).then(t => (re.exec(t) || [])[1]).catch(() => null);
-  const [mine, engine] = await Promise.all([get("/readgurbani/", /readgurbani:([\w.-]+)/), get("/gurbani-reader/index.html", /reader-build:([\w.-]+)/)]);
+  const got = await ask("look"); if (got && got.why === "net") return;      // the worker says so once all of it is here
+  const [mine, engine] = got && got.ok ? [got.v, got.t] : await Promise.all([get("/readgurbani/", /readgurbani:([\w.-]+)/), get("/gurbani-reader/index.html", /reader-build:([\w.-]+)/)]);
   const is = [mine || RG.version, engine || RG.engine].join(); if (is === told || is === [RG.version, RG.engine].join()) return; told = is;      // put away, it is not said again
   showFloat("A new version is ready", [["Refresh", getLatest]], 0, "version");
 }
@@ -52,7 +53,7 @@ addEventListener("focus", fresh);
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
   $("bootMsg").hidden = true; recover();
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
-  bus.emit("booted");
+  bus.emit("booted"); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
   if (Date.now() < Date.UTC(2026, 11, 31)) import("rg/bring-back.js").then(m => m.bringBack()).catch(() => {});
   initSync();
   if (/:copied$/.test(ls.raw("first") || "") && !ls.raw("told")) { ls.set("told", 1); showFloat("Your places and Paaths came across from the Gurbani Reader.", [], 5000); }
