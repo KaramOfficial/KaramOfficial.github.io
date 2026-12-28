@@ -1,10 +1,5 @@
-/* One Shabad on the page, opened from Search or as a personal hukam (DESIGN 5f).
-   It is the reading page itself with everything around the Shabad taken out: the
-   stream's own sections, cut to the lines that belong. The engine still counts every
-   line of an Ang, so the ones taken out are answered for by two posts, one far above
-   the screen and one far below. Nothing here is a place: what the reading it borrows
-   (Default, or a Bani) stood at is put back when the page is left, or at the next
-   opening if the app was closed on it. */
+/* One Shabad on the page, from Search or as a personal hukam (DESIGN 5f; README, "Longer notes"): the reading page with all around it taken out.
+   Nothing here is a place: what the borrowed reading stood at is put back when the page is left, or at the next opening. */
 import { viewOf } from "rg/keep.js";
 import { bus, ls } from "gr/util.js";
 import { activeCtx, setActiveCtx, getHead, setHead, headKey, getView, setView, clearView } from "gr/store.js";

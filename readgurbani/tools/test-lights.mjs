@@ -12,7 +12,7 @@ const hit = (e, r) => { try { return e.matches(r.el); } catch { return false; } 
 const ground = e => { const R = G.filter(r => hit(e, r)), p = R.filter(r => r.paint && !r.none && !/::?after/.test(r.el) && !(r.before && !r.uses)); return p.some(r => !r.uses || R.some(x => x.here)) && !R.some(r => r.none && !r.before); };
 const LOOKS = { Light: "", Dark: "dark", Sepia: "sepia", "Sepia 2": "sepia sepia-2", Legacy: "legacy gf-legacy", "Legacy dark": "dark legacy gf-legacy", Night: "night", "Night 2": "night night-2", "Night 3": "night night-3", "Centered": "centred", "Night, centered": "night centred" };
 
-const a = await boot({ phone: true }), d = a.d, root = d.documentElement, set = a.store.setSetting; set("autoScroll", true);
+const a = await boot({ phone: true }), d = a.d, root = d.documentElement, set = a.store.setSetting; set("autoScroll", true); a.ui.setOwn("fmLight", "word");
 await a.scr.read(() => a.scr.openBani("sohila")); await a.pass(3000);
 const line = () => a.S.lineEl("b:sohila", 3), put = c => { for (const x of ["hand", "fm-on", "fm-following", "fm-playing", "sung"]) d.body.classList.toggle(x, c.split(" ").includes(x)); };
 const was = d.body.className, bad = []; let n = 0;

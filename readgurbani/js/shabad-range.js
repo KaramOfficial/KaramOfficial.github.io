@@ -1,14 +1,5 @@
-/* What one Shabad is, from the lines alone (DESIGN 5f). F: the lines around it as
-   { key, idx, text, hdr }, in reading order; at: which of them was searched for.
-   Returns [first, last] in F.
-   - A Shabad runs from its title to the next title. Where the next one has no title
-     of its own, it ends at its double number (॥੪॥੩॥).
-   - In a Vaar, Sukhmani Sahib and wherever saloks lead up to a pauri, astpadi or
-     chhant, those saloks and that pauri are read as one.
-   - Saloks that stand by themselves (Kabir Ji, Farid Ji, Guru Tegh Bahadur Ji), and
-     what is longer than a hundred panktis under one title (Japji Sahib, Anand
-     Sahib), are taken a salok or a pauri at a time.
-   cut: { start, end } where F stops before the Granth or the Bani does. */
+/* What one Shabad is, from the lines alone (DESIGN 5f; the rules in README, "Longer notes"). F: the lines around it as { key, idx, text, hdr },
+   in reading order; at: which of them was searched for. Returns [first, last] in F. */
 export const LONG = 100;
 const NUM = "॥\\s*[੦-੯]+\\s*", VERSE = new RegExp(NUM + "॥\\s*$"), DOUBLE = new RegExp(NUM + NUM + "॥[^॥]*$|" + NUM + NUM + "॥\\s*$");
 const toks = t => t.replace(/[॥।;,.੦-੯0-9]/g, " ").split(/\s+/).filter(Boolean);

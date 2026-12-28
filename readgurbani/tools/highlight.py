@@ -7,17 +7,17 @@ import sys, re, io, json, random, os
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 R, S = sys.argv[1], os.path.dirname(os.path.dirname(os.path.abspath(__file__))); css = open(S + "/css/app.css", encoding="utf8").read()
-FILE = dict(noto=(S + "/fonts/NotoSansGurmukhi-VF.woff2", 600), anek=(R + "/vendor/fonts/AnekGurmukhi-VF.woff2", 500), legacy=(S + "/fonts/AnmolUniBani-Heavy.woff2", 500), santlipi=(R + "/vendor/fonts/SantLipi-VF.woff2", 500), mukta=(S + "/fonts/MuktaMahee-500.woff2", 500), riyasti=(R + "/vendor/fonts/RiyastiHastlikhat.woff2", 500), utara=(R + "/vendor/fonts/Utara.woff2", 500))
+FILE = dict(noto=(S + "/fonts/NotoSansGurmukhi-VF.woff2", 600), anek=(R + "/vendor/fonts/AnekGurmukhi-VF.woff2", 500), legacy=(S + "/fonts/AnmolUniBani-Heavy.woff2", 500), **{"legacy+": (S + "/fonts/AnmolUniBani-Heavy.woff2", 500)}, santlipi=(R + "/vendor/fonts/SantLipi-VF.woff2", 500), mukta=(S + "/fonts/MuktaMahee-500.woff2", 500), riyasti=(R + "/vendor/fonts/RiyastiHastlikhat.woff2", 500), utara=(R + "/vendor/fonts/Utara.woff2", 500))
 root = re.search(r":root\{--ui:[^}]*\}", css)[0]
 def var(k, n):
-    own = re.search(r":root\.gf-%s\{([^}]*)\}" % k, css); m = own and re.search(r"%s:([^;}]*)" % n, own[1]) or re.search(r"%s:([^;}]*)" % n, root); return m[1]
+    own = re.search(r":root\.gf-%s\{([^}]*)\}" % k.replace("+", r"\.even"), css); own = re.search(r":root\.gf-legacy\{([^}]*)\}", css) if k == "legacy+" and not re.search(n + ":", own[1]) else own; m = own and re.search(r"%s:([^;}]*)" % n, own[1]) or re.search(r"%s:([^;}]*)" % n, root); return m[1]
 em = lambda x: float(x.replace("em", ""))
 class Font:
     def __init__(s, k):
         p, w = FILE[k]; t = TTFont(p); t.flavor = None; b = io.BytesIO(); t.save(b); s.k, s.w, s.data = k, w, b.getvalue(); s.f = hb.Font(hb.Face(s.data)); s.f.scale = (1000, 1000); s.axes = [a.axisTag for a in t["fvar"].axes] if "fvar" in t else []
         if s.axes: s.f.set_variations({"wght": w, "wdth": 100})
         u, o, h = t["head"].unitsPerEm, t["OS/2"], t["hhea"]; a, d = (o.sTypoAscender, -o.sTypoDescender) if o.fsSelection & 128 else (h.ascent, -h.descent); s.a, s.d = (.95, .33) if k == "anek" else (a / u, d / u)      # Anek's as css/fonts.css sets them
-        s.gs = float(var(k, "--gs")); s.lh = float(var(k, "--gl")) / s.gs; s.base = (s.lh - s.a - s.d) / 2 + s.a; hi = var(k, "--hi").split(); s.top, s.bot, s.he = em(hi[0]), em(hi[2]), em(var(k, "--hb")); s.trim = .15 if k == "legacy" else 0
+        s.gs = float(var(k, "--gs")); s.lh = float(var(k, "--gl")) / s.gs; s.base = (s.lh - s.a - s.d) / 2 + s.a; hi = var(k, "--hi").split(); s.top, s.bot, s.he = em(hi[0]), em(hi[2]), em(var(k, "--hb")); s.trim = .15 if k.startswith("legacy") else 0
     def ink(s, text):
         b = hb.Buffer(); b.add_str(text); b.guess_segment_properties(); hb.shape(s.f, b); top = bot = 0
         for g, p in zip(b.glyph_infos, b.glyph_positions):

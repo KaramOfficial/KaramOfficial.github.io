@@ -24,8 +24,9 @@ const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /* ---------- this app's own choices, beside the reader's settings ---------- */
-export const own = Object.assign({ focus: true, align: "left", openTo: "home", fmLight: "word", fmDim: "read" }, ls.get("rg-own", {}) || {});
-export function setOwn(k, v) { own[k] = v; ls.set("rg-own", own); if (k === "align") { const r = settleRef(); root.classList.toggle("centred", v === "centre"); settle(r); } paintFocus(); }
+/* what a new reader begins with; kept is only what was chosen, so a later beginning reaches who chose nothing */
+const chosen = ls.get("rg-own", {}) || {}; export const own = Object.assign({ focus: true, align: "left", openTo: "home", fmLight: "none", fmDim: "read" }, chosen);
+export function setOwn(k, v) { own[k] = chosen[k] = v; ls.set("rg-own", chosen); if (k === "align") { const r = settleRef(); root.classList.toggle("centred", v === "centre"); settle(r); } paintFocus(); }
 root.classList.toggle("centred", own.align === "centre");
 
 /* ---------- notices (§7.5b, §7.5c) ---------- */
@@ -246,17 +247,18 @@ $("redoBtn").onclick = async () => { const f = wayOn; wayOn = null; if (!f) retu
 
 /* ---------- the voice moves the ink ----------
    While the page follows the audio, the panktis around the one being sung step back (CSS, body.sung), or those
-   before it (.sung-read); a hand on the page brings them all forward. Until it is chosen, as it was before r1.83 */
-export const sungDim = () => own.sungDim || (own.focus && settings.hlMode !== "off" ? "rest" : "none");
+   before it (.sung-read); a hand on the page brings them all forward. Until it is chosen: what has been sung */
+export const sungDim = () => own.sungDim || (own.focus && settings.hlMode !== "off" ? "read" : "none");
 export function paintFocus() {
   const D = E.following() && sungDim(); putHere();
   /* and Follow me: what is lit and what steps back, as chosen in Settings */
   for (const [c, v] of [["sung", D === "rest"], ["sung-read", D === "read"], ["fl-line", own.fmLight === "line"], ["fl-none", own.fmLight === "none"], ["fd-rest", own.fmDim === "rest"], ["fd-none", own.fmDim === "none"]]) if (body.classList.contains(c) !== v) body.classList.toggle(c, v);
 }
-/* .fm-here: the pankti the voice is at while the page follows it; in Follow me the one a word was last heard in: the panktis before it have been read
+/* .fm-here: the pankti the voice is at while the page follows it, the one before still until the first word of it is sung; in Follow me the one a word was last heard in: the panktis before it have been read
    (R 13.5). The light can be on in the next one by then */
 let putHere = () => {};
-{ let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, lineAt(it, player.currentTime)) : at && lineEl(at.key, at.idx) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
+const sungTo = (it, t, D) => { const i = lineAt(it, t), l = it.lines[i], w = l && l.words[0]; return D === "read" && i > 0 && w && t < Math.min(w.end, l.start + 1.5) && lineEl(player.key, i - 1) ? i - 1 : i; };
+{ let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, sungTo(it, player.currentTime, D)) : at && lineEl(at.key, at.idx) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
   bus.on("fm:at", a => { at = a; put(); }); bus.on("fm", f => { if (!f || !f.on) { at = null; put(); } }); ["stream:changed", "stream:mounted"].forEach(ev => bus.on(ev, put)); }
 
 /* ---------- the reader's hand ---------- */
@@ -437,7 +439,7 @@ bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classLi
 bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });
 bus.on("audio:pause", () => { paintPlay(); paintMedia(); if (body.dataset.screen === "read") setBars(true); paintFocus(); });
 bus.on("audio:stopped", () => { paintPlay(); setBars(true); });
-bus.on("audio:progress", t => { paintSeek(t); mediaPosition(); });
+bus.on("audio:progress", t => { paintSeek(t); mediaPosition(); putHere(); });
 bus.on("audio:loading", on => body.classList.toggle("audio-loading", !!on));
 bus.on("audio:blocked", n => { paintPlay(); if (n === "NotAllowedError") toast("Tap play to start the audio."); else if (n === "NotSupportedError") toast("The audio couldn't load. Check your connection, then tap play."); });
 
@@ -492,6 +494,9 @@ export function pickFont(id) {
   if (theme() === "legacy") { setOwn("inLegacy", id); return switchFont(); }
   const to = id === "anek" || id === "legacy" ? "noto" : id, same = settings.gurFont === to; setOwn("anek", id === "anek"); setOwn("akhar", id === "legacy"); setSetting("gurFont", to); if (same) switchFont();
 }
+/* the Legacy letter's rows: as in the old app, or as far apart as the other letters' (Karam, 28 December: "I want that as a setting, because I want to be able to see the difference") */
+root.classList.toggle("even", own.rows === "even");
+export function setRows(v) { const ref = settleRef(); setOwn("rows", v); root.classList.toggle("even", v === "even"); relayout(ref.line); settle(ref); }
 let ik = null, fontSeq = 0;
 function fitIk() {                                                 // §1.5 ੴ fitted to each font's own drawing
   const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(fontNow());
@@ -516,7 +521,7 @@ export const theme = () => settings.appearance === "night" ? "night" : settings.
 export const shade = () => { const t = theme(); return t === "night" ? settings.nightLift : t === "sepia" ? own.sepia - 1 : settings.appearance !== "day" && own.dark ? 1 : 0; };
 export function setTheme(t, n = 0) {
   const base = t === "gursevak" || t === "legacy"; setOwn("legacy", t === "legacy"); setOwn("dark", base && n === 1); setOwn("sepia", t === "sepia" ? n + 1 : 0);
-  if (t === "night") setSetting("nightLift", n); setSetting("appearance", t === "night" ? "night" : base && !n ? "day" : "auto"); applyAppearance(); if (fontNow() !== wanted) switchFont();
+  if (t === "night") setSetting("nightLift", n); setSetting("appearance", t === "night" ? "night" : base && !n ? "day" : "auto"); applyAppearance(); if (fontNow() !== wanted) switchFont(); paintMedia();
 }
 const stepsOf = t => t === "night" ? LEVELS : SHADES, themeName = () => THEMES.find(([t]) => t === theme())[1];
 export const themeIcon = () => ({ gursevak: shade() ? "moon" : "sun", legacy: "pothi", sepia: "flame", night: "night" })[theme()];
@@ -687,7 +692,7 @@ function paintMedia() {
   const ctx = activeCtx(), paath = ctx.startsWith("paath:") && key.startsWith("a:"), it = peekItem(key), h = getHead(), l = it && h && headKey(h) === key ? it.lines[h.idx] : null;
   const w = l ? cleanText(l.text).split(" ") : [];
   try {
-    MS.metadata = new MediaMetadata({ title: paath ? ctxName() : placeName(key), artist: (paath ? placeName(key) + " · " : "") + w.slice(0, 14).join(" ") + (w.length > 14 ? " …" : ""), album: "ReadGurbani", artwork: [{ src: location.origin + "/readgurbani/icons/cover-512.png", sizes: "512x512", type: "image/png" }] });
+    MS.metadata = new MediaMetadata({ title: paath ? ctxName() : placeName(key), artist: (paath ? placeName(key) + " · " : "") + w.slice(0, 14).join(" ") + (w.length > 14 ? " …" : ""), album: "ReadGurbani", artwork: [{ src: `${location.origin}/readgurbani/icons/cover-${{ gursevak: shade() ? "dark" : "512", legacy: "legacy", sepia: shade() ? "sepia-2" : "sepia", night: "night" }[theme()]}.png`, sizes: "512x512", type: "image/png" }] });
     MS.playbackState = player.paused ? "paused" : "playing";
   } catch {}
 }

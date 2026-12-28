@@ -17,7 +17,7 @@ import { fmAvailable } from "gr/followme.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { under } from "rg/paaths.js";
-import { ico, toast, showFloat, onGo, own, setOwn, sungDim, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, onGo, own, setOwn, sungDim, stepFont, fontNow, pickFont, setRows, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
@@ -116,6 +116,7 @@ function look(b) {
   FONTS.forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
   b.appendChild(fonts);
   b.appendChild(line("Layout", seg([["lines", "Lines"], ["para", "Paragraphs"], ["print", "Print"]], currentLayout(), setLayoutChoice, "Layout")));
+  if (fontNow() === "legacy") b.appendChild(line("Spacing", seg([["old", "Old app"], ["even", "Other fonts"]], own.rows === "even" ? "even" : "old", setRows, "Spacing"), own.rows === "even" ? "As the other fonts have it" : "Closer rows, as in the old app"));
   if (currentLayout() === "lines") b.appendChild(line("Lines start", seg([["left", "Left"], ["centre", "Centred"]], own.align, v => setOwn("align", v), "Alignment")));
   if (currentLayout() === "para") b.appendChild(line("Titles", seg([["inline", "Inline"], ["own", "Own line"]], settings.paraHead, v => setSetting("paraHead", v), "Titles")));
   b.appendChild(line("Vishraam colours", sw(settings.vishraam, v => setSetting("vishraam", v), "Vishraam colours")));

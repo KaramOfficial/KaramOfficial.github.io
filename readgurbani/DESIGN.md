@@ -79,6 +79,8 @@ button, a ring, a tile) takes the nearest of its own colours.
 - **The letter** is Dr. Kulbir Singh Thind's Gurbani Akhar in its heavier weight, told by laying the letters over his
   pictures. Here it is AnmolUniBani Heavy, the same drawing by the same hand, made for Unicode and given out under the GNU
   GPL, so the text stays real text to search, copy and keep a place in. It has one weight; a heading is told by its grey.
+- **Its rows can stand as the other fonts' do** (r1.89, Spacing in Settings, seen only while this letter is on): 1.96 of the letter's size apart, no wider gaps and no air between panktis; the lit ground is as tall as theirs.
+- **Messages** are the bar's blue with white, a hairline of white round them so they stand off the title bar they cover, and what is pressed on a pale oval. Gold is left to the tab that is on and to Following.
 - **The setting:** rows 1.43 of the letter's size apart, word gaps of .34, and 12 px more between panktis at any size (33 px of 1080 in his large
   picture, 31 in the small one, r1.78). Letters stand as the font sets them: the words are as wide as in the picture within 2%. The old page sets the dandi right after
   the word; here it stands even, as everywhere (r1.77). At the size of his
@@ -505,6 +507,7 @@ one line, opening on a press, and seven days without their hours and the goal. D
   thing is strong in each row, its name; every time is `ink-2` at 15. A day is told from the next by the tile, not by reading.
 - **A day:** its name, and at the right the time read in it. Under it always in this order: Nitnem, the goal, then each
   other reading once, the newest first. The right end always says how much: a time, or for the goal its number.
+- **A pankti in a row** only says where (r1.89; Karam, 28 December: "use an accent color", "make the pankti even smaller, it just doesn't fit"): 15.5 under a name of 20, close to it, in `pv`, the look's own accent: deep gold by day, pale gold in the dark, Legacy's blue, Sepia's brown, Night's gold. The Angs and the hour under it at 14 in `ink-2`.
 - **Nitnem:** "4 of 7", the time, and the Banis by Morning, Evening and Night: a tick for one that was read, a ring for one
   begun, a small circle for one still open, which stands a step back. Two columns, under each other; on a screen under 385 px they run on. Pressed, it folds out into the rows it has always had, to tick or to open; so a
   day long past can be put right, read from a gutka or heard elsewhere. A Bani has no time of its own (a sitting holds
@@ -528,7 +531,8 @@ placement, we can skip a few days from the right maybe?").
 
 - **One tile**, as a day's below it (5i), in three parts with a hairline between: how long, Nitnem, the goals. One grid for all of
   it: at the left what it is, at the right the days, each in the same column from the bar down to the last goal.
-- **Five days**, today last, seven until r1.70: so each name stands at full size beside its marks (17, the longest Bani's name
+- **Where there is room, more** (r1.89): seven from 560 px, two weeks from 900, the same columns and marks, closer together.
+- **Five days** on a phone, today last, seven until r1.70: so each name stands at full size beside its marks (17, the longest Bani's name
   96 wide; 16 on a phone under 385), and still five columns of 34 at 320. Older days: the list below, and Pick a day.
 - **How long:** at the left the time of all five, the one thing to read first, 28; at the right a bar to a day, 26 wide, on one
   hairline, with "2½h" or "43m" over it. Today alone has the full colour, and its day and date are strong. The weekday and the

@@ -1,9 +1,4 @@
-/* The daily goals (DESIGN 5e): which Banis, how many a day each, what was counted. Only
-   that. Where the reader is in a Bani is the reader's own saved place, and the
-   rounds on the page are rounds.js. today.js says what went by (by hand, with Follow
-   me, by ear), and a round is counted here once its end is reached with four fifths
-   of it gone by since the last. Until r1.72 there was one goal at a time; each Bani
-   had its own counts, numbers and start already (days.js), so now several run at once. */
+/* The daily goals (DESIGN 5e; README, "Longer notes"): which Banis, how many a day each, what was counted. Only that. */
 import { bus, ls, clamp } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { baniById } from "gr/config.js";
