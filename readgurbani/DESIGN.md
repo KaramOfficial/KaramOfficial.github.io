@@ -446,6 +446,13 @@ Space plays and pauses on the page; Ctrl or Cmd with Z and Y undo and redo; Ctrl
 or Cmd with F opens Search. None while a word is typed or a sheet is open. No
 more than these.
 
+### 6b. The pankti you are at (r1.50)
+One soft ground behind the whole pankti, rounded, in the look's own strong colour at 17%; the same in Lines, Paragraph and
+Print, Centered or not. At night the ground is the glow at 30% and the pankti's ink comes up to the lit word's, its vishraams
+unchanged. It was a grey bar of 4 px in the margin until then: 1.5 to 1 against the paper on Night's lowest step, and far
+from the words when they are centred. The place a jump lands on wears the same. It says where you are, so no setting about
+the voice puts it out; only your own scroll does.
+
 ## 7. Motion
 
 - Home's pankti arrives a word at a time, once. By itself it changes with a fade;

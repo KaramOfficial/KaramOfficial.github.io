@@ -82,7 +82,7 @@ function round(el, b, no, G, done) {
 /* a copy of the Bani as it stands on the page, without what is lit in it */
 function copy() {
   const el = real().el.cloneNode(true); el.querySelectorAll(":scope > .reached").forEach(x => x.remove());
-  el.querySelectorAll(".mark,.read,.cur,.lite,.found,.playing").forEach(x => x.classList.remove("mark", "read", "cur", "lite", "found", "playing"));
+  el.querySelectorAll(".mark,.read,.lit,.cur,.lite,.found,.playing").forEach(x => x.classList.remove("mark", "read", "lit", "cur", "lite", "found", "playing"));
   const head = el.querySelector(":scope > .book-head,:scope > .ang-sep"), d = document.createElement("div"); d.innerHTML = S.sepHTML(sec.item); d.firstChild.removeAttribute("id"); if (head) head.replaceWith(d.firstChild); else el.prepend(d.firstChild);
   return el;
 }
@@ -106,7 +106,7 @@ export function rest() { if (!sec) return; look(); below(); tidy(); }
 /* ---------- crossing over ---------- */
 function take(i) {
   if (!sec || i === at || !laps[i]) return; const was = real().el; at = i; const el = real().el;
-  was.querySelectorAll(".mark,.read,.cur").forEach(x => x.classList.remove("mark", "read", "cur"));
+  was.querySelectorAll(".mark,.read,.lit,.cur").forEach(x => x.classList.remove("mark", "read", "lit", "cur"));
   sec.el = el; sec.lineEls = null; sec.first = !!el.querySelector(":scope > .book-head"); sec.dressed = el.firstChild;
   number(); bus.emit("stream:mounted", key()); bus.emit("round:cross", real().no);
 }

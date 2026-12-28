@@ -116,8 +116,17 @@ bus.on("round:cross", () => {
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (player.el.paused && !player.switching) player.wantPlay = false; });      // stopped by a call or a pulled plug too: it waits for Play, and does not begin by itself when the place moves on
 const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
-/* the pankti being read, lit: after a scroll it waits for a touch, and any touch will do */
-function lightPlace() { if (!scrolling()) takeReading(); E.revealReading(); }
+/* The pankti being read, lit: the saved place itself, the one Home shows, wherever it is on the page. A scroll by hand puts
+   the light out and any touch brings it back. It is this app's own: the reader's hangs on "Show what is being sung", a choice
+   about the voice, and with that off no tap lit anything (Karam, 27 December, Nitnem). */
+let litEl = null, unlit = false;
+function paintLit() {
+  const h = !unlit && E.handReading() ? getHead() : null, el = h ? lineEl(headKey(h), h.idx) : null;
+  if (litEl && litEl !== el) litEl.classList.remove("lit"); if (el) el.classList.add("lit"); litEl = el;
+}
+["head", "ctx", "fm", "audio:play", "audio:pause", "audio:stopped", "stream:mounted", "stream:changed", "round"].forEach(ev => bus.on(ev, () => { if (ev === "audio:play") unlit = false; paintLit(); }));
+function putOut() { if (!unlit) { unlit = true; paintLit(); } }
+function lightPlace() { if (!scrolling()) takeReading(); E.revealReading(); unlit = false; paintLit(); }
 bus.on("fm:at", at => handOn(at));
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
 bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
@@ -234,7 +243,7 @@ let handHeld = 0;
    finger still down, neither stops it there nor moves the place (arrive.js) */
 export function holdHand() { const t = handHeld = performance.now() + 6000; return () => { if (handHeld === t) handHeld = 0; }; }
 function gesture() {
-  if (performance.now() < handHeld) return; lastGesture = performance.now(); Rounds.free(); E.userGesture();
+  if (performance.now() < handHeld) return; lastGesture = performance.now(); Rounds.free(); E.userGesture(); if (E.handReading()) putOut();
   if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }   // still the old page: it saves nothing
 }
 const away = e => e.target.closest && e.target.closest("#screens, #sheet, #scrim, .fav-grip, #island, #fdList, #way, #count");

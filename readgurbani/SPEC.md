@@ -46,7 +46,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 
 5.1 By hand and with Follow me, as in the reader. While the voice plays and the page follows: DESIGN 6.
 5.2 A tap that stops a running flick is no tap on a word.
-5.3 Reading by hand, every tap on the page lights the pankti being read, whatever else it does: on a word, beside one, on the empty page, with the controls up or away. [test-tap*]
+5.3 Reading by hand, every tap on the page lights the pankti being read, whatever else it does: on a word, beside one, on the empty page, with the controls up or away. It is the saved place, the one Home shows, in every Bani, Ang, Shabad and round, and it does not hang on "Show what is being sung". A scroll by hand puts it out. [test-tap*]
 
 ## 6. The way back (R 5.5, 6.4)
 
