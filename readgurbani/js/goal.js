@@ -60,7 +60,7 @@ export const goalDays = () => [...new Set([days, ...Object.values(others)].flatM
 export function setGoalSince(day, id = now_()) { if (!isOn(id) || !(day <= dayOf())) return; setSince(id, day); news(); }
 /* a goal from before r1.42 is written down as it is, once: from its first day on, that many */
 function noteTimes() { ids().forEach(id => { if (!timesOn(id, dayOf())) setTimes(id, goalSince(id), L[id].n, Math.max(1, L[id].ts)); }); }
-noteTimes(); setCounts(countOf);
+noteTimes(); setCounts(countOf, () => { const g = goal(); return goals().filter(x => !x.reached).sort((a, b) => (b.bani === g.bani) - (a.bani === g.bani)); });      // those still to be read today, the one under way first
 const keepRounds = () => ls.set("rg-goal-rounds", R), saveRound = (id, r) => { if (r) R[id] = r; else delete R[id]; keepRounds(); };
 const news = () => { setKeen(ids().length > 0); bus.emit("goal"); };
 /* rg-goal: the first of them, as a device from before r1.73 knows one goal only */

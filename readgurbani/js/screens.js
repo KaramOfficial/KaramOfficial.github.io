@@ -17,7 +17,7 @@ import { toPankti, toLatest } from "rg/arrive.js";
 import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
-import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
+import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over, waits, dayStart } from "rg/today.js";
 import { goal, goals, goalWeek, goalTotal, setGoal, stopGoal, setGoalSince, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
@@ -122,8 +122,8 @@ function tools(box) {
 }
 const header = title => { const r = h("div", { class: "ttl-row" }, `<h1 class="ttl">${title}</h1>`); r.appendChild(tools(h("div", { class: "tools" }))); return r; };
 /* a new day starts at 2 in the morning (today.js), with the app open or not */
-let dayWas = dayId();
-const newDay = () => { const d = dayId(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
+let dayWas = dayId() + part();      // and what Home puts forward changes with the part of the day
+const newDay = () => { const d = dayId() + part(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
 bus.on("goal", () => { again("home"); again("yours"); });   // counted, or changed: the page says it itself (rounds.js)
@@ -173,8 +173,8 @@ let slid = 0;
 function nitnem(t) {
   const P = plan(t), first = P.first, box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : NOW[part()] || "Today"}</small></h2>`), chips = h("div", { class: "chips" });
   if (first) { const w = baniRow(baniById(first), t); w.classList.add("lead"); w.append(w.firstChild); box.appendChild(w); }     // its circle at the right hand
-  const mine = P.groups.flatMap(g => g.open), all = goals(), done = id => { const G = all.find(x => x.bani === id); return G ? G.reached : t[id] && t[id].done; };
-  [...new Set([...all.map(G => G.bani), ...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
+  const all = goals(), done = id => { const G = all.find(x => x.bani === id); return G ? G.reached : t[id] && t[id].done; };
+  [...new Set([...all.map(G => G.bani).filter(id => !waits(id, t)), ...P.now, ...P.more, ...P.later, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
     const b = baniById(id), g = goalOf(id), pct = g ? g.pct : !done(id) && t[id] ? t[id].pct : 0, n = g ? g.sign : pct ? pct + "%" : "";
     chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring"${g ? ` data-goal="${id}"` : ""} style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt" data-bani="${id}">${n}</span>${howFar(g.part, id)}</small>` : `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
   });
@@ -243,6 +243,8 @@ let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") 
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
+  /* an evening Bani's place from a day before waits for its hour, as the Bani does */
+  const later = (id, hd) => id.startsWith("bani:") && waits(id.slice(5), t) && !(hd && hd.ts >= dayStart());
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1 && (!x.id.startsWith("paath:") || begun(x.hd))).sort((a, b) => b.hd.ts - a.hd.ts);
   const out = [], seen = new Set(), G = goal(), aims = goals().filter(x => !x.reached).sort((a, b) => (b.bani === G.bani) - (a.bani === G.bani)), aim = id => aims.find(x => "bani:" + x.bani === id), done = id => id.startsWith("bani:") && !aim(id) && over(id.slice(5), t);
   /* a Bani opens as its name in the list does, where the reader has it: its place, or the
@@ -252,7 +254,7 @@ function places() {
   /* the Bani just finished gives its place to the next one */
   if (done(now_)) { const n = nextBani(now_.slice(5), t); if (n) { const x = at_(n); seen.add(x.key + ":" + x.idx); out.push(x); } }
   [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
-    if (done(id) || out.some(x => x.id === id)) return;
+    if (done(id) || later(id, hd) || out.some(x => x.id === id)) return;
     const key = hd ? headKey(hd) : angKey(1), idx = hd ? hd.idx : 0, k = key + ":" + idx;
     if (seen.has(k) || out.length >= MAX_PLACES) return; seen.add(k);
     const fresh = !hd || !(hd.ts > 1), raag = id === "free" && key.startsWith("a:") ? partOf(+key.slice(2))[1] : ctxName(id);
@@ -262,7 +264,7 @@ function places() {
   const nx = plan(t).first, bx = nx && "bani:" + nx;
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
   /* each daily goal has its place here until the day's number is reached: the round to read now, as the page will say it. The one under way comes first */
-  [...aims].reverse().forEach(g => { if (!out.some(x => x.id === "bani:" + g.bani)) out.splice(1, 0, at_(g.bani)); });
+  aims.filter(g => !waits(g.bani, t)).reverse().forEach(g => { if (!out.some(x => x.id === "bani:" + g.bani)) out.splice(1, 0, at_(g.bani)); });
   out.forEach(x => { const g = aim(x.id); if (g) Object.assign(x, at_(g.bani), { count: [g.round, g.n, g.part] }); });
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;

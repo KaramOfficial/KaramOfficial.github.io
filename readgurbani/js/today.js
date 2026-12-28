@@ -19,7 +19,7 @@ import { DAY_FROM, dayStart, dayOf, dayOn, startOf, markOf, setMark } from "rg/d
 export { DAY_FROM, dayStart };
 export const dayId = (now = Date.now()) => new Date(dayStart(now)).toDateString();
 /* morning till noon; the afternoon has no Bani of its own, so what the morning left stands first */
-export function part(d = new Date()) { const t = d.getHours(); return t < DAY_FROM || t >= 21 ? "night" : t < 12 ? "morning" : t < 17 ? "afternoon" : "evening"; }
+export function part(d = new Date()) { const t = d.getHours(); return t < DAY_FROM || t >= 21 ? "night" : t < 12 ? "morning" : t < 16 ? "afternoon" : "evening"; }
 const PARTS = ["morning", "evening", "night"], PART_OF = { rehraas: "evening", sohila: "night" };
 export const partOfBani = id => PART_OF[id] || "morning";
 
@@ -108,7 +108,7 @@ export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length
 let theirs = null; const reader = () => { if (!theirs) { const h = window.readerHistory && window.readerHistory(); theirs = h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []).filter(s => s && s.id && s.items) : []; } return theirs; };
 addEventListener("storage", e => { if (!e.key || e.key === "gurbani-reader:history-v1") theirs = null; }); document.addEventListener("visibilitychange", () => { theirs = null; });
 /* a round of the goal read or counted is that Bani read (goal.js says how many) */
-let countOn = () => 0; export const setCounts = f => { countOn = f; };
+let countOn = () => 0, toRead = () => []; export const setCounts = (f, g) => { countOn = f; toRead = g; };
 export const today = (list = sessions(), now = Date.now()) => dayState(dayOf(now), list);
 export function dayState(day, list = sessions()) {
   const b = day === dayOf() ? book() : {}, got = {}, out = {}, from = startOf(day), till = startOf(dayOn(day, 1)), then = s => { const m = s.start + (s.act || 0) / 2; return m >= from && m < till; };
@@ -145,17 +145,23 @@ let doneT = 0; bus.on("history", () => { clearTimeout(doneT); doneT = setTimeout
 
 /* ---------- what comes first, and why ----------
    The Banis come in their parts of the day. First the part it is now, unless a
-   Bani of another part is half read; then what is still open from earlier; then
-   what is ahead. A part all read goes to the end, in one line. */
+   Bani of another part is half read; then what is still open from earlier. What is
+   ahead waits for its hour (Karam, 28 December: Rehraas Sahib from 4): until then the
+   Banis begun today and the goals still to be read, the one read last first, then none.
+     now: open and in its time   more: begun, and goals   later: open, waiting */
+const partAt = p => PARTS.indexOf(p === "afternoon" ? "morning" : p), begun = s => !!s && s.pct >= 3;
+export const waits = (id, t = today(), p = part()) => PARTS.indexOf(partOfBani(id)) > partAt(p) && !begun(t[id]);
 const placeAt = id => { const h = getHead("bani:" + id); return h && h.ts || 0; };       // of two half read, the one read last
 export function plan(t = today(), p = part()) {
-  const set = mySet(), at = PARTS.indexOf(p === "afternoon" ? "morning" : p);
+  const set = mySet(), at = partAt(p);
   const g = PARTS.map((id, i) => { const ids = set.filter(b => partOfBani(b) === id); return { part: id, ids, open: ids.filter(b => !(t[b] && t[b].done)), past: i < at || i === at && p === "afternoon", ahead: i > at }; }).filter(x => x.ids.length);
-  const half = g.flatMap(x => x.open).filter(b => t[b] && t[b].pct >= 3).sort((a, b) => placeAt(b) - placeAt(a))[0];
+  const half = g.flatMap(x => x.open).filter(b => begun(t[b])).sort((a, b) => placeAt(b) - placeAt(a))[0];
   const rank = x => !x.open.length ? 9 : x.open.includes(half) ? 0 : x.part === PARTS[at] ? 1 : x.past ? 2 : 3;
   g.sort((a, b) => rank(a) - rank(b));
-  const lead = g[0] && g[0].open.length ? g[0] : null, first = lead ? half || lead.open[0] : null;
-  return { groups: g, first, half, done: set.filter(b => t[b] && t[b].done).length, all: set.length };
+  const open = g.flatMap(x => x.open), now = open.filter(b => !waits(b, t, p)), aims = toRead().filter(x => !waits(x.bani, t, p)), aim = aims.map(x => x.bani);
+  const some = [...aims.filter(x => x.part >= 3).map(x => x.bani), ...ORDER.filter(b => !set.includes(b) && !aim.includes(b) && begun(t[b]) && !t[b].done)].sort((a, b) => placeAt(b) - placeAt(a));
+  const more = [...new Set([...some, ...aim])], first = half || now[0] || more[0] || null;
+  return { first, half, now, more, later: open.filter(b => !now.includes(b)), done: set.filter(b => t[b] && t[b].done).length, all: set.length };
 }
 /* after one Bani, the next: the first still open after it in the set, else what comes first now */
 export function nextBani(id, t = today()) {

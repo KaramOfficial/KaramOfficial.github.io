@@ -261,9 +261,19 @@ out in Yours.
 
 What comes first is decided by the time of day and by what is done, together
 (`js/today.js`): a Bani half read (of two, the one read last), then the part of the
-day it is now, then what is still open from earlier, then what is ahead.
+day it is now, then what is still open from earlier. **What is ahead waits for its time**
+(Karam, 28 December, at 7:44 in the morning with Rehraas Sahib as Home's large pankti:
+"Rehraas Sahib only starts showing up in the evening so maybe after 4 PM. Before that you know
+Sukhmani Sahib, remaining goal Baanis like Japuji Sahib and Asa Di Waar Maybe and whatever
+other bani user has added to their nitnem"). Until then come the Banis begun today, in his
+Nitnem or not, and the goals still to be read, the one read last first. With none of these no
+Bani is put first: the row stands alone, and the slides are his places and the hukam. Asa Di
+Vaar comes in by the same door as every Bani: begun today, a goal, or one of his Nitnem.
 
-- Morning runs to noon, afternoon to 5, evening to 9, then night. The day starts
+- Waiting, a Bani is only not put forward: it stays in the row, after what can be read now,
+  to be opened or ticked, and in History. Read early or begun early, it waits no more.
+- Its place from an evening before waits with it: last night's Rehraas Sahib is no slide in the morning.
+- Morning runs to noon, afternoon to 4, evening to 9, then night. The day starts
   at 2 in the morning, so Sohila at half past midnight belongs to the day before.
 - **Finished** (Karam, 26 December: Japji Sahib read to its end said 40%): 95% of it;
   or 80% with its end reached; or read on over its end into the next Bani with a

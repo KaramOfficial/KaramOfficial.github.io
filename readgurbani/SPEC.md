@@ -72,6 +72,8 @@ the button draws itself again while it is pressed. The tap that folds the small 
 7.3 Back: a sheet, then the reading before, then Home, then out. Search results come back as they were. [test-shabad]
 7.4 While a round of the goal is heard with Home open, only its percentage and its circle change: the slides go on turning and a press under way is never lost. [polish*]
 
+7.5 Home puts forward what can be read now: Rehraas Sahib from 4 in the afternoon, Kirtan Sohila from 9 in the evening until 2, unless begun that day. Before that, when the Nitnem of the hour is read: Banis begun today and the goals still to be read, then none. What waits can still be opened and ticked in Nitnem's row. With Home open it changes at the hour by itself. [test-day]
+
 ## 8. The daily goals (DESIGN 5e)
 
 8.1 `5/15` is the round being read. A round counts once, at its end, with four fifths of it gone by. [test-goal]
@@ -81,7 +83,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 8.5 Counts add up over devices; the day starts at 2 in the morning. [test-goal]
 8.6 Several goals run at once, one for a Bani (Karam, 28 December, r1.73). Each has its own number, start, counts, total and round under way, and nothing done to one touches another. One stopped keeps all of that and goes on from it when set again; Undo puts it back in its place. The goal and counts from before r1.73 carry over as they are. [test-goals]
 8.7 Which rounds are on the page: those of the Bani being read. Read or heard on from one goal's last round into the next Bani, that one's rounds begin there; its heading says `1/3` before it is reached. A goal that is reached is a plain Bani again. [test-goals]
-8.8 Home has a slide for each goal still to be read that day, the one under way first, then in the order they were set. A Bani in Nitnem that is also a goal shows the goal's number there, and one round of it read or counted is that Bani read for the day. [test-goals]
+8.8 Home has a slide for each goal still to be read that day (an evening or night Bani's from its hour on, 7.5), the one under way first, then in the order they were set. A Bani in Nitnem that is also a goal shows the goal's number there, and one round of it read or counted is that Bani read for the day. [test-goals]
 8.9 On the account the later change of each goal wins, so goals added on two devices at once both stay. A device still on r1.72 or before sees the first goal only; what it sets or stops there replaces that one and leaves the others. [test-goals]
 
 ## 9. One Shabad, and the small search (DESIGN 5f, 5g)
