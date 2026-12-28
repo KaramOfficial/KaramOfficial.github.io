@@ -510,17 +510,17 @@ one line, opening on a press, and seven days without their hours and the goal. D
 - **A row has two lines, and two levels** (r1.90; Karam, 28 December: "needs a bit more space between the title and preview and or maybe info text can be placed else where like right bottom?", "preview can be smaller in length"). Three lines at one left edge read as one block. Above: what was read, and at the right how much. Then 8 clear, and below: where, a pankti's first words, and at the right the Angs and the hour, right under the time. So the left is words, the right is numbers, and each is found without reading the other.
   - **The pankti** is 15.5 in `pv`, the look's own accent (deep gold by day, pale gold in the dark, Legacy's blue, Sepia's brown, Night's gold), 210 wide at most on every screen: three to five whole words, then " …". Never half a word, never a sign left alone at the end. The whole of it is a press away, on the page.
   - **The Angs and the hour** are 14 in `ink-2`. Where they and 96 of pankti don't fit beside each other (a long range at 320 wide, large letters), they take a line of their own, still at the right.
-  - **The dots** stand level with the name, in a column of their own at the right, where Nitnem has its arrow: every time in the day ends on one line, 24 from the tile's inside edge.
+  - **Two presses, no dots** (r1.91; Karam, 28 December: "Tap the entry for details and tap the preview pankti for opening the location"). The accent says it: what is in the accent goes to a place, all the rest of the row says more about itself. The pankti's own ground is 210 by 47, from under the name to the row's edge; pressed, it steps back as a word that opens does, and the row lights only when the row is pressed. Both are buttons with names, one after the other for the keys. With no dots every time and every hour ends at the tile's inside edge.
   - 16 above and below, twice what is inside a row; a goal's row, a reading's and Nitnem's have the same steps.
   - Tried on paper and left: the Angs right under the name with the pankti last (four lines of a day more, and the name crowded again), and the old order with more air (taller, still three lines at one edge).
 - **Nitnem:** "4 of 7", the time, and the Banis by Morning, Evening and Night: a tick for one that was read, a ring for one
   begun, a small circle for one still open, which stands a step back. Two columns, under each other; on a screen under 385 px they run on. Pressed, it folds out into the rows it has always had, to tick or to open; so a
   day long past can be put right, read from a gutka or heard elsewhere. A Bani has no time of its own (a sitting holds
   several), so none is shown. Days before yesterday say it in one line: Morning 4 of 5, Evening ✓, Night ○.
-- **The goal:** its number, "6/15". The number is the control, as everywhere: the same small pill, for that day.
+- **The goal:** its number, "6/15". The number is the control, as everywhere: the same small pill, for that day. The rest of the row opens that pill too, and the pankti under it the round where it stands.
 - **A reading** (a Sehaj Paath, a folder, a text): its name and time, the last pankti really read, the Angs and the hour.
-  Where fewer than five panktis went by is not where one read. The row goes there, with Undo waiting on the page. The
-  three dots hold the other places of that day, and taking the reading out of the day.
+  Where fewer than five panktis went by is not where one read. Its pankti goes there, with Undo waiting on the page.
+  The row opens its details: "Open where you left off" first, then the places of that day, and taking the reading out of it.
 - **What the hand changes** is a tick, a count, a start. Minutes, Angs and places come only from reading.
 - A day with nothing says "Nothing here yet" in one line and folds out the same way; none is shown from before the first.
   Two weeks at a time. "Pick a day" goes to any day. Stops of under two minutes and eight panktis share one line.

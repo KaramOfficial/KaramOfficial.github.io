@@ -64,7 +64,7 @@ function fit(els) {
 }
 const eye = window.ResizeObserver && new ResizeObserver(seen => fit(seen.map(s => s.target)));      // before it is painted, and again when its width changes
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => fit([...document.querySelectorAll(".d2 .pk")]));
-function words(el, t) { el.textContent = t; if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
+function words(el, t) { el.textContent = t; if (el.closest("button.pk")) el.setAttribute("aria-label", "Open at " + (t || "that place")); if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
 function line(el, p) { const put = it => { const l = it && it.lines[p.idx]; if (l) words(el, cleanText(l.text)); }; words(el, pvOf(p)); const it = peekItem(p.key); if (it) put(it); else { waits.push([el, p.key, put]); requestAnimationFrame(next); } }
 function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;
@@ -97,20 +97,26 @@ function nitnemRow(box, day, list, N) {
   const w = h("div", { class: "day-f" + (on ? " open" : "") + (turned === k ? " just" : "") }); w.appendChild(b); box.appendChild(w); if (!on) return;
   const c = h("div", { class: "fold-in" }); nitnemList(c, day, N.groups, N.t); if (ms) c.appendChild(btn("textbtn", ico("trash") + "Remove the reading time", () => remove(list, day, "Nitnem\u2019s time is out of " + (day === now ? "today" : dayName(day))), { "data-k": "rm:" + day })); w.appendChild(c);
 }
+/* a row has two presses (Karam, 28 December: "Tap the entry for details and tap the preview pankti for opening the location"): all of it is the first button's, its pankti the second's */
+function entry(box, top, info, act, more, go) {
+  const w = h("div", { class: "day-w" }), r = btn("row day-r", `<span class="dt">${top}</span>`, act, more), p = go && btn("gb pk", "", go); w.appendChild(r); box.appendChild(w);
+  if (info) { const l = h("div", { class: "d2" }); if (p) l.appendChild(p); l.appendChild(h("small", {}, info)); w.appendChild(l); } return p;
+}
 function goalRow(box, day, id) {
   const G = goal(id), now = day === dayOf(), mine = now && !!G, n = countOf(day, id), of = goalTimes(day, id), b = baniById(id), sign = mine ? `<b>${G.reached ? Math.max(G.done, G.n) : G.round}</b>/${G.n}` : of ? `<b>${n}</b>/${of}` : `<b>${n}</b> ${n === 1 ? "time" : "times"}`;
-  const hd = mine && getHead("bani:" + id), r = btn("row day-r", `<span class="dt"><b class="pa">${esc(b.pa)}</b><span class="tm num"><span class="cnt" data-day="${day}" data-bani="${id}">${sign}</span></span></span>${mine ? `<span class="d2">${hd && G.part ? '<span class="gb pk"></span>' : ""}<small>Daily goal${G.part ? `<span class="pt" data-g="${id}"><i> · </i>${G.part}%</span>` : ""}</small></span>` : ""}`, () => read(() => openBani(id)), { "aria-label": `${b.en}, ${n}${of ? " of " + of : ""} read` });
-  if (hd && G.part) { const p = r.querySelector(".pk"), put = it => { const l = it && it.lines[hd.idx]; if (l) words(p, cleanText(l.text)); }; words(p, hd.pv || ""); const it = peekItem("b:" + id); if (it) put(it); }
-  box.appendChild(r);
+  const hd = mine && G.part && getHead("bani:" + id), p = entry(box, `<b class="pa">${esc(b.pa)}</b><span class="tm num"><span class="cnt" data-day="${day}" data-bani="${id}">${sign}</span></span>`, mine && `Daily goal${G.part ? `<span class="pt" data-g="${id}"><i> · </i>${G.part}%</span>` : ""}`,
+    e => e.currentTarget.querySelector(".cnt").click(), { "aria-label": `${b.en}, ${n}${of ? " of " + of : ""} read. Change the count` }, hd && (() => read(() => openBani(id))));
+  if (p) { const put = it => { const l = it && it.lines[hd.idx]; if (l) words(p, cleanText(l.text)); }; words(p, hd.pv || b.pa); const it = peekItem("b:" + id); if (it) put(it); }
 }
 function readingRow(box, day, g, list) {
-  const P = placesOf(list), m = P.main, name = nameOf(g, list), w = h("div", { class: "day-w" }), r = btn("row day-r", `<span class="dt"><b class="${/[\u0A00-\u0A7F]/.test(name) ? "pa" : ""}">${esc(name)}</b><span class="tm">${long(timeOf(list))}</span></span><span class="d2"><span class="gb pk"></span><small>${m ? esc(where(m)) + " · " : ""}${clock((m ? m.s : list[0]).start)}</small></span>`, () => m && there(g, m), { "data-k": day + g });
-  if (m) line(r.querySelector(".pk"), m); w.append(r, btn("ic day-m", ico("dots"), () => more(day, g, name, list, P), { "aria-label": "More of " + name + ", " + dayName(day), "data-k": "more:" + day + g })); box.appendChild(w);
+  const P = placesOf(list), m = P.main, name = nameOf(g, list), k = day + g, p = entry(box, `<b class="${/[\u0A00-\u0A7F]/.test(name) ? "pa" : ""}">${esc(name)}</b><span class="tm">${long(timeOf(list))}</span>`, (m ? esc(where(m)) + " · " : "") + clock((m ? m.s : list[0]).start),
+    () => details(day, g, name, list, P), { "data-k": k, "aria-label": `${name}, ${long(timeOf(list))}${m ? ", " + where(m) : ""}. Details` }, m && (() => there(g, m)));
+  if (m) line(p, m);
 }
-/* the dots: the other places of that day, and out of the day with it */
-function more(day, g, name, list, P) {
+/* a reading's details: on from where he stood, the other places of that day, and out of the day with it */
+function details(day, g, name, list, P) {
   import("rg/sheets.js").then(S => S.open("reading", name, b => {
-    b.appendChild(h("p", { class: "sh-sub" }, `${esc(dayName(day))} · ${long(timeOf(list))}`));
+    b.appendChild(h("p", { class: "sh-sub" }, `${esc(dayName(day))} · ${long(timeOf(list))}`)); if (P.main) b.appendChild(btn("cta", "Open where you left off", () => { S.shut(); there(g, P.main); }));
     const rows = (t, ps) => { if (!ps.length) return; b.appendChild(h("h3", {}, t)); const c = h("div", { class: "rows" }); ps.forEach(p => { const r = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(where(p))} · ${clock(p.s.start)}</span></span>`, () => { S.shut(); there(g, p); }); line(r.querySelector("b"), p); c.appendChild(r); }); b.appendChild(c); };
     rows(P.read.length > 1 ? "Read that day" : "Read", P.read); rows("Passed by", P.passed.slice(0, 12));
     b.appendChild(btn("textbtn", ico("trash") + "Take it out of " + (day === dayOf() ? "today" : "this day"), () => { S.shut(); remove(list, day, name + " is out of " + (day === dayOf() ? "today" : dayName(day))); }));

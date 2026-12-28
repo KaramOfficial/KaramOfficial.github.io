@@ -113,11 +113,11 @@ svg{width:24px;height:24px;display:block;flex:none}
 .cta:active,.row.here:active,.paath.add:active,.paath:has(>.paath-go:active){scale:.98}
 .tickbox:active>*{scale:.86}
 .dots button:active i{background:color-mix(in srgb,var(--on-hero) 60%,transparent)}
-:is(.row:not(.here),.search-hit):active{background:var(--wash);box-shadow:-12px 0 var(--wash),12px 0 var(--wash)}
+:is(.row:not(.here,.day-r),.search-hit):active,.day-w:has(>.day-r:active){background:var(--wash);box-shadow:-12px 0 var(--wash),12px 0 var(--wash)}
 :is(#tabs button,#miniOpen,#topTitle,#speedBtn,.seg button:not(.on,.active),.rv-sort button:not([aria-checked=true]),.fav-fold):active{background:var(--wash)}
 #miniOpen,.fav-fold,#speedBtn{border-radius:14px}
 :is(#speedMini,.note-x,.fav-tools button,.item:has(>.rv) .fav-dl-all):active{background:radial-gradient(closest-side,var(--wash) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
-:is(.textbtn,.note-act,.hero-line,.bani-link,.fav-pv):active{opacity:.6}
+:is(.textbtn,.note-act,.hero-line,.bani-link,.fav-pv,.d2 .pk):active{opacity:.6}
 
 /* the page */
 #content{max-width:764px;margin:0 auto;padding:calc(70px + var(--bar-t)) 22px calc(60vh)}
@@ -614,7 +614,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .sw.closing{overflow:hidden;opacity:0;padding-block:0!important;margin-block:0!important;border-color:#0000;min-height:0!important;transition:height .2s cubic-bezier(.2,.7,.2,1),padding .2s,margin .2s}.rv-group.closing{overflow:hidden;opacity:0;margin-block:0;transition:height .2s,margin .2s,opacity .15s}
 .sw.back{animation:fade .3s}
 /* a Sehaj Paath in the Library (DESIGN 5l) */
-.row-w.sw{position:relative}.row-w.sw>.day-m{bottom:auto;top:50%;margin-top:-24px}.row-w.sw .row{padding-right:36px}.r-t>span b.pa{font-weight:500}.p-done{font-size:19px;font-weight:750;margin:34px 0 2px}.row.do>svg:first-child{color:var(--act);width:22px;height:22px}
+.row-w.sw{position:relative}.day-m{position:absolute;right:-18px;color:var(--ink-3);top:50%;margin-top:-24px}.row-w.sw .row{padding-right:36px}.r-t>span b.pa{font-weight:500}.p-done{font-size:19px;font-weight:750;margin:34px 0 2px}.row.do>svg:first-child{color:var(--act);width:22px;height:22px}
 /* Review: the pankti at a list's own size, and under it where it is from (DESIGN 5k) */
 .rv-card{display:flex;flex-direction:column;padding:14px 0 15px}.rv-card>.fav-meta{order:2;margin-top:2px;min-height:20px}.rv-card .fav-place{margin-right:44px}.rv-card:has(.fav-grip) .fav-place{margin-right:88px}
 .rv-card .fav-tools{position:absolute;right:0;bottom:3px}
@@ -630,13 +630,13 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 /* History by day (DESIGN 5i): a day's name on the page, and all of that day on one tile under it */
 .day{margin-top:34px}.day>h3,.dt{display:flex;align-items:baseline;gap:9px}.day>h3{font-size:24px;font-weight:800;line-height:1.25;margin-bottom:10px}
 .day>h3 small,.dt .tm{margin-left:auto;flex:none;white-space:nowrap;font-size:15px;font-weight:450;color:var(--ink-2);font-variant-numeric:tabular-nums}
-.day-c{background:var(--tile);border-radius:20px;margin-inline:-12px;padding:4px 16px}.day-c>*+*{border-top:1px solid var(--rule)}.day-c .row{border-bottom:0}.day-c .row:active{border-radius:12px;border-color:#0000}
+.day-c{background:var(--tile);border-radius:20px;margin-inline:-12px;padding:4px 16px}.day-c>*+*{border-top:1px solid var(--rule)}.day-c .row{border-bottom:0}.day-c :is(.row:active,.day-w:has(>.day-r:active)){border-radius:12px;border-color:#0000}
 .dt{width:100%}.dt b{font-weight:600;font-size:19px;line-height:1.4;min-width:0}.dt b.pa{font-size:20px}.dt>small{font-size:14.5px;color:var(--ink-2);white-space:nowrap}
 .dt .num{font-size:16px}.dt .num b{display:inline;font-size:20px;font-weight:700;color:var(--ink)}
-.row:is(.day-r,.day-n){display:block;padding:16px 0}.day-r{padding-right:24px}.day-n svg:last-child:not(.tk){width:18px;height:18px;color:var(--ink-3);align-self:center;margin-right:-3px}.day-n.on .dt>svg{transform:rotate(90deg)}.day-f.just .dt>svg{animation:turn .25s cubic-bezier(.2,.7,.2,1)}.day-f.just:not(.open){--was:90deg}.day-f.just>.fold-in{animation:come .3s cubic-bezier(.2,.7,.2,1)}
+.row.day-n,.day-w{display:block;padding:16px 0}.row.day-r{display:block;padding:0;min-height:0}.day-r::after{content:"";position:absolute;inset:0}.day-n svg:last-child:not(.tk){width:18px;height:18px;color:var(--ink-3);align-self:center;margin-right:-3px}.day-n.on .dt>svg{transform:rotate(90deg)}.day-f.just .dt>svg{animation:turn .25s cubic-bezier(.2,.7,.2,1)}.day-f.just:not(.open){--was:90deg}.day-f.just>.fold-in{animation:come .3s cubic-bezier(.2,.7,.2,1)}
 .day-c .fold-in{padding:0 0 10px;border:0}.day-n:has(>.quiet){display:flex}.quiet{color:var(--ink-2);font-size:16px}.row.day-q{min-height:56px}
-.d2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:8px}.d2 .pk{flex:1 1 96px;max-width:210px;font-size:15.5px;font-weight:500;line-height:25px;color:var(--pv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d2 small{margin-left:auto;font-size:14px;line-height:25px;color:var(--ink-2);text-align:right}
-.day-w{position:relative}.day-m{position:absolute;right:-18px;top:6px;color:var(--ink-3)}
+.d2{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:8px}.d2 .pk{position:relative;z-index:1;padding:8px 0 14px;margin:-8px 0 -14px;flex:1 1 96px;max-width:210px;font-size:15.5px;font-weight:500;line-height:25px;color:var(--pv);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.d2 small{margin-left:auto;font-size:14px;line-height:25px;color:var(--ink-2);text-align:right}
+.day-w{position:relative}
 /* a day's Nitnem at a glance: the names in two columns, read ones in ink, open ones a step back */
 .np-near{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:8px;font-size:16px;line-height:28px}.np-l{font-size:14.5px;color:var(--ink-2)}
 .np-b{display:grid;grid-template-columns:repeat(2,minmax(min-content,1fr));gap:0 12px}.np-b>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:color-mix(in srgb,var(--ink-2) 50%,var(--ink-3))}.np-b .on,.np-b .half{color:var(--ink);font-weight:500}.np-b small{font-size:13px;font-weight:450;color:var(--ink-2)}.night .np-b>span:not(.on,.half){color:var(--ink-2)}
