@@ -7,7 +7,7 @@ import { volumeRow } from "rg/volume.js";
 import { $, bus, esc, paNum, cleanText } from "gr/util.js";
 import { angKey, peekItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
 import { usesMse } from "gr/audio.js";
-import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
+import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, REVIEW, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
 import { BANIS } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { toAscii } from "gr/ascii.js";
@@ -105,7 +105,7 @@ const THEME_NOTE = {
 function look(b) {
   const size = h("div", { class: "sizes" });
   size.append(btn("ic", "<span style='font-size:15px'>Aa</span>", () => stepFont(-1), { "aria-label": "Smaller text" }), h("span", {}, "Text size"), btn("ic", "<span style='font-size:24px'>Aa</span>", () => stepFont(1), { "aria-label": "Larger text" }));
-  b.appendChild(size);
+  b.appendChild(size); if (activeCtx() === "fav:" + REVIEW) b.appendChild(h("p", { class: "sh-sub" }, "For the reading pages. Review, being a list, keeps its own size."));
   const th = h("div", { class: "themes" }), now = theme();
   THEMES.forEach(t => th.appendChild(btn("theme t-" + t + (t === now ? " on" : ""), `<i class="gb">ਸਤਿ</i><span>${THEME_NAME[t]}</span>`, () => { setTheme(t); redo(); }, { "aria-pressed": t === now ? "true" : "false" })));
   b.append(th, h("p", { class: "sh-sub theme-note" }, THEME_NOTE[now]()));

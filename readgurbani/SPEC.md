@@ -122,3 +122,13 @@ the button draws itself again while it is pressed. The tap that folds the small 
 13.9 Taking a reading, or Nitnem's time, out of a day removes its sittings, on every device, with Undo. What was read, ticked or counted stays. So it is when all the times are cleared. [test-history*]
 13.10 Seven days, on Home and in History, are the same picture from the same numbers: time, Nitnem, and the goal while there is one. A day pressed opens History at it. [test-history*]
 13.11 The goal's start can be seen and changed, with Undo; the total counts from it. No count is changed by it. [test-history*]
+
+## 14. Rows that open to the left: Review and folders (DESIGN 4c, 5k)
+
+14.1 A pull to the left uncovers Download and Remove; so do the three dots, a mouse and the keys. Let go early, the row stays open or goes home. Past half its width, letting go removes it. [test-swipe]
+14.2 Up and down stays the page's. A touch that begins within 24 px of the screen's edge is Android's Back. A touch the browser takes over leaves the row as it was. A swipe says no word, moves no place, and brings no buttons up. [test-swipe]
+14.3 One row is open at a time; a press elsewhere, a scroll or Escape closes it and does nothing more. [test-swipe]
+14.4 Removed: the row goes, its room closes, and only then is it taken out, never while another row is under the finger. Several within the line's six seconds are one line, and one Undo brings all of them back to their places, with their marked words. [test-swipe]
+14.5 The last row taken out leaves one sentence. (The reader's engine left that row standing until r1.62.) [test-swipe]
+14.6 Review's rows have a size of their own; the text size and two fingers don't change it, and in Review two fingers do nothing. Folders keep the reading size. The letter is the one chosen for reading.
+14.7 Order, groups, Play, Follow me, loop, downloads and sync are the reader's (R 12), unchanged. A row taken out while the voice plays another: it plays on. [test-swipe]

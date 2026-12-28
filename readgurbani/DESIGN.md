@@ -126,8 +126,7 @@ each: words 77%, `;` 14%, `.` 5%, titles 3%, `,` 1%.
   so `tools/small-numbers.py` makes them from each font's own numbers.
 - **Everything else:** the same Gurmukhi, with the phone's own letter for
   English, as that app does.
-- Sizes: 64 numerals, 34 screen titles, 22 rows, 16 text, 13 notes. Nothing
-  under 12.
+- Sizes: 4c.
 - Ang numbers are always Gurmukhi digits. A Bani's name is written as its
   source writes it.
 
@@ -142,7 +141,6 @@ each: words 77%, `;` 14%, `.` 5%, titles 3%, `,` 1%.
   clear space comes after it. A short verse number (॥੧॥) never splits.
 - Radius 28 for what floats, 20 for tiles, full for pills. Rows have no boxes:
   a hairline and space separate them.
-- Press targets are 48 px or more (44 in the pill on a phone under 350 px).
 - **A pressed sign gets a true circle, 44 px, round its middle** (Karam, r1.36: "squished oval highlight instead of
   circle"), however wide or tall the button's own room is; the ring for keys is the same circle. A button with a shape
   of its own, Play, Following, a chip, a row, is lit or drawn in in that shape. The browser's own tap flash is off.
@@ -170,6 +168,26 @@ them. The browser's own tap flash is off here, so whatever isn't in this table a
 Under a mouse, a sign and a place in a strip show the same mark before they are pressed; the rest only the hand.
 A press shows within the same frame and lets go in .15 s. Nothing grows, nothing bounces. A press on one thing never
 lights another. `tools/polish.mjs` goes through every screen and sheet and fails if a button has no pressed state.
+
+### 4c. The standard (r1.62)
+
+Karam, 28 December: "really polished feel like a fully modern app". What every screen is held to. Read for it, taken as
+rules and never as a look: Emil Kowalski's public design notes for interface motion (fast, out of the way, one curve), the
+swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
+
+| | |
+|---|---|
+| **Letters** | 34 a screen's name; 24 a part of it; 22 a pankti or a Gurmukhi name in a list; 19 an English name; 16 text; 14.5 the second line; 13 a note, and nothing smaller. Only the reading page follows the text size. |
+| **Air** | 22 at the sides; 4, 8, 12, 16, 24, 34, 44 between things. A part has 44 over it, a group in a list 34. |
+| **A finger** | 48 for whatever is pressed, 44 the least. A press shows in the same frame and lets go in .15 s (4b). |
+| **A row** | 64 high at least, a hairline under it, no box. First line what it is, second line where or how much, `ink-2`, never cut in a word. One press opens it. What else can be done with it is behind three dots, `ink-3`, at the lower right, and behind a swipe to the left: the same two things in the same place. |
+| **A swipe** | Starts after 10 px sideways and never within 24 px of the screen's edges: those are Android's Back. Up and down is always the page's. The row goes with the finger, one to one. Let go early, it stays open on its buttons or goes home; past half its width, with a tick of the phone, it does the last of them. |
+| **What goes** | The row leaves to the side (.18 s), then its room closes (.2 s). A line at the top says so, with Undo for 6 s; several one after another are one line and one Undo. What comes back fades in where it was. |
+| **Moving** | One curve, fast then slow: `cubic-bezier(.2,.7,.2,1)`. A switch, a choice, an opened part .2 to .3 s; the bars, the pill, a sheet .32 to .36 s; the ink from pankti to pankti .45 s; Home to the page .5 s; the day's part of the rule .9 s, once a round. What leaves is quicker than what comes. Only place and see-through move; height only where a row closes. Nothing bounces. |
+| **Nothing there** | One sentence on what will stand here and how it gets there. No picture, no button that isn't needed. |
+| **Waiting** | Nothing for the first half second, then the shape of what comes, in `rule`. Never a spinner over Gurbani. |
+| **A sheet** | Comes from below, 28 round, 22 at the sides, its name at 26; goes down the way it came with a pull, a press beside it, Back or Escape. |
+| **The seven looks** | Every colour by its token; what is new is looked at in Light, Dark, both Sepias and all three Nights. In Night a filled button is `wash` with `mark` on it, never a bright field. |
 
 ## 5. Screens
 
@@ -440,6 +458,23 @@ One picture for the week, the same at the top of History and on Home: a day to a
   Only a day that reached it has the full colour. A bar pressed opens the small pill for its day. Under Times a day stands
   Started, with the phone's own calendar and Undo; days before it keep their counts and leave the total.
 
+### 5k. Review, a list (r1.62; Karam, 28 December: "swipe left, normal design fitting list view, and items removing and all")
+
+It was the reading page with a form on top: every pankti at the reading size, each with a download sign and a cross
+standing beside it, a name 68 px high and a wide Download all. Now it is a list like the app's other lists, and still the page: a word is
+said, Play goes from pankti to pankti, Follow me and the lit pankti work as anywhere.
+
+- **A row** is the pankti at 22, whole, with its marked word, and under it where it is from. Nothing else but the three dots.
+  The size is the list's own; the text size, and two fingers, belong to the reading pages. The letter is the one chosen there. Always from the left, Centered or not.
+- **To the left** under a finger: Download, then Remove, each 84 wide, as tall as the row. Past half the row Remove fills
+  all of it, and letting go removes. The three dots open the same two, for whoever doesn't swipe, for a mouse and for the keys.
+- One row stands open at a time. A press anywhere else, a scroll or Escape closes it and does nothing more.
+- **The head:** Review at 34, how many, and Download all as a sign at the right. Then By day, By source, Your order; and,
+  with two groups or more, a chip to each. A group's name is 19 with its count at the right, as a day in History.
+- **Your order** keeps its handle, left of the dots.
+- **Folders** have the same rows' manners: dots, swipe, Undo. Their panktis stay at the reading size, since a folder is for reading.
+- Empty: "Tap a word while reading and its pankti lands here."
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |
@@ -488,16 +523,7 @@ the voice puts it out; only your own scroll does.
   a pull of 90 px or a quick flick, in the middle of a wide screen too.
 - With reduced motion asked for, all of it is still.
 
-| What moves | How long |
-|---|---|
-| a press; what is let go | the same frame; .15 s |
-| a switch, a choice, a tick; an opened part | .2 to .34 s; .3 s |
-| the title bar, the pill, a sheet | .32 to .36 s, one curve: fast, then slow |
-| Undo, Redo and Back to the line, coming up; the seek bar in the full bar | .22 to .25 s |
-| a notice; the whisper at the top | .25 s; .4 s |
-| the ink from pankti to pankti | .45 s |
-| Home to the page | .5 s |
-| the day's part of the rule, once a round | .9 s |
+How long each takes: 4c.
 
 Nothing else moves, and nothing moves at rest but Home's row and the dot of Follow me while it listens.
 

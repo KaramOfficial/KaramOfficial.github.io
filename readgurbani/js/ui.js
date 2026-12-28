@@ -7,7 +7,7 @@ import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_S
 import { player } from "gr/audio.js";
 import { workById } from "gr/texts.js";
 import { getItem, peekItem, parseKey, textTitle } from "gr/data.js";
-import { stream, sectionOf, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
+import { stream, sectionOf, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, replaceItem, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
 import { settings, setSetting, GUR_FONTS, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
 import { FONT_SIZES, COLLECTION_SGGS, BANI_CHAIN, baniById } from "gr/config.js";
@@ -20,7 +20,7 @@ import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
 import { flog } from "gr/fmlog.js";
 
 const body = document.body, root = document.documentElement;
-const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
+const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump, .sw-acts";
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /* ---------- this app's own choices, beside the reader's settings ---------- */
@@ -254,7 +254,9 @@ addEventListener("touchstart", e => { touchY = e.touches[0] ? e.touches[0].clien
 ["touchend", "touchcancel"].forEach(ev => addEventListener(ev, e => { if (e.touches.length < 2) pinch = 0; if (!e.touches.length) E.setHandDown(false); }, { passive: true }));
 addEventListener("touchmove", e => {
   if (away(e)) return;
+  if (Sw && Sw.moving()) return;                                  // a row under the finger, not the page
   if (pinch && e.touches.length === 2) {                          // two fingers: the text itself grows or shrinks
+    if (activeCtx() === "fav:" + REVIEW) return;                  // Review is a list: its size is its own (DESIGN 5k)
     const r = gap(e) / pinch; if (r > 1.16 || r < 0.86) { stepFont(r > 1 ? 1 : -1, true); pinch = gap(e); }
     return;
   }
@@ -419,12 +421,24 @@ bus.on("audio:blocked", n => { paintPlay(); if (n === "NotAllowedError") toast("
 /* ---------- shabads stand apart ----------
    In Lines a title looks like any line. Here a title is set as one, with air
    before it; done as each Ang arrives, the line being read held still (§3.2). */
-let laying = false;
+let laying = false, Sw = null; const backNow = new Set();
+/* a folder's rows (DESIGN 5k): the reader's own buttons, moved behind a swipe and three dots */
+function dressFolder(el, it) {
+  if (!Sw) import("rg/swipe.js").then(m => { Sw = m; }, () => {});
+  el.querySelectorAll(".fav-card").forEach(c => {
+    const t = c.querySelector(".fav-tools"), a = document.createElement("div"); a.className = "sw-acts";
+    [["dl", "download", "Download"], ["del", "trash", "Remove"]].forEach(([k, i, w]) => { const b = t.querySelector(".fav-" + k); b.removeAttribute("aria-label"); b.innerHTML = ico(i) + `<span>${w}</span>`; a.appendChild(b); });
+    t.insertAdjacentHTML("beforeend", `<button class="sw-dots" aria-label="Download or remove" aria-expanded="false">${ico("dots")}</button>`); c.querySelector(".fav-meta").after(a);
+    c.classList.add("sw"); if (backNow.has(c.dataset.e)) c.classList.add("back");
+  });
+  if (!isReview(it.id)) return;
+  const n = it.lines.length, en = el.querySelector(".en-title"), no = el.querySelector(".fav-empty"); if (en) en.textContent = n ? n + (n === 1 ? " pankti" : " panktis") : ""; if (no) no.textContent = "Tap a word while reading and its pankti lands here.";
+}
 function setTitles(sec) {
   const it = sec.item; if (sec.dressed === sec.el.firstChild) return;
   sec.dressed = sec.el.firstChild;
   sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });   // ] and [ are the dandis of the hand-written fonts
-  if (it.kind === "fav") return;
+  if (it.kind === "fav") { dressFolder(sec.el, it); return; }
   /* each line by its own number, not by where it stands: on the page of one Shabad the Ang's other lines are gone, and
      counted from there the Ang's first titles fell on the Shabad's first panktis (Karam, 27 December: ਜਪ ਤਪ ਕਾ ਬੰਧੁ) */
   sec.el.querySelectorAll("p.line").forEach((el, n) => { const i = +el.dataset.i, l = it.lines[i], is = !!(l && l.hdr && !l.mool); el.classList.toggle("title", is); el.classList.toggle("opens", is && n > 0 && !it.lines[i - 1].hdr); });
@@ -563,8 +577,9 @@ const folderAt = el => { const s = el.closest("section.item"); return s && s.dat
 document.addEventListener("click", e => {
   const at = s => e.target.closest && e.target.closest(s); let t;
   if ((t = at(".fav-del"))) {
-    const c = t.closest(".fav-card"), id = folderAt(t), u = c && id && removeFav(id, c.dataset.e);
-    if (u) showFloat("Removed from " + (favById(id) || {}).name, [["Undo", () => restoreFav(id, u)]], 6000);
+    const c = t.closest(".fav-card"), id = folderAt(t); if (!c || !id || c.classList.contains("gone")) return;
+    const eid = c.dataset.e, near = (x, to) => { do x = x[to]; while (x && x.matches(".gone")); return x; }, hd = near(c, "previousElementSibling"), nx = near(c, "nextElementSibling");
+    const go = () => { const u = removeFav(id, eid); if (u) takenOut(id, u); }; if (Sw) Sw.leave(c, go, hd && hd.matches(".rv-group") && !(nx && nx.matches(".fav-card")) ? [hd] : []); else go();      // the last of its day takes the day's name along
   } else if ((t = at(".fav-fold, .fav-fold-all, .fav-pv"))) {
     const on = t.classList.contains("fav-pv") ? false : !settings.favCompact;
     if (on !== settings.favCompact) { setSetting("favCompact", on); setFavCompact(on, t.closest(".fav-card")); }
@@ -578,6 +593,17 @@ document.addEventListener("click", e => {
     import("gr/download.js").then(m => m.downloadFav(id, c ? c.dataset.e : null, u)).catch(() => u.fail("The download couldn't start. Check your connection."));
   }
 });
+/* the last one taken out, here or on another device: the reader's engine draws no empty list, and its row stayed (until r1.62) */
+bus.on("favs", async () => {
+  const c = activeCtx(), id = c.startsWith("fav:") && c.slice(4), key = "f:" + id, f = id && favById(id); if (!f || f.items.length || !sectionOf(key)) return;
+  const it = await getItem(key).catch(() => null); if (it && !it.lines.length && sectionOf(key)) replaceItem(key, it, null);
+});
+/* several taken out one after another: one line, and one Undo for all of them */
+let bin = null;
+function takenOut(id, u) {
+  if (!bin || bin.id !== id || !notes.includes(bin.n)) bin = { id, all: [] }; const b = bin, k = b.all.push(u);
+  b.n = showFloat((k > 1 ? k + " removed from " : "Removed from ") + (favById(id) || {}).name, [["Undo", () => { b.all.forEach(x => backNow.add(x.e.id)); setTimeout(() => backNow.clear(), 900); [...b.all].reverse().forEach(x => restoreFav(id, x)); }]], 6000, "taken-out");
+}
 let drag = null;
 document.addEventListener("pointerdown", e => {
   const g = e.target.closest && e.target.closest(".fav-grip"); if (!g || drag) return;
