@@ -6,7 +6,7 @@
 import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_SLOP, ls, previewText } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { workById } from "gr/texts.js";
-import { getItem, peekItem, parseKey, textTitle } from "gr/data.js";
+import { getItem, peekItem, parseKey, textTitle, lineAt } from "gr/data.js";
 import { stream, sectionOf, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, replaceItem, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
 import { settings, setSetting, GUR_FONTS, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
@@ -236,16 +236,18 @@ $("redoBtn").onclick = async () => { const f = wayOn; wayOn = null; if (!f) retu
   w.addEventListener("click", e => { if (Math.abs(dx) > 10) { e.stopPropagation(); e.preventDefault(); } }, true); }
 
 /* ---------- the voice moves the ink ----------
-   While the page follows the audio, the panktis around the one being sung
-   step back (CSS, body.sung); a hand on the page brings them all forward. */
+   While the page follows the audio, the panktis around the one being sung step back (CSS, body.sung), or those
+   before it (.sung-read); a hand on the page brings them all forward. Until it is chosen, as it was before r1.83 */
+export const sungDim = () => own.sungDim || (own.focus && settings.hlMode !== "off" ? "rest" : "none");
 export function paintFocus() {
-  const on = own.focus && settings.hlMode !== "off" && E.following();
-  if (body.classList.contains("sung") !== on) body.classList.toggle("sung", on);
-  /* Follow me: what is lit and what steps back, as chosen in Settings */
-  for (const [c, v] of [["fl-line", own.fmLight === "line"], ["fl-none", own.fmLight === "none"], ["fd-rest", own.fmDim === "rest"], ["fd-none", own.fmDim === "none"]]) if (body.classList.contains(c) !== v) body.classList.toggle(c, v);
+  const D = E.following() && sungDim(); putHere();
+  /* and Follow me: what is lit and what steps back, as chosen in Settings */
+  for (const [c, v] of [["sung", D === "rest"], ["sung-read", D === "read"], ["fl-line", own.fmLight === "line"], ["fl-none", own.fmLight === "none"], ["fd-rest", own.fmDim === "rest"], ["fd-none", own.fmDim === "none"]]) if (body.classList.contains(c) !== v) body.classList.toggle(c, v);
 }
-/* the pankti a word was last heard in: the panktis before it have been read (R 13.5). The light can be on in the next one by then */
-{ let at = null, el = null; const put = () => { const e = at && lineEl(at.key, at.idx) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
+/* .fm-here: the pankti the voice is at while the page follows it; in Follow me the one a word was last heard in: the panktis before it have been read
+   (R 13.5). The light can be on in the next one by then */
+let putHere = () => {};
+{ let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, lineAt(it, player.currentTime)) : at && lineEl(at.key, at.idx) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
   bus.on("fm:at", a => { at = a; put(); }); bus.on("fm", f => { if (!f || !f.on) { at = null; put(); } }); ["stream:changed", "stream:mounted"].forEach(ev => bus.on(ev, put)); }
 
 /* ---------- the reader's hand ---------- */

@@ -17,7 +17,7 @@ import { fmAvailable } from "gr/followme.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { under } from "rg/paaths.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, own, setOwn, sungDim, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
@@ -131,16 +131,19 @@ function listen(b) {
   const n = h("div", { class: "pair" }); n.append(btn("chip", ico("back5") + "5 seconds back", () => E.nudge(-5)), btn("chip", ico("fwd5") + "5 seconds on", () => E.nudge(5))); b.appendChild(n);
   follow(b);
   const id = folderOfCtx(); if (id) b.appendChild(line("Loop this folder", sw(folderLoops(id), v => setFolderLoop(id, v), "Loop")));
+  if (fmAvailable) fmLit(b);
 }
+/* what is lit and what steps back, the same two lines for the recitation and for Follow me, each under its own heading (DESIGN 5c) */
+function lit(b, who, L, setL, D, setD, [read, rest]) {
+  b.appendChild(line("Highlight", seg([["none", "Off"], ["line", "Pankti"], ["word", "Word"]], L, setL, who + " highlight")));
+  b.appendChild(line("Dim", seg([["none", "Off"], ["read", "Read"], ["rest", "Others"]], D, setD, who + " dim"), D === "read" ? read : D === "rest" ? rest : L === "none" ? "Nothing shows your place" : "Everything stays clear"));
+}
+function fmLit(b) { b.appendChild(h("h3", {}, "Follow me")); lit(b, "Follow me", own.fmLight, v => setOwn("fmLight", v), own.fmDim, v => setOwn("fmDim", v), ["Only what you have read", "All but your pankti"]); }
 function follow(b) {
   b.appendChild(line("The page follows the audio", sw(settings.autoScroll, v => setSetting("autoScroll", v), "Follow the audio")));
-  b.appendChild(line("Show what is being sung", seg([["off", "Off"], ["sentence", "Pankti"], ["word", "Word"]], settings.hlMode, v => setSetting("hlMode", v), "Show what is being sung")));
-  if (settings.hlMode !== "off") b.appendChild(line("Quieten the other panktis", sw(own.focus, v => setOwn("focus", v), "Quieten the other panktis")));
-  if (fmAvailable) {
-    const L = own.fmLight, D = own.fmDim;
-    b.appendChild(line("Follow me lights", seg([["none", "Off"], ["line", "Pankti"], ["word", "Word"]], L, v => setOwn("fmLight", v), "Follow me lights")));
-    b.appendChild(line("Follow me dims", seg([["none", "Off"], ["read", "Read"], ["rest", "Others"]], D, v => setOwn("fmDim", v), "Follow me dims"), D === "read" ? "Only what you have read" : D === "rest" ? "All but your pankti" : L === "none" ? "Nothing shows your place" : "Everything stays clear"));
-  }
+  /* the first choice of either keeps the other as it is (SPEC 5.4) */
+  const D = sungDim(), M = { off: "none", sentence: "line", word: "word" }, keep = () => setOwn("sungDim", D);
+  lit(b, "Audio", M[settings.hlMode], v => { keep(); setSetting("hlMode", Object.keys(M).find(k => M[k] === v)); }, D, v => setOwn("sungDim", v), settings.autoScroll ? ["Only what has been sung", "All but the pankti being sung"] : Array(2).fill("When the page follows the audio"));
   b.appendChild(line("Faster speeds", sw(settings.advanced, v => setSetting("advanced", v), "Faster speeds"), "Up to 4×"));
 }
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
@@ -229,8 +232,8 @@ export function openName(value, label, save, { remove } = {}) {
 /* Follow me's record, as in the reader's Menu (R 13.10, 13.14): its day and the voice beside it as files, the words copied, or both cleared */
 const named = () => `ReadGurbani ${window.RG.version}, on the reader named below\n`;      // the log's own first line names the reader it runs on
 function followMe(b) {
+  fmLit(b);
   const snd = soundMeta(), mins = snd && snd.pieces ? Math.max(1, Math.round(snd.secs / 60)) : 0, n = fmLogSize(); if (!n && !soundCan()) return;
-  b.appendChild(h("h3", {}, "Follow me"));
   if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
   if (!n) return; const voice = mins ? soundFile() : null, p = h("div", { class: "pair" });      // read before the press: a share has to follow it at once
   p.append(btn("chip", "Send the log", async () => {

@@ -324,8 +324,12 @@ wrong was only the room it took: Listen was pushed aside and, on a phone 360 px 
 
 One button, the reader's own sliders, at the top right of the page and of every
 screen, and one sheet with everything in it: text size, theme, font, layout,
-vishraams; then volume and how the page follows, what the recitation lights and, beside it,
-what Follow me lights and dims (r1.72: two lines in the same three-part switch); then the app and the account. Over
+vishraams; then Listening and Follow me; then the app and the account. **What is lit and what steps back** is the
+same two lines in both (r1.83; Karam, 28 December: "similar settings for audio playback as well"): Highlight (Off, Pankti,
+Word) and Dim (Off, Read, Others), in the same three-part switch, each pair under its own heading, so the lines need
+no other names. A note stands under Dim alone and says what this choice does; the two pairs never change each other. The sheet
+behind the speed has both too.
+ Over
 the reading page it takes up the lower half, so a change shows on the text as it is made.
 
 ### 5d. The way back
@@ -598,7 +602,7 @@ the voice puts it out; only your own scroll does.
 From r1.80 the ground is centred on the ink, not on the row's box: in each font as much above the tallest signs as below the lowest,
 taken over real first and last rows (`--hi`, `--hb`; tools/highlight.py measures and draws them). Legacy, whose rows are closest, gets .04 of
 a letter more on each side. Its sides stay as they were.
-With "Pankti" chosen under Show what is being sung, the pankti the voice is at has this same ground while it sounds (r1.66; it
+With "Pankti" chosen as the recitation's Highlight, the pankti the voice is at has this same ground while it sounds (r1.66; it
 had been marked and never drawn since r1.0). One pankti is lit at a time: the voice's while it plays, yours when it stops. With
 "Word" the word is lit and the pankti is not.
 

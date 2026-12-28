@@ -191,7 +191,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 
 /* the voice moves the ink */
 .sung #stream .line{opacity:var(--rest)}
-.sung #stream .line:is(.cur,:has(.w.cur)){opacity:1}
+.sung #stream .line:is(.cur,.fm-here,:has(.w.cur)){opacity:1}
 .w.cur{background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
 :is(.night,.sepia) body:not(.hand):not(.fm-on:not(.fm-playing)) .w.cur{color:var(--mark)}
 .sung .line .w.cur ~ :is(.w,.p){opacity:var(--next)}
@@ -216,7 +216,7 @@ body.hand .w.cur{background:none;box-shadow:none}
 @keyframes got{30%{background:var(--wash);box-shadow:0 0 0 .3em var(--wash)}}
 /* Follow me speaks the same language, in the reader's own voice */
 /* what was read steps back once a word is heard after it: .fm-here is the pankti last heard, .fm-line the light's */
-body.fm-following:not(.fm-playing,.fd-none) #stream :is(.line:has(~ .fm-here),.item:has(~ .item .fm-here) .line,.fav-card:has(~ .fav-card .fm-here) .line){opacity:var(--rest)}
+body:is(.fm-following:not(.fm-playing,.fd-none),.sung-read) #stream :is(.line:has(~ .fm-here),.item:has(~ .item .fm-here) .line,.fav-card:has(~ .fav-card .fm-here) .line){opacity:var(--rest)}
 body.fm-following.fd-rest:not(.fm-playing) #stream:has(.fm-here) .line:not(.fm-here,.fm-line){opacity:var(--rest)}
 body.fm-on:not(.fm-playing) .w.cur{background:none;box-shadow:none}
 /* one light that goes with the voice, filling each word in the time it takes to say. Not sure of the place, it is paler */
