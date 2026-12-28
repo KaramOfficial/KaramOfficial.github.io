@@ -52,14 +52,14 @@
 /* the bars are blue with gold to press, by day and in the dark, as in Learn
    Shudh Gurbani; Night keeps its black */
 :root:not(.night,.sepia) :is(#top,#island,#tabs,#mini){--tile:var(--bar);--ink:#fff;--ink-2:#c6d4ee;--ink-3:#92a9d6;--act:#f8d340;--on-act:#17428e;--wash:rgba(255,255,255,.13);--rule:rgba(255,255,255,.24);color:var(--ink)}
-/* Legacy: the old app's own (DESIGN 2c). Its Gurbani is blue, its lists are black; a lit word is gold, by dark a lit pankti too */
+/* Legacy: the old app's own (DESIGN 2c). Its Gurbani is blue, its lists are black; what is lit on the page is gold */
 :root.legacy{
   --ground:#e6e6e6;--paper:#e6e6e6;--ink:#000;--text:#000;--ink-2:#555;--ink-3:#666;--rule:rgba(0,0,0,.12);--line:#9f9f9f;
   --act:#1c4aa3;--on-act:#fff;--wash:rgba(28,74,163,.12);--voice:#f1dc8c;--mark:#b98900;--gold:#f3d43a;--bar:#1c4aa3;--note:#143262;
-  --hero:#0c48a9;--hero-2:#cddcf5;--cta:#fff;--on-cta:#0c48a9;--lit:#cdddf9;--v1:#ce884a;--v2:#a42e85;--v3:#408954}
+  --hero:#0c48a9;--hero-2:#cddcf5;--cta:#fff;--on-cta:#0c48a9;--v1:#ce884a;--v2:#a42e85;--v3:#408954}
 :root.legacy.dark{
   --ground:#262626;--paper:#262626;--tile:#363636;--ink:#fff;--text:#fff;--ink-2:#cfcfcf;--ink-3:#a3a3a3;--rule:rgba(255,255,255,.17);
-  --act:#8ab4ff;--on-act:#10244a;--wash:rgba(138,180,255,.12);--voice:rgba(248,211,64,.26);--mark:#f3d43a;--lit:color-mix(in srgb,var(--mark) 17%,transparent)}
+  --act:#8ab4ff;--on-act:#10244a;--wash:rgba(138,180,255,.12);--voice:rgba(248,211,64,.26);--mark:#f3d43a}
 .legacy #content{--ink:#0063f8;--wash:rgba(248,211,64,.42)}.legacy.dark #content{--ink:#fff;--wash:rgba(248,211,64,.22)}
 :root.legacy.legacy :is(#top,#island,#tabs,#mini){--ink-2:#cddcf5;--ink-3:#b0c5ee;--act:#fff;--on-act:#1c4aa3}
 .legacy.legacy :is([aria-current=page],#followBtn.live){--act:var(--gold)}

@@ -74,8 +74,7 @@ button, a ring, a tile) takes the nearest of its own colours.
 | what can be pressed | #1C4AA3 | #8AB4FF | the bar's blue; by dark its light step, 7.2 to 1 |
 | Home | #0C48A9 | the same | measured. White on it, Continue too; gold only for the name and the place |
 | `;` `,` `.` | #CE884A #A42E85 #408954 | the same | measured. `;` and `.` by the words they stand on; `,` is the colour left |
-| lit word | gold on the page | gold on the page | the app's gold: blue on blue would not be seen |
-| lit pankti | #CDDDF9 | gold on the page | r1.80, Karam: "some kind of blue, instead of that yellow tint". Its letters 3.7 to 1, `;` `,` `.` 2.1, 4.6, 3.1: each a little clearer than on the gold |
+| lit word, lit pankti | gold on the page | gold on the page | the app's gold: blue on blue would not be seen. r1.80 tried a pale blue (#CDDDF9) for the pankti by light: "Revert the blue highlight, previous was better" |
 
 - **The letter** is Dr. Kulbir Singh Thind's Gurbani Akhar in its heavier weight, told by laying the letters over his
   pictures. Here it is AnmolUniBani Heavy, the same drawing by the same hand, made for Unicode and given out under the GNU

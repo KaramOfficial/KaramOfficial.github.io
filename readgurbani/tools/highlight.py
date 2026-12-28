@@ -54,7 +54,7 @@ if len(sys.argv) > 3:
     P = [(k, l) for k in F for l in ("rows",)]; hs = [2 * F[k].lh * fs * F[k].gs + 74 for k, _ in P]; im = Image.new("RGB", (W, int(sum(hs)) + 70), "#f4f4f4"); d = ImageDraw.Draw(im); d.text((40, 20), "Before", font=lab, fill="#555"); d.text((780, 20), "Now", font=lab, fill="#555"); y = 70
     for (k, _), h in zip(P, hs):
         f = F[k]; leg = k == "legacy"; page, ink = ("#e6e6e6", "#0063f8") if leg else ("#e8e8e8", "#17428e"); ImageDraw.Draw(im).rectangle((0, y - 6, W, y + h - 12), fill=page); d = ImageDraw.Draw(im); d.text((40, y), NAME[k], font=lab, fill="#666")
-        old = "#dfd7bf" if leg else "#c7cedc"; new = "#cdddf9" if leg else "#c7cedc"
+        old = "#dfd7bf" if leg else "#c7cedc"; new = old
         draw(im, f, 60, y + 40, -.02, -.02, 0, old, ink, 0); draw(im, f, 800, y + 40, f.top, f.bot, 0, new, ink, 0); y += h
     im.save(sys.argv[3])
 sys.exit(bool(bad))
