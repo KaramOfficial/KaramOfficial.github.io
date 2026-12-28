@@ -81,6 +81,9 @@ the button draws itself again while it is pressed. The tap that folds the small 
 
 10.1 On coming back to the app, at most once a minute, it looks for a newer version and offers Refresh. Put away, that version isn't offered again until the next opening. [buttons*]
 10.2 A cold start never shows a kept copy.
+10.3 A start says "Opening ReadGurbani…" after a second and a half, never a blank page. When a file doesn't come, every file is fetched anew and the page opened again, once by itself, then with Try again. Once the app is there no such message stays over it. Nothing saved is touched. [test-start*]
+10.4 Get the latest, and Refresh, fetch all of the new version first and open the page again only then; when a file doesn't come, the version that runs stays and says so. [test-start*]
+10.5 All modules are asked for at once, and as a browser links them: every name found, none twice. [test-start*]
 
 ## 11. The looks
 

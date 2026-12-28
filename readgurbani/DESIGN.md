@@ -164,6 +164,8 @@ lights another. `tools/polish.mjs` goes through every screen and sheet and fails
 
 ## 5. Screens
 
+- **Opening:** the paper, and after a second and a half one quiet line, "Opening ReadGurbani…". A button joins it only
+  when there is something to press.
 - **Home** opens on one pankti, alone on blue with air above and below it: the
   line where you stopped, its place under it, and one button. Nothing stands over
   the pankti. The button says what it opens, in a word or three, and keeps its

@@ -14,6 +14,7 @@ import { show } from "rg/screens.js";
 import "rg/sheets.js";
 import "gr/history.js";
 import { recover } from "rg/shabad.js";
+import { getLatest } from "rg/latest.js";
 import { initSync } from "gr/sync.js";
 import "rg/goalsync.js";
 import "rg/count.js";
@@ -40,19 +41,19 @@ async function fresh() {
   const get = (u, re) => fetch(u, { cache: "no-store" }).then(r => r.text()).then(t => (re.exec(t) || [])[1]).catch(() => null);
   const [mine, engine] = await Promise.all([get("/readgurbani/", /readgurbani:([\w.-]+)/), get("/gurbani-reader/index.html", /reader-build:([\w.-]+)/)]);
   const is = [mine || RG.version, engine || RG.engine].join(); if (is === told || is === [RG.version, RG.engine].join()) return; told = is;      // put away, it is not said again
-  showFloat("A new version is ready", [["Refresh", () => location.reload()]], 0, "version");
+  showFloat("A new version is ready", [["Refresh", getLatest]], 0, "version");
 }
 addEventListener("focus", fresh);
 
 (async () => {
-  await ready;
+  await Promise.race([ready, new Promise(r => setTimeout(r, 9000))]);      // the phone's own store can hang; what it holds is also in the first one
   initStream($("stream")); initUI();
   const to = link(); let was = null; try { was = sessionStorage.getItem("gurbani-reader:screen"); } catch {}
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
-  recover();
+  $("bootMsg").hidden = true; recover();
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
   bus.emit("booted");
   if (Date.now() < Date.UTC(2026, 11, 31)) import("rg/bring-back.js").then(m => m.bringBack()).catch(() => {});
   initSync();
   if (/:copied$/.test(ls.raw("first") || "") && !ls.raw("told")) { ls.set("told", 1); showFloat("Your places and Paaths came across from the Gurbani Reader.", [], 5000); }
-})().catch(e => { rlog("error", "boot.fail", String(e && e.stack || e)); $("bootMsg").hidden = false; });
+})().catch(e => { rlog("error", "boot.fail", String(e && e.stack || e)); if (RG.failed) RG.failed(); });

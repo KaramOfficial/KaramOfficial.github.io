@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.48 -->
+<!-- readgurbani:r1.49 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -72,7 +72,7 @@ try {
 } catch (e) {}
 </script>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="/readgurbani/fonts/NotoSansGurmukhi-VF.woff2" />
-<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.48" />
+<link rel="stylesheet" href="/readgurbani/css/app.css?v=r1.49" />
 </head>
 <body data-screen="boot">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
@@ -180,7 +180,7 @@ try {
 <div id="float" role="status"></div>
 <div id="toast" class="pill-note" role="status"></div>
 <div id="pvPill" class="pill-note" role="status"></div>
-<div id="bootMsg" hidden><p>ReadGurbani couldn't start. Check your connection, then try again.</p><button onclick="location.reload()">Try again</button></div>
+<div id="bootMsg" role="status" hidden><p></p><button hidden>Try again</button></div>
 
 <script>
 /* 3. The engine. The reader's modules are used as they stand on the live
@@ -189,27 +189,47 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.48", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
-  window.RG = { version: V, engine: "" };
+  var V = "r1.49", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  /* A start that is slow says so, and one that fails is mended once by itself: every file is fetched anew, past
+     whatever the phone had kept, and the page opened again. Nothing that is saved is touched. (SPEC 10.3) */
+  var files = ["/readgurbani/css/app.css?v=" + V], begun = false, box = document.getElementById("bootMsg"), again = box.querySelector("button");
+  function say(t, b) { box.firstChild.textContent = t; again.hidden = !b; box.hidden = false; }
+  function waiting() { return document.body.dataset.screen === "boot"; }
+  function failed() { say("ReadGurbani couldn't start. Check your connection, then try again.", true); }
+  function mend() {
+    say("Opening ReadGurbani…");
+    Promise.race([Promise.all(files.map(function (u) { return fetch(u, { cache: "reload" }).then(function (r) { if (!r.ok) throw 0; return r.text(); }); })), new Promise(function (y, n) { setTimeout(n, 25000); })]).then(function () { location.reload(); }, failed);
+  }
+  function broke() {
+    var at = 0; try { at = +sessionStorage.getItem("rg-mended") || 0; } catch (e) { at = Date.now(); }
+    if (Date.now() - at < 120000) { failed(); return; }
+    try { sessionStorage.setItem("rg-mended", String(Date.now())); } catch (e) { failed(); return; } mend();
+  }
+  again.onclick = function () { if (files.length) mend(); else location.reload(); };
+  window.RG = { version: V, engine: "", failed: failed };
   function start(t) {
-    window.RG.engine = t;
+    if (begun) return; begun = true; window.RG.engine = t;
     var im = {}, q = "?v=" + t, v = "?v=" + V;
     "util config data stream store engine camera audio followme history historyview search sync texts sources fmlog ascii download followcore meaning".split(" ").forEach(function (n) { im["gr/" + n + ".js"] = E + n + ".js" + q; });
-    "main ui sheets screens nav raags meanings install today days volume arrive goal goalsync rounds switch keep shabad shabad-range search-engine sync-store find find-lines count histday data-keep bring-back".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
+    "main ui sheets screens nav raags meanings install today days volume arrive goal goalsync rounds switch keep shabad shabad-range search-engine sync-store find find-lines count histday data-keep bring-back latest".split(" ").forEach(function (n) { im["rg/" + n + ".js"] = M + n + ".js" + v; });
     ["ui", "sheets", "nav", "install"].forEach(function (n) { im[E + n + ".js" + q] = M + n + ".js" + v; });
     im["gr/data-own.js"] = E + "data.js" + q; im["gr/data.js"] = im[E + "data.js" + q] = M + "data-keep.js" + v;      // what is open on the page stays known
     var sc = {}; sc[E + "search.js" + q] = {}; sc[E + "search.js" + q][E + "engine.js" + q] = M + "search-engine.js" + v;      // a result opens as one Shabad
     sc[E + "sync.js" + q] = {}; sc[E + "sync.js" + q][E + "store.js" + q] = M + "sync-store.js" + v;
     var s = document.createElement("script"); s.type = "importmap"; s.textContent = JSON.stringify({ imports: im, scopes: sc }); document.head.appendChild(s);
-    var m = document.createElement("script"); m.type = "module"; m.textContent = 'import "rg/main.js";'; document.body.appendChild(m);
+    /* all at once, not one after another as each file names the next */
+    for (var k in im) if (/^[gr][rg]\//.test(k) && files.indexOf(im[k]) < 0) { files.push(im[k]); if (!/^gr\/(historyview|meaning|download)|^rg\/bring-back/.test(k)) { var l = document.createElement("link"); l.rel = "modulepreload"; l.href = im[k]; document.head.appendChild(l); } }
+    var m = document.createElement("script"); m.type = "module"; m.onerror = broke; m.src = im["rg/main.js"]; document.body.appendChild(m);
   }
   function last() { try { return localStorage.getItem(K); } catch (e) { return null; } }
   fetch(E.replace("js/", "index.html"), { cache: "no-cache" }).then(function (r) { return r.text(); }).then(function (h) {
     var t = (/reader-build:([\w.-]+)/.exec(h) || [])[1]; if (!t) throw 0;
     try { localStorage.setItem(K, t); } catch (e) {}
     start(t);
-  }).catch(function () { var t = last(); if (t) start(t); else document.getElementById("bootMsg").hidden = false; });
-  setTimeout(function () { if (document.body.dataset.screen === "boot") document.getElementById("bootMsg").hidden = false; }, 20000);
+  }).catch(function () { var t = last(); if (t) start(t); else if (!begun) failed(); });
+  setTimeout(function () { var t = last(); if (!begun && t) start(t); }, 6000);
+  setTimeout(function () { if (waiting() && box.hidden) say("Opening ReadGurbani…"); }, 1500);
+  setTimeout(function () { if (waiting()) say("This is taking long. It goes on by itself, or try again.", true); }, 20000);
 })();
 </script>
 </body>

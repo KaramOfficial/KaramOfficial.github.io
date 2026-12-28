@@ -2,6 +2,7 @@
    a folder's contents, a name, settings. One at a time; Back, a pull down or
    a press outside puts it away. */
 
+import { getLatest } from "rg/latest.js";
 import { volumeRow } from "rg/volume.js";
 import { $, bus, esc, paNum, cleanText } from "gr/util.js";
 import { angKey, peekItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
@@ -237,7 +238,7 @@ export function openSettings() {
     const key = E.viewedItemKey(), s = key && sourceOf(key), src = s && SOURCES[s.text];
     if (src) b.appendChild(h("p", { class: "sh-sub" }, `${esc(sourceLine(key))} · <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`));
     b.appendChild(h("p", { class: "sh-sub" }, `ReadGurbani ${esc(RG.version)}, on Gurbani Reader ${esc(RG.engine)} · audio ${usesMse() ? "exact" : "decoded"}`));
-    const p = h("div", { class: "pair" }); p.append(btn("chip", "Get the latest", () => location.reload()), h("a", { class: "chip", href: "/gurbani-reader/" }, "Open the Gurbani Reader")); b.appendChild(p);
+    const p = h("div", { class: "pair" }); p.append(btn("chip", "Get the latest", getLatest), h("a", { class: "chip", href: "/gurbani-reader/" }, "Open the Gurbani Reader")); b.appendChild(p);
   }, { clear: screen() === "read" });
   const f = $("shBody").querySelector(".fonts"), on = f && f.querySelector(".on"); if (on) f.scrollLeft = on.offsetLeft - f.offsetLeft - 60;
 }

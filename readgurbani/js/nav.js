@@ -16,6 +16,7 @@ function settleSoon() {
   clearTimeout(settleT);
   settleT = setTimeout(() => {
     if (layers.length || !armed || trimming) return;
+    if (document.readyState !== "complete") { addEventListener("load", settleSoon, { once: true }); return; }      // opened again on an entry of ours: no step back while the page is still coming
     trimming = true; armed = false; try { history.back(); } catch { trimming = false; }
   }, 0);
 }
