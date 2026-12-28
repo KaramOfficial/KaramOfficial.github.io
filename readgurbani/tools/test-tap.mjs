@@ -44,6 +44,5 @@ for (const [id, goal, hl] of [["japji", "japji", "off"], ["jaap", null, "off"], 
   await a.scroll(3000, 400, 60); await tap(300); await a.pass(1500); see("a tap right after a long flick"); a.ui.setBars(true); a.press("#playBtn"); await a.pass(6000); ok(id + ": heard, the light is the voice's", a.player.paused || !d.querySelector("#stream .line.lit")); a.ui.setBars(true); if (!a.player.paused) a.press("#playBtn"); await a.pass(900); see("paused"); await a.scroll(700, 300, 1200); await tap(500); see("on by hand, a tap");
   await go(); await tap(500); see("Home and back, a tap"); a.w.dispatchEvent(new a.w.Event("resize")); await a.pass(900); see("the page laid out again"); ok(`${id}${goal ? ", a goal on" : ""}, ${hl}: what is lit is the place, on the screen`, !bad.length, bad.join("; ")); ok("no errors", !a.errs.length, a.errs.map(String).join());
 }
-/* and it is seen: a ground of its own in every layout, and in every look clear of the paper */
-{ const fs = await import("fs"), css = fs.readFileSync((process.env.RG || new URL("..", import.meta.url).pathname) + "/css/app.css", "utf8"); ok("the lit pankti has a ground in every layout", /:is\(\.lay-lines,\.rv-card\) \.line:is\(\.mark,\.lit\)::before\{[^}]*background:var\(--here\)/.test(css) && /lay-para,\.lay-print\) \.line:is\(\.mark,\.lit\)\{background:var\(--here\)/.test(css) && /\.night \.line:is\(\.mark,\.lit\)\{[^}]*color:var\(--mark\)/.test(css)); }
+/* that it can be seen: test-lights.mjs */
 ok.end();

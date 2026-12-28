@@ -514,6 +514,9 @@ Print, Centered or not. At night the ground is the glow at 30% and the pankti's 
 unchanged. It was a grey bar of 4 px in the margin until then: 1.5 to 1 against the paper on Night's lowest step, and far
 from the words when they are centred. The place a jump lands on wears the same. It says where you are, so no setting about
 the voice puts it out; only your own scroll does.
+With "Pankti" chosen under Show what is being sung, the pankti the voice is at has this same ground while it sounds (r1.66; it
+had been marked and never drawn since r1.0). One pankti is lit at a time: the voice's while it plays, yours when it stops. With
+"Word" the word is lit and the pankti is not.
 
 ## 7. Motion
 
