@@ -47,11 +47,8 @@ export function tick(ids, on = true, day = dayOf()) {
 }
 
 /* ---------- what History lets go ----------
-   It takes a pankti for read at 1.2 seconds each, looked at every two seconds, and
-   drops the stretches that went by quicker: a whole Japji Sahib read at an uneven
-   pace came to 35%. So by hand the page is also followed as it moves: what passes
-   the reading line at up to three panktis a second counts, with forty in hand for a
-   quick stretch. A fling is still a jump. */
+   It drops stretches that went by quicker than 1.2 seconds a pankti. So by hand the page is also followed as it moves: up to
+   three panktis a second count, with forty in hand for a quick stretch. A fling is still a jump. */
 let went_ = 0, eye = null, spare = 40;
 function went(key, x, y, n, pos = round()) {
   const b = book(), W = b.went || (b.went = {}), id = key.slice(2), m = markOf(dayOf(), id); if (W[id] && m && m[0] === -1 && !(W[id].t > m[1])) delete W[id];      // taken back since, here or on another device: it begins again
@@ -85,10 +82,8 @@ addEventListener("scroll", follow, { passive: true }); bus.on("landed", () => { 
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
 /* ---------- heard with the screen off ----------
-   History looks every two seconds. A phone in a pocket may let it look only now
-   and then, and what was sung in between is then missing from it. So the audio is
-   checked against the clock: if it moved on by as much as the time that passed,
-   without a jump, all of that was heard. */
+   In a pocket History may not get to look. So the audio is checked against the clock: if it moved on by as much as the time
+   that passed, without a jump, all of that was heard. */
 let ear = null;
 const lineOf = (it, t) => { let i = it.lines.findIndex(l => l.start > t); return Math.max(0, (i < 0 ? it.lines.length : i) - 1); };
 function listen() {
@@ -103,16 +98,10 @@ function listen() {
 }
 setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; }); bus.on("round:ear", listen);
 
-/* ---------- how far, and what counts as finished ----------
-   All of today's sittings together, here and in the Gurbani Reader on the same
-   phone (its History is only looked at), each pankti once. A sitting across the
-   day's edge belongs to the day that holds most of it. Nobody reads at one speed:
-   a stretch gone over quickly between two that were read is part of the reading,
-   so gaps up to a tenth of the Bani (40 panktis at most) are closed.
-   Finished: all but a few panktis; or the end reached with no more than a fifth
-   passed over; or read on over its end into the next Bani, with a quarter of it
-   or more recorded. A jump straight to the end is none of these. A tick by hand
-   counts, and a tick taken back starts that Bani again. */
+/* ---------- how far, and what counts as finished (DESIGN 5a) ----------
+   All of today's sittings together, here and in the reader on the same phone, each pankti once. A sitting across the day's
+   edge belongs to the day that holds most of it. Gaps up to a tenth of the Bani (40 panktis at most) are closed. A tick by
+   hand counts, and one taken back starts that Bani again. */
 export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
 /* The reader's History is long, and Home asks for eight days of it: it is read once, and again when the reader has written
    to it or the app is come back to (r1.2 read it for each question, six times an opening, and with r1.44's seven days 23) */
@@ -189,12 +178,8 @@ export function atEnd(id, hd = getHead("bani:" + id)) {
   const n = lenOf(id); return n ? hd.idx >= n * 0.96 : null;
 }
 /* ---------- a Bani read on another device ----------
-   The account carries the places of Default, the Paaths and the folders, and all
-   of History, but no place for a Bani: Jaap Sahib said 7% on the laptop and still
-   began at its first pankti. So the place comes from where the percentage comes
-   from: the newest sitting, when it is later than the place kept here. From then
-   on Home, the button and the page all read that one place. A few panktis' glance
-   is no reading; this device's own sittings only repeat what it knows. */
+   The account carries all of History, but no place for a Bani. So its place comes from where the percentage comes from: the
+   newest sitting, when it is later than the place kept here. A few panktis' glance is no reading. */
 const mark3 = ls.get("history-dev", null);
 export async function bringPlaces() {
   const best = {};

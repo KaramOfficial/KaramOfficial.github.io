@@ -74,6 +74,9 @@ hukam, folder and Review. Home's small previews stand on Home's blue and stay Gu
   GPL, so the text stays real text to search, copy and keep a place in. It has one weight; a heading is told by its grey.
 - **The setting:** rows 1.43 of the letter's size apart, .36 more between panktis, wide word gaps, and the dandi right after the word. At the size of his
   pictures the rows break at the same words.
+- **Its vishraams** (r1.76). On Ang 1, where his pictures are, nothing was coloured: that Ang and Ang 11 had come without any. They
+  have them now. All ten of the pictures' orange words are our `;`. Of their twelve green and purple ones our text marks one: a finer
+  marking than the reader's, not to be guessed at.
 - **It belongs to the theme.** In Legacy the fonts in Settings give way to one line that says so and names the reader's own font, which is
   back with any other theme. Size, layout and alignment stay the reader's.
 

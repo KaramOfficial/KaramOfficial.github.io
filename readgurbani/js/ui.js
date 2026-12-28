@@ -55,13 +55,9 @@ export function showFloat(text, acts = [], ms = 8000, key = "") {
 }
 export function hideFloat(key) { notes.filter(n => !key || n.key === key).forEach(closeNote); }
 
-/* ---------- the controls: there on a tap, gone while you read ----------
-   One state for all of them: body.bars-hidden (the name the engine knows).
-   A tap turns it; a scroll by hand, either way, puts them away, and so do a
-   few seconds of listening. What comes up is small (DESIGN.md 5b): while the
-   audio plays, a pill to steer it and nothing else; reading by hand, the title
-   bar and a pill to listen from here. The seek bar and the rest come with the
-   pill's own arrow (body.dock-full), and leave with it. */
+/* ---------- the controls: there on a tap, gone while you read (DESIGN 5b) ----------
+   One state for all of them: body.bars-hidden (the name the engine knows). The full bar comes with the pill's arrow
+   (body.dock-full), and leaves with it. */
 let hidden = true, hideT = 0, foldT = 0;
 const STAY = 4500, STAY_FULL = 7000;
 const covered = () => body.classList.contains("sheet-open");
@@ -117,10 +113,8 @@ bus.on("round:cross", () => {
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (player.el.paused && !player.switching) player.wantPlay = false; });      // stopped by a call or a pulled plug too: it waits for Play, and does not begin by itself when the place moves on
 const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
-/* The pankti being read, lit: the saved place itself, the one Home shows, wherever it is on the page. A scroll by hand puts
-   the light out and any touch brings it back. It is this app's own: the reader's hangs on "Show what is being sung", a choice
-   about the voice. (Karam, 27 December: some taps lit it and some did not. Until r1.47 only those that brought the controls
-   up did; why some still seemed not to in r1.48 is not known.) */
+/* The pankti being read, lit: the saved place itself, wherever it is on the page. A scroll by hand puts the light out and any
+   touch brings it back. It is this app's own: the reader's hangs on a choice about the voice. */
 let litEl = null, unlit = false;
 function paintLit() {
   const h = !unlit && E.handReading() ? getHead() : null, el = h ? lineEl(headKey(h), h.idx) : null;
@@ -161,12 +155,8 @@ function whisper(t) { const w = $("whisper"); w.textContent = t; w.classList.add
 bus.on("arrive", k => { viewed = null; trackView(); paintTitle(k); });
 ["ctx", "favs", "paaths", "round"].forEach(ev => bus.on(ev, () => paintTitle()));
 
-/* ---------- the way back (§5.5, §6.4): one small row over the dock ----------
-   "Back to the line" while the audio is somewhere else. Undo and Redo only
-   after a real jump (a search result, another Ang, the seek bar), never after
-   an ordinary scroll or a tap a few panktis away. They come and go by the reader's
-   rule (its SPEC 5.5, 7.4): called up for 4.5 seconds, then there whenever the controls
-   are up, until the next jump or a swipe. The last jump stays under the title. */
+/* ---------- the way back (§5.5, §6.4, SPEC 6.1): one small row over the dock ----------
+   "Back to the line" while the audio is somewhere else. Undo and Redo only after a real jump. */
 const NEAR = 12, OFFER = 4500, OFFER_TAP = 6000;
 let rec = { show: false }, called = false, calledT = 0, offer = false, offerT = 0, byScroll = 0;
 function call() { called = true; clearTimeout(calledT); calledT = setTimeout(() => { called = false; paintWay(); }, STAY); }

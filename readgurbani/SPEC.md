@@ -109,6 +109,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 11.3 Sepia is the reader's two base palettes, every colour its own and none blue. [test-themes*]
 11.4 Six fonts: Noto Sans, Anek, Sant Lipi, Mukta, Riyasti, Likhti. Whoever had one that is gone reads in Anek; nothing else of theirs changes. [test-themes*]
 11.4b Legacy is Gursevak with the old app's reading page (DESIGN 2c). It has its own letter, in real text whatever font the reader chose; that choice is kept and is back with any other theme. The place and the pankti on the screen stay where they are as the letter changes, also after quick presses. Its file is asked for only by who reads in Legacy. [test-themes*]
+11.6 The word before a pause has its colour in every look, wherever it stands and however the look was come to; no other word has it. Angs 1 and 11 came without vishraams and have them from the same source's Japji Sahib and Rehraas Sahib (js/data-keep.js, tools/vishraams.py). [test-vishraams]
 11.5 Android's strip of buttons is black in every look; Chrome takes it from the manifest's theme_color, and nothing else in the app reads that value. The clock's strip follows the look, from the page. [test-themes*]
 
 ## 12. Where it differs from the reader on purpose

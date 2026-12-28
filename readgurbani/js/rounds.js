@@ -1,11 +1,8 @@
-/* The rounds of a daily goal on the page (DESIGN 5e). Of several goals the one being read has them; another further down the page shows its number until it is reached. To the reader's engine there
-   is one Bani on the page, as ever. The rounds before and after it are copies, and the
-   one under the reading line is the real one: crossing over only changes which piece of
-   the page the engine's section stands for, so places, taps, the voice and Follow me
-   need to know nothing of it. While rounds are left the Bani stands after itself in the
-   reader's Nitnem order; with the last one the order is its own again.
-   Loaded before the engine: when the voice or Follow me goes from the end to the
-   beginning, the next round has to be the real one before the engine moves the page. */
+/* The rounds of a daily goal on the page (DESIGN 5e): those of the goal being read. To the reader's engine there is one Bani on the
+   page, as ever. The rounds before and after it are copies, and the one under the reading line is the real one: crossing over
+   only changes which piece of the page the engine's section stands for. While rounds are left the Bani stands after itself in the
+   reader's Nitnem order. Loaded before the engine: when the voice or Follow me goes from the end to the beginning, the next round
+   has to be the real one before the engine moves the page. */
 import { bus } from "gr/util.js";
 import { BANI_CHAIN, baniById } from "gr/config.js";
 import { activeCtx, getHead } from "gr/store.js";
