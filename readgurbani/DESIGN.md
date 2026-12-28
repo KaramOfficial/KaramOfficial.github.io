@@ -74,7 +74,8 @@ button, a ring, a tile) takes the nearest of its own colours.
 | what can be pressed | #1C4AA3 | #8AB4FF | the bar's blue; by dark its light step, 7.2 to 1 |
 | Home | #0C48A9 | the same | measured. White on it, Continue too; gold only for the name and the place |
 | `;` `,` `.` | #CE884A #A42E85 #408954 | the same | measured. `;` and `.` by the words they stand on; `,` is the colour left |
-| lit word, lit pankti | gold on the page | gold on the page | the app's gold: blue on blue would not be seen |
+| lit word | gold on the page | gold on the page | the app's gold: blue on blue would not be seen |
+| lit pankti | #CDDDF9 | gold on the page | r1.80, Karam: "some kind of blue, instead of that yellow tint". Its letters 3.7 to 1, `;` `,` `.` 2.1, 4.6, 3.1: each a little clearer than on the gold |
 
 - **The letter** is Dr. Kulbir Singh Thind's Gurbani Akhar in its heavier weight, told by laying the letters over his
   pictures. Here it is AnmolUniBani Heavy, the same drawing by the same hand, made for Unicode and given out under the GNU
@@ -595,6 +596,9 @@ Print, Centered or not. At night the ground is the glow at 30% and the pankti's 
 unchanged. It was a grey bar of 4 px in the margin until then: 1.5 to 1 against the paper on Night's lowest step, and far
 from the words when they are centred. The place a jump lands on wears the same. It says where you are, so no setting about
 the voice puts it out; only your own scroll does.
+From r1.80 the ground is centred on the ink, not on the row's box: in each font as much above the tallest signs as below the lowest,
+taken over real first and last rows (`--hi`, `--hb`; tools/highlight.py measures and draws them). Legacy, whose rows are closest, gets .04 of
+a letter more on each side. Its sides stay as they were.
 With "Pankti" chosen under Show what is being sung, the pankti the voice is at has this same ground while it sounds (r1.66; it
 had been marked and never drawn since r1.0). One pankti is lit at a time: the voice's while it plays, yours when it stops. With
 "Word" the word is lit and the pankti is not.
