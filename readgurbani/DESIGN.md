@@ -19,8 +19,9 @@ Four rules carry it:
    blue and nothing is gold; the word being sung stands on a bluish grey.
 3. **One dock.** Everything you do while reading is in one bar at the bottom,
    within reach of a thumb. It is there when you tap and gone when you read.
-4. **The voice moves the ink.** While the recitation plays or Follow me
-   listens, the pankti being sung stands in full ink and the rest steps back.
+4. **The voice moves the ink.** While the recitation plays, the pankti being
+   sung stands in full ink and the rest steps back. In Follow me only what was
+   read steps back: who reads aloud looks ahead (Karam, 28 December, r1.69).
    Words fill in as they are sung. No boxes, no bouncing marks.
 
 ## 2. Colour

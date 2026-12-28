@@ -26,6 +26,14 @@ for (const layout of ["lines", "para", "print"]) { set("layout", layout); await 
   root.className = own; }
 d.body.className = was; ok(`every light is seen in every look and layout, and only then (${n} looked at)`, !bad.length, "\n   " + [...new Set(bad)].slice(0, 20).join("\n   "));
 
+/* what steps back: in Follow me only what was read (Karam, 28 December: "only dim the bani before the current reading line, keep the next
+   bani (below) not dim"), across Angs and in a folder too; while the recitation plays all but its own pankti */
+{ const O = rules.filter(([, b]) => /(^|;)\s*opacity\s*:/.test(b)).flatMap(([s, b]) => split(s).map(x => ({ el: x, v: /(^|;)\s*opacity\s*:\s*([^;!]+)/.exec(b)[2].trim() }))).filter(r => /\.line|\.fm-|\.w\b|\.p\b/.test(r.el)), dim = e => { const m = O.filter(r => hit(e, r)); return m.length > 0 && m[m.length - 1].v !== "1"; };
+  const wrong = [], at = (what, all, k, body, want) => { const l = all[k]; put(body); l.classList.add(/playing/.test(body) ? "cur" : "fm-line"); all.forEach((x, i) => { if (dim(x) !== want(i, k)) wrong.push(`${what}: pankti ${i} of ${k}`); }); if (!/playing/.test(body) && [...l.querySelectorAll(".w,.p")].some(dim)) wrong.push(what + ": a word of the pankti itself"); l.classList.remove("cur", "fm-line"); }, all = () => [...d.querySelectorAll("#stream .line")], past = (i, k) => i < k;
+  await a.scr.read(() => a.E.openTarget("a:920", 3, "free")); await a.pass(3000); let L = all(); ok("some Angs are there", new Set(L.map(x => x.closest(".item"))).size > 1); for (const k of [0, 5, L.length - 4]) at("Angs", L, k, "fm-on fm-following", past); at("the recitation", L, 5, "sung fm-on fm-playing fm-following", (i, k) => i !== k);
+  put("fm-on fm-following"); if (L.some(dim)) wrong.push("dim before a pankti is found"); await a.E.addReview("b:japji", 10, 0); await a.E.addReview("b:japji", 40, 1); await a.E.addReview("a:26", 4, 1); await a.scr.read(() => a.E.openFav(a.store.REVIEW)); await a.pass(3000); L = all(); at("Review", L, 1, "fm-on fm-following", past);
+  put(""); ok("Follow me: what was read steps back, the pankti and all that comes next stay clear", !wrong.length, wrong.slice(0, 8).join("; ")); }
+
 /* the pankti's light as it is lived: played, stopped, tapped, scrolled, back to the voice. Never two, and the voice's own is the one the voice is at */
 for (const layout of ["lines", "para"]) for (const auto of [true, false]) {
   const b = await boot({ phone: true }), D = b.d, wrong = []; b.store.setSetting("layout", layout); b.store.setSetting("hlMode", "sentence"); b.store.setSetting("autoScroll", auto);
