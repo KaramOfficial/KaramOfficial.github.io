@@ -17,7 +17,7 @@ import { fmAvailable } from "gr/followme.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { under } from "rg/paaths.js";
-import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, myFont, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
@@ -99,7 +99,7 @@ $("topTitle").onclick = openJump;
 
 /* ---------- how it looks: changes show on the page behind, live ---------- */
 const THEME_NOTE = {
-  gursevak: "Learn Shudh Gurbani's blue and gold.", legacy: "The reading page of the old Learn Shudh Gurbani, with its own letters.",
+  gursevak: "Learn Shudh Gurbani's blue and gold.", legacy: "The old Learn Shudh Gurbani app, with its letters.",
   sepia: "Warm paper, brown letters and gold.", night: "Black, with dim letters, for a dark room.",
 };
 function look(b) {
@@ -112,8 +112,8 @@ function look(b) {
   b.append(th, h("p", { class: "sh-sub theme-note" }, THEME_NOTE[now]));
   b.appendChild(now === "night" ? line("Level", seg(LEVELS.map((n, i) => [i, n]), settings.nightLift, v => setTheme("night", v), "Night level")) : line("Shade", seg(SHADES.map((n, i) => [i, n]), shade(), v => setTheme(now, v), "Shade")));
   const fonts = h("div", { class: "fonts" });
-  if (now !== "legacy") FONTS.forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
-  b.appendChild(now === "legacy" ? h("p", { class: "sh-sub own-font" }, `Legacy has its own font. Yours, ${FONTS.find(([id]) => id === myFont())[1]}, is back with any other theme.`) : fonts);
+  FONTS.forEach(([id, name]) => fonts.appendChild(btn("font" + (fontNow() === id ? " on" : ""), `<i data-font="${id}">${esc(GUR_ASCII.has(id) ? toAscii("ਸਤਿਨਾਮੁ") : "ਸਤਿਨਾਮੁ")}</i><span>${esc(name)}</span>`, () => { pickFont(id); const x = b.querySelector(".fonts").scrollLeft; redo(); $("shBody").querySelector(".fonts").scrollLeft = x; }, { "aria-pressed": fontNow() === id ? "true" : "false" })));
+  b.appendChild(fonts);
   b.appendChild(line("Layout", seg([["lines", "Lines"], ["para", "Paragraphs"], ["print", "Print"]], currentLayout(), setLayoutChoice, "Layout")));
   if (currentLayout() === "lines") b.appendChild(line("Lines start", seg([["left", "Left"], ["centre", "Centred"]], own.align, v => setOwn("align", v), "Alignment")));
   if (currentLayout() === "para") b.appendChild(line("Titles", seg([["inline", "Inline"], ["own", "Own line"]], settings.paraHead, v => setSetting("paraHead", v), "Titles")));

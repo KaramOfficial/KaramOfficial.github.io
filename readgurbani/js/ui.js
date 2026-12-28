@@ -469,13 +469,17 @@ export function stepFont(d, quiet) {
   const ref = settleRef(); setSetting("fontIdx", i); applyFont(); relayout(ref.line); settle(ref);
 }
 /* the fonts to choose from (Karam, r1.37). The reader's "noto" is Noto Sans here, Learn Shudh Gurbani's letter; the reader
-   keeps Anek for its Advanced mode, so here it is this app's own choice (own.anek), with "noto" underneath */
-export const FONTS = [["noto", "Noto Sans"], ["anek", "Anek"], ...GUR_FONTS.filter(([id]) => ["santlipi", "mukta", "riyasti", "utara"].includes(id))];
+   keeps Anek for its Advanced mode and has no Legacy, so these two are this app's own choice (own.anek, own.akhar), with "noto"
+   underneath. The theme Legacy begins in its own letter and keeps what is picked in it apart (own.inLegacy) */
+export const FONTS = [["noto", "Noto Sans"], ["anek", "Anek"], ["legacy", "Legacy"], ...GUR_FONTS.filter(([id]) => ["santlipi", "mukta", "riyasti", "utara"].includes(id))];
 const FACE = { noto: "Noto Sans Gurmukhi", anek: "Anek Gurmukhi", santlipi: "Sant Lipi", mukta: "Mukta Mahee", riyasti: "Riyasti Hastlikhat", utara: "Utara", legacy: "AnmolUniBani" };
-/* the letter of the page: the reader's own choice, but in Legacy, which has its own (that choice waits, and is back with any other theme) */
-export const myFont = () => settings.gurFont === "noto" && own.anek ? "anek" : FACE[settings.gurFont] ? settings.gurFont : "noto", fontNow = () => theme() === "legacy" ? "legacy" : myFont();
+/* the letter of the page */
+export const fontNow = () => theme() === "legacy" ? FACE[own.inLegacy] ? own.inLegacy : "legacy" : settings.gurFont !== "noto" && FACE[settings.gurFont] ? settings.gurFont : own.akhar ? "legacy" : own.anek ? "anek" : "noto";
 const face = () => `"${FACE[fontNow()]}"`; let worn = "noto", wanted = worn;      // the letter on the page now, and the one on its way
-export function pickFont(id) { const s = id === "anek", to = s ? "noto" : id, same = settings.gurFont === to; setOwn("anek", s); setSetting("gurFont", to); if (same) switchFont(); }
+export function pickFont(id) {
+  if (theme() === "legacy") { setOwn("inLegacy", id); return switchFont(); }
+  const to = id === "anek" || id === "legacy" ? "noto" : id, same = settings.gurFont === to; setOwn("anek", id === "anek"); setOwn("akhar", id === "legacy"); setSetting("gurFont", to); if (same) switchFont();
+}
 let ik = null, fontSeq = 0;
 function fitIk() {                                                 // §1.5 ੴ fitted to each font's own drawing
   const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(fontNow());
@@ -494,7 +498,7 @@ async function switchFont() {
 }
 /* ---------- the theme: one for the whole app (DESIGN 2) ----------
    Gursevak, Legacy, Sepia, each light and dark, and Night in three levels. The reader next door knows day, night and neither:
-   Dark and Sepia (1 light, 2 dark) are kept beside them, and Legacy as Light or Dark with the old page over it. */
+   Dark and Sepia (1 light, 2 dark) are kept beside them, and Legacy beside Light or Dark. */
 export const THEMES = [["gursevak", "Gursevak"], ["legacy", "Legacy"], ["sepia", "Sepia"], ["night", "Night"]], SHADES = ["Light", "Dark"], LEVELS = ["Dim", "Medium", "Bright"];
 export const theme = () => settings.appearance === "night" ? "night" : settings.appearance !== "day" && !own.dark && own.sepia ? "sepia" : own.legacy ? "legacy" : "gursevak";
 export const shade = () => { const t = theme(); return t === "night" ? settings.nightLift : t === "sepia" ? own.sepia - 1 : settings.appearance !== "day" && own.dark ? 1 : 0; };

@@ -55,31 +55,40 @@ none.
 - Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
   mauve, `,` gold, `.` clay.
 
-### 2c. Legacy (r1.75)
+### 2c. Legacy (r1.75, the whole app since r1.78)
 
-The reading page of the old Learn Shudh Gurbani app, asked for by Karam with two pictures of it: "I want the legacy
-reading experience back", and "legacy theme and the [Gursevak] theme use the same colors ... for the overall app, and
-only change the reading experience". So it is Gursevak, light or dark, and only the page that is read is the old one: every Bani, Sehaj Paath, Shabad,
-hukam, folder and Review. Home's small previews stand on Home's blue and stay Gursevak's.
+The old Learn Shudh Gurbani app, asked for by Karam: "I want the legacy reading experience back", then, seeing Gursevak's dark
+blue round it: "the whole app needs to change its colors a little bit based on the legacy app colors ... the title stays dark
+blue, doesn't make sense". One full set for each shade, measured in his eight pictures of it. What it has no part for (a pressed
+button, a ring, a tile) takes the nearest of its own colours.
 
 | | Light | Dark | |
 |---|---|---|---|
-| page | #E6E6E6 | #262626 | measured in his pictures |
-| Gurbani | #0063F8 | #FFFFFF | measured |
+| page, every screen | #E6E6E6 | #262626 | measured |
+| title bar, pill, tabs, now playing | #1C4AA3 | the same | measured, with white words and signs |
+| what is on, on a bar (the tab, Following) | #F3D43A | the same | the old Home's gold |
+| Gurbani on the reading page | #0063F8 | #FFFFFF | measured |
+| names in lists | #000000 | #FFFFFF | measured |
+| second lines | #555555 | #CFCFCF | measured; white in the old dark lists, a step back here so that the name leads |
+| lines between rows | #9F9F9F | the same | measured |
+| what can be pressed | #1C4AA3 | #8AB4FF | the bar's blue; by dark its light step, 7.2 to 1 |
+| Home | #0C48A9 | the same | measured. White on it, Continue too; gold only for the name and the place |
 | `;` `,` `.` | #CE884A #A42E85 #408954 | the same | measured. `;` and `.` by the words they stand on; `,` is the colour left |
 | lit word, lit pankti | gold on the page | gold on the page | the app's gold: blue on blue would not be seen |
 
 - **The letter** is Dr. Kulbir Singh Thind's Gurbani Akhar in its heavier weight, told by laying the letters over his
   pictures. Here it is AnmolUniBani Heavy, the same drawing by the same hand, made for Unicode and given out under the GNU
   GPL, so the text stays real text to search, copy and keep a place in. It has one weight; a heading is told by its grey.
-- **The setting:** rows 1.43 of the letter's size apart, .36 more between panktis and wide word gaps. The old page sets the dandi right after
+- **The setting:** rows 1.43 of the letter's size apart, word gaps of .34, and 12 px more between panktis at any size (33 px of 1080 in his large
+  picture, 31 in the small one, r1.78). Letters stand as the font sets them: the words are as wide as in the picture within 2%. The old page sets the dandi right after
   the word; here it stands even, as everywhere (r1.77). At the size of his
   pictures the rows break at the same words.
-- **Its vishraams** (r1.76). On Ang 1, where his pictures are, nothing was coloured: that Ang and Ang 11 had come without any. They
-  have them now. All ten of the pictures' orange words are our `;`. Of their twelve green and purple ones our text marks one: a finer
-  marking than the reader's, not to be guessed at.
-- **It belongs to the theme.** In Legacy the fonts in Settings give way to one line that says so and names the reader's own font, which is
-  back with any other theme. Size, layout and alignment stay the reader's.
+- **Its vishraams.** On Ang 1, where his first pictures are, nothing was coloured: that Ang and Ang 11 had come without any, and have them
+  in the text since. All ten of those pictures' orange words are our `;`; most green and purple ones are plain here, a finer marking that is not
+  to be guessed at.
+- **The font list has it too**, as Legacy, for every theme (Karam, 28 December: "put it in there along with the other fonts, and I should
+  be able to use that font in the other themes as well"). The theme starts in its own letter. A font picked while in Legacy is
+  Legacy's; one picked in any other theme is that of all the others.
 
 ### 2b. Sepia (r1.35)
 
