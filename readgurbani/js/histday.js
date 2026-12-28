@@ -136,11 +136,11 @@ export function renderDays(el) {
   if (!ds.length) { el.appendChild(h("p", { class: "hist-empty" }, "What you read, listen to or follow gathers here, day by day.")); return; }
   el.appendChild(sevenDays(map));
   ds.slice(0, many).forEach(day => {
-    const list = map.get(day) || [], ms = timeOf(list), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
+    const list = map.get(day) || [], ms = timeOf(list), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), c = h("div", { class: "day-c" }), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
     const counted = countedOn(day), goals = G && !counted.includes(G.bani) && (day === dayOf() || open.has("nit:" + day) && day >= goalSince()) ? [G.bani, ...counted] : counted, reads = [...groups].filter(([g]) => g !== "nitnem"), small = reads.filter(([, l]) => timeOf(l) < 12e4 && l.reduce((a, x) => a + Object.values(x.items || {}).reduce((c, it) => c + rangeCount(it.r), 0), 0) < 8), big = reads.filter(x => !small.includes(x));
-    if (counted.length || reads.length) s.dataset.some = "1"; nitnemRow(s, day, groups.get("nitnem") || [], nitnemOf(day, list)); goals.forEach(id => goalRow(s, day, id)); big.forEach(([g, l]) => readingRow(s, day, g, l));
-    if (small.length) { const k = "small:" + day, on = open.has(k); s.appendChild(btn("row day-q", `<span class="r-t quiet">${small.length} short ${small.length === 1 ? "stop" : "stops"}</span>${ico("chev-r")}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" })); if (on) small.forEach(([g, l]) => readingRow(s, day, g, l)); }
-    el.appendChild(s);
+    if (counted.length || reads.length) c.dataset.some = "1"; nitnemRow(c, day, groups.get("nitnem") || [], nitnemOf(day, list)); goals.forEach(id => goalRow(c, day, id)); big.forEach(([g, l]) => readingRow(c, day, g, l));
+    if (small.length) { const k = "small:" + day, on = open.has(k); c.appendChild(btn("row day-q", `<span class="r-t quiet">${small.length} short ${small.length === 1 ? "stop" : "stops"}</span>${ico("chev-r")}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" })); if (on) small.forEach(([g, l]) => readingRow(c, day, g, l)); }
+    s.appendChild(c); el.appendChild(s);
   });
   if (ds.length > many) el.appendChild(btn("row add", `<span class="r-t">Earlier days</span>`, () => refold("earlier", () => { many += 14; }), { "data-k": "earlier" }));
   if (all.length) { el.appendChild(btn("textbtn hist-clear", "Clear the reading times", () => { map.forEach((l, d) => keepDone(d)); const u = clearHistory(); showFloat("History is cleared", [["Undo", () => restoreHistory(u)]], 9000, "hist"); }, { "data-k": "clear" })); el.appendChild(h("p", { class: "foot" }, "Time counts only while you read, listen or follow. Ticks and counts add none, and stay when the times are cleared.")); }

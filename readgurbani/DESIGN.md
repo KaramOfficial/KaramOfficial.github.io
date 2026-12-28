@@ -140,7 +140,7 @@ each: words 77%, `;` 14%, `.` 5%, titles 3%, `,` 1%.
 - **The dandi** stands with the pankti it closes and never starts a row; the
   clear space comes after it. A short verse number (॥੧॥) never splits.
 - Radius 28 for what floats, 20 for tiles, full for pills. Rows have no boxes:
-  a hairline and space separate them.
+  a hairline and space separate them. The one exception is a day in History (5i): all of it stands on one tile.
 - **A pressed sign gets a true circle, 44 px, round its middle** (Karam, r1.36: "squished oval highlight instead of
   circle"), however wide or tall the button's own room is; the ring for keys is the same circle. A button with a shape
   of its own, Play, Following, a chip, a row, is lit or drawn in in that shape. The browser's own tap flash is off.
@@ -436,10 +436,13 @@ was two presses deep. Now it is a list of days, and a day says what was read in 
 Tried and turned down (r1.58, taken back in r1.60; Karam, 28 December: "Revert simple history stuff"): each day closed to
 one line, opening on a press, and seven days without their hours and the goal. Don't build it again unasked.
 
+- **The look** (r1.68; Karam, 28 December, of the picture: "Below is good"): a day's name at 24 on the page with its time, and
+  all of the day on one tile under it, 20 round, 10 from the screen's edges, 16 inside. Hairlines only between its parts. One
+  thing is strong in each row, its name; every time is `ink-2` at 15. A day is told from the next by the tile, not by reading.
 - **A day:** its name, and at the right the time read in it. Under it always in this order: Nitnem, the goal, then each
   other reading once, the newest first. The right end always says how much: a time, or for the goal its number.
 - **Nitnem:** "4 of 7", the time, and the Banis by Morning, Evening and Night: a tick for one that was read, a ring for one
-  begun, a small circle for one still open. Pressed, it folds out into the rows it has always had, to tick or to open; so a
+  begun, a small circle for one still open, which stands a step back. Two columns, under each other; on a screen under 385 px they run on. Pressed, it folds out into the rows it has always had, to tick or to open; so a
   day long past can be put right, read from a gutka or heard elsewhere. A Bani has no time of its own (a sitting holds
   several), so none is shown. Days before yesterday say it in one line: Morning 4 of 5, Evening ✓, Night ○.
 - **The goal:** its number, "6/15". The number is the control, as everywhere: the same small pill, for that day.
