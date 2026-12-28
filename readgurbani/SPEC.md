@@ -170,3 +170,11 @@ the button draws itself again while it is pressed. The tap that folds the small 
 15.5 The reader's own list and places are not changed by a completion or a deletion: the Gurbani Reader still lists a Paath deleted here. What is said here is kept beside them (`rg-paaths`; on the account `rg_paaths`), the later word on each Paath wins, and any two devices come to the same. The reader's list arriving again doesn't bring one back. [test-paaths]
 15.6 History keeps the days read in it, under its name. A reading of a deleted one opens in Default. Goals and Review know nothing of Paaths. [test-paaths]
 15.7 A new name and Start again are changes to the reader's own list and place, as they always were, and so reach the Gurbani Reader on the same account.
+
+## 16. The log (Karam, 28 December: "Is there detailed event logging / notifications and all so you can debug things easily? If no pls add it without making things heavy and all.")
+
+16.1 Kept, a line each with its time: every opening (version, look, how long the first screen and the page took, how much came from the net), what the reader's engine tells the console, errors, buttons pressed by name and words by place, screens and sheets, the place wherever it jumps and else as it stands each time the log is written, Undo, changes of settings, the voice and any wait for it over 0.8 s, Follow me going on, waiting, offering and stopping, notices shown, searches with what they answered and how long they took, sync, the app sent away and back, the net, and any stop of a quarter of a second or more. What Follow me hears word by word stays in its own log. [test-log]
+16.2 Not kept: an address, a sign-in's key, what stands in the account's box, anything typed but a search. [test-log]
+16.3 It is fetched after the page stands; what happened before that is handed to it. It listens to no scroll, no frame and no word followed, and writes at a quiet moment, a piece of 16 KB at a time, 60 pieces at most, the oldest going first. [test-log, test-open]
+16.4 A store that is full, refused or never answers changes nothing else in the app; the last pieces then stay in memory for this sitting. [test-log]
+16.5 It leaves the device only by Send in Settings, which hands over this log, Follow me's and its recording together. Clear empties all of them, with Undo. [test-log]

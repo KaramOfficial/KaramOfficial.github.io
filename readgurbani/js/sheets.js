@@ -231,22 +231,26 @@ export function openName(value, label, save, { remove } = {}) {
 }
 
 /* settings */
-/* Follow me's record, as in the reader's Menu (R 13.10, 13.14): its day and the voice beside it as files, the words copied, or both cleared */
-const named = () => `ReadGurbani ${window.RG.version}, on the reader named below\n`;      // the log's own first line names the reader it runs on
+const named = () => `ReadGurbani ${window.RG.version}, on the reader named below\n`;      // Follow me's log names the reader it runs on in its own first line
+const voiceOf = () => { const s = soundMeta(); return s && s.pieces ? s : null; };
 function followMe(b) {
-  fmLit(b);
-  const snd = soundMeta(), mins = snd && snd.pieces ? Math.max(1, Math.round(snd.secs / 60)) : 0, n = fmLogSize(); if (!n && !soundCan()) return;
+  fmLit(b); const snd = soundMeta();
   if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
-  if (!n) return; const voice = mins ? soundFile() : null, p = h("div", { class: "pair" });      // read before the press: a share has to follow it at once
+}
+/* what the app did, what Follow me heard, and the voice if it was recorded: one Send for all of it, one Copy, one Clear (SPEC 16) */
+function logs(b) {
+  const snd = voiceOf(), mins = snd ? Math.max(1, Math.round(snd.secs / 60)) : 0, voice = snd ? soundFile() : null, p = h("div", { class: "pair" }), L = () => import("rg/log.js");      // the voice is read before the press: a share has to follow it at once
+  b.appendChild(h("h3", {}, "If something goes wrong"));
+  b.appendChild(h("p", { class: "sh-sub" }, `What the app and Follow me did lately${mins ? `, with ${mins} min of your voice` : ""}. It stays on this device until you send it, and has no sign-in or email in it.`));
   p.append(btn("chip", "Send the log", async () => {
-    const files = [(f => new File([named(), f], f.name, { type: f.type }))(fmLogFile())].concat(await voice || []);
+    const mine = await L().then(m => m.logFile()).catch(() => null), files = [mine, fmLogSize() && (f => new File([named(), f], f.name, { type: f.type }))(fmLogFile())].concat(await voice || []).filter(Boolean); if (!files.length) return;
     if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     for (const f of files) { const a = h("a", { href: URL.createObjectURL(f), download: f.name }); body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
     toast("Saved to your downloads: " + files.map(f => f.name).join(", "));
-  }), btn("chip", "Copy", async () => { try { await navigator.clipboard.writeText(named() + fmLogText()); toast("Follow me log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear", () => {
-    const o = clearFmLog(), gone = mins ? setTimeout(() => clearSound(snd.t0), 7500) : 0; redo(); showFloat(mins ? "Follow me log and recording cleared" : "Follow me log cleared", [["Undo", () => { clearTimeout(gone); restoreFmLog(o); redo(); }]], 7000);
+  }), btn("chip", "Copy", async () => { try { await navigator.clipboard.writeText(await L().then(m => m.logText()).catch(() => "") + (fmLogSize() ? "\n\n" + named() + fmLogText() : "")); toast("Log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear", async () => {
+    const back = await L().then(m => m.clearLog()).catch(() => () => {}), o = clearFmLog(), gone = snd ? setTimeout(() => clearSound(snd.t0), 7500) : 0; if (kind === "settings") redo(); showFloat(mins ? "Log and recording cleared" : "Log cleared", [["Undo", () => { clearTimeout(gone); restoreFmLog(o); back(); if (kind === "settings") redo(); }]], 7000);
   }));
-  b.appendChild(p); if (mins) b.appendChild(h("p", { class: "sh-sub" }, `With ${mins} min of your voice.`));
+  b.appendChild(p);
 }
 export function openSettings() {
   /* everything in one place, as in the reader's Menu; over the reading page it leaves the page in view, so a change shows as it is made */
@@ -261,6 +265,7 @@ export function openSettings() {
     b.appendChild(h("h3", {}, "Your devices"));
     const a = h("div", { id: "acctBox" }); b.appendChild(a); bus.emit("account:render", a);
     b.appendChild(h("p", { class: "sh-sub" }, "Signing in keeps your places, Paaths, folders, Review and History in step with the Gurbani Reader and your other devices. Until then this app keeps its own copy."));
+    logs(b);
     b.appendChild(h("h3", {}, "About"));
     const key = E.viewedItemKey(), s = key && sourceOf(key), src = s && SOURCES[s.text];
     if (src) b.appendChild(h("p", { class: "sh-sub" }, `${esc(sourceLine(key))} · <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`));

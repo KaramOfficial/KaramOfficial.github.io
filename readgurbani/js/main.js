@@ -21,8 +21,6 @@ import "rg/goalsync.js";
 import "rg/count.js";
 
 try { history.scrollRestoration = "manual"; } catch {}
-addEventListener("error", e => rlog("error", "window.error", { msg: String(e.message), at: (e.filename || "").split("/").pop() + ":" + e.lineno }));
-addEventListener("unhandledrejection", e => rlog("error", "unhandled", { msg: String(e.reason && (e.reason.message || e.reason)) }));
 
 /* ?ang=12, ?bani=japji, with &line=3: straight to the page */
 function link() {
@@ -52,10 +50,10 @@ addEventListener("focus", fresh);
   initStream($("stream")); initUI();
   const to = link(); let was = null; try { was = sessionStorage.getItem("gurbani-reader:screen"); } catch {}
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
-  $("bootMsg").hidden = true; recover();
+  RG.shown = Math.round(performance.now()); $("bootMsg").hidden = true; recover();
   if (!to) await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 100); });      // what is ready is seen first, then the page behind it is made
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
-  bus.emit("booted"); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
+  bus.emit("booted"); RG.stood = Math.round(performance.now()); setTimeout(() => import("rg/log.js").catch(() => {}), 300); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
   if (Date.now() < Date.UTC(2026, 11, 31)) import("rg/bring-back.js").then(m => m.bringBack()).catch(() => {});
   setTimeout(() => import("rg/words.js").catch(() => {}), 1500);      // Search's own thread
   initSync();
