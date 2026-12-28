@@ -145,8 +145,8 @@ svg{width:24px;height:24px;display:block;flex:none}
 .lay-para .line.hdr.own{display:block;margin:1.2em 0 .3em}
 
 /* Night: titles, and the numbers that hold sung words (ਵਾਹੁ ਵਾਹੁ, Ang 947 to 956), in the one gold; the sung word in a title stays the ink's own light */
-.night .line:is(.title,.hdr):not(.mool),.night .w.sung:not(.cur){color:var(--head)}.night .line.hdr:not(.mool) .w:not(.cur){color:inherit}
-.night .line:is(.title,.hdr):is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line),.night .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line) .w.sung:not(.cur){color:var(--headu)}.night .lay-lines .line.title .w.cur{color:var(--mark)}.night body.hand .lay-lines .line.title .w.cur{color:inherit}
+.night .line:is(.title,.hdr):not(.mool),.night .w.sung:not(body:not(.hand):not(.fm-on:not(.fm-playing)) .cur){color:var(--head)}.night .line.hdr:not(.mool) .w:not(body:not(.hand):not(.fm-on:not(.fm-playing)) .cur){color:inherit}
+.night .line:is(.title,.hdr):is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line),.night .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line) .w.sung:not(body:not(.hand):not(.fm-on:not(.fm-playing)) .cur){color:var(--headu)}.night body:not(.hand):not(.fm-on:not(.fm-playing)) .lay-lines .line.title .w.cur{color:var(--mark)}
 
 /* where an Ang begins */
 .book-head{padding:0 0 22px}
@@ -183,10 +183,9 @@ svg{width:24px;height:24px;display:block;flex:none}
 .sung #stream .line{opacity:var(--rest)}
 .sung #stream .line:is(.cur,:has(.w.cur)){opacity:1}
 .w.cur{background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
-:is(.night,.sepia) .w.cur{color:var(--mark)}
+:is(.night,.sepia) body:not(.hand):not(.fm-on:not(.fm-playing)) .w.cur{color:var(--mark)}
 .sung .line .w.cur ~ :is(.w,.p){opacity:var(--next)}
 body.hand .w.cur{background:none;box-shadow:none}
-:is(.night,.sepia) body.hand .w.cur{color:inherit}
 /* the pankti you are at, the one a jump lands on, and, with "Pankti" in Settings, the one the voice is at while it sounds: its own soft ground, the same in every layout; at night its ink comes up too, as the sung word's does */
 .line{position:relative}
 .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line){--here:color-mix(in srgb,var(--mark) 17%,transparent)}
@@ -213,11 +212,11 @@ body.fm-on:not(.fm-playing) .w.cur{background:none;box-shadow:none}
 :is(.w,.p).fm-now{--l:color-mix(in srgb,var(--voice) 40%,transparent);border-radius:.2em;box-shadow:0 0 0 .1em var(--l);background:linear-gradient(90deg,var(--voice) calc(100% - .7em),transparent) 0 0/calc(100% + .7em) 100% no-repeat var(--l);animation:said var(--fm-t,.4s) linear}
 @keyframes said{from{background-size:0 100%}}
 .fm-line .w{transition:background-color .3s,box-shadow .3s}
-:is(.night,.sepia) .w.fm-now{color:var(--mark)}
+/* its ink changes with its light and never without it: a word that isn't lit keeps its own colour, or a vishraam would tell where the voice is (Karam, 28 December) */
+:is(.night,.sepia) body:not(.fl-line,.fl-none,.fm-playing) .w.fm-now{color:var(--mark)}
 body.fm-unsure .fm-now{background:var(--l);box-shadow:none;animation:none}
 body:is(.fm-playing,.fl-line,.fl-none) .fm-now{background:none;box-shadow:none;animation:none}
 body.fl-line.fm-unsure:not(.fm-playing) .fm-line{--here:color-mix(in srgb,var(--mark) 9%,transparent)}
-:is(.night,.sepia) body:is(.fl-line,.fl-none) .w.fm-now{color:inherit}
 
 .veil{position:fixed;left:0;right:0;z-index:20;pointer-events:none;display:none}
 .night body.falloff-full .veil,.night body.falloff-partial #veilBot{display:block}
