@@ -289,9 +289,10 @@ screens from the pankti being read is a jump too: the place goes along at once a
 pankti left behind is on Undo. The place is never held back (r1.17 and r1.18 did, for a
 night; Karam: "simple and fast"). One press is always one move.
 
-### 5e. The daily goal (from scratch, r1.20)
+### 5e. The daily goals (from scratch, r1.20; several at once from r1.73)
 
-One Bani, as many times a day as its reader chose, read as one long reading.
+One Bani, as many times a day as its reader chose, read as one long reading. Another Bani beside
+it is another such reading: nothing about one goal changes when there are two.
 (Karam: "keep it being Japji Sahib in the scroll", "Like 5/15", "do it nicely".)
 
 **One sign.** `5/15`: the round being read, over the day's number. The first figure in
@@ -333,6 +334,11 @@ whole ceremony. No message, no praise, no button: the next round is already ther
 - **Yours:** the closed row says the Bani and `5/15`. Open: that Bani with its circle (pressed,
   it counts one read elsewhere, with Undo), seven days as bars with their numbers, times a
   day, the Banis to choose from, and Stop. Nothing else.
+- **Several** (r1.73; Karam: "there can be multiple goals"). The closed row says the one to read now, "and 2 more".
+  Open, each goal is one line, the row it has in Nitnem (circle, name, `5/15 · 40%`), with a hairline between; the arrow
+  at its right opens its days and settings under it, one goal at a time. One goal alone has no arrow and lies open, as it
+  always did. Under them "Add another goal" and the other Banis: a press adds one at five a day and opens it. A Bani is
+  stopped in its own part, never by choosing another.
 
 **Changing how many are done** (r1.29; Karam: "quickly change number of done ... from places the number
 is shown"). The number itself is the control. A tap on any `5/15`, on Home's slide, the page's

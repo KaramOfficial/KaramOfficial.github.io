@@ -16,10 +16,9 @@ import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintTh
 import { toPankti, toLatest } from "rg/arrive.js";
 import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
-import * as Find from "rg/find.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
-import { goal, goalWeek, goalTotal, setGoal, setGoalSince, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
+import { goal, goals, goalWeek, goalTotal, setGoal, stopGoal, setGoalSince, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
@@ -45,7 +44,7 @@ export function cover() {
 }
 export function show(name, { keep = false } = {}) {
   const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); return; }
-  if (was === "search") closeSearchPanel(); if (was === "read") Find.close();
+  if (was === "search") closeSearchPanel(); if (was === "read" && Find) Find.close();
   const back = was === "read" && name === "search" && One.fromResults(), one = was === "read" && One.viewing();
   if (one) One.leave(); else if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); One.leave(); }                             // the pankti being read, before anything shows it
   if (name === "read") Rounds.fresh(); now = name; body.dataset.screen = name; cover();
@@ -98,7 +97,10 @@ function sameSearch() {
 }
 $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
 /* the small search found nothing here: the whole one, with the same words */
-Find.init(q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } });
+/* the reading page's small search: no first screen shows it, so it comes once the page stands, or with the first press on it */
+let Find = null, coming = null; const everywhere = q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } };
+const finder = () => coming || (coming = import("rg/find.js").then(m => { Find = m; m.init(everywhere); return m; }, () => { coming = null; })), openFind = () => { if (Find) Find.open(); else finder().then(m => { if (m && now === "read") m.open(); }); };
+$("topSearch").onclick = openFind; bus.on("booted", finder);
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) redraw($(EL[n]), () => render(n)); };
 /* A list drawn again keeps what the eye and the hand were on: its place, each row's own, and the key's. What changed
@@ -127,10 +129,10 @@ bus.on("today:len", () => again("home"));
 bus.on("goal", () => { again("home"); again("yours"); });   // counted, or changed: the page says it itself (rounds.js)
 /* the round under way has come further, every few seconds while it is heard: only the figure and the circle change. Home
    drawn again each time took a press that was under way with it, and its slides never got to turn (r1.40) */
-bus.on("goal:part", () => {
-  const G = goal(), x = G && goalOf(G.bani), el = EL[now] && $(EL[now]), f = el ? el.querySelectorAll(".pt") : []; if (!x || !el) return;
+bus.on("goal:part", id => {
+  const G = goal(id), x = G && goalOf(id), el = EL[now] && $(EL[now]), f = el ? el.querySelectorAll(`.pt[data-g="${id}"]`) : []; if (!x || !el) return;
   if (!f.length || !G.part) { again("home"); again("yours"); return; }
-  f.forEach(p => { p.outerHTML = howFar(G.part); }); el.querySelectorAll("[data-goal]").forEach(r => r.style.setProperty("--p", x.pct));
+  f.forEach(p => { p.outerHTML = howFar(G.part, id); }); el.querySelectorAll(`[data-goal="${id}"]`).forEach(r => r.style.setProperty("--p", x.pct));
 });
 bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); if (ev === "paaths") again("library"); }));
@@ -149,19 +151,19 @@ const tickBtn = (b, done, pct = 0, day) => btn("tickbox", done ? ico("check") : 
 /* the goal's Bani: its circle is the day, the round under way with it, and pressed it counts one read elsewhere.
    Beside 5/15 stands how far that round is, as beside any Bani: 5/15 · 40% */
 const goalOf = (id, day) => {
-  if (day && day !== dayOf()) { const G = goal(), done = countOf(day, id), n = goalTimes(day, id); return done || G && G.bani === id && day >= goalSince() ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
-  const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
+  if (day && day !== dayOf()) { const G = goal(id), done = countOf(day, id), n = goalTimes(day, id); return done || G && day >= goalSince(id) ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
+  const G = goal(id); return G ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
 };
-const howFar = p => p ? `<span class="pt"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
+const howFar = (p, id) => p ? `<span class="pt" data-g="${id}"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
 function roundBtn(b, G, day) {
-  return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" data-goal style="--p:${G.pct}"></i>` : "<i></i>", () => {
+  return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" data-goal="${b.id}" style="--p:${G.pct}"></i>` : "<i></i>", () => {
     const by = G.reached ? -1 : 1, t = dayState(day || dayOf())[b.id], un = by > 0 && !(t && t.done) ? tick([b.id], true, day) : null; changeDone(by, day, b.id); const x = countOf(day || dayOf(), b.id), of = goalTimes(day || dayOf(), b.id); showFloat(b.en + ", " + x + (of ? " of " + of + " done" : " done"), [["Undo", () => { changeDone(-by, day, b.id); if (un) un(); }]], 6000, "goal");
   }, { "data-k": "tick:" + (day || "") + b.id, "aria-pressed": G.reached ? "true" : "false", "aria-label": `${b.en}, ${G.done} of ${G.n} read${day ? "" : " today"}. ${G.reached ? "Take one back" : "Count one read elsewhere"}` });
 }
 /* day: another day than today, in History */
 export function baniRow(b, t, day) {
   const s = t[b.id], G = goalOf(b.id, day), done = G ? G.reached : !!(s && s.done), pct = G ? G.pct : s && !done ? s.pct : 0, n = G ? G.sign : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
-  w.append(G ? roundBtn(b, G, day) : tickBtn(b, done, pct, day), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st"><span class="cnt"${day ? ` data-day="${day}" data-bani="${b.id}"` : ""}>${n}</span>${howFar(G.part)}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : day ? "Read" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
+  w.append(G ? roundBtn(b, G, day) : tickBtn(b, done, pct, day), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st"><span class="cnt"${day ? ` data-day="${day}"` : ""} data-bani="${b.id}">${n}</span>${howFar(G.part, b.id)}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : day ? "Read" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
   return w;
 }
 const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" };
@@ -171,10 +173,10 @@ let slid = 0;
 function nitnem(t) {
   const P = plan(t), first = P.first, box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : NOW[part()] || "Today"}</small></h2>`), chips = h("div", { class: "chips" });
   if (first) { const w = baniRow(baniById(first), t); w.classList.add("lead"); w.append(w.firstChild); box.appendChild(w); }     // its circle at the right hand
-  const mine = P.groups.flatMap(g => g.open), G = goal(), done = id => G && G.bani === id ? G.reached : t[id] && t[id].done;
-  [...new Set([...(G ? [G.bani] : []), ...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
+  const mine = P.groups.flatMap(g => g.open), all = goals(), done = id => { const G = all.find(x => x.bani === id); return G ? G.reached : t[id] && t[id].done; };
+  [...new Set([...all.map(G => G.bani), ...mine, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
     const b = baniById(id), g = goalOf(id), pct = g ? g.pct : !done(id) && t[id] ? t[id].pct : 0, n = g ? g.sign : pct ? pct + "%" : "";
-    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring"${g ? " data-goal" : ""} style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt">${n}</span>${howFar(g.part)}</small>` : `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
+    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring"${g ? ` data-goal="${id}"` : ""} style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt" data-bani="${id}">${n}</span>${howFar(g.part, id)}</small>` : `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
   });
   chips.addEventListener("scroll", () => { if (chips.isConnected) slid = chips.scrollLeft; }, { passive: true }); requestAnimationFrame(() => { chips.scrollLeft = slid; });
   box.appendChild(chips); return box;
@@ -201,21 +203,30 @@ export function dayField(label, value, done, more = {}) {
   inp.addEventListener("click", () => { try { inp.showPicker(); } catch {} }); inp.addEventListener("change", () => { const d = inp.value; if (!isDay(d) || d < "2020" || d > dayOf()) return;      // a year half typed
     inp.blur(); done(d); }); w.appendChild(inp); return w;
 }
-/* Yours: the goal itself: the Bani, its seven days, how many, which, and stop (DESIGN 5e) */
+/* Yours: the goals: each with its circle, its days, how many, since when and stop; then the Banis to add one of (DESIGN 5e). One alone lies open;
+   of several each is a line, and its own arrow opens it */
+let openGoal = null;
 function goalBox(c) {
-  const G = goal(), pick = h("div", { class: "chips" + (G ? "" : " wrap") });
-  BANIS.forEach(b => pick.appendChild(btn("chip pa" + (G && G.bani === b.id ? " on" : ""), esc(b.pa), () => setGoal({ bani: b.id }), { "aria-label": b.en, "aria-pressed": G && G.bani === b.id ? "true" : "false" })));
-  if (!G) { c.appendChild(pick); return; }
-  const days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), on = said, since = goalSince(), s0 = noonOf(since), far = new Date(s0).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {};
-  c.appendChild(baniRow(baniById(G.bani), today()));
-  c.appendChild(h("p", { class: "goal-all" }, `<b>${goalTotal()}</b> read since ${esc(on(s0, { month: "short", day: "numeric", ...far }))}`));
+  const all = goals(), pick = h("div", { class: "chips" + (all.length ? "" : " wrap") });
+  BANIS.filter(b => !all.some(G => G.bani === b.id)).forEach(b => pick.appendChild(btn("chip pa", esc(b.pa), () => { openGoal = b.id; setGoal({ bani: b.id }); }, { "aria-label": b.en + (all.length ? ", as another goal" : "") })));
+  if (!all.length) { c.appendChild(pick); return; }
+  if (openGoal === null || openGoal && !all.some(G => G.bani === openGoal)) openGoal = goal().bani;
+  all.forEach(G => {
+    const w = h("div", { class: "gl" }), one = all.length === 1, on = one || openGoal === G.bani, row = baniRow(baniById(G.bani), today()), k = "gl:" + G.bani; w.appendChild(row); c.appendChild(w);
+    if (!one) row.appendChild(btn("ic gl-o" + (on ? " on" : ""), ico("chev-r"), () => refold(k, () => { openGoal = on ? "" : G.bani; }), { "data-k": k, "aria-expanded": on ? "true" : "false", "aria-label": baniById(G.bani).en + ": its days and settings" }));
+    if (on) goalMore(w, G, one);
+  });
+  if (!pick.children.length) return; c.appendChild(h("div", { class: "set gl-add" }, `<div><b>Add another goal</b></div>`)); c.appendChild(pick);
+}
+function goalMore(c, G, one) {
+  const id = G.bani, days = goalWeek(id), max = Math.max(G.n, ...days.map(d => d.n)), on = said, since = goalSince(id), s0 = noonOf(since), far = new Date(s0).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {};
+  c.appendChild(h("p", { class: "goal-all" }, `<b>${goalTotal(id)}</b> read since ${esc(on(s0, { month: "short", day: "numeric", ...far }))}`));
   c.appendChild(h("div", { class: "week goal-week", role: "group", "aria-label": "Seven days", style: `--of:${(G.n / max).toFixed(3)}` }, `<i class="aim" aria-hidden="true"></i>` + days.map((d, i) => `<button class="cnt gd${i === 6 ? " now" : ""}${d.n >= (d.of || G.n) ? " full" : ""}" data-day="${d.day}" data-bani="${G.bani}" data-k="gd:${d.day}" aria-label="${on(d.t, { weekday: "long", month: "long", day: "numeric" })}: ${d.n} of ${d.of || G.n}"><b>${d.n || ""}</b><i style="--h:${(d.n / max).toFixed(3)}"></i><small>${on(d.t, { weekday: "short" })}</small><small class="dd">${new Date(d.t).getDate()}</small></button>`).join("")));
   const n = h("input", { class: "step-n", inputmode: "numeric", autocomplete: "off", maxlength: "3", "aria-label": "Times a day" }), st = h("div", { class: "step" }), row = h("div", { class: "set" }, "<div><b>Times a day</b></div>");
-  n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ n: v >= 1 ? v : G.n }); });
-  st.append(btn("ic", ico("minus"), () => setGoal({ n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
-  const st0 = h("div", { class: "set" }, "<div><b>Started</b></div>"); st0.appendChild(dayField(on(s0, { weekday: "long", month: "short", day: "numeric", ...far }), since, d => { if (d === since) return; setGoalSince(d); showFloat("Started " + on(noonOf(d), { month: "short", day: "numeric" }), [["Undo", () => setGoalSince(since)]], 7000, "goal"); }, { title: "The day the goal started" })); c.appendChild(st0);
-  c.appendChild(pick); requestAnimationFrame(() => { const x = pick.querySelector(".on"); if (x) pick.scrollTo({ left: x.offsetLeft - pick.offsetLeft - (pick.clientWidth - x.offsetWidth) / 2, behavior: pick.dataset.kept && !calm() ? "smooth" : "auto" }); });
-  c.appendChild(btn("textbtn", "Stop the goal", () => { const old = { bani: G.bani, n: G.n }; setGoal(null); showFloat("The goal is off", [["Undo", () => setGoal(old)]], 7000, "goal"); }));
+  n.value = G.n; n.addEventListener("focus", () => n.select()); n.addEventListener("change", () => { const v = parseInt(latinNum(n.value), 10); setGoal({ bani: id, n: v >= 1 ? v : G.n }); });
+  st.append(btn("ic", ico("minus"), () => setGoal({ bani: id, n: G.n - 1 }), { "aria-label": "One fewer", disabled: G.n <= 1 }), n, btn("ic", ico("plus"), () => setGoal({ bani: id, n: G.n + 1 }), { "aria-label": "One more" })); row.appendChild(st); c.appendChild(row);
+  const st0 = h("div", { class: "set" }, "<div><b>Started</b></div>"); st0.appendChild(dayField(on(s0, { weekday: "long", month: "short", day: "numeric", ...far }), since, d => { if (d === since) return; setGoalSince(d, id); showFloat("Started " + on(noonOf(d), { month: "short", day: "numeric" }), [["Undo", () => setGoalSince(since, id)]], 7000, "goal"); }, { title: "The day the goal started" })); c.appendChild(st0);
+  c.appendChild(btn("textbtn", one ? "Stop the goal" : "Stop this goal", () => { const old = stopGoal(id); showFloat(one ? "The goal is off" : baniById(id).en + " is no goal now", [["Undo", () => setGoal(old)]], 7000, "goal"); }));
 }
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
@@ -233,7 +244,7 @@ let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = ()
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1 && (!x.id.startsWith("paath:") || begun(x.hd))).sort((a, b) => b.hd.ts - a.hd.ts);
-  const out = [], seen = new Set(), G = goal(), aim = G && !G.reached ? G.bani : null, done = id => id.startsWith("bani:") && id !== "bani:" + aim && over(id.slice(5), t);
+  const out = [], seen = new Set(), G = goal(), aims = goals().filter(x => !x.reached).sort((a, b) => (b.bani === G.bani) - (a.bani === G.bani)), aim = id => aims.find(x => "bani:" + x.bani === id), done = id => id.startsWith("bani:") && !aim(id) && over(id.slice(5), t);
   /* a Bani opens as its name in the list does, where the reader has it: its place, or the
      screen it was left on where the place did not come along. It begins only when it was
      never opened or was read to its end */
@@ -250,9 +261,9 @@ function places() {
   /* today's next Bani keeps its place here too, second, until it is read */
   const nx = plan(t).first, bx = nx && "bani:" + nx;
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
-  /* the daily goal has its place here until the day's number is reached: the round to read now, as the page will say it */
-  if (aim && !out.some(x => x.id === "bani:" + aim)) out.splice(1, 0, at_(aim));
-  if (G) out.filter(x => x.id === "bani:" + G.bani).forEach(x => { if (aim) { const y = at_(aim); Object.assign(x, y); } if (aim) x.count = [G.round, G.n, G.part]; });
+  /* each daily goal has its place here until the day's number is reached: the round to read now, as the page will say it. The one under way comes first */
+  [...aims].reverse().forEach(g => { if (!out.some(x => x.id === "bani:" + g.bani)) out.splice(1, 0, at_(g.bani)); });
+  out.forEach(x => { const g = aim(x.id); if (g) Object.assign(x, at_(g.bani), { count: [g.round, g.n, g.part] }); });
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
@@ -294,7 +305,7 @@ function renderHome(el) {
   }
   function fill(s) {
     const { d } = s, it = peekItem(d.key), k = d.key + "/" + d.idx + (d.first ? "*" : ""), had = !it && textOf(k);
-    s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2])}</span>` : "");
+    s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt" data-bani="${d.bani}"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2], d.bani)}</span>` : "");
         /* a reading not begun shows its first pankti: ੴ where it opens with it (Japji Sahib), never a raag's title */
     const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (l) { put(s, l.text, marked(l)); keepLine(k, l.text, j); } };
     if (d.text) put(s, d.text); else if (it) show_(it);
@@ -454,7 +465,7 @@ export function angPicker(start, go, { word = "Read" } = {}) {
 let openPart = "", turned = "";
 function fold(id, pa, en, fill, scr = "scrLibrary") {
   const w = h("div", { class: "fold" }), on = openPart === id;
-  const b = btn("row big", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(pa) ? "pa" : "lat"}">${esc(pa)}</b><span>${Array.isArray(en) ? `${esc(en[0])} <span class="cnt">${en[1]}</span>${howFar(en[2])}` : esc(en)}</span></span>${ico("chev-r")}`, () => {
+  const b = btn("row big", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(pa) ? "pa" : "lat"}">${esc(pa)}</b><span>${Array.isArray(en) ? `${esc(en[0])} <span class="cnt" data-bani="${en[3]}">${en[1]}</span>${howFar(en[2], en[3])}${esc(en[4] || "")}` : esc(en)}</span></span>${ico("chev-r")}`, () => {
     const el = $(scr), top = b.getBoundingClientRect().top; openPart = openPart === id ? "" : id; turned = id; redraw(el, () => render(now)); turned = "";
     const n = el.querySelector(`[data-k="fold:${id}"]`); if (n) el.scrollTop += n.getBoundingClientRect().top - top;      // the name that was pressed stays under the finger
   }, { "data-k": "fold:" + id, "aria-expanded": on ? "true" : "false" });
@@ -515,7 +526,7 @@ export function keyFor(e, { screen, sheet }) {
 addEventListener("keydown", e => {
   const what = keyFor(e, { screen: now, sheet: body.classList.contains("sheet-on") }); if (!what) return; e.preventDefault();
   if (what !== "search") { slideBy(what === "next" ? 1 : -1); return; }
-  if (now === "read") { Find.open(); return; } if (now !== "search") show("search"); const box = $("searchInput"); if (box) box.focus();
+  if (now === "read") { openFind(); return; } if (now !== "search") show("search"); const box = $("searchInput"); if (box) box.focus();
 });
 
 /* ---------- Yours ---------- */
@@ -532,7 +543,7 @@ function renderYours(el) {
   });
   rows.appendChild(btn("row add", `${ico("plus")}<span class="r-t">New folder</span>`, () => { const f = addFolder(); rename(f.name, "Name this folder", v => renameFolder(f.id, v)); }));
   pg.appendChild(rows);
-  const G = goal(); rows.after(fold("goal", "Daily goal", G ? [baniById(G.bani).en, goalOf(G.bani).sign, G.part] : "One Bani, several times a day", goalBox, "scrYours"));
+  const G = goal(), more = goals().length - 1; rows.after(fold("goal", more > 0 ? "Daily goals" : "Daily goal", G ? [baniById(G.bani).en, goalOf(G.bani).sign, G.part, G.bani, more > 0 ? `, and ${more} more` : ""] : "A Bani, several times a day", goalBox, "scrYours"));
   const hs = h("section", { class: "blk hist" }); pg.appendChild(hs); renderDays(hs);
 }
 

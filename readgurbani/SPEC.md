@@ -71,13 +71,17 @@ the button draws itself again while it is pressed. The tap that folds the small 
 7.3 Back: a sheet, then the reading before, then Home, then out. Search results come back as they were. [test-shabad]
 7.4 While a round of the goal is heard with Home open, only its percentage and its circle change: the slides go on turning and a press under way is never lost. [polish*]
 
-## 8. The daily goal (DESIGN 5e)
+## 8. The daily goals (DESIGN 5e)
 
 8.1 `5/15` is the round being read. A round counts once, at its end, with four fifths of it gone by. [test-goal]
 8.2 On an open page the numbers change only when he changes the count himself. [test-goal]
 8.3 A tap on the number, anywhere: fewer, how many are done, more. The place doesn't move; every number follows at once. The tap that puts it away does nothing else. [test-goal, buttons*]
 8.4 Wherever a reading is chosen (Home's slide, Nitnem, Library, Yours) the round under way shows `5/15 · 40%` and moves the circle, from its first panktis on, every round alike, each from nothing. The open page shows the number only. What was read today before the goal was set is part of the first round. [test-goal, smoke*]
 8.5 Counts add up over devices; the day starts at 2 in the morning. [test-goal]
+8.6 Several goals run at once, one for a Bani (Karam, 28 December, r1.73). Each has its own number, start, counts, total and round under way, and nothing done to one touches another. One stopped keeps all of that and goes on from it when set again; Undo puts it back in its place. The goal and counts from before r1.73 carry over as they are. [test-goals]
+8.7 Which rounds are on the page: those of the Bani being read. Read or heard on from one goal's last round into the next Bani, that one's rounds begin there; its heading says `1/3` before it is reached. A goal that is reached is a plain Bani again. [test-goals]
+8.8 Home has a slide for each goal still to be read that day, the one under way first, then in the order they were set. A Bani in Nitnem that is also a goal shows the goal's number there, and one round of it read or counted is that Bani read for the day. [test-goals]
+8.9 On the account the later change of each goal wins, so goals added on two devices at once both stay. A device still on r1.72 or before sees the first goal only; what it sets or stops there replaces that one and leaves the others. [test-goals]
 
 ## 9. One Shabad, and the small search (DESIGN 5f, 5g)
 
@@ -95,7 +99,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 10.4 Get the latest, and Refresh, fetch all of the new version first and open the page again only then; when a file doesn't come, the version that runs stays and says so. [test-start*]
 10.5 All modules are asked for at once, and as a browser links them: every name found, none twice. [test-start*]
 10.6 Two versions never mix. A file that is not what its name says is not taken; nothing kept, or no room to keep it: all comes from the network as before. Texts and letters are looked at again behind the page, for the next time. The reader, r2, sound and search are left alone, and only names beginning with "rg-" are kept. [test-keep*]
-10.7 What is seen first waits for nothing it does not show (js/front.js). Home's panktis are kept from the last time, so its first screen asks for no text, not even from the phone; the first pankti is whole within a third of a second. What is under it is made after it is seen, the page behind it after that, and texts Home only shows a pankti of are loaded one at a time once the app stands. Each thing is done once: Home is drawn once, the reader's long History read once. The budget is in the test: a build that goes over it is not shipped. (Karam, 27 December: "what has made the app loading slower than original r1".) [test-open*]
+10.7 What is seen first waits for nothing it does not show (js/front.js). Home's panktis are kept from the last time, so its first screen asks for no text, not even from the phone; the first pankti is whole within a third of a second. What is under it is made after it is seen, the page behind it after that, and texts Home only shows a pankti of are loaded one at a time once the app stands. Each thing is done once: Home is drawn once, the reader's long History read once. The small search on the reading page comes after the first screen (r1.73). The budget is in the test: a build that goes over it is not shipped. (Karam, 27 December: "what has made the app loading slower than original r1".) [test-open*]
 
 ## 11. The looks
 

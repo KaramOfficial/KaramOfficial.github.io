@@ -92,7 +92,7 @@ box.addEventListener("keydown", e => {
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f") { e.preventDefault(); box.select(); }
 });
 addEventListener("keydown", e => { if (on && e.key === "Escape" && !e.defaultPrevented && !body.classList.contains("sheet-on")) close(); });
-$("fdPrev").onclick = () => step(-1); $("fdNext").onclick = () => step(1); $("fdX").onclick = close; $("topSearch").onclick = open;
+$("fdPrev").onclick = () => step(-1); $("fdNext").onclick = () => step(1); $("fdX").onclick = close;
 /* the tap that puts the list or the keyboard away does nothing else: it is no tap on the page under it (SPEC 1.4) */
 let put = -Infinity;
 document.addEventListener("pointerdown", e => { put = -Infinity; if (on && !e.target.closest("#top")) { if (body.classList.contains("fd-open") || document.activeElement === box) put = performance.now(); fold(); } }, { capture: true, passive: true });

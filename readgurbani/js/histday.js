@@ -12,7 +12,7 @@ import { h, dayField, nitnemList, refold, toDay, read, openBani } from "rg/scree
 import { dayState, partOfBani, mySet, keepDone } from "rg/today.js";
 import { dayOf, dayOn, noonOf, daysState, said } from "rg/days.js";
 import { gone } from "rg/paaths.js";
-import { goal, countOf, countedOn, goalTimes, goalSince, goalDays } from "rg/goal.js";
+import { goal, goals, countOf, countedOn, goalTimes, goalSince, goalDays } from "rg/goal.js";
 
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 const PARTS = [["morning", "Morning"], ["evening", "Evening"], ["night", "Night"]], ORDER = BANIS.map(b => b.id);
@@ -88,8 +88,8 @@ function nitnemRow(box, day, list, N) {
   const c = h("div", { class: "fold-in" }); nitnemList(c, day, N.groups, N.t); if (ms) c.appendChild(btn("textbtn", ico("trash") + "Remove the reading time", () => remove(list, day, "Nitnem\u2019s time is out of " + (day === now ? "today" : dayName(day))), { "data-k": "rm:" + day })); w.appendChild(c);
 }
 function goalRow(box, day, id) {
-  const G = goal(), now = day === dayOf(), mine = now && G && G.bani === id, n = countOf(day, id), of = goalTimes(day, id), b = baniById(id), sign = mine ? `<b>${G.reached ? Math.max(G.done, G.n) : G.round}</b>/${G.n}` : of ? `<b>${n}</b>/${of}` : `<b>${n}</b> ${n === 1 ? "time" : "times"}`;
-  const hd = mine && getHead("bani:" + id), r = btn("row day-r", `<span class="dt"><b class="pa">${esc(b.pa)}</b><span class="tm num"><span class="cnt" data-day="${day}" data-bani="${id}">${sign}</span></span></span>${mine ? `${hd && G.part ? '<span class="gb pk"></span>' : ""}<small>Daily goal${G.part ? ` · <span class="pt">${G.part}%</span>` : ""}</small>` : ""}`, () => read(() => openBani(id)), { "aria-label": `${b.en}, ${n}${of ? " of " + of : ""} read` });
+  const G = goal(id), now = day === dayOf(), mine = now && !!G, n = countOf(day, id), of = goalTimes(day, id), b = baniById(id), sign = mine ? `<b>${G.reached ? Math.max(G.done, G.n) : G.round}</b>/${G.n}` : of ? `<b>${n}</b>/${of}` : `<b>${n}</b> ${n === 1 ? "time" : "times"}`;
+  const hd = mine && getHead("bani:" + id), r = btn("row day-r", `<span class="dt"><b class="pa">${esc(b.pa)}</b><span class="tm num"><span class="cnt" data-day="${day}" data-bani="${id}">${sign}</span></span></span>${mine ? `${hd && G.part ? '<span class="gb pk"></span>' : ""}<small>Daily goal${G.part ? `<span class="pt" data-g="${id}"><i> · </i>${G.part}%</span>` : ""}</small>` : ""}`, () => read(() => openBani(id)), { "aria-label": `${b.en}, ${n}${of ? " of " + of : ""} read` });
   if (hd && G.part) { const p = r.querySelector(".pk"), put = it => { const l = it && it.lines[hd.idx]; if (l) p.textContent = cleanText(l.text); }; p.textContent = hd.pv || ""; const it = peekItem("b:" + id); if (it) put(it); }
   box.appendChild(r);
 }
@@ -116,13 +116,13 @@ export function goDay(d) {
 const LAST = 5, WORD = "five";      // so many days leave each name its own place at the left
 const brief = ms => { const m = Math.round(ms / 60e3); if (!ms) return ""; if (m < 60) return Math.max(1, m) + "m"; const x = Math.round(m / 30); return (x >> 1) + (x % 2 ? "½" : "") + "h"; };
 /* a number and how much of the day's that is, as a line under it; all of Nitnem is a tick */
-const mark = (n, of, pct, tick, live) => { const full = of && n >= of; return `<b${full ? ' class="all"' : ""}>${full && tick ? ico("check") : n || ""}</b>${of ? `<i${full ? ' class="all"' : ""}${live ? " data-goal" : ""} style="--p:${full ? 100 : Math.round(pct)}"></i>` : ""}`; };
-/* the goals of those days: today's first, then any other Bani counted on one of them, a goal before or counted by hand. A day before
+const mark = (n, of, pct, tick, live) => { const full = of && n >= of; return `<b${full ? ' class="all"' : ""}>${full && tick ? ico("check") : n || ""}</b>${of ? `<i${full ? ' class="all"' : ""}${live ? ` data-goal="${live}"` : ""} style="--p:${full ? 100 : Math.round(pct)}"></i>` : ""}`; };
+/* the goals of those days: the ones he has now first, then any other Bani counted on one of them, a goal before or counted by hand. A day before
    a goal began, or one an earlier goal has no count of, says nothing about it */
 function goalRows(ds) {
-  const G = goal(), ids = [...new Set([...(G ? [G.bani] : []), ...[...ds].reverse().flatMap(countedOn)])];
-  return ids.map(id => { const mine = !!G && G.bani === id, since = mine ? goalSince(id) : "", last = [...ds].reverse().find(d => countOf(d, id) > 0), times = mine ? G.n : goalTimes(last, id);
-    return { id, name: baniById(id), note: mine ? times + " a day" : times ? "was " + times + " a day" : "", days: ds.map((d, i) => { const n = countOf(d, id), of = goalTimes(d, id), on = n > 0 || mine && d >= since, live = mine && i === ds.length - 1; return { on, n, of, live, pct: of ? (n + (live && !G.reached ? G.part / 100 : 0)) / of * 100 : 0 }; }) }; });
+  const ids = [...new Set([...goals().map(G => G.bani), ...[...ds].reverse().flatMap(countedOn)])];
+  return ids.map(id => { const G = goal(id), mine = !!G, since = mine ? goalSince(id) : "", last = [...ds].reverse().find(d => countOf(d, id) > 0), times = mine ? G.n : goalTimes(last, id);
+    return { id, name: baniById(id), note: mine ? times + " a day" : times ? "was " + times + " a day" : "", days: ds.map((d, i) => { const n = countOf(d, id), of = goalTimes(d, id), on = n > 0 || mine && d >= since, live = mine && i === ds.length - 1 && id; return { on, n, of, live, pct: of ? (n + (live && !G.reached ? G.part / 100 : 0)) / of * 100 : 0 }; }) }; });
 }
 function lastDays(map, most = 99) {
   const now = dayOf(), ds = [...Array(LAST)].map((_, i) => dayOn(now, i + 1 - LAST)), T = ds.map(d => timeOf(map.get(d))), N = ds.map(d => nitnemOf(d, map.get(d) || [])), all = goalRows(ds), rows = all.slice(0, most), max = Math.max(...T), sum = Math.round(T.reduce((a, x) => a + x, 0) / 60e3), hr = Math.floor(sum / 60);
@@ -143,14 +143,14 @@ export function weekBlock() {
 
 /* ---------- all of it ---------- */
 export function renderDays(el) {
-  const all = sessions(), map = byDay(all), ds = days(map), G = goal(), head = h("h2", {}, "<span>History</span>");
+  const all = sessions(), map = byDay(all), ds = days(map), all_ = goals(), head = h("h2", {}, "<span>History</span>");
   head.appendChild(dayField("Pick a day", "", goDay)); el.appendChild(head);
   if (!ds.length) { el.appendChild(h("p", { class: "hist-empty" }, "What you read, listen to or follow gathers here, day by day.")); return; }
   el.appendChild(lastDays(map));
   ds.slice(0, many).forEach(day => {
     const list = map.get(day) || [], ms = timeOf(list), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), c = h("div", { class: "day-c" }), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
-    const counted = countedOn(day), goals = G && !counted.includes(G.bani) && (day === dayOf() || open.has("nit:" + day) && day >= goalSince()) ? [G.bani, ...counted] : counted, reads = [...groups].filter(([g]) => g !== "nitnem"), small = reads.filter(([, l]) => timeOf(l) < 12e4 && l.reduce((a, x) => a + Object.values(x.items || {}).reduce((c, it) => c + rangeCount(it.r), 0), 0) < 8), big = reads.filter(x => !small.includes(x));
-    if (counted.length || reads.length) c.dataset.some = "1"; nitnemRow(c, day, groups.get("nitnem") || [], nitnemOf(day, list)); goals.forEach(id => goalRow(c, day, id)); big.forEach(([g, l]) => readingRow(c, day, g, l));
+    const counted = countedOn(day), aims = [...all_.map(G => G.bani).filter(id => !counted.includes(id) && (day === dayOf() || open.has("nit:" + day) && day >= goalSince(id))), ...counted], reads = [...groups].filter(([g]) => g !== "nitnem"), small = reads.filter(([, l]) => timeOf(l) < 12e4 && l.reduce((a, x) => a + Object.values(x.items || {}).reduce((c, it) => c + rangeCount(it.r), 0), 0) < 8), big = reads.filter(x => !small.includes(x));
+    if (counted.length || reads.length) c.dataset.some = "1"; nitnemRow(c, day, groups.get("nitnem") || [], nitnemOf(day, list)); aims.forEach(id => goalRow(c, day, id)); big.forEach(([g, l]) => readingRow(c, day, g, l));
     if (small.length) { const k = "small:" + day, on = open.has(k); c.appendChild(btn("row day-q", `<span class="r-t quiet">${small.length} short ${small.length === 1 ? "stop" : "stops"}</span>${ico("chev-r")}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" })); if (on) small.forEach(([g, l]) => readingRow(c, day, g, l)); }
     s.appendChild(c); el.appendChild(s);
   });

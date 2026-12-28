@@ -1,4 +1,4 @@
-/* The rounds of the daily goal on the page (DESIGN 5e). To the reader's engine there
+/* The rounds of a daily goal on the page (DESIGN 5e). Of several goals the one being read has them; another further down the page shows its number until it is reached. To the reader's engine there
    is one Bani on the page, as ever. The rounds before and after it are copies, and the
    one under the reading line is the real one: crossing over only changes which piece of
    the page the engine's section stands for, so places, taps, the voice and Follow me
@@ -12,11 +12,18 @@ import { activeCtx, getHead } from "gr/store.js";
 import * as S from "gr/stream.js";
 import { player } from "gr/audio.js";
 
-let from = () => null, away = false; const ask = () => away ? null : from(); export const init = f => { from = f; sync(); };
+let from = () => null, all = () => [], away = false; export const init = (f, ids) => { from = f; all = ids; sync(); };
 /* one Shabad of the Bani is on the page (shabad.js): no rounds meanwhile */
 export function stand(on) { away = on; sync(); }
 let laps = [], at = 0, sec = null, id = "", eye = null, base = 1;  // laps: {el, pos, no, read} from the top down; at: the real one; base: the number of pos 0
 const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
+/* the goal whose rounds are on the page; and the one they should be of: that of the Bani being read; else the one there is; else any on the page still to be read */
+const mine = () => away || !sec ? null : from(id);
+function ask() {
+  if (away) return null; const here = k => { const G = k && from(k); return G && S.sectionOf("b:" + k) ? G : null; }, live = G => !!G && !(G.reached && !G.tail);
+  const c = activeCtx(), a = here(c.startsWith("bani:") ? c.slice(5) : ""); if (live(a)) return a; const s = sec && here(id); if (s) return s;
+  return all().map(here).find(live) || a;
+}
 /* the Bani after this one in the Nitnem order, whatever rounds there are */
 export const after = k => { const i = order.indexOf(k.slice(2)); return i >= 0 && order[i + 1] ? "b:" + order[i + 1] : null; };
 function again(on) {
@@ -26,11 +33,12 @@ function again(on) {
 const real = () => laps[at];
 export const on = k => !!sec && laps.length > 0 && (!k || k === key());
 export const pos = () => sec ? real().pos : 0;
+export const ofBani = () => sec ? id : "";
 export const more = k => on(k) && left();
 /* rounds to come after the real one, and nothing else of the page below it already */
-const left = () => { const G = ask(); return !!G && G.bani === id && real().no < G.n && S.stream.sections[S.stream.sections.length - 1] === sec; };
-export const label = () => { const G = on() && ask(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
-export const sign = (no, n) => `<b class="rd">${no}<i>/${n}</i></b>`;
+const left = () => { const G = mine(); return !!G && G.bani === id && real().no < G.n && S.stream.sections[S.stream.sections.length - 1] === sec; };
+export const label = () => { const G = on() && mine(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
+export const sign = (no, n, k = id) => `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>`;
 
 /* ---------- which rounds, and their numbers ----------
    The numbers are given when the page opens and stand while it is open: 5, 6, 7 down the
@@ -39,16 +47,16 @@ export const sign = (no, n) => `<b class="rd">${no}<i>/${n}</i></b>`;
    when the page is left, or when he changes the count himself. */
 const due = (G, c, h) => c.read && h && h.item === id && h.idx >= len() - 4 ? G.done : G.done + 1;
 export function fresh() {
-  const G = sec && ask(); if (!G) return; const c = real(), no = due(G, c, getHead("bani:" + id)); if (c.no === no) return;
+  const G = mine(); if (!G) return; const c = real(), no = due(G, c, getHead("bani:" + id)); if (c.no === no) return;
   S.keepAnchor(() => { alone(); base = no - c.pos; c.read = no === G.done; number(G); }, S.lineAtY(innerHeight * 0.35)); soon();
 }
 export const wasRead = p => { const l = sec && laps.find(x => x.pos === p); return !!l && l.read; };
 export function sync() {
   const G = ask(), s = G && S.sectionOf("b:" + G.bani);
-  if (!s) { quit(); return; }
+  if (!s) { quit(); others(); return; }
   if (s !== sec) {
-    quit(); if (G.reached && !G.tail) return;
-    id = G.bani; sec = s; laps = [{ el: s.el, pos: 0, read: false }]; at = 0; base = G.done + 1; again(false);
+    quit(); if (G.reached && !G.tail) { others(); return; }
+    id = G.bani; sec = s; plain(s); t0 = null; said = -1; laps = [{ el: s.el, pos: 0, read: false }]; at = 0; base = G.done + 1; again(false);
   }
   number(G);
 }
@@ -58,17 +66,28 @@ function quit() {
   if (on) S.keepAnchor(() => { alone(); const e = s.el.querySelector(":scope > .book-head .en-title"), p = s.el.querySelector(":scope > .ang-sep"); if (e) e.textContent = b.en; if (p) p.outerHTML = S.sepHTML(s.item); s.dressed = s.el.firstChild; }, S.lineAtY(innerHeight * 0.35));
   sec = null; laps = []; again(false); if (on && S.stream.sections[S.stream.sections.length - 1] === s) S.stream.ended.tail = !after("b:" + id); bus.emit("round");
 }
-function number(G = ask()) {
+function number(G = mine()) {
   if (!sec || !G) return; laps.forEach(l => { l.no = base + l.pos; });
   while (laps.length > at + 1 && laps[laps.length - 1].no > G.n) laps.pop().el.remove();
   const go = left() || laps.length > at + 1; again(go);
   if (go) { S.stream.mode = "chain"; S.stream.ended.tail = true; } else if (S.stream.ended.tail && after(key()) && S.stream.sections[S.stream.sections.length - 1] === sec) S.stream.ended.tail = false;
-  laps.forEach((l, i) => paint(l, G)); bus.emit("round");
+  laps.forEach((l, i) => paint(l, G)); others(); bus.emit("round");
+}
+/* another goal's Bani on the page, before or after this one: its heading says which round it is, as it will when it is reached */
+function others() {
+  S.stream.sections.forEach(s => {
+    if (s === sec || !s.key.startsWith("b:")) return; const G = away ? null : from(s.key.slice(2)); if (!G || G.reached) { plain(s); return; }
+    const b = baniById(G.bani), en = s.el.querySelector(":scope > .book-head .en-title"), sp = s.el.querySelector(":scope > .ang-sep"), t = sign(G.round, G.n, G.bani);
+    if (en && en.innerHTML !== t) en.innerHTML = t; if (sp) round(sp, b, G.round, G, G.done); s.numbered = true; if (sp) s.dressed = s.el.firstChild;
+  });
+}
+function plain(s) {
+  if (!s.numbered) return; s.numbered = false; const b = baniById(s.key.slice(2)), e = s.el.querySelector(":scope > .book-head .en-title"), p = s.el.querySelector(":scope > .ang-sep"); if (e) e.textContent = b.en; if (p) { p.outerHTML = S.sepHTML(s.item); s.dressed = s.el.firstChild; }
 }
 /* what stands over a round, and under the last one once it is read */
 function paint(l, G) {
   const b = baniById(id), en = l.el.querySelector(":scope > .book-head .en-title"), sp = l.el.querySelector(":scope > .ang-sep:not(.reached)"), ok = l.no <= G.n;
-  if (en) { const t = ok ? sign(l.no, G.n) : b.en; if (en.innerHTML !== t) en.innerHTML = t; }
+  if (en) { const t = ok ? sign(l.no, G.n, id) : b.en; if (en.innerHTML !== t) en.innerHTML = t; }
   if (sp) round(sp, b, l.no, G, Math.min(l.no - 1, G.done));
   let end = l.el.querySelector(":scope > .reached"); const want = l.read && G.reached && l === laps[at] || !!end && l.read && G.reached;
   if (want && !end) { end = document.createElement("div"); end.innerHTML = S.sepHTML(sec.item); end = end.firstChild; end.removeAttribute("id"); end.classList.add("reached"); round(end, b, G.n, G, G.n - 1); l.el.appendChild(end); void end.offsetWidth; }
@@ -76,7 +95,7 @@ function paint(l, G) {
 }
 function round(el, b, no, G, done) {
   el.classList.toggle("round", no <= G.n); el.style.setProperty("--day", Math.min(1, done / G.n).toFixed(4));
-  const t = `<b>${b.pa}</b>` + (no <= G.n ? sign(no, G.n) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
+  const t = `<b>${b.pa}</b>` + (no <= G.n ? sign(no, G.n, G.bani) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
   if (x.dataset.t !== t) { x.dataset.t = t; x.innerHTML = t; el.setAttribute("aria-label", b.en + (no <= G.n ? `, ${no} of ${G.n}` : "")); }
 }
 /* a copy of the Bani as it stands on the page, without what is lit in it */
@@ -92,7 +111,7 @@ function below() {
   const last = laps[laps.length - 1], l = { el: copy(), pos: last.pos + 1, read: false }; last.el.after(l.el); laps.push(l); number(); watch(l.el); return l;
 }
 function above() {
-  if (at > 0) return laps[at - 1]; const G = ask(), c = real(); if (!G || c.no < 2 || S.stream.sections[0] !== sec) return null;
+  if (at > 0) return laps[at - 1]; const G = mine(), c = real(); if (!G || c.no < 2 || S.stream.sections[0] !== sec) return null;
   const l = { el: copy(), pos: c.pos - 1, read: true };
   S.keepAnchor(() => { const h = c.el.querySelector(":scope > .book-head"); if (h) { l.el.querySelector(":scope > .ang-sep").replaceWith(h); const d = document.createElement("div"); d.innerHTML = S.sepHTML(sec.item); d.firstChild.removeAttribute("id"); c.el.prepend(d.firstChild); } c.el.before(l.el); laps.unshift(l); at++; sec.first = false; number(); }, S.lineAtY(innerHeight * 0.35)); watch(l.el); return l;
 }
@@ -157,7 +176,7 @@ export function counted(p) { const l = sec && laps.find(x => x.pos === p) || sec
 /* ---------- opening it ---------- */
 /* gone to from anywhere: one round on the page, the one to read now */
 bus.on("ctx:entered", ctx => {
-  const G = ask(); if (!G || ctx !== "bani:" + G.bani) return; const s = S.sectionOf("b:" + G.bani); if (!s || G.reached && !G.tail) { if (G.reached) quit(); return; }
+  const G = away || !ctx.startsWith("bani:") ? null : from(ctx.slice(5)); if (!G) return; const s = S.sectionOf("b:" + G.bani); if (!s || G.reached && !G.tail) { if (G.reached) quit(); return; }
   if (s !== sec) sync(); if (!sec) return; alone(); const h = getHead(ctx);
   while (S.stream.sections[S.stream.sections.length - 1] !== sec) S.stream.sections.pop().el.remove();
   const c = real(); c.read = !!(G.tail && h && h.idx >= len() - 4); base = due(G, c, h) - c.pos; number(); soon();
@@ -168,6 +187,8 @@ function alone() {
 }
 let soonT = 0; const soon = () => { clearTimeout(soonT); soonT = setTimeout(rest, 900); };
 bus.on("stream:changed", () => { const was = sec; sync(); if (sec && sec !== was) { headPos = 0; soon(); } });
+/* gone on into another Bani: if that is a goal, the rounds are its own from here */
+bus.on("ctx", c => { if (c !== "bani:" + id && S.stream.sections.length) setTimeout(() => { if (activeCtx() === c) { const G = ask(); if (G && G.bani !== id || G && !sec) { sync(); if (sec) soon(); } } }, 0); });
 bus.on("goal", () => { sync(); if (sec) soon(); }); bus.on("audio:pause", soon);
 /* the layout or the text size changed: the copies are made again from the real one */
 export function again_() { if (!sec) return; laps.forEach(l => { if (l === real()) return; const n = copy(), h = l.el.querySelector(":scope > .book-head"); l.el.className = n.className; if (h) n.firstChild.replaceWith(h); l.el.replaceChildren(...n.childNodes); }); number(); }

@@ -458,6 +458,10 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .s-l .s-o{align-items:flex-start;gap:0}.s-l .s-o b{display:block;height:auto;font-size:17px;font-weight:650;line-height:24px;white-space:nowrap}.s-l .s-o small{font-size:13px;line-height:17px;white-space:nowrap}
 .s-more{font-size:13px;color:var(--ink-2);margin-top:8px}
 @media (max-width:384px){.lastd{--nm:98px}.s-l .s-o b{font-size:16px}.s-l .s-t b{font-size:25px}}@media (min-width:700px){.lastd{--nm:150px}}
+/* several goals: a line each, a hairline between, and an arrow that opens one */
+.gl+.gl{border-top:1px solid var(--rule)}.gl .goal-all{margin-top:10px}.gl:has(.goal-week):not(:only-of-type){padding-bottom:14px}
+.gl-o{flex:none;margin-right:-13px;color:var(--ink-3)}.gl-o svg{width:18px;height:18px;transition:rotate .25s cubic-bezier(.2,.7,.2,1)}.gl-o.on svg{rotate:90deg}
+.set.gl-add{border-top:1px solid var(--rule);border-bottom:0;margin-top:6px;padding-bottom:4px}.fold-in>.gl-add+.chips:not(.wrap){margin-top:0}
 /* the goal's seven days: the line is the number a day, and a bar opens its day's small pill */
 .goal-all{margin:20px 0 0;font-size:16px;color:var(--ink-2)}.goal-all b{font-size:26px;font-weight:750;color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
 .goal-week{position:relative;display:flex;gap:8px;height:186px;margin:12px 0 14px}.goal-week .aim{position:absolute;inset:auto 0 calc(48px + 112px * var(--of));border-top:1.5px dashed var(--ink-3);opacity:.6;pointer-events:none}
