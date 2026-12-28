@@ -365,7 +365,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .hero-line span{display:inline-block}
 /* a word marked in Review, as in Review itself, in the gold that stands on this blue */
 .hero-line mark{--on:color-mix(in srgb,var(--gold) 24%,transparent);background:var(--on);color:inherit;border-radius:.2em;box-shadow:0 0 0 .06em var(--on);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2.5px;text-underline-offset:.2em}
-.come{animation:come .7s both cubic-bezier(.2,.7,.2,1)}
+.come{animation:come .7s both cubic-bezier(.2,.7,.2,1)}.at-once .come{animation-duration:.22s}
 @keyframes come{from{opacity:0;transform:translateY(.22em)}}
 .hero-place{display:flex;flex-wrap:wrap;gap:0 14px;color:var(--hero-2);font-size:16px;margin:10px 0 18px}
 .hero-place>span:first-child{color:var(--gold);font-weight:700}

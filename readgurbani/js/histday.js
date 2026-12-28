@@ -10,14 +10,14 @@ import * as E from "gr/engine.js";
 import { ico, showFloat, ctxName, flung } from "rg/ui.js";
 import { h, dayField, nitnemList, refold, toDay, read, openBani } from "rg/screens.js";
 import { dayState, partOfBani, mySet, keepDone } from "rg/today.js";
-import { dayOf, dayOn, noonOf, daysState } from "rg/days.js";
+import { dayOf, dayOn, noonOf, daysState, said } from "rg/days.js";
 import { goal, countOf, countedOn, goalTimes, goalSince, goalDays } from "rg/goal.js";
 
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 const PARTS = [["morning", "Morning"], ["evening", "Evening"], ["night", "Night"]], ORDER = BANIS.map(b => b.id);
 export const long = ms => { const m = Math.round(ms / 60e3); return m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + m % 60 + " min" : ""); };
-const clock = t => new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-export const dayName = day => { const d = new Date(noonOf(day)), now = dayOf(); return day === now ? "Today" : day === dayOn(now, -1) ? "Yesterday" : d.toLocaleDateString([], { weekday: "long", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
+const clock = t => said(t, { hour: "numeric", minute: "2-digit" });
+export const dayName = day => { const d = new Date(noonOf(day)), now = dayOf(); return day === now ? "Today" : day === dayOn(now, -1) ? "Yesterday" : said(d, { weekday: "long", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
 
 /* ---------- a day ---------- */
 /* every sitting under its day, once for a whole list of days */
@@ -118,7 +118,7 @@ function sevenDays(map) {
   const now = dayOf(), G = goal(), ds = [...Array(7)].map((_, i) => { const day = dayOn(now, i - 6), l = map.get(day) || [], N = nitnemOf(day, l), of = G ? goalTimes(day) : 0, n = G ? countOf(day) : 0; return { day, ms: timeOf(l), N, n, of, pct: !of ? 0 : (n + (day === now && !G.reached ? G.part / 100 : 0)) / of * 100 }; }), max = Math.max(1, ...ds.map(d => d.ms)), b = G && baniById(G.bani);
   const w = h("div", { class: "seven", role: "group", "aria-label": "Seven days" }, `<div class="s-l" aria-hidden="true"><span class="s-t">Time</span><span class="s-o pa">ਨਿਤਨੇਮ</span>${G ? `<span class="s-o pa">${esc(b.pa.split(" ")[0])}</span>` : ""}</div>`);
   ds.forEach(d => { const t = new Date(noonOf(d.day)), of = d.N.all;
-    w.appendChild(btn("s-d" + (d.day === now ? " now" : ""), `<span class="s-t"><b>${brief(d.ms)}</b><i style="--h:${(d.ms / max).toFixed(3)}"></i></span><span class="s-o">${dot(d.N.done, of, of ? d.N.done / of * 100 : 0)}</span>${G ? `<span class="s-o">${dot(d.n, d.of, d.pct, d.day === now ? "now" : "goal")}</span>` : ""}<small>${t.toLocaleDateString([], { weekday: "short" })}</small><small class="dd">${t.getDate()}</small>`, () => goDay(d.day), { "data-k": "wk:" + d.day, "aria-label": `${dayName(d.day)}: ${d.ms ? long(d.ms) : "no time"}, Nitnem ${d.N.done} of ${of}${G ? `, ${b.en} ${d.n} of ${d.of}` : ""}` })); });
+    w.appendChild(btn("s-d" + (d.day === now ? " now" : ""), `<span class="s-t"><b>${brief(d.ms)}</b><i style="--h:${(d.ms / max).toFixed(3)}"></i></span><span class="s-o">${dot(d.N.done, of, of ? d.N.done / of * 100 : 0)}</span>${G ? `<span class="s-o">${dot(d.n, d.of, d.pct, d.day === now ? "now" : "goal")}</span>` : ""}<small>${said(t, { weekday: "short" })}</small><small class="dd">${t.getDate()}</small>`, () => goDay(d.day), { "data-k": "wk:" + d.day, "aria-label": `${dayName(d.day)}: ${d.ms ? long(d.ms) : "no time"}, Nitnem ${d.N.done} of ${of}${G ? `, ${b.en} ${d.n} of ${d.of}` : ""}` })); });
   return w;
 }
 /* the same on Home, once there is something in it */

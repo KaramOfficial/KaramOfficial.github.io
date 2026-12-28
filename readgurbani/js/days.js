@@ -15,6 +15,9 @@ export const dayOf = (now = Date.now()) => name(new Date(dayStart(now)));
 export const noonOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12).getTime(); };
 export const startOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, DAY_FROM).getTime(); };
 export const dayOn = (k, n) => { const [y, m, d] = k.split("-").map(Number); return name(new Date(y, m - 1, d + n, 12)); };
+/* a date or an hour in the phone's own words. Making the words' maker is slow, and Home says fourteen dates: each kind is made once */
+const makers = new Map(); document.addEventListener("visibilitychange", () => makers.clear());      // the phone may have gone to another time zone
+export const said = (t, o) => { const k = JSON.stringify(o); if (!makers.has(k)) makers.set(k, new Intl.DateTimeFormat([], o)); return makers.get(k).format(new Date(t)); };
 export const isDay = k => /^\d{4}-\d\d-\d\d$/.test(k || "") && name(new Date(noonOf(k))) === k;
 
 /* ---------- two copies into one ---------- */

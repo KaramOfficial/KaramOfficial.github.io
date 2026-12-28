@@ -14,6 +14,7 @@ import { show } from "rg/screens.js";
 import "rg/sheets.js";
 import "gr/history.js";
 import { recover } from "rg/shabad.js";
+import { flush } from "rg/front.js";
 import { getLatest, ask } from "rg/latest.js";
 import { initSync } from "gr/sync.js";
 import "rg/goalsync.js";
@@ -30,7 +31,7 @@ function link() {
   const idx = n >= 0 ? n : 0;
   return bani && baniById(bani) ? { key: baniKey(bani), idx } : ang >= 1 && ang <= ANG_MAX ? { key: angKey(ang), idx } : null;
 }
-const keep = () => { E.saveViewNow(); viewOf(); flushPlace(); };
+const keep = () => { E.saveViewNow(); viewOf(); flushPlace(); flush(); };
 addEventListener("pagehide", keep);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keep(); });
 
@@ -52,6 +53,7 @@ addEventListener("focus", fresh);
   const to = link(); let was = null; try { was = sessionStorage.getItem("gurbani-reader:screen"); } catch {}
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
   $("bootMsg").hidden = true; recover();
+  if (!to) await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 100); });      // what is ready is seen first, then the page behind it is made
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
   bus.emit("booted"); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
   if (Date.now() < Date.UTC(2026, 11, 31)) import("rg/bring-back.js").then(m => m.bringBack()).catch(() => {});

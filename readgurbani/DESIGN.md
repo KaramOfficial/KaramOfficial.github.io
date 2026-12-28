@@ -464,7 +464,8 @@ the voice puts it out; only your own scroll does.
 
 ## 7. Motion
 
-- Home's pankti arrives a word at a time, once. By itself it changes with a fade;
+- Home's pankti arrives a word at a time, once. The very first, as the app opens, is whole within a third of a second: no
+  movement holds back what is ready (r1.57). By itself it changes with a fade;
   under a finger it slides.
 - Home recedes under what follows as you scroll; nothing else is tied to scroll.
 - **One way in.** A pankti that is pressed, on Home, on a Sehaj Paath's card or in

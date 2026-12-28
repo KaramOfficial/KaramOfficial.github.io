@@ -114,15 +114,17 @@ setInterval(listen, 5000); document.addEventListener("visibilitychange", listen)
    or more recorded. A jump straight to the end is none of these. A tick by hand
    counts, and a tick taken back starts that Bani again. */
 export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
-function reader() { const h = window.readerHistory && window.readerHistory(); return h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []) : []; }
+/* The reader's History is long, and Home asks for eight days of it: it is read once, and again when the reader has written
+   to it or the app is come back to (r1.2 read it for each question, six times an opening, and with r1.44's seven days 23) */
+let theirs = null; const reader = () => { if (!theirs) { const h = window.readerHistory && window.readerHistory(); theirs = h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []).filter(s => s && s.id && s.items) : []; } return theirs; };
+addEventListener("storage", e => { if (!e.key || e.key === "gurbani-reader:history-v1") theirs = null; }); document.addEventListener("visibilitychange", () => { theirs = null; });
 /* a round of the goal read or counted is that Bani read (goal.js says how many) */
 let countOn = () => 0; export const setCounts = f => { countOn = f; };
-export const inDay = (s, day) => { const m = s.start + (s.act || 0) / 2; return m >= startOf(day) && m < startOf(dayOn(day, 1)); };
 export const today = (list = sessions(), now = Date.now()) => dayState(dayOf(now), list);
 export function dayState(day, list = sessions()) {
-  const b = day === dayOf() ? book() : {}, got = {}, out = {}, seen = new Set(list.map(s => s.id));
+  const b = day === dayOf() ? book() : {}, got = {}, out = {}, from = startOf(day), till = startOf(dayOn(day, 1)), then = s => { const m = s.start + (s.act || 0) / 2; return m >= from && m < till; };
   const put = (id, n, r, at) => { const g = got[id] || (got[id] = { n: 0, r: [], at: 0, on: false }); g.n = Math.max(g.n, n || 0); g.at = Math.max(g.at, at); r.forEach(([x, y]) => { g.r = addRange(g.r, x, y); }); return g; };
-  list.concat(reader().filter(s => s && s.id && !seen.has(s.id))).filter(s => inDay(s, day)).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
+  list.filter(then).concat(reader().filter(s => then(s) && !list.some(x => x.id === s.id))).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
     const id = k.slice(2); if (!k.startsWith("b:") || !it.r.length) return; const m = markOf(day, id); if (m && m[0] === -1 && s.start <= m[1]) return;
     const g = put(id, it.n, it.r, s.end), nx = after(k), next = nx && s.items[nx];
     if (it.n && it.r[it.r.length - 1][1] >= it.n - 2 && next && next.r.length && next.r[0][0] <= 1) g.on = true;

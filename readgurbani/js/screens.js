@@ -20,7 +20,8 @@ import * as Find from "rg/find.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over } from "rg/today.js";
 import { goal, goalWeek, goalTotal, setGoal, setGoalSince, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
-import { dayOf, noonOf, isDay } from "rg/days.js";
+import { dayOf, noonOf, isDay, said } from "rg/days.js";
+import { textOf, keepText as keepLine, later, load } from "rg/front.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 
 const body = document.body;
@@ -132,7 +133,8 @@ bus.on("goal:part", () => {
 });
 bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));
-bus.on("history", () => { again("home"); again("yours"); });
+/* a sitting begins or ends: Home is drawn again only when it would say something else */
+bus.on("history", () => { if (now === "home" && drawn !== homeSays(nitnem(today()), weekBlock())) again("home"); again("yours"); });
 
 /* ---------- a Bani for today: one that was read starts from its beginning ---------- */
 export async function openBani(id) {
@@ -203,7 +205,7 @@ function goalBox(c) {
   const G = goal(), pick = h("div", { class: "chips" + (G ? "" : " wrap") });
   BANIS.forEach(b => pick.appendChild(btn("chip pa" + (G && G.bani === b.id ? " on" : ""), esc(b.pa), () => setGoal({ bani: b.id }), { "aria-label": b.en, "aria-pressed": G && G.bani === b.id ? "true" : "false" })));
   if (!G) { c.appendChild(pick); return; }
-  const days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), on = (t, o) => new Date(t).toLocaleDateString([], o), since = goalSince(), s0 = noonOf(since), far = new Date(s0).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {};
+  const days = goalWeek(), max = Math.max(G.n, ...days.map(d => d.n)), on = said, since = goalSince(), s0 = noonOf(since), far = new Date(s0).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {};
   c.appendChild(baniRow(baniById(G.bani), today()));
   c.appendChild(h("p", { class: "goal-all" }, `<b>${goalTotal()}</b> read since ${esc(on(s0, { month: "short", day: "numeric", ...far }))}`));
   c.appendChild(h("div", { class: "week goal-week", role: "group", "aria-label": "Seven days", style: `--of:${(G.n / max).toFixed(3)}` }, `<i class="aim" aria-hidden="true"></i>` + days.map((d, i) => `<button class="cnt gd${i === 6 ? " now" : ""}${d.n >= (d.of || G.n) ? " full" : ""}" data-day="${d.day}" data-bani="${G.bani}" data-k="gd:${d.day}" aria-label="${on(d.t, { weekday: "long", month: "long", day: "numeric" })}: ${d.n} of ${d.of || G.n}"><b>${d.n || ""}</b><i style="--h:${(d.n / max).toFixed(3)}"></i><small>${on(d.t, { weekday: "short" })}</small><small class="dd">${new Date(d.t).getDate()}</small></button>`).join("")));
@@ -225,6 +227,7 @@ export { mySet, setMine };
 const MAX_PLACES = 6, HOLD = 12000;
 const greeted = new Set();
 let slideBy = () => {};
+let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") + JSON.stringify(places().map(x => [x.id, x.key, x.idx, x.first, x.cta, x.count]));
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
@@ -288,12 +291,13 @@ function renderHome(el) {
     return s;
   }
   function fill(s) {
-    const { d } = s, it = peekItem(d.key);
+    const { d } = s, it = peekItem(d.key), k = d.key + "/" + d.idx + (d.first ? "*" : ""), had = !it && textOf(k);
     s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2])}</span>` : "");
         /* a reading not begun shows its first pankti: ੴ where it opens with it (Japji Sahib), never a raag's title */
-    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (l) put(s, l.text, marked(l)); };
+    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (l) { put(s, l.text, marked(l)); keepLine(k, l.text, j); } };
     if (d.text) put(s, d.text); else if (it) show_(it);
-    else { if (d.pv) put(s, d.pv); getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); }
+    else if (had) { s.j = had[1]; put(s, had[0]); }                    // the whole pankti, from the last time
+    else { if (d.pv) put(s, d.pv); const get = () => getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
   }
   /* in Review, the words marked there: each as its text and which of the same words it is */
   function marked(l) {
@@ -311,7 +315,8 @@ function renderHome(el) {
   function arrive(s) {
     s.line.style.opacity = "";
     const id = s.d.key + ":" + s.d.idx; if (greeted.has(id) || calm() || !s.words) return; greeted.add(id);
-    [...s.line.children].forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = 120 + n * 90 + "ms"; });
+    /* the first one, as the app opens, waits for nobody: all of it is there within a third of a second */
+    const all = [...s.line.children], first = greeted.size === 1; if (first) s.line.classList.add("at-once"); all.forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = (first ? n * Math.min(12, 120 / all.length) : 120 + n * 90) + "ms"; });
   }
   /* the button carries the pankti to its own place on the page, every time: the
      place is made ready first where it is not already there */
@@ -364,11 +369,16 @@ function renderHome(el) {
   if (lucky) add(lucky);
   const back = slides.findIndex(s => s.d.id === at); dots.hidden = slides.length < 2;
   if (back > 0) put_(back); select(Math.max(0, back));
-  if (!lucky) draw().then(add);
+  if (!lucky) later(track, () => draw().then(add));
 
   const page = h("div", { class: "page" }); el.appendChild(page);
-  page.appendChild(nitnem(today()));
+  const nit = nitnem(today()); page.appendChild(nit);
 
+  /* the app opens: what is under the first screen is made right after that is seen */
+  const rest = () => { if (page.isConnected) below(page, nit); }; if (opening) { opening = false; requestAnimationFrame(() => setTimeout(rest, 0)); } else rest();
+}
+let opening = true; bus.on("booted", () => { opening = false; });
+function below(page, nit) {
   const ps = getPaaths().list.map(x => ({ p: x, h: getHead("paath:" + x.id) })), begun = x => x.h && x.h.ts > 1;
   ps.sort((a, b) => (begun(b) ? b.h.ts || 0 : 0) - (begun(a) ? a.h.ts || 0 : 0));
   const sp = h("section", { class: "blk" }, `<h2><span class="pa">ਸਹਜ ਪਾਠ</span><small>${ps.filter(begun).length || "None"} under way</small></h2>`), car = h("div", { class: "carousel" });
@@ -388,12 +398,12 @@ function renderHome(el) {
     const b = h("section", { class: "blk" }, `<h2><span>Review</span><small>${n} ${n === 1 ? "pankti" : "panktis"}</small></h2>`), r = h("div", { class: "rows" });
     [...rv.items].sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3).forEach(e => {
       const w = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(placeName(e.parts[0].key))}</span></span>${ico("chev-r")}`, () => read(() => E.openFavAt(REVIEW, e.id), { from: w.querySelector("b"), key: "f:" + REVIEW, idx: () => getHead().idx }));
-      fillEntry(w.querySelector("b"), e); r.appendChild(w);
+      r.appendChild(w); fillEntry(w.querySelector("b"), e, later);
     });
     if (n > 3) r.appendChild(btn("row more", `<span class="r-t">All of Review</span>${ico("chev-r")}`, () => read(() => E.openFav(REVIEW))));
     b.appendChild(r); page.appendChild(b);
   }
-  const wk = weekBlock(); if (wk) page.appendChild(wk);
+  const wk = weekBlock(); drawn = homeSays(nit, wk); if (wk) page.appendChild(wk);
   page.appendChild(h("p", { class: "foot" }, "ReadGurbani, on the Gurbani Reader’s texts, audio and word timings."));
 }
 /* the pankti a Sehaj Paath stands at: two rows at most, cut after a whole word,
@@ -402,14 +412,14 @@ async function paathLine(el, key, idx, pv) {
   const fit = () => { if (!el.clientHeight || el.scrollHeight <= el.clientHeight + 2) return; const all = [...el.childNodes]; el.append("…"); while (all.length && el.scrollHeight > el.clientHeight + 2) all.pop().remove(); const l = el.childNodes[el.childNodes.length - 2]; if (l && l.nodeType === 3 && !l.data.trim()) l.remove(); };
   const put = text => { const rv = favById(REVIEW), e = rv && rv.items.find(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), it = peekItem(key), l = it && it.lines[idx], ws = e && l && e.parts[0].from === idx ? entryWords(e).map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")) : [];
     el.innerHTML = cleanText(text).split(" ").map(w => ws.includes(w) ? `<mark>${esc(w)}</mark>` : `<span>${esc(w)}</span>`).join(" "); requestAnimationFrame(fit); };
-  if (pv && !peekItem(key)) put(pv);
-  const it = await getItem(key).catch(() => null); if (it && it.lines[idx]) put(it.lines[idx].text);
+  const k = key + "/" + idx, had = textOf(k), rv = favById(REVIEW), marked = rv && rv.items.some(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), all = it => { const l = it && it.lines[idx]; if (l) { put(l.text); keepLine(k, l.text, idx); } };
+  if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(had[0]); else if (pv) put(pv); if (!had || marked) later(el, () => load(key).then(all));
 }
 /* a saved pankti with the words marked in it lit, here and in a folder's list */
-export function fillEntry(el, e) {
+export function fillEntry(el, e, when = (x, f) => f()) {
   const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];
   const put = it => { const l = it.lines.slice(p.from, p.to + 1).find(x => !x.hdr) || it.lines[p.from]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(l.text).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
-  el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else getItem(p.key).then(put).catch(() => {});
+  el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else when(el, () => getItem(p.key).then(put).catch(() => {}));
 }
 export function rename(value, label, save) { import("rg/sheets.js").then(m => m.openName(value, label, save)); }
 

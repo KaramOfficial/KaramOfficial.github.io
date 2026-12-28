@@ -86,6 +86,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 10.4 Get the latest, and Refresh, fetch all of the new version first and open the page again only then; when a file doesn't come, the version that runs stays and says so. [test-start*]
 10.5 All modules are asked for at once, and as a browser links them: every name found, none twice. [test-start*]
 10.6 Two versions never mix. A file that is not what its name says is not taken; nothing kept, or no room to keep it: all comes from the network as before. Texts and letters are looked at again behind the page, for the next time. The reader, r2, sound and search are left alone, and only names beginning with "rg-" are kept. [test-keep*]
+10.7 What is seen first waits for nothing it does not show (js/front.js). Home's panktis are kept from the last time, so its first screen asks for no text, not even from the phone; the first pankti is whole within a third of a second. What is under it is made after it is seen, the page behind it after that, and texts Home only shows a pankti of are loaded one at a time once the app stands. Each thing is done once: Home is drawn once, the reader's long History read once. The budget is in the test: a build that goes over it is not shipped. (Karam, 27 December: "what has made the app loading slower than original r1".) [test-open*]
 
 ## 11. The looks
 
