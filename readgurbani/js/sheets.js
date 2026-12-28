@@ -11,7 +11,9 @@ import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder
 import { BANIS } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { toAscii } from "gr/ascii.js";
-import { fmLogText, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
+import { fmLogText, fmLogFile, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
+import { soundCan, soundArmed, armSound, soundMeta, soundFile, clearSound } from "gr/fmsound.js";
+import { fmAvailable } from "gr/followme.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, SEPIAS, lastJump } from "rg/ui.js";
@@ -221,6 +223,22 @@ export function openName(value, label, save, { remove } = {}) {
 }
 
 /* ---------- settings ---------- */
+/* Follow me's record, as in the reader's Menu (R 13.10, 13.14): its day and the voice beside it as files, the words copied, or both cleared */
+function followMe(b) {
+  const snd = soundMeta(), mins = snd && snd.pieces ? Math.max(1, Math.round(snd.secs / 60)) : 0, n = fmLogSize(); if (!n && !soundCan()) return;
+  b.appendChild(h("h3", {}, "Follow me"));
+  if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
+  if (!n) return; const voice = mins ? soundFile() : null, p = h("div", { class: "pair" });      // read before the press: a share has to follow it at once
+  p.append(btn("chip", "Send the log", async () => {
+    const files = [fmLogFile()].concat(await voice || []);
+    if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    for (const f of files) { const a = h("a", { href: URL.createObjectURL(f), download: f.name }); body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
+    toast("Saved to your downloads: " + files.map(f => f.name).join(", "));
+  }), btn("chip", "Copy", async () => { try { await navigator.clipboard.writeText(fmLogText()); toast("Follow me log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear", () => {
+    const o = clearFmLog(), gone = mins ? setTimeout(() => clearSound(snd.t0), 7500) : 0; redo(); showFloat(mins ? "Follow me log and recording cleared" : "Follow me log cleared", [["Undo", () => { clearTimeout(gone); restoreFmLog(o); redo(); }]], 7000);
+  }));
+  b.appendChild(p); if (mins) b.appendChild(h("p", { class: "sh-sub" }, `With ${mins} min of your voice.`));
+}
 export function openSettings() {
   /* everything in one place, as in the reader's Menu; over the reading page it leaves the page in view, so a change shows as it is made */
   open("settings", "Settings", b => {
@@ -228,13 +246,13 @@ export function openSettings() {
     if (k && screen() !== "read") b.appendChild(btn("row big", `<span class="r-t"><b>${k === "ios" ? "Add to Home Screen" : "Install the app"}</b><span>Its own icon and window</span></span>${ico("chev-r")}`, async () => { if (k === "ios") toast("In Safari, tap Share, then “Add to Home Screen”.", 7000); else { await promptInstall(); redo(); } }));
     look(b);
     b.appendChild(h("h3", {}, "Listening")); b.appendChild(line("Volume", volumeRow())); follow(b);
+    if (fmAvailable) followMe(b);
     b.appendChild(h("h3", {}, "Opening the app"));
     b.appendChild(line("Start on", seg([["home", "Home"], ["read", "The page"]], own.openTo, v => setOwn("openTo", v), "Start on")));
     b.appendChild(h("h3", {}, "Your devices"));
     const a = h("div", { id: "acctBox" }); b.appendChild(a); bus.emit("account:render", a);
     b.appendChild(h("p", { class: "sh-sub" }, "Signing in keeps your places, Paaths, folders, Review and History in step with the Gurbani Reader and your other devices. Until then this app keeps its own copy."));
     b.appendChild(h("h3", {}, "About"));
-    if (fmLogSize()) { const p = h("div", { class: "pair" }); p.append(btn("chip", ico("copy") + "Copy Follow me log", async () => { try { await navigator.clipboard.writeText(fmLogText()); toast("Follow me log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear it", () => { const o = clearFmLog(); redo(); showFloat("Follow me log cleared", [["Undo", () => restoreFmLog(o)]], 7000); })); b.appendChild(p); }
     const key = E.viewedItemKey(), s = key && sourceOf(key), src = s && SOURCES[s.text];
     if (src) b.appendChild(h("p", { class: "sh-sub" }, `${esc(sourceLine(key))} · <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`));
     b.appendChild(h("p", { class: "sh-sub" }, `ReadGurbani ${esc(RG.version)}, on Gurbani Reader ${esc(RG.engine)} · audio ${usesMse() ? "exact" : "decoded"}`));

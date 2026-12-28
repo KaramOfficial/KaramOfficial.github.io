@@ -6,7 +6,7 @@
 import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_SLOP, ls, previewText } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { workById } from "gr/texts.js";
-import { peekItem, parseKey, textTitle } from "gr/data.js";
+import { getItem, peekItem, parseKey, textTitle } from "gr/data.js";
 import { stream, sectionOf, scrolling, lineEl, lineAtY, relayout as streamRelayout, setLayout, vh, keepAnchor, lineTop, scrollToY, setFavCompact, textMode } from "gr/stream.js";
 import { zone, placeLine, trackerReset, stopGlide } from "gr/camera.js";
 import { settings, setSetting, GUR_FONTS, GUR_ASCII, activeCtx, getHead, setHead, setActiveCtx, clearView, headKey, paathById, favById, moveFav, removeFav, restoreFav, folderLoops, setFolderLoop, isReview, REVIEW, markWord, nextSpeed } from "gr/store.js";
@@ -17,6 +17,7 @@ import { keep } from "rg/keep.js";
 import * as Rounds from "rg/rounds.js";
 import * as One from "rg/shabad.js";
 import { fmOn, fmAvailable, sayWord, stopWord } from "gr/followme.js";
+import { flog } from "gr/fmlog.js";
 
 const body = document.body, root = document.documentElement;
 const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump";
@@ -396,7 +397,16 @@ function paintLoop() { const id = folderOfCtx(); $("loopBtn").hidden = !id; $("s
 $("loopBtn").onclick = () => { const id = folderOfCtx(); if (!id) return; const on = !folderLoops(id); setFolderLoop(id, on); toast(on ? "Loop on: the folder repeats" : "Loop off: stops at the end"); };
 ["ctx", "favs", "favs:loop"].forEach(ev => bus.on(ev, paintLoop));
 $("followBtn").classList.toggle("none", !fmAvailable);
-bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) setBars(true);      // told at each change of state too: put away, the bars stay away
+/* Follow me hears another place clearly: offered on the place card, never gone to by itself. One put away is not offered again until it is started anew (R 13.4) */
+{ let card = null; const no = new Set();
+  bus.on("fm", f => { if (!f.on) no.clear(); });
+  bus.on("fm:offer", o => {
+    if (!o) { if (card) { if (!card.took && !notes.includes(card.n)) no.add(card.key); card = null; hideFloat("fm-offer"); } return; }
+    const say = async c => { const it = await getItem(o.key).catch(() => null), l = it && it.lines[o.li], e = c.n.el.querySelector(".pl-line"); if (l && e) e.textContent = cleanText(l.text); };
+    if (card && card.key === o.key) { card.take = o.take; if (notes.includes(card.n)) say(card); return; } if (no.has(o.key)) return;
+    const c = card = { key: o.key, take: o.take }; c.n = showFloat([["pl-top", "You seem to be here"], ["pl-sec", placeName(o.key)], ["pl-line", ""]], [["Go there", () => { c.took = true; c.take(); }]], 0, "fm-offer"); say(c);
+  }); }
+bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) { setBars(true); flog("app", { readgurbani: window.RG.version }); }      // told at each change of state too: put away, the bars stay away
   paintThemeColor(); paintWay(); paintFocus(); });
 
 bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });

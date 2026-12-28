@@ -36,6 +36,8 @@ the button draws itself again while it is pressed. The tap that folds the small 
 3.1 A tap on the mic opens it into the yellow "Following ×"; a tap on that stops it. The word says what it is doing: Listening, Following, Paused while the voice plays, Offline. [test-followme]
 3.2 The pill has one size in every state and Play one shape, the round button, 48 px (44 under 350). Its buttons stand evenly, and Pause is under the finger that pressed Play. With Follow me on nothing moves as the voice starts or stops. In the full bar it takes the places of the mic and Previous, and Play stays in the middle. No word but "Reconnecting" is cut. [pill*]
 3.3 The bars come up when it starts. Put away after that, they stay away while it goes from finding to following. [test-followme]
+3.4 It is the reader's own newest follower (R 13.3; Karam, 28 December: "Put the latest follow me tech in the new reader as well"), switched on by follow-config.js and following exactly as it does there, on the same words. Its log, Send, and Record my next Follow me are in Settings, and say which app they are from. [test-followme, follow-card*]
+3.5 It stays in the Bani, Paath or Shabad it began in. Its light may run a pankti past where he stopped; the place leaves a Shabad only for what was heard. Over the end of a round it lights the next round. Another place clearly heard is offered on the card, never gone to by itself. [test-followme]
 
 ## 4. Full screen (R 7.9)
 

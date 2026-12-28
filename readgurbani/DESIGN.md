@@ -240,6 +240,8 @@ wrong was only the room it took: Listen was pushed aside and, on a phone 360 px 
   voice starts and stops. Both are 48 px high.
 - **In the full bar it takes the places of the mic and Previous.** Play stays in the exact middle, Next and
   Save where they were.
+- **The light** (r1.61) fills each word from its start to its end in the time this reader takes to say it, so word after
+  word is one movement, in the look's own `--voice`. Unsure, it stands and is paler. The page moves at the reader's pace.
 - **On narrow phones** the paddings go first, then the dot; the word, the × and every button stay, from 320 px up.
   tools/pill.py reckons every width and draws it.
 

@@ -14,6 +14,7 @@ const at = (spec, from) => {
   const f = basename(spec.split("?")[0]);
   if (f === "data-own.js") return join(reader, "js/data.js");
   if (f === "data.js" && basename(from) !== "data-keep.js") return join(app, "js/data-keep.js");      // what is open stays known
+  const fm = basename(from) === "followme.js" && { "config.js": 1, "stream.js": 1 }[f]; if (fm) return join(app, "js/follow-" + f);
   if (spec.startsWith("rg/")) return join(app, "js", f);
   if (spec.startsWith("gr/")) return join(reader, "js", f);
   const inReader = from.startsWith(join(reader, "js"));

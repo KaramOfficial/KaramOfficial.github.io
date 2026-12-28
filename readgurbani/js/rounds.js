@@ -133,8 +133,12 @@ bus.on("audio:time", t => {
   if (!jumped && t0 > player.duration * 0.9 && t < player.duration * 0.1 && below()) { take(at + 1); tidy(); bus.emit("round:ear"); }
   t0 = t; jumped = false;
 });
-let said = -1;
-bus.on("fm:at", p => { if (!p || !sec || p.key !== key()) { said = -1; return; } if (said > len() - 12 && p.idx < 12 && below()) { take(at + 1); tidy(); } said = p.idx; });
+/* the pankti Follow me is about to light (follow-stream.js): over the end it is the next round's first */
+let said = -1; bus.on("fm:at", p => { if (!p) said = -1; });
+export function lit(k, i) {
+  if (!sec || k !== key()) { said = -1; return; } const was = said, end = len() - 12; said = i;
+  if (was > end && i < 12 && below()) { take(at + 1); tidy(); } else if (was >= 0 && was < 12 && i > end && end > 12 && above()) take(at - 1);
+}
 /* Next at a round's end, Previous at its beginning: where to, or null when it is inside the round */
 export function step(dir) {
   const h = getHead(), ss = sec && sec.item.sectionStarts; if (!sec || activeCtx() !== "bani:" + id || !h || h.item !== id) return null;

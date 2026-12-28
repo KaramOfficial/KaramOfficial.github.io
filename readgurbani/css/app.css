@@ -209,10 +209,14 @@ body.fm-following:not(.fm-playing) #stream .line{opacity:var(--rest)}
 body.fm-following:not(.fm-playing) #stream .line.fm-line{opacity:1}
 body.fm-on:not(.fm-playing) :is(.line.cur,.w.cur){background:none;box-shadow:none}
 .fm-line .w,.fm-line .p{opacity:var(--next)}
-.fm-line :is(.fm-said,.fm-next,.fm-tap){opacity:1!important}
-.w.fm-next{background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
-:is(.night,.sepia) .w.fm-next{color:var(--mark)}
-body.fm-playing .w.fm-next{background:none;box-shadow:none}
+.fm-line :is(.fm-said,.fm-now,.fm-tap){opacity:1!important}
+/* one light that goes with the voice: it fills each word in the time this reader takes to say it. Not sure of the place, it stays, paler */
+:is(.w,.p).fm-now{--l:color-mix(in srgb,var(--voice) 40%,transparent);border-radius:.2em;box-shadow:0 0 0 .1em var(--l);background:linear-gradient(90deg,var(--voice) calc(100% - .7em),transparent) 0 0/calc(100% + .7em) 100% no-repeat var(--l);animation:said var(--fm-t,.4s) linear}
+@keyframes said{from{background-size:0 100%}}
+.fm-line .w{transition:background-color .3s,box-shadow .3s,opacity .5s}
+:is(.night,.sepia) .w.fm-now{color:var(--mark)}
+body.fm-unsure .fm-now{background:var(--l);box-shadow:none;animation:none}body.fm-unsure .fm-said{opacity:.7!important}
+body.fm-playing .fm-now{background:none;box-shadow:none;animation:none}
 body.fm-playing .fm-line :is(.w,.p){opacity:1}
 
 .veil{position:fixed;left:0;right:0;z-index:20;pointer-events:none;display:none}

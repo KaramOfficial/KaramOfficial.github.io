@@ -145,9 +145,12 @@ export function recover() { const s = ls.get("rg-shabad", null); if (!s) return;
 bus.on("ctx:entered", ctx => { if (view && !mine) finish(ctx !== snap.ctx); });
 /* the title's sheet goes on to another Bani without entering it anew: that one is read, not looked up (since r1.22 it stayed "looked up", and out of History) */
 bus.on("landed", key => { if (view && !mine && !view.parts.some(p => p.key === key)) finish(activeCtx() !== snap.ctx); });
+/* Follow me's light runs a pankti on when the reader stops: only what was heard goes on out of the Shabad */
+let heard = null; bus.on("fm:at", p => { heard = p; });
 bus.on("head", (id, h, o) => {
   if (!snap || id !== snap.ctx) return;
   if (o && o.remote && !o.reset) { snap.head = { ...h }; ls.set("rg-shabad", snap); return; }      // newer, from another device
+  if (heard && view && has(heard.key, heard.idx)) return;
   if (view && !mine && !(o && (o.follow || o.remote)) && !has(headKey(h), h.idx)) finish(false);
 });
 
