@@ -1,13 +1,6 @@
-/* Volume, 0 to 200%, the way VLC does it.
-   Up to 100% it is the player's own volume and nothing else changes. A browser
-   won't take that past 100%, so the first time it goes above, the sound is led
-   through a gain and a limiter: the gain makes it louder, the limiter holds the
-   peaks under full scale so it doesn't crackle. Once led there the player stays
-   there until the app is opened again (a browser can't undo it), with the
-   limiter out of the way at 100% and below.
-   The recordings come from this site or from memory, so the browser lets their
-   sound through. The one outside copy, used when a file is missing here, is
-   asked for with permission and gives an error, never silence. */
+/* Volume, 0 to 200%, the way VLC does it. Up to 100% it is the player's own. A browser won't go past that, so the first time it is
+   asked to, the sound is led through a gain and a limiter that holds the peaks, and stays there until the app is opened again. The
+   recordings are this site's or from memory, so the browser lets them through; the outside copy is asked for with permission. */
 import { bus, clamp } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { own, setOwn } from "rg/ui.js";

@@ -203,6 +203,7 @@ body.hand .w.cur{background:none;box-shadow:none}
 .night .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line){--here:rgba(var(--glow),.3);color:var(--mark);--v1:var(--u1);--v2:var(--u2);--v3:var(--u3)}
 :is(.lay-lines,.rv-card) .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line){isolation:isolate}
 :is(.lay-lines,.rv-card) .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line)::before{content:"";position:absolute;z-index:-1;inset:var(--hi);border-radius:14px;background:var(--here);animation:fade .25s}
+.lit.out::before{opacity:0;transition:opacity .5s}
 /* the pankti searched for: a tab at the page's own left edge, clear of the bar above */
 .lay-lines .line.found::after,.item:is(.lay-para,.lay-print) .line.found::before{content:"";position:absolute;left:-22px;width:8px;height:1.1em;border-radius:0 6px 6px 0;background:var(--act)}
 .lay-lines .line.found::after{top:.36em}.lay-lines .line.found{position:relative}.item:is(.lay-para,.lay-print) .lines{position:relative}

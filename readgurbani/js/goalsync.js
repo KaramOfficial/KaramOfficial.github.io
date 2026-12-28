@@ -1,19 +1,5 @@
-/* The daily goals on the account, beside the places: in the same document, with the
-   sign-in the reader's own sync already holds (DESIGN 5e).
-     rg_goals       {bani: [n, since, ts]}       the goals, n 0 for one that is stopped; the later
-                                                 change of each wins
-     rg_goal        {g:{bani,n,auto}|null, ts, m} the first of them, for a device from before r1.73,
-                                                 which knows one; what such a device writes has no m
-     rg_goal_d_<id> {day:{bani:rounds}}          what one device counted
-     rg_goal_ps     {bani: {d, c, r, at}}        what went by of each goal's round under way,
-                                                 and how many were counted before it
-     rg_goal_p      {bani, d, c, r, at}          the latest of those, for the same older devices
-     rg_days        {t, g}                       ticks for each day, since when a goal
-                                                 runs (days.js): two copies make one
-     rg_paaths      {id: {d, g, t}}              Sehaj Paaths completed or deleted
-                                                 (paaths.js): the later word wins
-   Each device writes only its own counts and the day is their sum, so no round is
-   counted twice, none is written over, and one read offline goes up later. */
+/* The daily goals on the account, beside the places, with the sign-in the reader's own sync holds (DESIGN 5e). The fields: README.
+   Each device writes only its own counts and the day is their sum: no round is counted twice, one read offline goes up later. */
 import { bus, ls } from "gr/util.js";
 import { goalState, takeGoal } from "rg/goal.js";
 import { daysState, takeDays, merge } from "rg/days.js";

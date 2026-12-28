@@ -316,6 +316,8 @@ wrong was only the room it took: Listen was pushed aside and, on a phone 360 px 
   and the pankti's first three words, 18. It is the row's own chip, in its own colours, and moves nothing. It leaves by itself
   as soon as he reads on where the light is, or after 14 s, or with a swipe. After a press Undo has the pankti left. Another
   Ang or Bani is a bigger step and keeps its card at the top.
+- **Where am I** (r1.84): a tap lights his pankti on the same ground as by hand (6b) for two seconds, then it fades in half a second. No
+  new mark, so it reads the same with every Highlight, Off too.
 - **It catches up by running, not by jumping:** a few panktis on, the light goes through them, quicker than he reads.
 - **On narrow phones** the paddings go first, then the dot; the word, the × and every button stay, from 320 px up.
   tools/pill.py reckons every width and draws it.

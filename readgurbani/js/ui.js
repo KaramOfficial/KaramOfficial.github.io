@@ -122,6 +122,13 @@ function paintLit() {
 }
 ["head", "ctx", "fm", "audio:play", "audio:pause", "audio:stopped", "stream:mounted", "stream:changed", "round"].forEach(ev => bus.on(ev, () => { if (ev === "audio:play") unlit = false; paintLit(); }));
 function putOut() { if (!unlit) { unlit = true; paintLit(); } }
+/* a tap while Follow me goes on: the pankti he is at, for a moment, whatever Settings light (SPEC 3.3g). A tapped word is the place by then */
+let seenEl = null, seenT = 0;
+function seen(n = 0) {
+  clearTimeout(seenT); const el = n < 24 && fmOn() && player.paused ? $("stream").querySelector(".fm-line") : null;
+  if (seenEl && seenEl !== el) { seenEl.classList.remove("out"); if (seenEl !== litEl) seenEl.classList.remove("lit"); } seenEl = el; if (!el) return;
+  el.classList.add("lit"); el.classList.toggle("out", n > 18); seenT = setTimeout(seen, 110, n + 1);
+}
 function lightPlace() { if (!scrolling()) takeReading(); E.revealReading(); unlit = false; paintLit(); }
 bus.on("fm:at", at => handOn(at));
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
@@ -318,8 +325,9 @@ document.addEventListener("click", e => {
      pressed (the theme) has thrown the pressed icon away by then, and that was taken for a tap on the page */
   if (body.dataset.screen !== "read" || e.composedPath().some(n => n.matches && n.matches(UI_SEL))) return;
   const bl = e.target.closest("#stream .bani-link"); if (bl) { E.openBani(bl.dataset.b); return; }
+  if (fmTakes) seen();
   if (E.handReading()) lightPlace();                              // whatever else this tap does: say a word, bring the controls or put them away
-  const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() ? 9 : 22));
+  const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() || fmOn() ? 9 : 22));
   if (!hit) { tap.n = 0; E.clearMark(); empty(e); return; }
   Rounds.touch(lineE); const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = hit.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
   if (braked && live()) { tap.n = 0; return; }

@@ -159,3 +159,22 @@ Anek is this app's own setting (`rg-own.anek`), since the reader keeps it for Ad
 
 Colours and fonts follow the Learn Shudh Gurbani app (gursevak.com), read from
 its App Store screenshots on 26 Dec 2026.
+
+## On the account
+
+The goals' fields, in the same document as the reader's places (js/goalsync.js):
+
+```
+rg_goals       {bani: [n, since, ts]}       the goals, n 0 for one that is stopped; the later
+                                            change of each wins
+rg_goal        {g:{bani,n,auto}|null, ts, m} the first of them, for a device from before r1.73,
+                                            which knows one; what such a device writes has no m
+rg_goal_d_<id> {day:{bani:rounds}}          what one device counted
+rg_goal_ps     {bani: {d, c, r, at}}        what went by of each goal's round under way,
+                                            and how many were counted before it
+rg_goal_p      {bani, d, c, r, at}          the latest of those, for the same older devices
+rg_days        {t, g}                       ticks for each day, since when a goal
+                                            runs (days.js): two copies make one
+rg_paaths      {id: {d, g, t}}              Sehaj Paaths completed or deleted
+                                            (paaths.js): the later word wins
+```
