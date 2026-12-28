@@ -31,7 +31,7 @@ async function leave(ctx) {
 }
 if (activeCtx().startsWith("paath:") && gone(activeCtx().slice(6))) setActiveCtx("free");
 
-/* ---------- what can be done with one ---------- */
+/* what can be done with one */
 const nameOf = id => (paathById(id) || {}).name || "";
 async function change(id, x, words, ms = 8000) {
   const w = P[id] || { d: 0, g: 0 }, was = { d: w.d, g: w.g }, ctx = "paath:" + id, open = x.d || x.g ? await leave(ctx) : false; put(id, x);
@@ -47,7 +47,7 @@ export async function restart(id) {
 const newName = id => rename(nameOf(id), "Name this Sehaj Paath", v => { const err = renamePaath(id, v); return err && getPaaths().list.some(p => p.id !== id && gone(p.id) && p.name.toLowerCase() === v.trim().toLowerCase()) ? "A Paath you deleted had that name. Choose another." : err; });
 export function another() { const n = addPaath(); newName(n.id); }
 
-/* ---------- its sheet, from the dots of its row and of its card on Home ---------- */
+/* its sheet, from the dots of its row and of its card on Home */
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 const pct = hd => begun(hd) ? Math.max(1, Math.min(99, Math.floor((hd.item - 1) / (ANG_MAX - 1) * 100))) : 0;
 const where = hd => begun(hd) ? `ਅੰਗ ${paNum(hd.item)} · ${pct(hd)}%` : "Not started";
@@ -67,7 +67,7 @@ export function ask(id, go = () => remove(id)) {
   }));
 }
 
-/* ---------- its part of the Library ---------- */
+/* its part of the Library */
 export const summary = () => { const n = under().filter(p => begun(getHead("paath:" + p.id))).length, d = completed().length; return [n ? n + " under way" : "None under way", d ? d + " complete" : ""].filter(Boolean).join(" · "); };
 export function paathRows(c) {
   let Sw = null; import("rg/swipe.js").then(m => { Sw = m; }, () => {}); c.classList.add("sw-list");

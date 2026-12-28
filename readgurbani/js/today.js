@@ -13,7 +13,7 @@ import { stream, lineAtY } from "gr/stream.js";
 import { readingY, handReading } from "gr/engine.js";
 import { DAY_FROM, dayStart, dayOf, dayOn, startOf, markOf, setMark } from "rg/days.js";
 
-/* ---------- the day: from 2 in the morning to 2 in the morning ----------
+/* the day: from 2 in the morning to 2 in the morning
    Sohila read after midnight still belongs to the evening before it, and
    Japji Sahib at amritvela to the day it begins. */
 export { DAY_FROM, dayStart };
@@ -23,13 +23,13 @@ export function part(d = new Date()) { const t = d.getHours(); return t < DAY_FR
 const PARTS = ["morning", "evening", "night"], PART_OF = { rehraas: "evening", sohila: "night" };
 export const partOfBani = id => PART_OF[id] || "morning";
 
-/* ---------- whose Nitnem: the usual seven until changed ---------- */
+/* whose Nitnem: the usual seven until changed */
 const ORDER = BANIS.map(b => b.id), USUAL = ["japji", "jaap", "tav", "chaupai", "anand", "rehraas", "sohila"];
 let mine = ls.get("rg-nitnem-set", null); if (!Array.isArray(mine)) mine = USUAL;
 export const mySet = () => ORDER.filter(id => mine.includes(id));
 export function setMine(id, on) { mine = on ? [...new Set([...mine, id])] : mine.filter(x => x !== id); ls.set("rg-nitnem-set", mine); bus.emit("nitnem"); }
 
-/* ---------- ticks by hand, for any day (days.js) ----------
+/* ticks by hand, for any day (days.js)
    hand: what of today went by under the eye (below). Until r1.41 the day's ticks were kept with
    it, and gone the next day: those of the day it says are taken over once. */
 let hand = ls.get("rg-nitnem-day", null);
@@ -46,7 +46,7 @@ export function tick(ids, on = true, day = dayOf()) {
   return () => { was.forEach(([id, v, w]) => { setMark(day, id, v); if (w && now && day === dayOf()) (book().went = hand.went || {})[id] = w; }); if (now) ls.set("rg-nitnem-day", hand); bus.emit("nitnem"); };
 }
 
-/* ---------- what History lets go ----------
+/* what History lets go
    It drops stretches that went by quicker than 1.2 seconds a pankti. So by hand the page is also followed as it moves: up to
    three panktis a second count, with forty in hand for a quick stretch. A fling is still a jump. */
 let went_ = 0, eye = null, spare = 40;
@@ -81,7 +81,7 @@ function passed(at) {
 addEventListener("scroll", follow, { passive: true }); bus.on("landed", () => { eye = null; }); bus.on("fm:at", a => { if (keen && a) passed(a); else eye = null; });
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
-/* ---------- heard with the screen off ----------
+/* heard with the screen off
    In a pocket History may not get to look. So the audio is checked against the clock: if it moved on by as much as the time
    that passed, without a jump, all of that was heard. */
 let ear = null;
@@ -98,7 +98,7 @@ function listen() {
 }
 setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; }); bus.on("round:ear", listen);
 
-/* ---------- how far, and what counts as finished (DESIGN 5a) ----------
+/* how far, and what counts as finished (DESIGN 5a)
    All of today's sittings together, here and in the reader on the same phone, each pankti once. A sitting across the day's
    edge belongs to the day that holds most of it. Gaps up to a tenth of the Bani (40 panktis at most) are closed. A tick by
    hand counts, and one taken back starts that Bani again. */
@@ -143,7 +143,7 @@ export function keepDone(day = dayOf()) {
 }
 let doneT = 0; bus.on("history", () => { clearTimeout(doneT); doneT = setTimeout(keepDone, 800); }); bus.on("booted", () => { keepDone(); keepDone(dayOn(dayOf(), -1)); });
 
-/* ---------- what comes first, and why ----------
+/* what comes first, and why
    The Banis come in their parts of the day. First the part it is now, unless a
    Bani of another part is half read; then what is still open from earlier. What is
    ahead waits for its hour (Karam, 28 December: Rehraas Sahib from 4): until then the
@@ -168,7 +168,7 @@ export function nextBani(id, t = today()) {
   const s = mySet(), open = b => !(t[b] && t[b].done), i = s.indexOf(id);
   return (t[id] && t[id].done && i >= 0 && s.slice(i + 1).find(b => partOfBani(b) === partOfBani(id) && open(b))) || plan(t).first;
 }
-/* ---------- a Bani's length, and whether its saved place is its end ---------- */
+/* a Bani's length, and whether its saved place is its end */
 const lens = ls.get("rg-lens", {}) || {}, asked = new Set();
 function know(key) { const it = peekItem(key), id = key.slice(2); if (it && lens[id] !== it.lines.length) { lens[id] = it.lines.length; ls.set("rg-lens", lens); } }
 ["stream:mounted", "landed"].forEach(ev => bus.on(ev, k => { if (k.startsWith("b:")) know(k); }));
@@ -183,7 +183,7 @@ export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!hd || !(hd.ts > 1)) return false;
   const n = lenOf(id); return n ? hd.idx >= n * 0.96 : null;
 }
-/* ---------- a Bani read on another device ----------
+/* a Bani read on another device
    The account carries all of History, but no place for a Bani. So its place comes from where the percentage comes from: the
    newest sitting, when it is later than the place kept here. A few panktis' glance is no reading. */
 const mark3 = ls.get("history-dev", null);

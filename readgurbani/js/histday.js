@@ -20,7 +20,7 @@ export const long = ms => { const m = Math.round(ms / 60e3); return m < 60 ? m +
 const clock = t => said(t, { hour: "numeric", minute: "2-digit" });
 export const dayName = day => { const d = new Date(noonOf(day)), now = dayOf(); return day === now ? "Today" : day === dayOn(now, -1) ? "Yesterday" : said(d, { weekday: "long", month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
 
-/* ---------- a day ---------- */
+/* a day */
 /* every sitting under its day, once for a whole list of days */
 export function byDay(list = sessions()) { const m = new Map(); list.forEach(s => { const d = dayOf(s.start + (s.act || 0) / 2); m.has(d) ? m.get(d).push(s) : m.set(d, [s]); }); return m; }
 export const timeOf = list => (list || []).reduce((a, s) => a + (s.act || 0), 0);
@@ -35,7 +35,7 @@ function days(map) {
   if (first) for (let i = 0; i < 7; i++) { const d = dayOn(now, -i); if (d >= first) set.add(d); } if (set.size) set.add(now); picked.forEach(d => set.add(d)); return [...set].sort().reverse();
 }
 
-/* ---------- a reading that day: where it was ----------
+/* a reading that day: where it was
    A place is a run of Angs next to each other (or a folder, a text) with five panktis of it read at least; fewer went by. The
    newest sitting's last one is where he stood. */
 const ENOUGH = 5;
@@ -55,7 +55,17 @@ const pvOf = p => [p.s.to, p.s.from].map(x => x && x.key === p.key && x.idx === 
 /* its whole text: four at a time, and none any more once the list is gone from sight */
 const waits = []; let busy = 0;
 function next() { while (busy < 4 && waits.length) { const [el, key, put] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; getItem(key).then(put, () => {}).then(() => { busy--; next(); }); } }
-function line(el, p) { const put = it => { const l = it && it.lines[p.idx]; if (l) el.textContent = cleanText(l.text); }; el.textContent = pvOf(p); const it = peekItem(p.key); if (it) put(it); else { waits.push([el, p.key, put]); requestAnimationFrame(next); } }
+/* in a day's row a pankti only says where: its first words, whole ones, as many as stand beside the Angs and the hour (Karam, 28 December: "preview can be smaller in length") */
+const cut = new WeakMap(); let pen = null;
+function fit(els) {
+  const room = els.map(e => e.clientWidth);
+  els.forEach((e, i) => { const t = cut.get(e), W = (t || "").split(" "); let n = W.length; if (!t || !room[i]) return; pen = pen || document.createElement("canvas").getContext("2d"); pen.font = getComputedStyle(e).font || '500 15.5px "Noto Sans Gurmukhi"'; const w = s => pen.measureText(s).width;
+    if (w(t) > room[i]) { while (n > 1 && w(W.slice(0, n).join(" ") + " …") > room[i]) n--; while (n > 1 && !/[\u0a05-\u0a39\u0a72\u0a73]/.test(W[n - 1])) n--; } e.textContent = n < W.length ? W.slice(0, n).join(" ") + " …" : t; });
+}
+const eye = window.ResizeObserver && new ResizeObserver(seen => fit(seen.map(s => s.target)));      // before it is painted, and again when its width changes
+document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => fit([...document.querySelectorAll(".d2 .pk")]));
+function words(el, t) { el.textContent = t; if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
+function line(el, p) { const put = it => { const l = it && it.lines[p.idx]; if (l) words(el, cleanText(l.text)); }; words(el, pvOf(p)); const it = peekItem(p.key); if (it) put(it); else { waits.push([el, p.key, put]); requestAnimationFrame(next); } }
 function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;
   if (k === "paath") return (paathById(g.slice(6)) || {}).name || was || "ਸਹਜ ਪਾਠ"; if (k === "text") return (workById(g.slice(5)) || {}).en || "Text";
@@ -68,7 +78,7 @@ const there = (g, p) => read(async () => {
   if (same) { await E.enterCtx(c); return; } await E.openTarget(p.key, p.idx, c); if (hd && hd.ts > 1 && activeCtx() === c) flung();
 });
 
-/* ---------- the rows ---------- */
+/* the rows */
 const open = new Set(), picked = new Set(); let many = 14, turned = "";
 const fold = k => () => { turned = k; refold(k, () => { open.has(k) ? open.delete(k) : open.add(k); }); turned = ""; };
 const TICK = '<svg class="tk" aria-hidden="true"><use href="#i-check"/></svg>', NONE = '<i class="no" aria-hidden="true"></i>';
@@ -89,12 +99,12 @@ function nitnemRow(box, day, list, N) {
 }
 function goalRow(box, day, id) {
   const G = goal(id), now = day === dayOf(), mine = now && !!G, n = countOf(day, id), of = goalTimes(day, id), b = baniById(id), sign = mine ? `<b>${G.reached ? Math.max(G.done, G.n) : G.round}</b>/${G.n}` : of ? `<b>${n}</b>/${of}` : `<b>${n}</b> ${n === 1 ? "time" : "times"}`;
-  const hd = mine && getHead("bani:" + id), r = btn("row day-r", `<span class="dt"><b class="pa">${esc(b.pa)}</b><span class="tm num"><span class="cnt" data-day="${day}" data-bani="${id}">${sign}</span></span></span>${mine ? `${hd && G.part ? '<span class="gb pk"></span>' : ""}<small>Daily goal${G.part ? `<span class="pt" data-g="${id}"><i> · </i>${G.part}%</span>` : ""}</small>` : ""}`, () => read(() => openBani(id)), { "aria-label": `${b.en}, ${n}${of ? " of " + of : ""} read` });
-  if (hd && G.part) { const p = r.querySelector(".pk"), put = it => { const l = it && it.lines[hd.idx]; if (l) p.textContent = cleanText(l.text); }; p.textContent = hd.pv || ""; const it = peekItem("b:" + id); if (it) put(it); }
+  const hd = mine && getHead("bani:" + id), r = btn("row day-r", `<span class="dt"><b class="pa">${esc(b.pa)}</b><span class="tm num"><span class="cnt" data-day="${day}" data-bani="${id}">${sign}</span></span></span>${mine ? `<span class="d2">${hd && G.part ? '<span class="gb pk"></span>' : ""}<small>Daily goal${G.part ? `<span class="pt" data-g="${id}"><i> · </i>${G.part}%</span>` : ""}</small></span>` : ""}`, () => read(() => openBani(id)), { "aria-label": `${b.en}, ${n}${of ? " of " + of : ""} read` });
+  if (hd && G.part) { const p = r.querySelector(".pk"), put = it => { const l = it && it.lines[hd.idx]; if (l) words(p, cleanText(l.text)); }; words(p, hd.pv || ""); const it = peekItem("b:" + id); if (it) put(it); }
   box.appendChild(r);
 }
 function readingRow(box, day, g, list) {
-  const P = placesOf(list), m = P.main, name = nameOf(g, list), w = h("div", { class: "day-w" }), r = btn("row day-r", `<span class="dt"><b class="${/[\u0A00-\u0A7F]/.test(name) ? "pa" : ""}">${esc(name)}</b><span class="tm">${long(timeOf(list))}</span></span><span class="gb pk"></span><small>${m ? esc(where(m)) + " · " : ""}${clock((m ? m.s : list[0]).start)}</small>`, () => m && there(g, m), { "data-k": day + g });
+  const P = placesOf(list), m = P.main, name = nameOf(g, list), w = h("div", { class: "day-w" }), r = btn("row day-r", `<span class="dt"><b class="${/[\u0A00-\u0A7F]/.test(name) ? "pa" : ""}">${esc(name)}</b><span class="tm">${long(timeOf(list))}</span></span><span class="d2"><span class="gb pk"></span><small>${m ? esc(where(m)) + " · " : ""}${clock((m ? m.s : list[0]).start)}</small></span>`, () => m && there(g, m), { "data-k": day + g });
   if (m) line(r.querySelector(".pk"), m); w.append(r, btn("ic day-m", ico("dots"), () => more(day, g, name, list, P), { "aria-label": "More of " + name + ", " + dayName(day), "data-k": "more:" + day + g })); box.appendChild(w);
 }
 /* the dots: the other places of that day, and out of the day with it */
@@ -112,7 +122,7 @@ export function goDay(d) {
   const go = () => { const map = byDay(); picked.add(d); const i = days(map).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d) && !nitnemOf(d, []).any && !countedOn(d).length) open.add("nit:" + d); };
   if (document.body.dataset.screen === "yours") refold("pick", go); else go(); toDay(d);
 }
-/* ---------- the last days at a look: time, then Nitnem, then the goals (DESIGN 5j) ---------- */
+/* the last days at a look: time, then Nitnem, then the goals (DESIGN 5j) */
 /* so many days leave each name its own place at the left: five on a phone, more where there is room (Karam, 28 December: "on the desktop ... more dates") */
 const lastN = () => innerWidth >= 900 ? 14 : innerWidth >= 560 ? 7 : 5, WORDS = { 5: "five", 7: "seven", 14: "fourteen" };
 let drawnN = lastN(); addEventListener("resize", () => { if (lastN() !== drawnN) { drawnN = lastN(); bus.emit("history"); } });
@@ -143,7 +153,7 @@ export function weekBlock() {
   const s = h("section", { class: "blk" }, `<h2><span>Last ${WORDS[LAST]} days</span></h2>`); s.appendChild(lastDays(map, 3)); return s;
 }
 
-/* ---------- all of it ---------- */
+/* all of it */
 export function renderDays(el) {
   const all = sessions(), map = byDay(all), ds = days(map), all_ = goals(), head = h("h2", {}, "<span>History</span>");
   head.appendChild(dayField("Pick a day", "", goDay)); el.appendChild(head);

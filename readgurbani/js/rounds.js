@@ -1,8 +1,5 @@
-/* The rounds of a daily goal on the page (DESIGN 5e): those of the goal being read. To the reader's engine there is one Bani on the
-   page, as ever. The rounds before and after it are copies, and the one under the reading line is the real one: crossing over
-   only changes which piece of the page the engine's section stands for. While rounds are left the Bani stands after itself in the
-   reader's Nitnem order. Loaded before the engine: when the voice or Follow me goes from the end to the beginning, the next round
-   has to be the real one before the engine moves the page. */
+/* The rounds of a daily goal on the page (DESIGN 5e; README, "Longer notes"). Loaded before the engine: when the voice or Follow me goes from the
+   end to the beginning, the next round has to be the real one before the engine moves the page. */
 import { bus } from "gr/util.js";
 import { BANI_CHAIN, baniById } from "gr/config.js";
 import { activeCtx, getHead } from "gr/store.js";
@@ -37,7 +34,7 @@ const left = () => { const G = mine(); return !!G && G.bani === id && real().no 
 export const label = () => { const G = on() && mine(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
 export const sign = (no, n, k = id) => `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>`;
 
-/* ---------- which rounds, and their numbers ----------
+/* which rounds, and their numbers
    The numbers are given when the page opens and stand while it is open: 5, 6, 7 down the
    page, whatever is counted meanwhile. (Karam's video, 27 December: an unread round made
    the 6/15 he was scrolling over turn into 5/15 before his eyes.) They are given again
@@ -119,7 +116,7 @@ function tidy() {
 }
 export function rest() { if (!sec) return; look(); below(); tidy(); }
 
-/* ---------- crossing over ---------- */
+/* crossing over */
 function take(i) {
   if (!sec || i === at || !laps[i]) return; const was = real().el; at = i; const el = real().el;
   was.querySelectorAll(".mark,.read,.lit,.cur").forEach(x => x.classList.remove("mark", "read", "lit", "cur"));
@@ -170,7 +167,7 @@ export function unread() { if (sec) real().read = false; }
 /* it has been read: which one */
 export function counted(p) { const l = sec && laps.find(x => x.pos === p) || sec && real(); if (l) l.read = true; }
 
-/* ---------- opening it ---------- */
+/* opening it */
 /* gone to from anywhere: one round on the page, the one to read now */
 bus.on("ctx:entered", ctx => {
   const G = away || !ctx.startsWith("bani:") ? null : from(ctx.slice(5)); if (!G) return; const s = S.sectionOf("b:" + G.bani); if (!s || G.reached && !G.tail) { if (G.reached) quit(); return; }

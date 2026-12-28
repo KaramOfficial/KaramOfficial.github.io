@@ -8,7 +8,7 @@ const get = (u, o) => fetch(u, o).then(r => { if (!r.ok) throw new Error("HTTP "
 let store; const kept = () => store || (store = (async () => { try { for (const k of await caches.keys()) if (k.startsWith(NAME)) { const c = await caches.open(k); if (await c.match(all)) return c; } } catch {} return null; })());
 const json = async f => { const c = await kept(), r = c && await c.match(BASE + f).catch(() => null); return (r || await get(BASE + f)).json(); };
 
-/* ---------- ready ---------- */
+/* ready */
 let ready = null, whole = null, shards = [], matcher = null; const rows = [], got = {}, pause = () => new Promise(r => setTimeout(r));
 async function load() {
   for (const f of ["transliterate", "skeleton", "matcher"]) (0, eval)(await get(VENDOR + "search-" + f + ".js?v=" + V).then(r => r.text()));
@@ -29,7 +29,7 @@ async function find(text, n) {
   const raw = matcher.search(text, n).filter(r => rows[r.id]); return { raw, rows: raw.map(r => ({ id: r.id, t: rows[r.id].t })), len: heard.join("").length };
 }
 
-/* ---------- kept ---------- */
+/* kept */
 async function keep() {
   const c = await kept(), a = c && await (await c.match(all)).json(); if (a && Date.now() - a.at < DAY) return;
   const man = await get(BASE + "manifest.json", { cache: "no-cache" }), tag = (man.headers.get("etag") || man.headers.get("last-modified") || "1").replace(/\W/g, ""), mark = x => x.put(all, new Response(JSON.stringify({ at: Date.now(), tag })));

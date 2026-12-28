@@ -20,7 +20,7 @@ const makers = new Map(); document.addEventListener("visibilitychange", () => ma
 export const said = (t, o) => { const k = JSON.stringify(o); if (!makers.has(k)) makers.set(k, new Intl.DateTimeFormat([], o)); return makers.get(k).format(new Date(t)); };
 export const isDay = k => /^\d{4}-\d\d-\d\d$/.test(k || "") && name(new Date(noonOf(k))) === k;
 
-/* ---------- two copies into one ---------- */
+/* two copies into one */
 const ok = e => Array.isArray(e) && e.length === 2 && Number.isFinite(e[1]), later = (a, b) => !ok(a) ? b : !ok(b) || a[1] > b[1] || a[1] === b[1] && JSON.stringify(a) >= JSON.stringify(b) ? a : b;      // written in the same instant: the same one of the two wins on every device
 const obj = o => o && typeof o === "object" && !Array.isArray(o) ? o : {}, keys = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].sort();
 const each = (a, b, f) => { const out = {}; for (const k of keys(a, b)) { const v = f(a[k], b[k], k); if (v && (Array.isArray(v) || Object.keys(v).length)) out[k] = v; } return out; };
@@ -31,7 +31,7 @@ export function merge(a, b, now = Date.now()) {
     g: each(obj(a.g), obj(b.g), (x, y) => { x = obj(x); y = obj(y); const s = later(x.s, y.s), n = pairs(x.n, y.n), o = {}; if (ok(s) && isDay(s[0])) o.s = [s[0], s[1]]; if (Object.keys(n).length) o.n = n; return o; }) };
 }
 
-/* ---------- here ---------- */
+/* here */
 let D = merge(ls.get("rg-days", null), null);
 const save = () => { ls.set("rg-days", D); bus.emit("days"); };
 const when = e => Math.max(Date.now(), ok(e) ? e[1] + 1 : 0);             // later than what it replaces, also with a clock set back

@@ -23,13 +23,13 @@ const body = document.body, root = document.documentElement;
 const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump, .sw-acts";
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
-/* ---------- this app's own choices, beside the reader's settings ---------- */
+/* this app's own choices, beside the reader's settings */
 /* what a new reader begins with; kept is only what was chosen, so a later beginning reaches who chose nothing */
 const chosen = ls.get("rg-own", {}) || {}; export const own = Object.assign({ focus: true, align: "left", openTo: "home", fmLight: "none", fmDim: "read" }, chosen);
 export function setOwn(k, v) { own[k] = chosen[k] = v; ls.set("rg-own", chosen); if (k === "align") { const r = settleRef(); root.classList.toggle("centred", v === "centre"); settle(r); } paintFocus(); }
 root.classList.toggle("centred", own.align === "centre");
 
-/* ---------- notices (§7.5b, §7.5c) ---------- */
+/* notices (§7.5b, §7.5c) */
 let toastT = 0;
 export function toast(msg, ms = 3200) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms); }
 bus.on("toast", m => toast(m));
@@ -58,7 +58,7 @@ export function showFloat(text, acts = [], ms = 8000, key = "") {
 }
 export function hideFloat(key) { notes.filter(n => !key || n.key === key).forEach(closeNote); }
 
-/* ---------- the controls: there on a tap, gone while you read (DESIGN 5b) ----------
+/* the controls: there on a tap, gone while you read (DESIGN 5b)
    One state for all of them: body.bars-hidden (the name the engine knows). The full bar comes with the pill's arrow
    (body.dock-full), and leaves with it. */
 let hidden = true, hideT = 0, foldT = 0;
@@ -79,7 +79,7 @@ export function setBars(show, { full = false } = {}) {
 $("island").addEventListener("pointerdown", () => { if (!hidden && !player.paused) setBars(true); }, { passive: true });
 $("moreBtn").onclick = () => setBars(true, { full: true });
 
-/* ---------- one Bani runs on into the next ----------
+/* one Bani runs on into the next
    The Nitnem Banis are one long page. Heard, the place moves from Bani to Bani
    by itself; read by hand or with Follow me, the engine leaves it at the end of
    the first one. So it is handed on here: the Bani left behind stands at its
@@ -137,7 +137,7 @@ bus.on("fm:at", at => handOn(at));
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
 bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
 
-/* ---------- where am I ---------- */
+/* where am I */
 export function placeName(key) {
   const k = key && parseKey(key); if (!k) return "";
   return k.kind === "ang" ? "ਅੰਗ " + paNum(k.id) : k.kind === "fav" ? (favById(k.id) || {}).name || "" : k.kind === "text" ? textTitle(k.id).pa : baniById(k.id).pa;
@@ -165,7 +165,7 @@ function whisper(t) { const w = $("whisper"); w.textContent = t; w.classList.add
 bus.on("arrive", k => { viewed = null; trackView(); paintTitle(k); });
 ["ctx", "favs", "paaths", "round"].forEach(ev => bus.on(ev, () => paintTitle()));
 
-/* ---------- the way back (§5.5, §6.4, SPEC 6.1): one small row over the dock ----------
+/* the way back (§5.5, §6.4, SPEC 6.1): one small row over the dock
    "Back to the line" while the audio is somewhere else. Undo and Redo only after a real jump. */
 const NEAR = 12, OFFER = 4500, OFFER_TAP = 6000;
 let rec = { show: false }, called = false, calledT = 0, offer = false, offerT = 0, byScroll = 0;
@@ -245,7 +245,7 @@ $("redoBtn").onclick = async () => { const f = wayOn; wayOn = null; if (!f) retu
   ["pointerup", "pointercancel"].forEach(ev => addEventListener(ev, end));
   w.addEventListener("click", e => { if (Math.abs(dx) > 10) { e.stopPropagation(); e.preventDefault(); } }, true); }
 
-/* ---------- the voice moves the ink ----------
+/* the voice moves the ink
    While the page follows the audio, the panktis around the one being sung step back (CSS, body.sung), or those
    before it (.sung-read); a hand on the page brings them all forward. Until it is chosen: what has been sung */
 export const sungDim = () => own.sungDim || (own.focus && settings.hlMode !== "off" ? "read" : "none");
@@ -261,7 +261,7 @@ const sungTo = (it, t, D) => { const i = lineAt(it, t), l = it.lines[i], w = l &
 { let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, sungTo(it, player.currentTime, D)) : at && lineEl(at.key, at.idx) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
   bus.on("fm:at", a => { at = a; put(); }); bus.on("fm", f => { if (!f || !f.on) { at = null; put(); } }); ["stream:changed", "stream:mounted"].forEach(ev => bus.on(ev, put)); }
 
-/* ---------- the reader's hand ---------- */
+/* the reader's hand */
 let lastGesture = -Infinity, touchY = null, pinch = 0;
 let handHeld = 0;
 /* a page on its way to a pankti is not being read yet: a wheel still turning, or a
@@ -296,7 +296,7 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   clearTimeout(idle); idle = setTimeout(() => { if (!covered()) { handOn(atEye(), true); Rounds.rest(); } if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
-/* ---------- taps (§7.2, §12.9, §13.11): the reader's, but for one case ----------
+/* taps (§7.2, §12.9, §13.11): the reader's, but for one case
    While the audio plays and the page follows it, each does its work one tap
    sooner (Karam, 26 Dec): one tap on a word plays from it at once, two play it
    slower and put it in Review. The second tap is on the same word, so it leaves
@@ -388,7 +388,7 @@ async function toReview(key, idx, wi) {
 }
 const dropReviewNote = () => { const n = notes.find(x => x.key === "review"); if (n) closeNote(n); };
 
-/* ---------- the dock ---------- */
+/* the dock */
 export function playToggle() { if (player.paused) fullForReading(); E.togglePlay(); }
 $("playBtn").onclick = playToggle;
 const skip = async d => {
@@ -443,7 +443,7 @@ bus.on("audio:progress", t => { paintSeek(t); mediaPosition(); putHere(); });
 bus.on("audio:loading", on => body.classList.toggle("audio-loading", !!on));
 bus.on("audio:blocked", n => { paintPlay(); if (n === "NotAllowedError") toast("Tap play to start the audio."); else if (n === "NotSupportedError") toast("The audio couldn't load. Check your connection, then tap play."); });
 
-/* ---------- shabads stand apart ----------
+/* shabads stand apart
    In Lines a title looks like any line. Here a title is set as one, with air
    before it; done as each Ang arrives, the line being read held still (§3.2). */
 let laying = false, Sw = null; const backNow = new Set();
@@ -472,7 +472,7 @@ const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.e
 ["stream:mounted", "stream:changed"].forEach(ev => bus.on(ev, dress));
 function relayout(line) { laying = true; try { streamRelayout(line); dress(); if (Rounds.on()) keepAnchor(Rounds.again_, line || lineAtY(vh() * 0.35)); } finally { laying = false; } }
 
-/* ---------- text size, font, appearance ---------- */
+/* text size, font, appearance */
 export function applyFont() { root.style.setProperty("--reader-fs", FONT_SIZES[settings.fontIdx] + "px"); }
 const num = n => parseFloat(getComputedStyle(root).getPropertyValue(n)) || 1;
 const shown = i => Math.min(FONT_SIZES[i] * num("--gs"), (innerWidth - 64) / 6 / num("--gw"));   // §3.4 the longest word always fits
@@ -513,7 +513,7 @@ async function switchFont() {
   if (seq !== fontSeq) return;
   const ref = settleRef(); worn = wanted; textMode.ascii = GUR_ASCII.has(worn); applyAppearance(); fitIk(); relayout(ref.line); settle(ref);
 }
-/* ---------- the theme: one for the whole app (DESIGN 2) ----------
+/* the theme: one for the whole app (DESIGN 2)
    Gursevak, Legacy, Sepia, each light and dark, and Night in three levels. The reader next door knows day, night and neither:
    Dark and Sepia (1 light, 2 dark) are kept beside them, and Legacy beside Light or Dark. */
 export const THEMES = [["gursevak", "Gursevak"], ["legacy", "Legacy"], ["sepia", "Sepia"], ["night", "Night"]], SHADES = ["Light", "Dark"], LEVELS = ["Dim", "Medium", "Bright"];
@@ -570,7 +570,7 @@ bus.on("setting", n => {
   if (n === "hlMode" || n === "autoScroll") paintFocus();
 });
 
-/* ---------- the line you see stays where it is (§9.5) ---------- */
+/* the line you see stays where it is (§9.5) */
 function settleRef() {
   const h = getHead();
   if (E.following() && h && lineEl(headKey(h), h.idx)) return { line: { key: headKey(h), idx: h.idx }, head: true, off: 0 };
@@ -602,7 +602,7 @@ addEventListener("resize", () => {
   }, 400);
 });
 
-/* ---------- a folder's cards: remove, fold, order, download, drag (§12) ---------- */
+/* a folder's cards: remove, fold, order, download, drag (§12) */
 const folderAt = el => { const s = el.closest("section.item"); return s && s.dataset.k.startsWith("f:") ? s.dataset.k.slice(2) : null; };
 document.addEventListener("click", e => {
   const at = s => e.target.closest && e.target.closest(s); let t;
@@ -662,7 +662,7 @@ document.addEventListener("pointermove", e => { if (drag && e.pointerId === drag
   if (d.to !== d.from) moveFav(d.fid, d.from, d.to); else d.cards.forEach(c => { c.style.transform = ""; });
 }));
 
-/* ---------- full screen (§7.9), screen kept on (§4.7) ---------- */
+/* full screen (§7.9), screen kept on (§4.7) */
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 export const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
 try { localStorage.removeItem("gurbani-reader:rg-strip"); } catch {}         // measures that r1.26 to r1.29 kept
@@ -684,7 +684,7 @@ export function letSleep() { if (lock) { const l = lock; lock = null; l.release(
 document.addEventListener("visibilitychange", keepAwake);
 ["pointerdown", "keydown"].forEach(ev => addEventListener(ev, keepAwake, { passive: true }));
 
-/* ---------- the phone's media notification ---------- */
+/* the phone's media notification */
 const MS = navigator.mediaSession;
 function paintMedia() {
   if (!MS) return;
@@ -702,7 +702,7 @@ bus.on("head", paintMedia);
 if (MS) Object.entries({ play: () => E.togglePlay(), pause: () => player.pause(), seekbackward: () => E.nudge(-5), seekforward: () => E.nudge(5), previoustrack: () => skip(-1), nexttrack: () => skip(1), seekto: d => d && d.seekTime != null && E.seekTo(d.seekTime) })
   .forEach(([a, f]) => { try { MS.setActionHandler(a, f); } catch {} });
 
-/* ---------- keyboard ---------- */
+/* keyboard */
 addEventListener("keydown", e => {
   if (body.dataset.screen !== "read" || body.classList.contains("sheet-on") || (e.target.matches && e.target.matches("input, textarea, select"))) return;
   const mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();

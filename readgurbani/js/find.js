@@ -17,7 +17,7 @@ let on = false, hits = [], at = -1, seq = 0, asked = "", start = null, everywher
 export const init = f => { everywhere = f; };
 export const finding = () => on;
 
-/* ---------- what is open ---------- */
+/* what is open */
 const whole = (c = activeCtx()) => c === "free" || c.startsWith("paath:");
 const name = () => whole() ? "Sri Guru Granth Sahib Ji" : ctxName();
 let index = null;                                                   // of the Bani, folder or text searched last
@@ -39,7 +39,7 @@ async function look(text) {
   return good(index.run(text)).sort((a, b) => a.at - b.at);
 }
 
-/* ---------- the list ---------- */
+/* the list */
 function unfold(yes) { body.classList.toggle("fd-open", yes && !!list.childNodes.length); }
 function fold() { unfold(false); if (document.activeElement === box) box.blur(); }                 // the keyboard goes too
 const say = (t, act) => { list.innerHTML = `<p>${esc(t)}</p>`; if (act) list.appendChild(act); unfold(true); };
@@ -61,7 +61,7 @@ async function run() {
 }
 const soon = debounce(run, 220);
 
-/* ---------- to a match ---------- */
+/* to a match */
 let going = Promise.resolve();
 const go = i => (going = going.then(() => land(i)).catch(() => {}));
 async function land(i) {
@@ -76,7 +76,7 @@ async function land(i) {
 bus.on("hist", () => { if (E.walking()) start = null; });
 const step = d => { if (hits.length) go(at < 0 ? 0 : (at + d + hits.length) % hits.length); };
 
-/* ---------- open and close ---------- */
+/* open and close */
 export function open() {
   if (!on) { on = true; start = null; body.classList.add("finding"); setBars(false); openSurface("find", close); }
   const n = name(); if (box.dataset.of !== n) { box.dataset.of = n; box.placeholder = "Search in " + n; box.value = asked = ""; hits = []; at = -1; list.innerHTML = ""; paint(); }

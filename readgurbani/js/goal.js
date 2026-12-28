@@ -37,7 +37,7 @@ function now_() {
 }
 export const goal = (id = now_()) => state(id);
 export const goals = () => ids().map(state);
-/* ---------- any day (SPEC 13) ----------
+/* any day (SPEC 13)
    since: the first day of it, as he set it; else the first day it was counted on; else the day it was set.
    A day's number is what the goal asked for on that day. */
 export function goalSince(id = now_()) {
@@ -102,7 +102,7 @@ bus.on("went", (id, x, y, n, pos) => {
 });
 addEventListener("pagehide", keepRounds);
 
-/* ---------- the account's side (goalsync.js) ---------- */
+/* the account's side (goalsync.js) */
 const partOf = id => { const r = R[id]; return isOn(id) && r && r.r.length ? { d: r.d, c: countOf(r.d, id), r: r.r, at: r.at } : null; };
 export const goalState = () => {
   const P = Object.fromEntries(ids().map(id => [id, partOf(id)]).filter(([, p]) => p)), top = Object.keys(P).sort((a, b) => P[b].at - P[a].at)[0], g = first();
@@ -133,6 +133,6 @@ export function takeGoal(c, more, part, all, ps) {
   if (any) news();
 }
 
-/* ---------- the page and the voice ---------- */
+/* the page and the voice */
 Rounds.init(id => state(id), ids); setKeen(ids().length > 0);
 const was = player.loopFn; player.loopFn = key => (was ? was(key) : false) || Rounds.more(key);

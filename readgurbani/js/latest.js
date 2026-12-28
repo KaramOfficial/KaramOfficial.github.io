@@ -1,7 +1,5 @@
-/* The latest version, safely: all of it is fetched first, and only then is the page opened again on it. If a file does not
-   come, the version that runs stays. (Karam, 27 December: "Its not even loading now when I clicked get latest".) What the
-   new page will ask for is read from its own list, and from what the reader's files ask for in turn. The worker (sw.js) does
-   this where there is one, and fetches only what changed; the rest of this file is for a browser without it. */
+/* The latest version, safely (README, "Longer notes"): all of it is fetched first, and only then is the page opened again on it. If a file does not
+   come, the version that runs stays. */
 import { bus } from "gr/util.js";
 const APP = "/readgurbani/", READER = "/gurbani-reader/"; let busy = false;
 export const page = { reload: () => location.reload() };

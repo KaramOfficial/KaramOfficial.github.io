@@ -27,7 +27,7 @@ const body = document.body, sheet = $("sheet");
 let kind = null, fill = null, leaving = 0, opener = null; sheet.tabIndex = -1;
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 
-/* ---------- the sheet itself ---------- */
+/* the sheet itself */
 export function open(k, title, paint, { clear = false } = {}) {
   if (kind && kind !== k) closeSurface("sheet"); if (!kind) opener = document.activeElement;
   kind = k; fill = paint; clearTimeout(leaving);
@@ -64,7 +64,7 @@ const seg = (opts, val, pick, label) => { const s = h("div", { class: "seg", rol
 const line = (label, control, note) => { const r = h("div", { class: "set" }, `<div><b>${esc(label)}</b>${note ? `<span>${esc(note)}</span>` : ""}</div>`); r.appendChild(control); return r; };
 const sw = (on, run, label) => btn("switch", "<i></i>", () => { run(!on); redo(); }, { role: "switch", "aria-checked": on ? "true" : "false", "aria-label": label });
 
-/* ---------- where to: this Ang's neighbours, its shabads, any other Ang ---------- */
+/* where to: this Ang's neighbours, its shabads, any other Ang */
 export function openJump() {
   const key = E.viewedItemKey(); if (!key) return;
   const k = parseKey(key), it = peekItem(key), solo = k.kind === "fav";
@@ -98,7 +98,7 @@ export function openJump() {
 }
 $("topTitle").onclick = openJump;
 
-/* ---------- how it looks: changes show on the page behind, live ---------- */
+/* how it looks: changes show on the page behind, live */
 const THEME_NOTE = {
   gursevak: "Learn Shudh Gurbani's blue and gold.", legacy: "The old Learn Shudh Gurbani app, with its letters.",
   sepia: "Warm paper, brown letters and gold.", night: "Black, with dim letters, for a dark room.",
@@ -125,7 +125,7 @@ function look(b) {
 }
 $("topSet").onclick = () => openSettings();
 
-/* ---------- listening ---------- */
+/* listening */
 function listen(b) {
   const sp = h("div", { class: "speeds" }), L = speedLadder().slice(); if (!L.includes(settings.speed)) { L.push(settings.speed); L.sort((x, y) => x - y); }
   L.forEach(s => sp.appendChild(btn(s === settings.speed ? "on" : "", s + "×", () => { setSetting("speed", s); redo(); }, { "aria-pressed": s === settings.speed ? "true" : "false" })));
@@ -151,7 +151,7 @@ function follow(b) {
 export function openListen() { open("listen", "Listening", listen, { clear: true }); }
 $("speedBtn").onclick = openListen;
 
-/* ---------- one pankti: read it large, its meaning, keep it ---------- */
+/* one pankti: read it large, its meaning, keep it */
 export function openPankti() {
   const at = E.capturePankti(); if (!at) { toast("Scroll to a pankti first."); return; }
   const it = peekItem(at.key), l = it && it.lines[at.idx]; if (!l) return;
@@ -193,7 +193,7 @@ export function openPankti() {
 }
 $("saveBtn").onclick = openPankti;
 
-/* ---------- a folder's contents, newest first (§12.10) ---------- */
+/* a folder's contents, newest first (§12.10) */
 export function openPeek(id, eid) {
   const f0 = favById(id); if (!f0) return;
   open("peek", f0.name, b => {
@@ -212,7 +212,7 @@ export function openPeek(id, eid) {
 }
 bus.on("favs", () => { if (kind === "peek") redo(); });
 
-/* ---------- whose Nitnem ---------- */
+/* whose Nitnem */
 export function openNitnem() {
   open("nitnem", "Your Nitnem", b => {
     b.appendChild(h("p", { class: "sh-sub" }, "The Banis you read each day. Home puts the ones still open first, and starts afresh at 2 in the morning."));
@@ -220,7 +220,7 @@ export function openNitnem() {
   });
 }
 
-/* ---------- a name ---------- */
+/* a name */
 export function openName(value, label, save, { remove } = {}) {
   open("name", label, b => {
     const f = h("form", { class: "nameform" }, `<input class="pa" maxlength="60" autocomplete="off" aria-label="${esc(label)}"><button class="cta">Save</button>`), i = f.firstChild; i.value = value;
@@ -230,7 +230,7 @@ export function openName(value, label, save, { remove } = {}) {
   });
 }
 
-/* ---------- settings ---------- */
+/* settings */
 /* Follow me's record, as in the reader's Menu (R 13.10, 13.14): its day and the voice beside it as files, the words copied, or both cleared */
 const named = () => `ReadGurbani ${window.RG.version}, on the reader named below\n`;      // the log's own first line names the reader it runs on
 function followMe(b) {

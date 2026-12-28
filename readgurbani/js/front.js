@@ -18,7 +18,7 @@ function settle() { clearTimeout(moveT); moveT = 0; moved.forEach(h => { const i
 bus.on("head", (id, h) => { if (!h) return; moved.set(id, h); if (!moveT) moveT = setTimeout(settle, 2000); });
 export const flush = () => { if (moved.size) settle(); if (saveT) save(); };
 
-/* ---------- later: one at a time, once the app stands and has a moment ---------- */
+/* later: one at a time, once the app stands and has a moment */
 const queue = []; let ready = false, busy = false;
 const idle = f => typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 400 }) : setTimeout(f, 60);
 function next() { if (busy || !ready) return; let x; while ((x = queue.shift()) && !x.el.isConnected); if (!x) return; busy = true; idle(() => Promise.resolve().then(() => x.el.isConnected && x.f()).catch(() => {}).then(() => { busy = false; next(); })); }

@@ -34,7 +34,7 @@ export function h(tag, attrs = {}, html = "") {
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* ---------- which screen ---------- */
+/* which screen */
 const TABS = ["home", "library", "search", "yours"], EL = { home: "scrHome", library: "scrLibrary", search: "scrSearch", yours: "scrYours" };
 let now = "boot";
 export const screen = () => now;
@@ -139,7 +139,7 @@ bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 /* a sitting begins or ends: Home is drawn again only when it would say something else */
 bus.on("history", () => { if (now === "home" && drawn !== homeSays(nitnem(today()), weekBlock())) again("home"); again("yours"); });
 
-/* ---------- a Bani for today: one that was read starts from its beginning ---------- */
+/* a Bani for today: one that was read starts from its beginning */
 export async function openBani(id) {
   await getItem(baniKey(id)).catch(() => null);                  // its length says whether its place is its end
   return fromStart(id) ? E.openTarget(baniKey(id), 0) : E.openBani(id);
@@ -231,7 +231,7 @@ function goalMore(c, G, one) {
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
 
-/* ---------- Home ----------
+/* Home
    Its preview is a row of panktis, one to a screen: where each reading was
    left, the latest first, then a personal hukam: a shabad from anywhere in Sri
    Guru Granth Sahib Ji, a new one each time Home is opened. A hand swipes it; left alone, it turns
@@ -437,7 +437,7 @@ export function fillEntry(el, e, when = (x, f) => f()) {
 }
 export function rename(value, label, save) { import("rg/sheets.js").then(m => m.openName(value, label, save)); }
 
-/* ---------- the Ang picker: drag through all 1430, or type ---------- */
+/* the Ang picker: drag through all 1430, or type */
 export function angPicker(start, go, { word = "Read" } = {}) {
   let a = clamp(start || 1, 1, ANG_MAX);
   const box = h("div", { class: "picker" });
@@ -463,7 +463,7 @@ export function angPicker(start, go, { word = "Read" } = {}) {
   return box;
 }
 
-/* ---------- Library ---------- */
+/* Library */
 let openPart = "", turned = "";
 function fold(id, pa, en, fill, scr = "scrLibrary") {
   const w = h("div", { class: "fold" }), on = openPart === id;
@@ -501,7 +501,7 @@ function renderLibrary(el) {
   pg.appendChild(h("p", { class: "foot" }, `Text and audio from <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}</a>, Sehaj Paath by Bhagat Jaswant Singh Ji. Texts without a recording are from ${esc(sourceName("shabados"))}.`));
 }
 
-/* ---------- Search: the reader's own, in this app's clothes ---------- */
+/* Search: the reader's own, in this app's clothes */
 function renderSearch(el) {
   el.innerHTML = `<div class="page"><div id="searchBox"></div></div>`; const pg = el.firstChild; pg.prepend(header("Search"));
   const all = el.querySelector("#searchBox"); openSearchPanel(all); all.querySelector(".search-modes").remove();      // by words and by voice; not by meaning (Karam, 28 December)
@@ -513,7 +513,7 @@ function renderSearch(el) {
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
 
-/* ---------- keys, on a computer ----------
+/* keys, on a computer
    Left and right move Home's preview; Ctrl or Cmd with F opens Search, its box
    ready. Space, undo and redo are the page's own (ui.js). None of them while a
    word is being typed or a sheet is open: then Ctrl F is the browser's find. */
@@ -530,7 +530,7 @@ addEventListener("keydown", e => {
   if (now === "read") { openFind(); return; } if (now !== "search") show("search"); const box = $("searchInput"); if (box) box.focus();
 });
 
-/* ---------- Yours ---------- */
+/* Yours */
 function renderYours(el) {
   el.innerHTML = "";
   const pg = h("div", { class: "page" }); pg.appendChild(header("Yours")); el.appendChild(pg);
@@ -548,7 +548,7 @@ function renderYours(el) {
   const hs = h("section", { class: "blk hist" }); pg.appendChild(hs); renderDays(hs);
 }
 
-/* ---------- what is playing, while you are elsewhere ---------- */
+/* what is playing, while you are elsewhere */
 let played = false;
 function paintMini() {
   const on = played && now !== "read" && !!player.key; $("mini").hidden = !on; body.classList.toggle("has-mini", on); if (!on) return;

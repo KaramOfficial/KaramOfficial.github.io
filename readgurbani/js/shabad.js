@@ -19,7 +19,7 @@ export const fromResults = () => results;
 export const wholeName = () => found && found.key;
 export let last = null;                                           // the search as it was: { q, y }
 
-/* ---------- which lines ---------- */
+/* which lines */
 export async function partsOf(key, idx) {
   const ang = key.startsWith("a:"), before = [], after = [];
   if (ang) { for (let k = prevKey(key), n = 0; k && n < 2; n++, k = prevKey(k)) before.push(k); for (let k = nextKey(key), n = 0; k && n < 3; n++, k = nextKey(k)) after.push(k); }
@@ -45,7 +45,7 @@ export async function wholeAt(key, idx) {
 }
 const has = (key, idx) => view.parts.some(p => p.key === key && idx >= p.from && idx <= p.to);
 
-/* ---------- the page, cut to them ---------- */
+/* the page, cut to them */
 let above = null, below = null;
 function post(vh) { const p = document.createElement("p"); p.className = "post"; p.style.top = vh + "vh"; p.setAttribute("aria-hidden", "true"); document.body.appendChild(p); return p; }
 function cut(sec) {
@@ -69,7 +69,7 @@ bus.on("stream:changed", () => {
   ink();
 });
 
-/* ---------- in ---------- */
+/* in */
 export function fromSearch(key, idx) {
   const box = document.getElementById("searchInput"), scr = document.getElementById("scrSearch");
   results = true; last = { q: box ? box.value : "", y: scr ? scr.scrollTop : 0 }; return open(key, idx, { key, idx });
@@ -112,7 +112,7 @@ export async function step(dir) {
 /* what the account is told of a reading that is only borrowed (sync-store.js) */
 export const placeFor = (id = activeCtx()) => snap && id === snap.ctx ? snap.head : getHead(id);
 
-/* ---------- out ---------- */
+/* out */
 const start = ctx => ctx === "free" ? { mode: "ang", item: 1, idx: 0, ts: 1 } : { mode: "bani", item: ctx.slice(5), idx: 0, ts: 1 };
 function putBack(s) { setHead(s.ctx, s.head || start(s.ctx)); if (s.view) setView(s.ctx, s.view); else clearView(s.ctx); }
 function finish(back) {
@@ -149,7 +149,7 @@ bus.on("head", (id, h, o) => {
   if (view && !mine && !(o && (o.follow || o.remote)) && !has(headKey(h), h.idx)) finish(false);
 });
 
-/* ---------- its end ---------- */
+/* its end */
 bus.on("audio:time", () => {
   if (!view || mine || player.paused) return;
   const a = view.parts[0], z = view.parts[view.parts.length - 1], it = peekItem(z.key), next = it && it.lines[z.to + 1];
