@@ -130,7 +130,7 @@ bus.on("goal", () => { again("home"); again("yours"); });   // counted, or chang
 bus.on("goal:part", () => {
   const G = goal(), x = G && goalOf(G.bani), el = EL[now] && $(EL[now]), f = el ? el.querySelectorAll(".pt") : []; if (!x || !el) return;
   if (!f.length || !G.part) { again("home"); again("yours"); return; }
-  f.forEach(p => { p.outerHTML = howFar(G.part); }); el.querySelectorAll(".ring[data-goal]").forEach(r => r.style.setProperty("--p", x.pct));
+  f.forEach(p => { p.outerHTML = howFar(G.part); }); el.querySelectorAll("[data-goal]").forEach(r => r.style.setProperty("--p", x.pct));
 });
 bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); if (ev === "paaths") again("library"); }));

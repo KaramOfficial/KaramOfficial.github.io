@@ -438,14 +438,20 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .idle .p-bar i{display:none}
 .p-left{font-size:14.5px;color:var(--ink-2)}
 .paath.add{display:grid;place-items:center;align-content:center;gap:10px;color:var(--act);font-weight:600;flex-basis:170px}
-/* seven days at a look (DESIGN 5j): time, Nitnem and the goal, a day to a column. The names and the days stand on the same heights */
-.seven{display:flex;margin:16px -8px 0 0}.s-l{flex:none;padding:10px 10px 0 0;font-size:14.5px;color:var(--ink-2)}.s-l .pa{color:var(--ink)}
-.s-d{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;border-radius:16px;color:var(--ink-2)}.s-d.now{background:var(--wash);color:var(--ink)}
-.s-t{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:104px;margin-bottom:12px;width:100%}.s-l .s-t{align-items:flex-start;line-height:1}
-.s-t b{font-size:13px;font-weight:600;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.s-t i{width:62%;max-width:32px;height:calc(84px * var(--h));min-height:3px;border-radius:6px;background:color-mix(in srgb,var(--act) 48%,var(--ground))}.s-t b:empty+i{background:var(--rule)}.now .s-t i{background:var(--act)}
-.s-o{height:40px;display:flex;align-items:center;white-space:nowrap}.o{position:relative;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.o .ring{position:absolute;inset:0;width:30px;height:30px;-webkit-mask:radial-gradient(#0000 12px,#000 12.5px);mask:radial-gradient(#0000 12px,#000 12.5px)}
-.o.full{background:var(--act);color:var(--on-act)}.o svg{width:17px;height:17px}.s-d small,.gd small{font-size:13.5px;line-height:1.35}.s-d small:first-of-type{margin-top:8px}.s-d .dd,.gd .dd{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.now>small{font-weight:700;color:var(--ink)}
-@media (max-width:350px){.s-l{font-size:13px;padding-right:6px}.s-d small{font-size:12.5px}.s-t b{font-size:12px}}
+/* seven days at a look (DESIGN 5j): how long, as bars; then Nitnem; then, past a hairline, the goals, a row to each. A day is one
+   column, pressed as one; the names (.s-l) lie over the columns with the same heights */
+.seven{background:var(--tile);border-radius:20px;margin:16px -12px 0;padding:16px}.blk:not(.hist)>.seven .s-sum small{display:none}
+.s-sum{display:flex;align-items:baseline;justify-content:space-between;gap:12px;color:var(--ink-2);margin-bottom:6px}.s-sum b{font-size:26px;font-weight:750;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums}.s-sum small{font-size:14.5px}
+.s-g{position:relative;display:flex}.s-l{position:absolute;inset:0;pointer-events:none}
+.s-d,.s-l{display:flex;flex-direction:column;align-items:center;color:var(--ink-2)}.s-d{flex:1 1 0;min-width:0;border-radius:12px}
+.s-t{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;flex:none;height:106px;margin-bottom:8px;width:100%}.s-l .s-t{border-bottom:1px solid var(--rule)}.no-time .s-t{display:none}
+.s-t b{font-size:13px;font-weight:450;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.s-t i{--b:34%;width:26px;height:calc(84px*var(--h));border-radius:6px 6px 0 0;background:color-mix(in srgb,var(--act) var(--b),var(--tile))}.s-t b:not(:empty)+i{min-height:3px}.night .s-t i{--b:55%}.now .s-t i{background:var(--act)}
+.s-d>small,.s-l>small,.gd small{flex:none;font-size:13px;line-height:18px}.s-l>small,.s-d>small{height:18px}.s-d>.dd,.s-l>.dd{height:21px}.s-d .dd,.gd .dd{font-size:15px;line-height:21px;color:var(--ink);font-variant-numeric:tabular-nums}.now>small,.now .s-t b{font-weight:700;color:var(--ink)}
+.s-o{flex:none;height:68px;padding-top:36px;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}.s-1{margin-top:14px;border-top:1px solid #0000}.s-l .s-1{border-color:var(--rule)}
+.s-o b{height:20px;font-size:15.5px;font-weight:500;line-height:20px;color:var(--ink);font-variant-numeric:tabular-nums;display:grid;place-items:center}.s-o b.all{font-weight:750}.s-o svg{width:19px;height:19px;color:var(--act)}.night .s-o svg{color:var(--mark)}
+.s-o i{width:26px;height:4px;border-radius:9px;background:var(--rule);overflow:hidden}.s-o i::before{content:"";display:block;height:100%;width:calc(var(--p)*1%);border-radius:9px;background:color-mix(in srgb,var(--act) 55%,var(--tile))}.s-o i.all::before{background:var(--act)}
+.s-l .s-o{flex-direction:row;align-items:baseline;justify-content:space-between;gap:12px;padding-top:13px}.s-l .s-o b{display:block;font-size:14.5px;font-weight:600;color:var(--ink-2)}.s-l .s-o small{font-size:13px}
+.s-more{font-size:13px;color:var(--ink-2);margin-top:12px}
 /* the goal's seven days: the line is the number a day, and a bar opens its day's small pill */
 .goal-all{margin:20px 0 0;font-size:16px;color:var(--ink-2)}.goal-all b{font-size:26px;font-weight:750;color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
 .goal-week{position:relative;display:flex;gap:8px;height:186px;margin:12px 0 14px}.goal-week .aim{position:absolute;inset:auto 0 calc(48px + 112px * var(--of));border-top:1.5px dashed var(--ink-3);opacity:.6;pointer-events:none}

@@ -122,7 +122,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 13.7a Tried in r1.58 and turned down (Karam, 28 December: "Revert simple history stuff"): each day closed to one line that opens on a press, and seven days without their hours and goal. Not to be built again unasked.
 13.8 A reading opens at the last pankti really read that day (five panktis or more of a place); the place it had before is on Undo. [test-history*]
 13.9 Taking a reading, or Nitnem's time, out of a day removes its sittings, on every device, with Undo. What was read, ticked or counted stays. So it is when all the times are cleared. [test-history*]
-13.10 Seven days, on Home and in History, are the same picture from the same numbers: time, Nitnem, and the goal while there is one. A day pressed opens History at it. [test-history*]
+13.10 Seven days, on Home and in History, are the same picture from the same numbers: time, Nitnem, and apart from it a row for each goal of those days, today's and earlier ones, each day against the number asked for on it. Home shows three goals at most. A day pressed opens History at it. [test-history*]
 13.11 The goal's start can be seen and changed, with Undo; the total counts from it. No count is changed by it. [test-history*]
 
 ## 14. Rows that open to the left: Review and folders (DESIGN 4c, 5k)

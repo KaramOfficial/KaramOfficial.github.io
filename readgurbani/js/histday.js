@@ -112,21 +112,32 @@ export function goDay(d) {
   const go = () => { const map = byDay(); picked.add(d); const i = days(map).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d) && !nitnemOf(d, []).any && !countedOn(d).length) open.add("nit:" + d); };
   if (document.body.dataset.screen === "yours") refold("pick", go); else go(); toDay(d);
 }
-/* ---------- seven days at a look: time, Nitnem, the goal (DESIGN 5j) ---------- */
+/* ---------- seven days at a look: time, then Nitnem, then the goals (DESIGN 5j) ---------- */
 const brief = ms => { const m = Math.round(ms / 60e3); if (!ms) return ""; if (m < 60) return Math.max(1, m) + "m"; const x = Math.round(m / 30); return (x >> 1) + (x % 2 ? "½" : "") + "h"; };
-const dot = (n, of, pct, live) => of && n >= of ? `<span class="o full">${live ? n : ico("check")}</span>` : `<span class="o"><i class="ring"${live === "now" ? " data-goal" : ""} style="--p:${pct}"></i>${n || ""}</span>`;
-function sevenDays(map) {
-  const now = dayOf(), G = goal(), ds = [...Array(7)].map((_, i) => { const day = dayOn(now, i - 6), l = map.get(day) || [], N = nitnemOf(day, l), of = G ? goalTimes(day) : 0, n = G ? countOf(day) : 0; return { day, ms: timeOf(l), N, n, of, pct: !of ? 0 : (n + (day === now && !G.reached ? G.part / 100 : 0)) / of * 100 }; }), max = Math.max(1, ...ds.map(d => d.ms)), b = G && baniById(G.bani);
-  const w = h("div", { class: "seven", role: "group", "aria-label": "Seven days" }, `<div class="s-l" aria-hidden="true"><span class="s-t">Time</span><span class="s-o pa">ਨਿਤਨੇਮ</span>${G ? `<span class="s-o pa">${esc(b.pa.split(" ")[0])}</span>` : ""}</div>`);
-  ds.forEach(d => { const t = new Date(noonOf(d.day)), of = d.N.all;
-    w.appendChild(btn("s-d" + (d.day === now ? " now" : ""), `<span class="s-t"><b>${brief(d.ms)}</b><i style="--h:${(d.ms / max).toFixed(3)}"></i></span><span class="s-o">${dot(d.N.done, of, of ? d.N.done / of * 100 : 0)}</span>${G ? `<span class="s-o">${dot(d.n, d.of, d.pct, d.day === now ? "now" : "goal")}</span>` : ""}<small>${said(t, { weekday: "short" })}</small><small class="dd">${t.getDate()}</small>`, () => goDay(d.day), { "data-k": "wk:" + d.day, "aria-label": `${dayName(d.day)}: ${d.ms ? long(d.ms) : "no time"}, Nitnem ${d.N.done} of ${of}${G ? `, ${b.en} ${d.n} of ${d.of}` : ""}` })); });
-  return w;
+/* a number and how much of the day's that is, as a line under it; all of Nitnem is a tick */
+const mark = (n, of, pct, tick, live) => { const full = of && n >= of; return `<b${full ? ' class="all"' : ""}>${full && tick ? ico("check") : n || ""}</b>${of ? `<i${full ? ' class="all"' : ""}${live ? " data-goal" : ""} style="--p:${full ? 100 : Math.round(pct)}"></i>` : ""}`; };
+/* the goals of those days: today's first, then any other Bani counted on one of them, a goal before or counted by hand. A day before
+   a goal began, or one an earlier goal has no count of, says nothing about it */
+function goalRows(ds) {
+  const G = goal(), ids = [...new Set([...(G ? [G.bani] : []), ...[...ds].reverse().flatMap(countedOn)])];
+  return ids.map(id => { const mine = !!G && G.bani === id, since = mine ? goalSince(id) : "", last = [...ds].reverse().find(d => countOf(d, id) > 0), times = mine ? G.n : goalTimes(last, id);
+    return { id, name: baniById(id), note: mine ? times + " a day" : times ? times + " a day, earlier" : "", days: ds.map((d, i) => { const n = countOf(d, id), of = goalTimes(d, id), on = n > 0 || mine && d >= since, live = mine && i === ds.length - 1; return { on, n, of, live, pct: of ? (n + (live && !G.reached ? G.part / 100 : 0)) / of * 100 : 0 }; }) }; });
 }
-/* the same on Home, once there is something in it */
+function sevenDays(map, most = 99) {
+  const now = dayOf(), ds = [...Array(7)].map((_, i) => dayOn(now, i - 6)), T = ds.map(d => timeOf(map.get(d))), N = ds.map(d => nitnemOf(d, map.get(d) || [])), all = goalRows(ds), rows = all.slice(0, most), max = Math.max(...T), sum = T.reduce((a, x) => a + x, 0);
+  const w = h("div", { class: "seven" + (max ? "" : " no-time"), role: "group", "aria-label": "Seven days" }, sum >= 60e3 ? `<p class="s-sum"><b>${long(sum)}</b><small>Seven days</small></p>` : ""), g = h("div", { class: "s-g" });
+  ds.forEach((d, i) => { const t = new Date(noonOf(d)), of = N[i].all, n = N[i].done;
+    g.appendChild(btn("s-d" + (d === now ? " now" : ""), `<span class="s-t"><b>${brief(T[i])}</b><i style="--h:${max ? (T[i] / max).toFixed(3) : 0}"></i></span><small>${said(t, { weekday: "short" })}</small><small class="dd">${t.getDate()}</small><span class="s-o">${mark(n, of, of ? n / of * 100 : 0, true)}</span>${rows.map((r, k) => { const x = r.days[i]; return `<span class="s-o${k ? "" : " s-1"}">${x.on ? mark(x.n, x.of, x.pct, false, x.live) : ""}</span>`; }).join("")}`, () => goDay(d), { "data-k": "wk:" + d,
+      "aria-label": `${dayName(d)}: ${T[i] ? long(T[i]) : "no time"}, Nitnem ${n} of ${of}${all.filter(r => r.days[i].on).map(r => `, ${r.name.en} ${r.days[i].n}${r.days[i].of ? " of " + r.days[i].of : ""}`).join("")}` })); });
+  /* the names lie over the columns, on the same heights */
+  g.appendChild(h("div", { class: "s-l", "aria-hidden": "true" }, `<span class="s-t"></span><small></small><small class="dd"></small><span class="s-o"><b class="pa">ਨਿਤਨੇਮ</b><small>of ${N[6].all}</small></span>${rows.map((r, k) => `<span class="s-o${k ? "" : " s-1"}"><b class="pa">${esc(r.name.pa)}</b><small>${r.note}</small></span>`).join("")}`));
+  w.appendChild(g); if (all.length > rows.length) w.appendChild(h("p", { class: "s-more" }, `${all.length - rows.length} more in History`)); return w;
+}
+/* the same on Home, once there is something in it; three goals at most there */
 export function weekBlock() {
   const map = byDay(), ds = [...Array(7)].map((_, i) => dayOn(dayOf(), -i)), ms = ds.reduce((a, d) => a + timeOf(map.get(d)), 0);
   if (ms < 60e3 && !ds.some(d => countedOn(d).length || nitnemOf(d, map.get(d) || []).any)) return null;
-  const s = h("section", { class: "blk" }, `<h2><span>Seven days</span>${ms >= 60e3 ? `<small>${long(ms)}</small>` : ""}</h2>`); s.appendChild(sevenDays(map)); return s;
+  const s = h("section", { class: "blk" }, "<h2><span>Seven days</span></h2>"); s.appendChild(sevenDays(map, 3)); return s;
 }
 
 /* ---------- all of it ---------- */

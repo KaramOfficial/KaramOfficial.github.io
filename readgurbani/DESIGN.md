@@ -457,13 +457,21 @@ one line, opening on a press, and seven days without their hours and the goal. D
 
 ### 5j. Seven days at a look (r1.44; Karam: "make the last few days overview better")
 
-One picture for the week, the same at the top of History and on Home: a day to a column, today last on a pale tile.
+One picture for the week, the same at the top of History and on Home. Drawn again in r1.70: its three rows of rings and bars had
+the same weight, small numbers stood everywhere, and the names at the left squeezed the days (Karam, 28 December: "Can we make
+the chart better?"; of two pictures, "Bars is good but rows can be separated Nitnem and goals coz there can be multiple goals").
 
-- **Three rows, three questions.** How long (a bar with "2½h" or "43m" on it), was Nitnem read (a ring with the number, a
-  filled circle with a tick for all of it), and the goal (a ring with the number, filled once it is reached). No goal, no
-  third row. The names stand at the left, the weekday and the date below.
-- An empty day is an empty ring and a short line. No red, no streak, nothing said about it.
-- A day pressed goes to that day in History, open to tick where nothing is there yet.
+- **One tile**, as a day's below it (5i), and one thing to read first: the time of all seven days, at 26. On Home "Seven days" is the heading.
+- **How long:** a bar to a day, 26 wide, on one hairline, with "2½h" or "43m" over it. Today alone has the full colour, and its
+  day and date are strong. The weekday and the date stand under the bars, where an axis belongs. No time in all seven: no bars.
+- **Nitnem, then past a hairline the goals**, a row to each. A row has its name at the left over it and at the right what the
+  numbers are out of: "of 7", "15 a day". Under each number a line as wide as the bar fills to the share of that day; a day that
+  has all of it has the full colour, and Nitnem a tick. So the whole picture is one kind of mark, bars of one width.
+- **Which goals:** today's first, then any other Bani counted on one of the days, the newest first: "2 a day, earlier", or no note
+  where it never was a goal. Each day goes by the number asked for on it. Days before a goal began, and days an earlier goal has no
+  count of, are blank; a day of it with nothing read is an empty line. History shows all, Home three and "1 more in History".
+- No red, no streak, nothing said about an empty day.
+- A day is one column and is pressed as one: it goes to that day in History, open to tick where nothing is there yet.
 - **The goal in Yours** (5e): "59 read since Dec 20", then its seven days as bars under a dashed line at the number a day.
   Only a day that reached it has the full colour. A bar pressed opens the small pill for its day. Under Times a day stands
   Started, with the phone's own calendar and Undo; days before it keep their counts and leave the total.
