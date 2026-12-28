@@ -62,16 +62,16 @@
 /* Night: the least light that still reads (DESIGN.md 4 has the numbers). The
    reader's three warm inks on black, unchanged. What can be pressed or is lit is
    the same ink a few steps lighter and has no colour of its own, so the only
-   colour on the page is the main vishraam's old gold; the other two are greys, one
-   over the words and one under them (--u: the same in the lit pankti). */
+   colour on the page is the main vishraam's gold; the other two are greys, both
+   over the words. All three are the reader's own (--u: in the lit pankti). */
 :root.night{
   --ground:#000;--paper:#000;--tile:#060505;--bar:#000;--ink:#39352d;--text:#39352d;--ink-2:#322f29;--ink-3:#2d2b26;
-  --act:#564f41;--mark:#6b6251;--glow:107,98,81;--v1:#4e3c11;--v2:#474238;--v3:#302d26;--u1:#7b632d;--u2:#7c7362;--u3:#595244;
+  --act:#564f41;--mark:#6b6251;--glow:107,98,81;--v1:#826226;--v2:#494136;--v3:#403b31;--u1:#997431;--u2:#7d6f5b;--u3:#736955;
   --rule:rgba(190,175,150,.11);--gold:var(--mark);--on-act:#000;--wash:rgba(var(--glow),.17);--voice:rgba(var(--glow),.2);
   --hero:#000;--on-hero:#39352d;--hero-2:#322f29;--cta:rgba(var(--glow),.2);--on-cta:var(--mark);--note:#0e0c0a;
   --rest:.6;--next:.65;--float:0 0 0 1px rgba(190,175,150,.13);color-scheme:dark}
-:root.night.night-2{--ink:#5c564a;--text:#5c564a;--ink-2:#4e493f;--ink-3:#48443b;--on-hero:#5c564a;--hero-2:#4e493f;--act:#7c7365;--mark:#928876;--glow:146,136,118;--v1:#746031;--v2:#6e6758;--v3:#4f4a3f;--u1:#a58a4e;--u2:#a49a87;--u3:#7e7667;--rule:rgba(190,175,150,.15);--rest:.5}
-:root.night.night-3{--ink:#8a8170;--text:#8a8170;--ink-2:#756d5f;--ink-3:#6a6355;--on-hero:#8a8170;--hero-2:#756d5f;--act:#a9a091;--mark:#c0b6a4;--glow:192,182,164;--v1:#a28a54;--v2:#9c927f;--v3:#776f60;--u1:#d6b772;--u2:#d3c9b7;--u3:#aba495;--rule:rgba(190,175,150,.19);--rest:.42}
+:root.night.night-2{--ink:#5c564a;--text:#5c564a;--ink-2:#4e493f;--ink-3:#48443b;--on-hero:#5c564a;--hero-2:#4e493f;--act:#7c7365;--mark:#928876;--glow:146,136,118;--v1:#9a7430;--v2:#746754;--v3:#675e4d;--u1:#b3883b;--u2:#ac9a81;--u3:#9e9179;--rule:rgba(190,175,150,.15);--rest:.5}
+:root.night.night-3{--ink:#8a8170;--text:#8a8170;--ink-2:#756d5f;--ink-3:#6a6355;--on-hero:#8a8170;--hero-2:#756d5f;--act:#a9a091;--mark:#c0b6a4;--glow:192,182,164;--v1:#b98c3c;--v2:#a69272;--v3:#9a8b6e;--u1:#e7b45d;--u2:#dec8a7;--u3:#d1c1a2;--rule:rgba(190,175,150,.19);--rest:.42}
 
 /* ---------- ground rules ---------- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}

@@ -84,13 +84,14 @@ Karam's order of importance: the least light from the screen, words that read,
 vishraams that can be seen. So:
 
 - **Black everywhere**, the bars too. The inks are the ones he tuned, untouched.
-- **One colour on the page, and it belongs to `;`** (r1.52; Karam, 27 December: "two shades of grey with one accent
-  color", "warm maybe gold", "overall it should be cohesive"). `;` is a soft old gold: the main stop, where the pankti
-  turns, one word in nine. It has the greys' own hue, only more of it, so it reads as the same metal and not as a lamp.
-  `,` is a grey over the words and `.` a grey under them.
-- **Tried beside it.** White gold, paler and lighter: .024 from the `,` grey and .03 from the words of the lit pankti, so
-  close to a bright grey, and 3% more light in Dim. A stronger gold: clearer still, but orange among the greys. All grey,
-  as the reader has it and this app had until r1.4: `;` and `,` a hair apart, and more light. The `.` is that version's own.
+- **One colour on the page, and it belongs to `;`**: gold for the main stop, where the pankti turns, one word in nine; two
+  greys for the others, both over the words, never under them. All three are the original reader's own Night (r1.53; Karam,
+  27 December: "pick the gold from the original reader and make the two greys brighter than normal text, no grey should be
+  dimmer", "you have two brighter greys in original reader as well"). The gold is its accent; the greys are the ones its
+  `;` and `,` have, and here go to `,` and `.`, the stronger stop the brighter. Its third grey, under the words, is gone.
+- In the lit pankti the gold is that reader's stronger one, the gold of its spoken word (in Bright a step lighter, its hue
+  kept), so that there too no stop is under the words.
+- Tried in r1.52: a softer gold and a grey under the words. White gold: too near the greys.
 - Before: rose, olive and rust (r1.5), mauve, gold and clay (r1.51).
 - In the pankti that is lit (6b) the words come up, and its vishraams come up with them.
 - **What is lit has no colour**: the word being sung, buttons and titles are the
@@ -98,15 +99,14 @@ vishraams that can be seen. So:
   Tried beside it, in pictures: copper, too close to the rust vishraam; straw, too
   close to the olive one and to the old gold.
 
-| Level | Words on black | `;` `,` `.` on black | To the words | `;` to `,` | Light of the words against r1.50, and r1.51 |
-|---|---|---|---|---|---|
-| Dim | 1.7 : 1 | 2.0, 2.1, 1.5 | .061, .051, .033 | .048 | -0.2%, +0.5% |
-| Medium | 2.9 : 1 | 3.5, 3.7, 2.4 | .065, .061, .045 | .049 | -0.4%, +0.6% |
-| Bright | 5.5 : 1 | 6.3, 6.8, 4.2 | .063, .057, .062 | .052 | 0.0%, -0.3% |
+| Level | Words on black | `;` `,` `.` on black | To the words | Light of the words against r1.52 |
+|---|---|---|---|---|
+| Dim | 1.7 : 1 | 3.7, 2.1, 1.9 | .200, .050, .024 | +28% |
+| Medium | 2.9 : 1 | 4.9, 3.8, 3.3 | .150, .067, .031 | +11% |
+| Bright | 5.5 : 1 | 6.9, 7.0, 6.3 | .104, .067, .040 | +4% |
 
-Distances in OKLab, where about .02 is the least an eye tells apart; for eyes weak in red or green they hold too. The light
-counts how often each comes in Sri Guru Granth Sahib: `;` 11.2% of the words, `.` 4.5%, `,` 0.7%. The lit word is .11 or
-more from all three. The closest pair is `.` and the plain words in Dim.
+Distances in OKLab, where about .02 is the least an eye tells apart: the `.` in Dim is near that edge. The light counts how
+often each comes in Sri Guru Granth Sahib: `;` 11.2% of the words, `.` 4.5%, `,` 0.7%. It is the gold that costs it.
 - No gradients. Shadow only under what floats: the dock, a sheet, a notice.
 
 ## 3. Type
