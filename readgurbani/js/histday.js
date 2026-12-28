@@ -112,7 +112,8 @@ export function goDay(d) {
   const go = () => { const map = byDay(); picked.add(d); const i = days(map).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d) && !nitnemOf(d, []).any && !countedOn(d).length) open.add("nit:" + d); };
   if (document.body.dataset.screen === "yours") refold("pick", go); else go(); toDay(d);
 }
-/* ---------- seven days at a look: time, then Nitnem, then the goals (DESIGN 5j) ---------- */
+/* ---------- the last days at a look: time, then Nitnem, then the goals (DESIGN 5j) ---------- */
+const LAST = 5, WORD = "five";      // so many days leave each name its own place at the left
 const brief = ms => { const m = Math.round(ms / 60e3); if (!ms) return ""; if (m < 60) return Math.max(1, m) + "m"; const x = Math.round(m / 30); return (x >> 1) + (x % 2 ? "½" : "") + "h"; };
 /* a number and how much of the day's that is, as a line under it; all of Nitnem is a tick */
 const mark = (n, of, pct, tick, live) => { const full = of && n >= of; return `<b${full ? ' class="all"' : ""}>${full && tick ? ico("check") : n || ""}</b>${of ? `<i${full ? ' class="all"' : ""}${live ? " data-goal" : ""} style="--p:${full ? 100 : Math.round(pct)}"></i>` : ""}`; };
@@ -121,23 +122,23 @@ const mark = (n, of, pct, tick, live) => { const full = of && n >= of; return `<
 function goalRows(ds) {
   const G = goal(), ids = [...new Set([...(G ? [G.bani] : []), ...[...ds].reverse().flatMap(countedOn)])];
   return ids.map(id => { const mine = !!G && G.bani === id, since = mine ? goalSince(id) : "", last = [...ds].reverse().find(d => countOf(d, id) > 0), times = mine ? G.n : goalTimes(last, id);
-    return { id, name: baniById(id), note: mine ? times + " a day" : times ? times + " a day, earlier" : "", days: ds.map((d, i) => { const n = countOf(d, id), of = goalTimes(d, id), on = n > 0 || mine && d >= since, live = mine && i === ds.length - 1; return { on, n, of, live, pct: of ? (n + (live && !G.reached ? G.part / 100 : 0)) / of * 100 : 0 }; }) }; });
+    return { id, name: baniById(id), note: mine ? times + " a day" : times ? "was " + times + " a day" : "", days: ds.map((d, i) => { const n = countOf(d, id), of = goalTimes(d, id), on = n > 0 || mine && d >= since, live = mine && i === ds.length - 1; return { on, n, of, live, pct: of ? (n + (live && !G.reached ? G.part / 100 : 0)) / of * 100 : 0 }; }) }; });
 }
-function sevenDays(map, most = 99) {
-  const now = dayOf(), ds = [...Array(7)].map((_, i) => dayOn(now, i - 6)), T = ds.map(d => timeOf(map.get(d))), N = ds.map(d => nitnemOf(d, map.get(d) || [])), all = goalRows(ds), rows = all.slice(0, most), max = Math.max(...T), sum = T.reduce((a, x) => a + x, 0);
-  const w = h("div", { class: "seven" + (max ? "" : " no-time"), role: "group", "aria-label": "Seven days" }, sum >= 60e3 ? `<p class="s-sum"><b>${long(sum)}</b><small>Seven days</small></p>` : ""), g = h("div", { class: "s-g" });
+function lastDays(map, most = 99) {
+  const now = dayOf(), ds = [...Array(LAST)].map((_, i) => dayOn(now, i + 1 - LAST)), T = ds.map(d => timeOf(map.get(d))), N = ds.map(d => nitnemOf(d, map.get(d) || [])), all = goalRows(ds), rows = all.slice(0, most), max = Math.max(...T), sum = Math.round(T.reduce((a, x) => a + x, 0) / 60e3), hr = Math.floor(sum / 60);
+  const w = h("div", { class: "lastd" + (max ? "" : " no-time"), role: "group", "aria-label": `The last ${WORD} days` }), g = h("div", { class: "s-g" }), row = (k, x) => `<span class="s-o${k < 2 ? " s-1" : ""}">${x}</span>`;
   ds.forEach((d, i) => { const t = new Date(noonOf(d)), of = N[i].all, n = N[i].done;
-    g.appendChild(btn("s-d" + (d === now ? " now" : ""), `<span class="s-t"><b>${brief(T[i])}</b><i style="--h:${max ? (T[i] / max).toFixed(3) : 0}"></i></span><small>${said(t, { weekday: "short" })}</small><small class="dd">${t.getDate()}</small><span class="s-o">${mark(n, of, of ? n / of * 100 : 0, true)}</span>${rows.map((r, k) => { const x = r.days[i]; return `<span class="s-o${k ? "" : " s-1"}">${x.on ? mark(x.n, x.of, x.pct, false, x.live) : ""}</span>`; }).join("")}`, () => goDay(d), { "data-k": "wk:" + d,
+    g.appendChild(btn("s-d" + (d === now ? " now" : ""), `<span class="s-t"><b>${brief(T[i])}</b><i style="--h:${max ? (T[i] / max).toFixed(3) : 0}"></i></span><small>${said(t, { weekday: "short" })}</small><small class="dd">${t.getDate()}</small>${row(0, mark(n, of, of ? n / of * 100 : 0, true))}${rows.map((r, k) => { const x = r.days[i]; return row(k + 1, x.on ? mark(x.n, x.of, x.pct, false, x.live) : ""); }).join("")}`, () => goDay(d), { "data-k": "wk:" + d,
       "aria-label": `${dayName(d)}: ${T[i] ? long(T[i]) : "no time"}, Nitnem ${n} of ${of}${all.filter(r => r.days[i].on).map(r => `, ${r.name.en} ${r.days[i].n}${r.days[i].of ? " of " + r.days[i].of : ""}`).join("")}` })); });
-  /* the names lie over the columns, on the same heights */
-  g.appendChild(h("div", { class: "s-l", "aria-hidden": "true" }, `<span class="s-t"></span><small></small><small class="dd"></small><span class="s-o"><b class="pa">ਨਿਤਨੇਮ</b><small>of ${N[6].all}</small></span>${rows.map((r, k) => `<span class="s-o${k ? "" : " s-1"}"><b class="pa">${esc(r.name.pa)}</b><small>${r.note}</small></span>`).join("")}`));
+  /* the names and the hairlines lie over the columns, on the same heights */
+  g.appendChild(h("div", { class: "s-l", "aria-hidden": "true" }, `<span class="s-t">${sum ? `<b>${hr ? hr + " h" : sum + " min"}</b>${hr && sum % 60 ? `<b>${sum % 60} min</b>` : ""}` : ""}</span><small>${sum ? `in ${WORD} days` : ""}</small><small class="dd"></small>${[{ name: { pa: "ਨਿਤਨੇਮ" }, note: "of " + N[LAST - 1].all }, ...rows].map((r, k) => row(k, `<b class="pa">${esc(r.name.pa)}</b><small>${r.note}</small>`)).join("")}`));
   w.appendChild(g); if (all.length > rows.length) w.appendChild(h("p", { class: "s-more" }, `${all.length - rows.length} more in History`)); return w;
 }
 /* the same on Home, once there is something in it; three goals at most there */
 export function weekBlock() {
-  const map = byDay(), ds = [...Array(7)].map((_, i) => dayOn(dayOf(), -i)), ms = ds.reduce((a, d) => a + timeOf(map.get(d)), 0);
+  const map = byDay(), ds = [...Array(LAST)].map((_, i) => dayOn(dayOf(), -i)), ms = ds.reduce((a, d) => a + timeOf(map.get(d)), 0);
   if (ms < 60e3 && !ds.some(d => countedOn(d).length || nitnemOf(d, map.get(d) || []).any)) return null;
-  const s = h("section", { class: "blk" }, "<h2><span>Seven days</span></h2>"); s.appendChild(sevenDays(map, 3)); return s;
+  const s = h("section", { class: "blk" }, `<h2><span>Last ${WORD} days</span></h2>`); s.appendChild(lastDays(map, 3)); return s;
 }
 
 /* ---------- all of it ---------- */
@@ -145,7 +146,7 @@ export function renderDays(el) {
   const all = sessions(), map = byDay(all), ds = days(map), G = goal(), head = h("h2", {}, "<span>History</span>");
   head.appendChild(dayField("Pick a day", "", goDay)); el.appendChild(head);
   if (!ds.length) { el.appendChild(h("p", { class: "hist-empty" }, "What you read, listen to or follow gathers here, day by day.")); return; }
-  el.appendChild(sevenDays(map));
+  el.appendChild(lastDays(map));
   ds.slice(0, many).forEach(day => {
     const list = map.get(day) || [], ms = timeOf(list), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), c = h("div", { class: "day-c" }), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
     const counted = countedOn(day), goals = G && !counted.includes(G.bani) && (day === dayOf() || open.has("nit:" + day) && day >= goalSince()) ? [G.bani, ...counted] : counted, reads = [...groups].filter(([g]) => g !== "nitnem"), small = reads.filter(([, l]) => timeOf(l) < 12e4 && l.reduce((a, x) => a + Object.values(x.items || {}).reduce((c, it) => c + rangeCount(it.r), 0), 0) < 8), big = reads.filter(x => !small.includes(x));

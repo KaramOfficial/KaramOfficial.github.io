@@ -200,7 +200,7 @@ swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
   width: Continue, Begin, Go to Review, Open this hukam. Swipe for where you left your other readings, and last a
   personal hukam. Left alone it turns by itself every 5 to 14 seconds, by the
   length of the pankti; a touch holds it. Scroll and it recedes: your Nitnem (5a),
-  your Sehaj Paaths, each with the pankti it stands at, Review, then your seven days (5j).
+  your Sehaj Paaths, each with the pankti it stands at, Review, then your last five days (5j).
 - **Library:** every way in. Drag through all 1430 Angs with the raag named as
   you go, or open a raag, a Bani, a Granth.
 - **Search:** by words, by voice, by meaning.
@@ -455,19 +455,25 @@ one line, opening on a press, and seven days without their hours and the goal. D
   Two weeks at a time. "Pick a day" goes to any day. Stops of under two minutes and eight panktis share one line.
 - Nitnem's own fold in Yours is gone: today is it, and "Choose your Banis" stands at its foot.
 
-### 5j. Seven days at a look (r1.44; Karam: "make the last few days overview better")
+### 5j. The last days at a look (r1.44; Karam: "make the last few days overview better")
 
-One picture for the week, the same at the top of History and on Home. Drawn again in r1.70: its three rows of rings and bars had
-the same weight, small numbers stood everywhere, and the names at the left squeezed the days (Karam, 28 December: "Can we make
-the chart better?"; of two pictures, "Bars is good but rows can be separated Nitnem and goals coz there can be multiple goals").
+One picture, the same at the top of History and on Home. Drawn again in r1.70: its three rows of rings and bars had the same
+weight, small numbers stood everywhere (Karam, 28 December: "Can we make the chart better?"; of two pictures, "Bars is good but
+rows can be separated Nitnem and goals coz there can be multiple goals"). And once more in r1.71: the names were small captions
+floating over their numbers ("Nitnem card also needs separator also Nitnem and Japuji Sahib need to be written with better
+placement, we can skip a few days from the right maybe?").
 
-- **One tile**, as a day's below it (5i), and one thing to read first: the time of all seven days, at 26. On Home "Seven days" is the heading.
-- **How long:** a bar to a day, 26 wide, on one hairline, with "2½h" or "43m" over it. Today alone has the full colour, and its
-  day and date are strong. The weekday and the date stand under the bars, where an axis belongs. No time in all seven: no bars.
-- **Nitnem, then past a hairline the goals**, a row to each. A row has its name at the left over it and at the right what the
-  numbers are out of: "of 7", "15 a day". Under each number a line as wide as the bar fills to the share of that day; a day that
-  has all of it has the full colour, and Nitnem a tick. So the whole picture is one kind of mark, bars of one width.
-- **Which goals:** today's first, then any other Bani counted on one of the days, the newest first: "2 a day, earlier", or no note
+- **One tile**, as a day's below it (5i), in three parts with a hairline between: how long, Nitnem, the goals. One grid for all of
+  it: at the left what it is, at the right the days, each in the same column from the bar down to the last goal.
+- **Five days**, today last, seven until r1.70: so each name stands at full size beside its marks (17, the longest Bani's name
+  96 wide; 16 on a phone under 385), and still five columns of 34 at 320. Older days: the list below, and Pick a day.
+- **How long:** at the left the time of all five, the one thing to read first, 28; at the right a bar to a day, 26 wide, on one
+  hairline, with "2½h" or "43m" over it. Today alone has the full colour, and its day and date are strong. The weekday and the
+  date stand under the bars, where an axis belongs. No time in all five: no bars.
+- **Nitnem and a row to each goal:** the name, and under it what the numbers are out of: "of 7", "15 a day". Under each number a
+  line as wide as the bar fills to the share of that day; a day that has all of it has the full colour, and Nitnem a tick. So the
+  whole picture is one kind of mark, bars of one width.
+- **Which goals:** today's first, then any other Bani counted on one of the days, the newest first: "was 2 a day", or no note
   where it never was a goal. Each day goes by the number asked for on it. Days before a goal began, and days an earlier goal has no
   count of, are blank; a day of it with nothing read is an empty line. History shows all, Home three and "1 more in History".
 - No red, no streak, nothing said about an empty day.
