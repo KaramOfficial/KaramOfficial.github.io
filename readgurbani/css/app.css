@@ -12,6 +12,9 @@
 @font-face{font-family:"Sant Lipi";src:url("/gurbani-reader/vendor/fonts/SantLipi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Riyasti Hastlikhat";src:url("/gurbani-reader/vendor/fonts/RiyastiHastlikhat.woff2") format("woff2");font-weight:100 900;font-display:block}
 @font-face{font-family:"Utara";src:url("/gurbani-reader/vendor/fonts/Utara.woff2?v=t57") format("woff2"),url("/gurbani-reader/vendor/fonts/Utara.ttf?v=t57") format("truetype");font-weight:100 900;font-display:block}
+/* Legacy's letter, GNU GPL 2 (fonts/legacy) */
+@font-face{font-family:"AnmolUniBani";src:url("/readgurbani/fonts/AnmolUniBani-Heavy.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"AnmolUniBani";src:url("/readgurbani/fonts/sub-Legacy.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 /* the small numbers below the line (ਪੰਚਪਦੇ₂): each font's own Gurmukhi number, made small, since hardly any of
    the fonts holds them. tools/small-numbers.py makes them */
 @font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/sub-NotoSans.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
@@ -21,13 +24,14 @@
 @font-face{font-family:"Utara";src:url("/readgurbani/fonts/sub-Utara.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Anek Gurmukhi";src:url("/readgurbani/fonts/sub-Anek.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 /* one visual size for every font: the reader's measured factors (its SPEC §1.7) */
-:root{--ui:"Shudh UI",system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--gur-font:"Noto Sans Gurmukhi","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.05;--gwdth:100;--gwt:600;--reader-fs:26px}
+:root{--ui:"Shudh UI",system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--gur-font:"Noto Sans Gurmukhi","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.05;--gl:1.86;--gwdth:100;--gwt:600;--reader-fs:26px}
 :root[class*="gf-"]{--gwt:500}
 :root.gf-santlipi{--gur-font:"Sant Lipi","Anek Gurmukhi",sans-serif;--gs:1.05;--gw:.97}
 :root.gf-mukta{--gur-font:"Mukta Mahee","Anek Gurmukhi",sans-serif;--gs:1.07;--gw:1.01}
 :root.gf-riyasti{--gur-font:"Riyasti Hastlikhat";--gs:.98;--gw:1.14}
 :root.gf-utara{--gur-font:"Utara","Noto Sans Gurmukhi",sans-serif;--gs:.63;--gw:1.51}
 :root.gf-anek{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:1.03;--gwdth:100}
+:root.gf-legacy{--gur-font:"AnmolUniBani","Noto Sans Gurmukhi",sans-serif;--gs:.95;--gw:1.02;--gl:1.36}
 
 /* ---------- colour: Learn Shudh Gurbani's two blues, gold and pale grey ---------- */
 :root{
@@ -47,6 +51,10 @@
 /* the bars are blue with gold to press, by day and in the dark, as in Learn
    Shudh Gurbani; Night keeps its black */
 :root:not(.night,.sepia) :is(#top,#island,#tabs,#mini){--tile:var(--bar);--ink:#fff;--ink-2:#c6d4ee;--ink-3:#92a9d6;--act:#f8d340;--on-act:#17428e;--wash:rgba(255,255,255,.13);--rule:rgba(255,255,255,.24);color:var(--ink)}
+/* Legacy (DESIGN 2c): Gursevak, with the old app's page */
+:root.legacy{--paper:#e6e6e6}:root.legacy.dark{--paper:#262626}
+.legacy #content{--ink:#0063f8;--ink-2:#4a5160;--ink-3:#6b7280;--v1:#ce884a;--v2:#a42e85;--v3:#408954;--voice:#f1dc8c;--mark:#b98900;--wash:rgba(248,211,64,.42)}
+.legacy.dark #content{--ink:#fff;--ink-2:#b9bdc6;--ink-3:#8f949f;--rule:rgba(255,255,255,.17);--voice:rgba(248,211,64,.26);--mark:#f8d340;--wash:rgba(248,211,64,.22)}
 /* Sepia: the reader's own two paper palettes, light and dark (DESIGN 2b). The bars are paper too */
 :root.sepia{
   --ground:#f7f2e9;--paper:#f7f2e9;--tile:#fffdf7;--bar:#fffdf7;--ink:#241a0e;--text:#4d3f2d;--ink-2:#4d3f2d;--ink-3:#8a7860;--rule:rgba(74,56,28,.13);
@@ -112,10 +120,12 @@ svg{width:24px;height:24px;display:block;flex:none}
 #content{max-width:764px;margin:0 auto;padding:calc(70px + var(--bar-t)) 22px calc(60vh)}
 #stream{overflow-anchor:none}
 .line{font-family:var(--gur-font);font-weight:var(--gwt);font-variation-settings:"wdth" var(--gwdth);
-  font-size:min(calc(var(--reader-fs) * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)));line-height:calc(1.86em / var(--gs));
+  font-size:min(calc(var(--reader-fs) * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)));line-height:calc(1em * var(--gl) / var(--gs));
   margin:0;color:var(--ink);overflow-wrap:anywhere;transition:opacity .45s ease,background-color .35s;border-radius:10px}
 .lay-lines .line{display:block}
 .lay-lines .line + .line{margin-top:.46em}
+/* the old page's rows, steps and dandi */
+.gf-legacy .lay-lines .line + .line{margin-top:.36em}.gf-legacy .line{word-spacing:.06em}.gf-legacy .dn{margin-left:-.39em}
 .centred .lay-lines :is(.line,.book-head,.ang-sep,.section-head){text-align:center}
 .w{white-space:nowrap;border-radius:.28em;transition:opacity .3s,background-color .15s,color .2s}
 .p{white-space:nowrap}
@@ -212,7 +222,7 @@ body.fm-on:not(.fm-playing) .w.cur{background:none;box-shadow:none}
 :is(.w,.p).fm-now{--l:color-mix(in srgb,var(--voice) 40%,transparent);border-radius:.2em;box-shadow:0 0 0 .1em var(--l);background:linear-gradient(90deg,var(--voice) calc(100% - .7em),transparent) 0 0/calc(100% + .7em) 100% no-repeat var(--l);animation:said var(--fm-t,.4s) linear}
 @keyframes said{from{background-size:0 100%}}
 .fm-line .w{transition:background-color .3s,box-shadow .3s}
-/* its ink changes with its light and never without it: a word that isn't lit keeps its own colour, or a vishraam would tell where the voice is (Karam, 28 December) */
+/* its ink changes with its light, never without it (SPEC 3.3d) */
 :is(.night,.sepia) body:not(.fl-line,.fl-none,.fm-playing) .w.fm-now{color:var(--mark)}
 body.fm-unsure .fm-now{background:var(--l);box-shadow:none;animation:none}
 body:is(.fm-playing,.fl-line,.fl-none) .fm-now{background:none;box-shadow:none;animation:none}
@@ -287,7 +297,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .dock-full #themeBtn{display:none}
 .theme-btn{position:relative}
 .theme-btn .lv-dots{position:absolute;bottom:6px;left:50%;translate:-50% 0}
-:is(.night,.sepia) .theme-btn svg{transform:translateY(-4px) scale(.88)}
+.theme-btn svg{transform:translateY(-4px) scale(.88)}
 .lv-dots{display:flex;gap:4px}.lv-dots i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.32}.lv-dots i.on{opacity:1}
 @media (max-width:350px){body:not(.dock-full) #island{padding-inline:6px}body:not(.dock-full) #playBtn{width:44px;height:44px}body.fm-dock:not(.dock-full) .dk-row :is(.ic,#speedMini){width:44px}#way #wholeBtn,#way #recenterBtn{padding:0 14px}}
 #playBtn{width:64px;height:64px;border-radius:50%;background:var(--act);color:var(--on-act);display:grid;place-items:center;transition:transform .15s}
@@ -536,13 +546,13 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .switch i::after{content:"";display:block;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .22s}
 .switch[aria-checked=true] i{background:var(--act)}.switch[aria-checked=true] i::after{transform:translateX(22px)}html.night .switch i::after{background:var(--ink)}
 .sizes{display:flex;align-items:center;justify-content:space-between;color:var(--ink-2);font-size:14.5px}.sizes .ic{width:64px;font-weight:600}
-.themes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 6px}.theme-note{margin-bottom:12px}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0 6px}.theme-note{margin-bottom:12px}
 .level{display:flex;align-items:center;gap:12px;flex:1;max-width:250px}.level .lv{min-width:58px;font-size:14.5px;color:var(--ink-2);text-align:right}
 .theme{text-align:center;font-size:13px;color:var(--ink-2)}
 .theme i{display:grid;place-items:center;height:58px;border-radius:16px;font-style:normal;font-size:20px;margin-bottom:5px;outline:1px solid var(--rule);outline-offset:-1px;background:#e8e8e8;color:#17428e}
-.t-auto i{background:linear-gradient(115deg,#e8e8e8 50%,#0c1730 50.5%);color:#7690c4}
+.t-gursevak i{background:linear-gradient(115deg,#e8e8e8 50%,#0c1730 50.5%);color:#7690c4}.t-legacy i{background:linear-gradient(115deg,#e6e6e6 50%,#262626 50.5%);color:#3f8bff;font-family:"AnmolUniBani","Noto Sans Gurmukhi",sans-serif;font-size:21px}
 .night .theme:not(.t-night) i{filter:brightness(.4)}.set+.fonts{margin-top:14px}
-.t-sepia i{background:linear-gradient(115deg,#f7f2e9 50%,#131009 50.5%);color:#b07a2c}.t-dark i{background:#0c1730;color:#e6ebf6}.t-night i{background:#000;color:#8a8170}
+.t-sepia i{background:linear-gradient(115deg,#f7f2e9 50%,#131009 50.5%);color:#b07a2c}.t-night i{background:#000;color:#8a8170}
 .theme.on i,.font.on i{outline:3px solid var(--act);outline-offset:-1px}.theme.on span,.font.on span{color:var(--act);font-weight:600}
 .fonts{display:flex;gap:8px;overflow:auto hidden;margin:0 -22px 8px;padding:3px 22px;scrollbar-width:none}
 .font{flex:none;text-align:center;font-size:13px;color:var(--ink-2)}

@@ -481,13 +481,14 @@ export function stepFont(d, quiet) {
 /* the fonts to choose from (Karam, r1.37). The reader's "noto" is Noto Sans here, Learn Shudh Gurbani's letter; the reader
    keeps Anek for its Advanced mode, so here it is this app's own choice (own.anek), with "noto" underneath */
 export const FONTS = [["noto", "Noto Sans"], ["anek", "Anek"], ...GUR_FONTS.filter(([id]) => ["santlipi", "mukta", "riyasti", "utara"].includes(id))];
-const FACE = { noto: "Noto Sans Gurmukhi", anek: "Anek Gurmukhi", santlipi: "Sant Lipi", mukta: "Mukta Mahee", riyasti: "Riyasti Hastlikhat", utara: "Utara" };
-export const fontNow = () => settings.gurFont === "noto" && own.anek ? "anek" : FACE[settings.gurFont] ? settings.gurFont : "noto";
-const face = () => `"${FACE[fontNow()]}"`;
+const FACE = { noto: "Noto Sans Gurmukhi", anek: "Anek Gurmukhi", santlipi: "Sant Lipi", mukta: "Mukta Mahee", riyasti: "Riyasti Hastlikhat", utara: "Utara", legacy: "AnmolUniBani" };
+/* the letter of the page: the reader's own choice, but in Legacy, which has its own (that choice waits, and is back with any other theme) */
+export const myFont = () => settings.gurFont === "noto" && own.anek ? "anek" : FACE[settings.gurFont] ? settings.gurFont : "noto", fontNow = () => theme() === "legacy" ? "legacy" : myFont();
+const face = () => `"${FACE[fontNow()]}"`; let worn = "noto", wanted = worn;      // the letter on the page now, and the one on its way
 export function pickFont(id) { const s = id === "anek", to = s ? "noto" : id, same = settings.gurFont === to; setOwn("anek", s); setSetting("gurFont", to); if (same) switchFont(); }
 let ik = null, fontSeq = 0;
 function fitIk() {                                                 // §1.5 ੴ fitted to each font's own drawing
-  const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(settings.gurFont);
+  const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(fontNow());
   ik = ik || document.createElement("canvas").getContext("2d"); ik.font = "600 100px " + fam;
   const all = ik.measureText(ascii ? "<>" : "ੴ"), b = ik.measureText(ascii ? "<" : "ੴ"), ref = ik.measureText(ascii ? "k" : "ਕ");
   const A = all.actualBoundingBoxAscent, B = b.actualBoundingBoxAscent, fA = all.fontBoundingBoxAscent, fD = all.fontBoundingBoxDescent, la = ref.actualBoundingBoxAscent;
@@ -496,44 +497,42 @@ function fitIk() {                                                 // §1.5 ੴ 
   root.style.setProperty("--ik-s", s.toFixed(3)); root.style.setProperty("--ik-pad", (over > 0 ? (over + 25) / 100 : 0).toFixed(3) + "em");
 }
 async function switchFont() {
-  const seq = ++fontSeq, f = face();
-  { try { await document.fonts.load("500 24px " + f, GUR_ASCII.has(settings.gurFont) ? "a" : "ੳ"); } catch {} }
+  const seq = ++fontSeq, f = face(); wanted = fontNow();
+  { try { await document.fonts.load("500 24px " + f, GUR_ASCII.has(wanted) ? "a" : "ੳ"); } catch {} }
   if (seq !== fontSeq) return;
-  const ref = settleRef(); textMode.ascii = GUR_ASCII.has(settings.gurFont); applyAppearance(); fitIk(); relayout(ref.line); settle(ref);
+  const ref = settleRef(); worn = wanted; textMode.ascii = GUR_ASCII.has(worn); applyAppearance(); fitIk(); relayout(ref.line); settle(ref);
 }
-/* ---------- the theme: one for the whole app ----------
-   Auto (as the phone is), Light, Dark, Sepia or Night. The reader next door knows
-   auto, day and night; Dark and Sepia (1 light, 2 dark) are kept beside them. */
-const phoneDark = matchMedia("(prefers-color-scheme: dark)");
-export const theme = () => settings.appearance === "night" ? "night" : settings.appearance === "day" ? "light" : own.dark ? "dark" : own.sepia ? "sepia" : "auto";
-export const themeShown = () => { const t = theme(); return t === "auto" ? phoneDark.matches ? "dark" : "light" : t; };
-export function setTheme(t, step = 1) { setOwn("dark", t === "dark"); setOwn("sepia", t === "sepia" ? step : 0); setSetting("appearance", t === "night" ? "night" : t === "light" ? "day" : "auto"); applyAppearance(); }
-export const THEME_NAME = { auto: "Auto", light: "Light", dark: "Dark", sepia: "Sepia", night: "Night" };
-export const themeIcon = () => ({ light: "sun", dark: "moon", sepia: "flame", night: "night" })[themeShown()];
+/* ---------- the theme: one for the whole app (DESIGN 2) ----------
+   Gursevak, Legacy, Sepia, each light and dark, and Night in three levels. The reader next door knows day, night and neither:
+   Dark and Sepia (1 light, 2 dark) are kept beside them, and Legacy as Light or Dark with the old page over it. */
+export const THEMES = [["gursevak", "Gursevak"], ["legacy", "Legacy"], ["sepia", "Sepia"], ["night", "Night"]], SHADES = ["Light", "Dark"], LEVELS = ["Dim", "Medium", "Bright"];
+export const theme = () => settings.appearance === "night" ? "night" : settings.appearance !== "day" && !own.dark && own.sepia ? "sepia" : own.legacy ? "legacy" : "gursevak";
+export const shade = () => { const t = theme(); return t === "night" ? settings.nightLift : t === "sepia" ? own.sepia - 1 : settings.appearance !== "day" && own.dark ? 1 : 0; };
+export function setTheme(t, n = 0) {
+  const base = t === "gursevak" || t === "legacy"; setOwn("legacy", t === "legacy"); setOwn("dark", base && n === 1); setOwn("sepia", t === "sepia" ? n + 1 : 0);
+  if (t === "night") setSetting("nightLift", n); setSetting("appearance", t === "night" ? "night" : base && !n ? "day" : "auto"); applyAppearance(); if (fontNow() !== wanted) switchFont();
+}
+const stepsOf = t => t === "night" ? LEVELS : SHADES, themeName = () => THEMES.find(([t]) => t === theme())[1];
+export const themeIcon = () => ({ gursevak: shade() ? "moon" : "sun", legacy: "pothi", sepia: "flame", night: "night" })[theme()];
 
-/* one button, wherever it stands, and nothing else comes up (Karam, r1.7): each press
-   is the next look, Light, Dark, Sepia light, dark, Night dim, medium, bright, and Light again. Its
-   icon, with two dots in Sepia and three in Night, says which one is on. Auto looks like one of
-   them, so it is in Settings only. */
-export const LEVELS = ["Dim", "Medium", "Bright"], SEPIAS = ["Light", "Dark"];
-const steps = () => ({ sepia: [SEPIAS, own.sepia - 1], night: [LEVELS, settings.nightLift] })[themeShown()];
-const dots = ([names, at]) => `<span class="lv-dots" aria-hidden="true">${names.map((_, i) => `<i class="${i === at ? "on" : ""}"></i>`).join("")}</span>`;
+/* one button, wherever it stands, and nothing else comes up (Karam, r1.7): each press is the next look, a theme's light, its
+   dark, then the next theme, and round again. The sign says which theme is on, the dots under it which step. */
+const NEXT = THEMES.flatMap(([t]) => stepsOf(t).map((_, n) => [t, n]));
+const dots = (names, at) => `<span class="lv-dots" aria-hidden="true">${names.map((_, i) => `<i class="${i === at ? "on" : ""}"></i>`).join("")}</span>`;
 export function nextTheme() {
-  const t = themeShown(), l = settings.nightLift;
-  if (t === "light") setTheme("dark"); else if (t === "dark") setTheme("sepia"); else if (t === "sepia") { if (own.sepia < 2) setTheme("sepia", 2); else { setSetting("nightLift", 0); setTheme("night"); } } else if (l < 2) setSetting("nightLift", l + 1); else setTheme("light");
+  const t = theme(), n = shade(); setTheme(...NEXT[(NEXT.findIndex(([x, y]) => x === t && y === n) + 1) % NEXT.length]);
   if (body.dataset.screen === "read" && !hidden) setBars(true, { full: full_() });
 }
 const paintThemes = () => document.querySelectorAll(".theme-btn").forEach(paintThemeBtn);
-const LOOK = () => { const s = steps(); return THEME_NAME[themeShown()] + (s ? ", " + s[0][s[1]].toLowerCase() : ""); };
-export function paintThemeBtn(b) { b.innerHTML = ico(themeIcon()) + (steps() ? dots(steps()) : ""); b.setAttribute("aria-label", "Theme: " + LOOK() + ". Next one"); }
+export function paintThemeBtn(b) { const s = stepsOf(theme()); b.innerHTML = ico(themeIcon()) + dots(s, shade()); b.setAttribute("aria-label", "Theme: " + themeName() + ", " + s[shade()].toLowerCase() + ". Next one"); }
 $("themeBtn").onclick = nextTheme;
 export function applyAppearance() {
-  const now = themeShown(), night = now === "night", lift = night ? settings.nightLift : 0;
-  root.classList.toggle("dark", now === "dark"); root.classList.toggle("night", night);
-  root.classList.toggle("sepia", now === "sepia"); root.classList.toggle("sepia-2", now === "sepia" && own.sepia === 2);
-  root.classList.toggle("night-2", lift === 1); root.classList.toggle("night-3", lift === 2);
+  const now = theme(), n = shade(), night = now === "night", sepia = now === "sepia";
+  root.classList.toggle("dark", !night && !sepia && n === 1); root.classList.toggle("legacy", now === "legacy"); root.classList.toggle("night", night);
+  root.classList.toggle("sepia", sepia); root.classList.toggle("sepia-2", sepia && n === 1);
+  root.classList.toggle("night-2", night && n === 1); root.classList.toggle("night-3", night && n === 2);
   root.classList.toggle("no-vis", !settings.vishraam);
-  FONTS.forEach(([id]) => root.classList.toggle("gf-" + id, id !== "noto" && fontNow() === id));
+  Object.keys(FACE).forEach(id => root.classList.toggle("gf-" + id, id !== "noto" && worn === id));
   body.classList.toggle("falloff-full", settings.falloff === "full"); body.classList.toggle("falloff-partial", settings.falloff === "partial");
   paintThemeColor(); placeVeils(); paintThemes(); bus.emit("theme");
 }
@@ -545,7 +544,6 @@ export function paintThemeColor() {
   const m = document.querySelector('meta[name="theme-color"]'), v = strip();
   if (m) m.content = getComputedStyle(root).getPropertyValue(v).trim() || "#ffffff";
 }
-phoneDark.addEventListener("change", applyAppearance);
 function placeVeils() { const z = zone(); $("veilTop").style.height = Math.max(0, z.top - 4) + "px"; $("veilBot").style.height = Math.max(0, vh() - z.bottom - 4) + "px"; }
 bus.on("zone", () => requestAnimationFrame(placeVeils));
 
@@ -704,9 +702,9 @@ addEventListener("keydown", e => {
 });
 
 export function initUI() {
-  applyFont(); applyAppearance(); paintSpeed(); paintPlay(); paintLoop(); player.setRate(settings.speed); setLayout(currentLayout()); fitIk();
+  worn = wanted = fontNow(); textMode.ascii = GUR_ASCII.has(worn); applyFont(); applyAppearance(); paintSpeed(); paintPlay(); paintLoop(); player.setRate(settings.speed); setLayout(currentLayout()); fitIk();
   const f = face();
-  document.fonts.load("600 24px " + f, GUR_ASCII.has(settings.gurFont) ? "<>k" : "ੴਕ").then(fitIk).catch(() => {});
+  document.fonts.load("600 24px " + f, GUR_ASCII.has(fontNow()) ? "<>k" : "ੴਕ").then(fitIk).catch(() => {});
   setBars(true);
   rlog("info", "rg", window.RG);
 }

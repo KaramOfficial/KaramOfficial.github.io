@@ -24,7 +24,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 2.1 By hand: the title bar and the pill. While the voice plays: the pill only.
 2.2 They come up with a tap on an empty spot or on a word by hand, on opening the page, when a sheet closes and when the voice stops.
 2.3 They go with the same tap, a scroll by hand, or, while the voice plays, 4.5 s after the last press (7 s with the full bar). Nothing else puts them away.
-2.4 The theme button: the next look at once, in this order: Light, Dark, Sepia light, dark, Night dim, medium, bright, and round again. The bars stay for as long as it is pressed on; the page and the place don't move. [test-themes*, buttons*]
+2.4 The theme button: the next look at once, in this order: Gursevak light, dark, Legacy light, dark, Sepia light, dark, Night dim, medium, bright, and round again. The bars stay for as long as it is pressed on; the page and the place don't move. [test-themes*, buttons*]
 2.5 No button of the pill, the full bar or the title bar puts the bars away but Full screen going in, Search, and Back. [buttons*]
 2.6 From 320 px up, every button inside the pill, 44 px or more, none over another. [pill*]
 2.7 The full bar comes with the arrow and goes with the bars. The speed in the pill steps to the next; in the full bar it opens Listening.
@@ -40,7 +40,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 3.3b Settings has two lines for it, under "Show what is being sung": Follow me lights Off, Pankti or Word (the word to begin with), and Follow me dims Off, Read or Others (what is read to begin with). Pankti is lit on the same ground as 5.3. With both off nothing shows the place, and it says so. [test-lights, test-fm-hand]
 3.3c A finger that scrolls away from the light takes the page at once: it stays where the hand leaves it, Follow me goes on listening and keeps its place, and "Back to the line" is there until it is pressed, a word is tapped, he is heard reading where he went, or the light is back where the page holds it. The page is looked at, not the finger (Karam, 28 December: "as long as I don't touch and manually scroll away, like recenter doesn't make any sense"): a tap, a resting or slipping finger, a nudge of less than a row, the bars, a swipe from the screen's edge, and a scroll before he is found take nothing. While the recitation plays, the reader's own rule stays (R 6.3): the page waits while the hand moves it and comes back after 1.2 s if the pankti is still on the screen. [test-fm-hand]
 3.3d Where Settings light the pankti or nothing, no word in it looks different for being the one he is at, a vishraam's color included; the same for the word sung last, once the voice has stopped (Karam, 28 December). [test-lights]
-3.3d A tap on a word, which plays it and marks it in Review, also makes it the place, as if it was the last word said: the light goes there and waits, and he reads on from it, or says it again first. [test-fm-hand]
+3.3e A tap on a word, which plays it and marks it in Review, also makes it the place, as if it was the last word said: the light goes there and waits, and he reads on from it, or says it again first. [test-fm-hand]
 3.4 It is the reader's own newest follower (R 13.3, "What a move costs", follower 4), switched on by follow-config.js; the reader itself stays on the one before (Karam, 28 December). `?follower=3` tries that one for one visit. Asked for the same follower, both follow exactly alike. Its log, Send, and Record my next Follow me are in Settings, and the log's first line says which ReadGurbani it is from. [test-followme, follow-card*]
 3.5 It never leaves by itself the Bani, Ang or Paath it follows, but for reading on over its end, nor the pankti for one further on or back than his pace and the words heard there explain (Karam, 28 December: "it never jumps ahead or back without asking only when super confident"). Such a place in the same text is a chip over the pill; it goes there on a press, or once he has read on there for panktis; either way Undo has the pankti left. Another text is offered on the card. Read for minutes on end the light stays with the words. Its light may run a pankti past where he stopped; the place leaves a Shabad only for what was heard. Over the end of a round it lights the next round. [test-followme]
 
@@ -104,10 +104,11 @@ the button draws itself again while it is pressed. The tap that folds the small 
 
 ## 11. The looks
 
-11.1 Settings chooses Auto, Light, Dark, Sepia or Night; Sepia has two steps, Night three. Auto is Light or Dark, as the phone. [test-themes*]
+11.1 Settings chooses Gursevak, Legacy, Sepia or Night; Night has three levels, the others a light and a dark. Another theme comes in the shade that is on. There is no Auto (Karam, 28 December): whoever had it keeps the look last seen, and a change of the phone's own look changes nothing here. [test-themes*]
 11.2 The app opens in the look it was left in, before anything is painted. [test-themes*]
 11.3 Sepia is the reader's two base palettes, every colour its own and none blue. [test-themes*]
 11.4 Six fonts: Noto Sans, Anek, Sant Lipi, Mukta, Riyasti, Likhti. Whoever had one that is gone reads in Anek; nothing else of theirs changes. [test-themes*]
+11.4b Legacy is Gursevak with the old app's reading page (DESIGN 2c). It has its own letter, in real text whatever font the reader chose; that choice is kept and is back with any other theme. The place and the pankti on the screen stay where they are as the letter changes, also after quick presses. Its file is asked for only by who reads in Legacy. [test-themes*]
 11.5 Android's strip of buttons is black in every look; Chrome takes it from the manifest's theme_color, and nothing else in the app reads that value. The clock's strip follows the look, from the page. [test-themes*]
 
 ## 12. Where it differs from the reader on purpose

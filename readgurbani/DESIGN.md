@@ -43,14 +43,39 @@ none.
 | `hero` | #2352A0 | #112C5E | #000 | the Continue screen |
 | `voice` | #BCCAE4 | rgba(150,178,232,.34) | bone at .2 | the word being sung |
 
-- One control, the same everywhere: Auto, Light, Dark, Sepia, Night, for the whole app.
-  Auto follows the phone between Light and Dark. The button on every screen, and in
-  the pill, is one tap to the next look and nothing comes up: Light, Dark, Sepia light, dark, Night dim,
-  medium, bright, and Light again. The icon says which is on: sun, moon, flame with two dots, or moon and
-  star with three, one lit (Karam, r1.7). Auto and a direct choice of any are in
-  Settings.
+- One control, the same everywhere: four themes for the whole app, Gursevak (the two columns above), Legacy, Sepia,
+  each light and dark, and Night in three levels. (Karam, 28 December, r1.75: "Remove the auto theme", "Change the dark
+  and light theme into one ... call it Gursevak theme".) Whoever was on Auto keeps the look last seen; a new reader
+  begins in Gursevak, in the shade the phone has that day, and it stays.
+- The button on every screen, and in the pill, is one tap to the next look and nothing comes up: a theme's light, its
+  dark, then the next theme, in the order above, and round again. Light and dark are always side by side, one tap apart,
+  and the two themes in the app's own colours come first. The sign says which is on: sun or moon, an open pothi, a
+  flame, moon and star, with a dot for each step under it, one lit (Karam, r1.7).
+- Settings has the four, and under them Shade or Level. Another theme comes in the shade that is on: from the dark, its dark.
 - Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
   mauve, `,` gold, `.` clay.
+
+### 2c. Legacy (r1.75)
+
+The reading page of the old Learn Shudh Gurbani app, asked for by Karam with two pictures of it: "I want the legacy
+reading experience back", and "legacy theme and the [Gursevak] theme use the same colors ... for the overall app, and
+only change the reading experience". So it is Gursevak, light or dark, and only the page that is read is the old one: every Bani, Sehaj Paath, Shabad,
+hukam, folder and Review. Home's small previews stand on Home's blue and stay Gursevak's.
+
+| | Light | Dark | |
+|---|---|---|---|
+| page | #E6E6E6 | #262626 | measured in his pictures |
+| Gurbani | #0063F8 | #FFFFFF | measured |
+| `;` `,` `.` | #CE884A #A42E85 #408954 | the same | measured. `;` and `.` by the words they stand on; `,` is the colour left |
+| lit word, lit pankti | gold on the page | gold on the page | the app's gold: blue on blue would not be seen |
+
+- **The letter** is Dr. Kulbir Singh Thind's Gurbani Akhar in its heavier weight, told by laying the letters over his
+  pictures. Here it is AnmolUniBani Heavy, the same drawing by the same hand, made for Unicode and given out under the GNU
+  GPL, so the text stays real text to search, copy and keep a place in. It has one weight; a heading is told by its grey.
+- **The setting:** rows 1.43 of the letter's size apart, .36 more between panktis, wide word gaps, and the dandi right after the word. At the size of his
+  pictures the rows break at the same words.
+- **It belongs to the theme.** In Legacy the fonts in Settings give way to one line that says so and names the reader's own font, which is
+  back with any other theme. Size, layout and alignment stay the reader's.
 
 ### 2b. Sepia (r1.35)
 
