@@ -118,7 +118,8 @@ const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length &
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
 /* The pankti being read, lit: the saved place itself, the one Home shows, wherever it is on the page. A scroll by hand puts
    the light out and any touch brings it back. It is this app's own: the reader's hangs on "Show what is being sung", a choice
-   about the voice, and with that off no tap lit anything (Karam, 27 December, Nitnem). */
+   about the voice. (Karam, 27 December: some taps lit it and some did not. Until r1.47 only those that brought the controls
+   up did; why some still seemed not to in r1.48 is not known.) */
 let litEl = null, unlit = false;
 function paintLit() {
   const h = !unlit && E.handReading() ? getHead() : null, el = h ? lineEl(headKey(h), h.idx) : null;

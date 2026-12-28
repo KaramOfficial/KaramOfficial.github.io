@@ -84,25 +84,29 @@ Karam's order of importance: the least light from the screen, words that read,
 vishraams that can be seen. So:
 
 - **Black everywhere**, the bars too. The inks are the ones he tuned, untouched.
-- **Colour belongs to the vishraams and to nothing else, and it is the family of every other look** (r1.51; Karam, 27
-  December: "more befitting"): `;` mauve, `,` old gold, `.` clay, as by day, turned down to where the warm greys are. Night
-  had colours of its own until then, rose, olive and rust: the olive was no kin of the greys, and olive and rust were one
-  colour to an eye that is weak in red and green. Gold is the lightest of the three, as in the other looks; none is more
-  than a step over the words.
+- **One colour on the page, and it belongs to `;`** (r1.52; Karam, 27 December: "two shades of grey with one accent
+  color", "warm maybe gold", "overall it should be cohesive"). `;` is a soft old gold: the main stop, where the pankti
+  turns, one word in nine. It has the greys' own hue, only more of it, so it reads as the same metal and not as a lamp.
+  `,` is a grey over the words and `.` a grey under them.
+- **Tried beside it.** White gold, paler and lighter: .024 from the `,` grey and .03 from the words of the lit pankti, so
+  close to a bright grey, and 3% more light in Dim. A stronger gold: clearer still, but orange among the greys. All grey,
+  as the reader has it and this app had until r1.4: `;` and `,` a hair apart, and more light. The `.` is that version's own.
+- Before: rose, olive and rust (r1.5), mauve, gold and clay (r1.51).
 - In the pankti that is lit (6b) the words come up, and its vishraams come up with them.
 - **What is lit has no colour**: the word being sung, buttons and titles are the
   same warm grey, a few steps paler ("bone"). Slate blue (r1.2) was cold here.
   Tried beside it, in pictures: copper, too close to the rust vishraam; straw, too
   close to the olive one and to the old gold.
 
-| Level | Words on black | Vishraams on black, before and now | To the words, before and now | To each other, before and now | To each other, red and green weak, before and now |
+| Level | Words on black | `;` `,` `.` on black | To the words | `;` to `,` | Light of the words against r1.50, and r1.51 |
 |---|---|---|---|---|---|
-| Dim | 1.7 : 1 | 1.9 to 2.0, 1.8 to 2.2 | .069, .073 | .075, .074 | .005, .046 |
-| Medium | 2.9 : 1 | 3.2 to 3.4, 2.9 to 3.7 | .076, .079 | .086, .082 | .007, .049 |
-| Bright | 5.5 : 1 | 5.7 to 6.1, 5.6 to 6.8 | .075, .079 | .093, .079 | .005, .044 |
+| Dim | 1.7 : 1 | 2.0, 2.1, 1.5 | .061, .051, .033 | .048 | -0.2%, +0.5% |
+| Medium | 2.9 : 1 | 3.5, 3.7, 2.4 | .065, .061, .045 | .049 | -0.4%, +0.6% |
+| Bright | 5.5 : 1 | 6.3, 6.8, 4.2 | .063, .057, .062 | .052 | 0.0%, -0.3% |
 
-The distances are the smallest of each kind, in OKLab, where about .02 is the least an eye tells apart. The lit word is .12
-or more from every vishraam. The three together give 3% more light at Dim, 2% less at Medium, 4% more at Bright.
+Distances in OKLab, where about .02 is the least an eye tells apart; for eyes weak in red or green they hold too. The light
+counts how often each comes in Sri Guru Granth Sahib: `;` 11.2% of the words, `.` 4.5%, `,` 0.7%. The lit word is .11 or
+more from all three. The closest pair is `.` and the plain words in Dim.
 - No gradients. Shadow only under what floats: the dock, a sheet, a notice.
 
 ## 3. Type
