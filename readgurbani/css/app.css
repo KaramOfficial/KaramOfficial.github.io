@@ -436,12 +436,14 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .idle .p-bar i{display:none}
 .p-left{font-size:14px;color:var(--ink-2)}
 .paath.add{display:grid;place-items:center;align-content:center;gap:10px;color:var(--act);font-weight:600;flex-basis:170px}
-/* seven days at a look (DESIGN 5j): a day is a bar and its date; the date wears Nitnem */
-.seven{display:flex;margin:16px -8px 0}.s-d{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:12px 0 10px;border-radius:16px;color:var(--ink-2)}.s-d.now{background:var(--wash);color:var(--ink)}
-.s-t{display:flex;align-items:flex-end;justify-content:center;height:72px;margin-bottom:10px;width:100%}.s-t i{width:52%;max-width:28px;height:3px;border-radius:6px;background:var(--rule)}.s-t i.on{height:calc(72px * var(--h));min-height:4px;background:color-mix(in srgb,var(--act) 48%,var(--ground))}.now .s-t i.on{background:var(--act)}
-.s-d small,.gd small{font-size:13.5px;line-height:1.35}.gd .dd{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.now>small{font-weight:700;color:var(--ink)}
-.s-d .dd{position:relative;display:grid;place-items:center;width:34px;height:34px;margin-top:4px;border-radius:50%;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.s-d .dd.full{background:var(--act);color:var(--on-act);font-weight:650}.s-d .ring{position:absolute;inset:0;width:34px;height:34px;-webkit-mask:radial-gradient(#0000 14.5px,#000 15px);mask:radial-gradient(#0000 14.5px,#000 15px)}
-@media (max-width:350px){.s-d small{font-size:12.5px}}
+/* seven days at a look (DESIGN 5j): time, Nitnem and the goal, a day to a column. The names and the days stand on the same heights */
+.seven{display:flex;margin:16px -8px 0 0}.s-l{flex:none;padding:10px 10px 0 0;font-size:14.5px;color:var(--ink-2)}.s-l .pa{color:var(--ink)}
+.s-d{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;padding:10px 0 12px;border-radius:16px;color:var(--ink-2)}.s-d.now{background:var(--wash);color:var(--ink)}
+.s-t{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;height:104px;margin-bottom:12px;width:100%}.s-l .s-t{align-items:flex-start;line-height:1}
+.s-t b{font-size:13px;font-weight:600;line-height:1;white-space:nowrap;font-variant-numeric:tabular-nums}.s-t i{width:62%;max-width:32px;height:calc(84px * var(--h));min-height:3px;border-radius:6px;background:color-mix(in srgb,var(--act) 48%,var(--ground))}.s-t b:empty+i{background:var(--rule)}.now .s-t i{background:var(--act)}
+.s-o{height:40px;display:flex;align-items:center;white-space:nowrap}.o{position:relative;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;font-size:14px;font-weight:650;color:var(--ink);font-variant-numeric:tabular-nums}.o .ring{position:absolute;inset:0;width:30px;height:30px;-webkit-mask:radial-gradient(#0000 12px,#000 12.5px);mask:radial-gradient(#0000 12px,#000 12.5px)}
+.o.full{background:var(--act);color:var(--on-act)}.o svg{width:17px;height:17px}.s-d small,.gd small{font-size:13.5px;line-height:1.35}.s-d small:first-of-type{margin-top:8px}.s-d .dd,.gd .dd{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.now>small{font-weight:700;color:var(--ink)}
+@media (max-width:350px){.s-l{font-size:13px;padding-right:6px}.s-d small{font-size:12.5px}.s-t b{font-size:12px}}
 /* the goal's seven days: the line is the number a day, and a bar opens its day's small pill */
 .goal-all{margin:20px 0 0;font-size:16px;color:var(--ink-2)}.goal-all b{font-size:26px;font-weight:750;color:var(--ink);margin-right:4px;font-variant-numeric:tabular-nums}
 .goal-week{position:relative;display:flex;gap:8px;height:186px;margin:12px 0 14px}.goal-week .aim{position:absolute;inset:auto 0 calc(48px + 112px * var(--of));border-top:1.5px dashed var(--ink-3);opacity:.6;pointer-events:none}
@@ -587,21 +589,21 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .rv-group{display:flex;align-items:baseline;gap:10px;margin:40px 0 4px}.rv-group h3{font-size:24px;font-weight:800;font-stretch:112%}.rv-group-sub{color:var(--ink-2);font-size:14px;flex:1}.rv-group-n{color:var(--ink-2);font-size:14px;margin-left:auto}
 
 /* ---------- History by day (DESIGN 5i) ---------- */
-/* what folds: the row's own line goes in as what it stands for comes out */
-.fd-b,.sum{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.2,.7,.2,1)}.fd.open>.fd-b,.sum{grid-template-rows:1fr}.fd.open>.fd-h>.sum{grid-template-rows:0fr}
-.fd-in,.sum>span{min-height:0;overflow:hidden;transition:opacity .22s}.fd-in{margin:0 -22px;padding:0 22px;opacity:0}.fd.open>.fd-b>.fd-in{opacity:1}.fd.open>.fd-h>.sum>span{opacity:0}
-.row.fd-h{display:block;padding:14px 0;min-height:0}.fd-h .dt>svg{flex:none;align-self:center;width:18px;height:18px;margin-right:-3px;color:var(--ink-3);transition:transform .32s cubic-bezier(.2,.7,.2,1)}.fd.open>.fd-h>.dt>svg{transform:rotate(90deg)}
-.dt{display:flex;align-items:baseline;gap:10px;width:100%}.dt b{font-weight:650;font-size:19px;line-height:1.4;min-width:0}.dt b.pa{font-size:22px}.dt>small{font-size:15px;color:var(--ink-2);white-space:nowrap}
-.dt .tm{margin-left:auto;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:15.5px;color:var(--ink-2)}.fd-h .dt>svg{margin-left:auto}.fd-h .dt>.tm+svg{margin-left:0}.dt .num{font-size:17px}.dt .num b{display:inline;font-size:20px;font-weight:750;color:var(--ink)}
-/* a day: one entry */
-.seven+.day{margin-top:22px}.day>.fd-h>.sum>span{white-space:nowrap;text-overflow:ellipsis;font-size:15px;line-height:1.75;color:var(--ink-2)}.day>.fd-h>.sum>span>span+span{margin-left:16px}.sum b{font-weight:500;font-size:15.5px}.sum b.pa{font-size:17px}.sum .tk{vertical-align:-2px}
-.day.open>.fd-h{border-color:transparent}.day.open>.fd-h .dt b{font-weight:750}.day .fd-b .dt b{font-size:17.5px;font-weight:600}.day .fd-b .dt b.pa{font-size:20px}.day .fd-b .dt .num b{font-size:18px;font-weight:700}.day>.fd-b>.fd-in>:last-child{margin-bottom:26px}.bare .dt b{color:var(--ink-2);font-weight:500}.day.open>.fd-h>.dt>.tm{color:var(--act);font-weight:500}
-.quiet{color:var(--ink-2);font-size:16px}
-.row.day-r{display:block;padding:13px 0 14px}.day-r .pk{display:block;font-size:18px;line-height:1.65;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day-r>small{display:block;font-size:14.5px;color:var(--ink-2)}
+.day{margin-top:34px}.day>h3,.dt{display:flex;align-items:baseline;gap:10px}.day>h3{font-size:20px;font-weight:750;line-height:1.3;margin-bottom:4px}
+.day>h3 small,.dt .tm{margin-left:auto;flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}.day>h3 small{font-size:15px;font-weight:450;color:var(--ink-2)}
+.dt{width:100%}.dt b{font-weight:650;font-size:20px;line-height:1.4;min-width:0}.dt b.pa{font-size:22px}.dt>small{font-size:15px;color:var(--ink-2);white-space:nowrap}
+.dt .tm{font-size:15.5px;font-weight:500;color:var(--act)}.dt .num{font-size:17px;color:var(--ink-2);font-weight:450}.dt .num b{display:inline;font-size:20px;font-weight:750;color:var(--ink)}
+.row:is(.day-r,.day-n){display:block;padding:13px 0 14px}.day-n svg:last-child:not(.tk){width:18px;height:18px;color:var(--ink-3);align-self:center;margin-right:-3px}.day-n.on .dt>svg{transform:rotate(90deg)}.day-f.just .dt>svg{animation:turn .25s cubic-bezier(.2,.7,.2,1)}.day-f.just:not(.open){--was:90deg}.day-f.just>.fold-in{animation:come .3s cubic-bezier(.2,.7,.2,1)}.day-n.on{border-color:transparent}
+.day-n:has(>.quiet){display:flex}.quiet{color:var(--ink-2);font-size:16px}.row.day-q{min-height:52px}
+.day-r .pk{display:block;font-size:18px;line-height:1.65;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.day-r>small{display:block;font-size:14.5px;color:var(--ink-2)}
 .day-w{position:relative}.day-w .day-r :is(.pk,small){margin-right:36px}.day-m{position:absolute;right:-12px;bottom:6px;color:var(--ink-3)}
-.np{display:inline-flex;align-items:center;gap:5px;margin-right:16px;font-size:14.5px;line-height:1.7;color:var(--ink-2)}.np b{font-size:14.5px;font-weight:650;color:var(--ink)}
-.tk{width:15px;height:15px;color:var(--act)}.no{display:inline-block;width:11px;height:11px;margin:0 2px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--ink-3)}
+/* a day's Nitnem at a glance */
+.np-near{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;margin-top:6px;font-size:16px;line-height:1.7}.np-l{font-size:14.5px;line-height:27px;color:var(--ink-2)}
+.np-b{display:flex;flex-wrap:wrap;gap:0 14px}.np-b>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ink-2)}.np-b .on,.np-b .half{color:var(--ink);font-weight:550}.np-b small{font-size:13.5px;font-weight:450;color:var(--ink-2)}
+.np-far{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:5px;font-size:14.5px;color:var(--ink-2)}.np{display:inline-flex;align-items:center;gap:5px}.np b{font-weight:650;color:var(--ink)}
+.tk{width:15px;height:15px;color:var(--act)}.no{width:11px;height:11px;margin:0 2px;border-radius:50%;box-shadow:inset 0 0 0 1.6px var(--ink-3)}.np-b .ring{width:15px;height:15px;-webkit-mask:radial-gradient(#0000 4px,#000 4.5px);mask:radial-gradient(#0000 4px,#000 4.5px)}
 .night .tk{color:var(--mark)}
+@media (max-width:350px){.np-near{display:block}.np-l{display:block;margin-top:6px}}
 .pick-day{position:relative;font-size:15.5px;font-stretch:100%;letter-spacing:0;cursor:pointer}.pick-day input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.pick-day:has(input:focus-visible){outline:3px solid color-mix(in srgb,var(--act) 60%,transparent);outline-offset:3px;border-radius:10px}
 .hist-empty{color:var(--ink-2);line-height:1.5;margin-top:10px}.hist .textbtn.hist-clear{margin-top:26px}.hist .foot{margin-top:4px!important}.textbtn svg{width:19px;height:19px}
 

@@ -151,7 +151,7 @@ const goalOf = (id, day) => {
   if (day && day !== dayOf()) { const G = goal(), done = countOf(day, id), n = goalTimes(day, id); return done || G && G.bani === id && day >= goalSince() ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
   const G = goal(); return G && G.bani === id ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
 };
-export const howFar = p => p ? `<span class="pt"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
+const howFar = p => p ? `<span class="pt"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
 function roundBtn(b, G, day) {
   return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" data-goal style="--p:${G.pct}"></i>` : "<i></i>", () => {
     const by = G.reached ? -1 : 1, t = dayState(day || dayOf())[b.id], un = by > 0 && !(t && t.done) ? tick([b.id], true, day) : null; changeDone(by, day, b.id); const x = countOf(day || dayOf(), b.id), of = goalTimes(day || dayOf(), b.id); showFloat(b.en + ", " + x + (of ? " of " + of + " done" : " done"), [["Undo", () => { changeDone(-by, day, b.id); if (un) un(); }]], 6000, "goal");
@@ -192,11 +192,8 @@ export function nitnemList(c, day, groups, t) {
 export function refold(k, change) {
   const el = $(EL.yours), of = () => el.querySelector(`[data-k="${k}"]`), a = of(), y = a ? a.getBoundingClientRect().top : 0; redraw(el, () => { change(); render("yours"); }); const b = of(); if (b && a) el.scrollTop += b.getBoundingClientRect().top - y;
 }
-/* Home's days, and Pick a day: History at that day. Already there, it glides, and only when the day is not well in sight */
-export function toDay(day, glide) {
-  if (now !== "yours") show("yours"); const el = $(EL.yours), x = el.querySelector(`[data-day-head="${day}"]`) || el.querySelector(".hist"); if (!x) return;
-  const y = x.getBoundingClientRect().top - el.getBoundingClientRect().top; if (!glide) el.scrollTop += y - 24; else if (y < 8 || y > el.clientHeight * .55) el.scrollTo({ top: el.scrollTop + y - 24, behavior: calm() ? "auto" : "smooth" });
-}
+/* Home's days, and Pick a day: History at that day */
+export function toDay(day) { if (now !== "yours") show("yours"); const el = $(EL.yours), x = el.querySelector(`[data-day-head="${day}"]`) || el.querySelector(".hist"); if (x) el.scrollTop += x.getBoundingClientRect().top - el.getBoundingClientRect().top - 24; }
 /* the phone's own calendar behind a word: a day up to today */
 export function dayField(label, value, done, more = {}) {
   const w = h("label", { class: "textbtn pick-day", ...more }, label), inp = h("input", { type: "date", max: dayOf(), "aria-label": more.title || label }); if (value) inp.value = value;
