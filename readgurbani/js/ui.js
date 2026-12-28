@@ -35,6 +35,8 @@ bus.on("toast", m => toast(m));
 bus.on("preview", l => { const p = $("pvPill"); if (l) p.textContent = l; p.classList.toggle("on", !!l); });
 const notes = [];
 function closeNote(n) { const i = notes.indexOf(n); if (i < 0) return; notes.splice(i, 1); clearTimeout(n.t); n.el.classList.add("out"); setTimeout(() => n.el.remove(), 260); }
+/* "Go there" opens the page there, whatever lies over it (SPEC 7.1b): sheets.js knows how */
+let goes = run => run(); export const onGo = f => { goes = f; };
 export function showFloat(text, acts = [], ms = 8000, key = "") {
   let n = key ? notes.find(x => x.key === key) : null;
   const fresh = !n;
@@ -43,7 +45,7 @@ export function showFloat(text, acts = [], ms = 8000, key = "") {
   const f = n.el, s = document.createElement("span"), card = Array.isArray(text); f.innerHTML = "";
   if (card) text.forEach(([c, t]) => { const d = document.createElement("span"); d.className = c; d.textContent = t; s.appendChild(d); }); else s.textContent = text;
   f.classList.toggle("place", card); f.appendChild(s);
-  acts.forEach(([l, run]) => { const b = document.createElement("button"); b.className = "note-act"; b.textContent = l; b.onclick = () => { if (!notes.includes(n)) return; closeNote(n); run(); }; f.appendChild(b); });      // once: pressed twice fast, Undo took back two
+  acts.forEach(([l, run]) => { const b = document.createElement("button"); b.className = "note-act"; b.textContent = l; b.onclick = () => { if (!notes.includes(n)) return; closeNote(n); l === "Go there" ? goes(run) : run(); }; f.appendChild(b); });      // once: pressed twice fast, Undo took back two
   const x = document.createElement("button"); x.className = "note-x"; x.setAttribute("aria-label", "Dismiss"); x.innerHTML = ico("close"); x.onclick = () => closeNote(n); f.appendChild(x);
   if (fresh) {
     $("float").prepend(f); notes.unshift(n);

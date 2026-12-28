@@ -73,6 +73,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 ## 7. Home, and going between screens
 
 7.1 A pankti, a name or a button there opens the page on the place it shows. [test-places, smoke*]
+7.1b "Go there", on any message or card (a place from another device, a place set in a Sehaj Paath, Follow me's), opens the page at that pankti from whatever screen it is pressed on, a sheet over it put away; Undo beside it stays on the page. (Karam, 28 December: "it doesn't open that position ... It should.") [test-go]
 7.2 The slides turn by themselves only when nobody has touched them for 12 s and nothing is open over them.
 7.3 Back: a sheet, then the reading before, then Home, then out. Search results come back as they were. [test-shabad]
 7.4 While a round of the goal is heard with Home open, only its percentage and its circle change: the slides go on turning and a press under way is never lost. [polish*]

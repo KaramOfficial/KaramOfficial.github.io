@@ -17,7 +17,7 @@ import { fmAvailable } from "gr/followme.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { under } from "rg/paaths.js";
-import { ico, toast, showFloat, own, setOwn, sungDim, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
+import { ico, toast, showFloat, onGo, own, setOwn, sungDim, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
@@ -47,6 +47,7 @@ export function shut() {
   if (screen() === "read") setBars(true);
 }
 /* the engine's Search asks for its sheet to go away when a result is opened */
+onGo(run => { shut(); if (screen() === "read") run(); else read(run); });
 export function closeSheet() { shut(); if (screen() !== "read") show("read", { keep: true }); }
 export function openFolderPeek(id, eid) { openPeek(id, eid); }
 $("shClose").onclick = shut; $("scrim").onclick = shut;
