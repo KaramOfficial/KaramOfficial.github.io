@@ -8,17 +8,17 @@ R = os.path.dirname(os.path.abspath(__file__)) + "/../"; css = open(R + "css/app
 FONT = os.environ.get("PILL_FONT", "/home/claude/work/fonts/ttf/NS.ttf")
 def tw(t, px, w):
     f = ImageFont.truetype(FONT, 200); f.set_variation_by_axes([w] if len(f.get_variation_axes()) == 1 else [w, 100]); return f.getlength(t) / 200 * px
-need = ["body:not(.dock-full) #island{width:min(340px,calc(100% - 20px))}", "body:not(.dock-full) #playBtn{width:48px;height:48px;justify-self:center;flex:none}", ".dk-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}", ".dk-row :is(.ic,#speedMini){width:46px;flex:none}", "body.fm-dock:not(.dock-full) #playBtn{margin:0 4px}", "#followBtn.live{width:auto;flex:1;height:48px}", "@media (max-width:350px){body:not(.dock-full) #island{padding-inline:6px}body:not(.dock-full) #playBtn{width:44px;height:44px}body.fm-dock:not(.dock-full) .dk-row :is(.ic,#speedMini){width:44px}", "#followBtn.live{width:calc(104px + (100% - 272px)/4)", "gap:4px;padding:0 9px;font-size:15px", "@media (max-width:359px){#followBtn.live .fm-dot{display:none!important}}", "@media (max-width:380px){.dock-full #followBtn.live{font-size:14px;padding:0 8px}}", "@media (max-width:350px){.dk-row #followBtn.live{font-size:14px}.dock-full #followBtn.live{font-size:13px}.dock-full #playBtn{width:52px;height:52px}}", "@media (max-width:330px){.dk-row #followBtn.live{font-size:13px;padding:0 6px!important}}", "#followBtn.live .fm-x{width:14px;height:14px}", "@media (max-width:439px){.dock-full #followBtn.live .fm-dot{display:none}}"]
+need = ["body:not(.dock-full) #island{width:min(300px,calc(100% - 20px))}", "body:not(.dock-full) #playBtn{width:48px;height:48px;justify-self:center;flex:none}", ".dk-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}", ".dk-row :is(.ic,#speedMini){width:46px;flex:none}", "body.fm-dock:not(.dock-full) #playBtn{margin:0 4px}", "#followBtn.live{width:auto;flex:1;height:48px}", "@media (max-width:350px){body:not(.dock-full) #island{padding-inline:6px}body:not(.dock-full) #playBtn{width:44px;height:44px}body.fm-dock:not(.dock-full) .dk-row :is(.ic,#speedMini){width:44px}", "#followBtn.live{width:calc(104px + (100% - 272px)/4)", "gap:4px;padding:0 9px;font-size:15px", "@media (max-width:359px){#followBtn.live .fm-dot{display:none!important}}", "@media (max-width:380px){.dock-full #followBtn.live{font-size:14px;padding:0 8px}}", "@media (max-width:350px){.dk-row #followBtn.live{font-size:14px}.dock-full #followBtn.live{font-size:13px}.dock-full #playBtn{width:52px;height:52px}}", "@media (max-width:330px){.dk-row #followBtn.live{font-size:13px;padding:0 6px!important}}", "#followBtn.live .fm-x{width:14px;height:14px}", "@media (max-width:439px){.dock-full #followBtn.live .fm-dot{display:none}}"]
 bad = ["css no longer has " + n for n in need if css.count(n) != 1]
 def pill(width, fm=False, playing=False):
     """[(name, x, w)] in the page's own px, the pill's x and w: equal shares of the row, or with Follow me on its wide button and the rest closed up"""
-    small = width <= 350; pad = 6 if small else 8; W = min(340, width - 20); inner = W - 2 * pad; pl = 44 if small else 48; X = (width - W) / 2; x = X + pad; out = []
-    names = ["mic", "play", "speed" if playing else "save", "theme", "more"] if fm or not playing else ["prev", "pause", "next", "speed", "theme", "more"]
+    small = width <= 350; pad = 6 if small else 8; W = min(300, width - 20); inner = W - 2 * pad; pl = 44 if small else 48; X = (width - W) / 2; x = X + pad; out = []
+    names = ["mic", "play", "speed" if playing else "save", "more"] if fm or not playing else ["prev", "pause", "next", "speed", "more"]
     if not fm:
         c = inner / len(names)
         for n in names: out.append((n, x + (c - pl) / 2, pl) if n in ("play", "pause") else (n, x, c)); x += c
         return out, X, W
-    ic = 44 if small else 46; w = {n: ic for n in names}; w["play"] = pl; w["mic"] = inner - 3 * ic - pl - 8
+    ic = 44 if small else 46; w = {n: ic for n in names}; w["play"] = pl; w["mic"] = inner - 2 * ic - pl - 8
     for n in names: m = 4 if n == "play" else 0; x += m; out.append((n, x, w[n])); x += w[n] + m
     return out, X, W
 def bar(width, fm=False):
@@ -80,7 +80,7 @@ if len(sys.argv) > 1:
     def icon(n, cx, cy, s, col): o.append(f"<g transform='translate({cx - s / 2} {cy - s / 2}) scale({s / 24})' color='{col}' stroke='{col}'>" + sym[n].replace('class="s"', 'fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"').replace('fill="currentColor"', f'fill="{col}" stroke="none"') + "</g>")
     def text(t, x, y, px, w, col, a="start"): o.append(f"<text x='{x}' y='{y}' font-size='{px}' font-weight='{w}' fill='{col}' text-anchor='{a}' {UI}>{t}</text>")
     def rr(x, y, w, h, r, fill, extra=""): o.append(f"<rect x='{x}' y='{y}' width='{w}' height='{h}' rx='{r}' fill='{fill}' {extra}/>")
-    I = dict(mic="mic", save="yours", theme="moon", more="up", prev="prev", next="next")
+    I = dict(mic="mic", save="yours", more="up", prev="prev", next="next")
     def yellow(x, cy, w, h, width, full):
         rr(x, cy - h / 2, w, h, h / 2, C["act"]); dot, p, px = look(width, full); tx = x + p
         if dot: o.append(f"<circle cx='{tx + 4}' cy='{cy}' r='4' fill='{C['on']}'/>"); tx += 12

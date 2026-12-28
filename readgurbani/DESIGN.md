@@ -47,7 +47,8 @@ none.
   each light and dark, and Night in three levels. (Karam, 28 December, r1.75: "Remove the auto theme", "Change the dark
   and light theme into one ... call it Gursevak theme".) Whoever was on Auto keeps the look last seen; a new reader
   begins in Gursevak, in the shade the phone has that day, and it stays.
-- The button on every screen, and in the pill, is one tap to the next look and nothing comes up: a theme's light, its
+- The button is in one place, the top right beside Settings, on every screen and on the page (r1.92; Karam, 28 December:
+  "Take the theme button out of the pill and move it to the top bar"). It is one tap to the next look and nothing comes up: a theme's light, its
   dark, then the next theme, in the order above, and round again. Light and dark are always side by side, one tap apart,
   and the two themes in the app's own colours come first. The sign says which is on: sun or moon, an open pothi, a
   flame, moon and star, with a dot for each step under it, one lit (Karam, r1.7).
@@ -292,8 +293,9 @@ Vaar comes in by the same door as every Bani: begun today, a goal, or one of his
 
 ### 5b. The dock
 
-A small pill, 24 px over the bottom edge (12 until r1.5; it sat too low). By hand: Follow me, Play, save, theme, more. While it plays:
-previous, pause, next, speed, theme, more. More opens the full bar with the seek bar.
+A small pill, 24 px over the bottom edge (12 until r1.5; it sat too low). By hand: Follow me, Play, save, more. While it plays:
+previous, pause, next, speed, more: only what has to do with this reading. How it looks is the title bar's, which comes with the
+pill by hand and with Follow me, and with the full bar while the voice plays. More opens the full bar with the seek bar.
 One slider to a bar: the volume (0 to 200%, a notch at 100%) is set once and left,
 so it is in Settings, under Listening (Karam, r1.5). The pill's
 speed steps to the next speed; the full bar's opens Listening. It leaves with the
@@ -304,7 +306,8 @@ same. The tabs, the pill and the bar never move with the page.
 issue"). The mic opens into the yellow "Following ×": the state in a word, and one press stops it. What was
 wrong was only the room it took: Listen was pushed aside and, on a phone 360 px wide, the arrow out of the pill.
 
-- **The pill keeps its size.** By hand and with Follow me on, playing or not, it is one width: 340 px, or the screen less 20.
+- **The pill keeps its size.** By hand and with Follow me on, playing or not, it is one width: 300 px, 340 until r1.92: one button fewer, and the
+  others as far apart as they were. That is also the narrowest phone less 20, so it is the same pill on every phone.
 - **Play is always the same round gold button**, no word on it (Karam, r1.36: "can be just circle no text"). By hand and while
   the voice plays every button has an equal share of the row, so Pause comes up under the finger that pressed Play.
 - **It opens from the mic's place** and the others close up to the right of it, evenly; Play then stays put while the
@@ -475,7 +478,10 @@ No screen, no sheet, no new colour.
 
 ### 5h. Full screen, and the phone's own bars
 
-Full screen is asked for as the original reader asks for it, inside the tap. Android moves the page a little
+Two taps on an empty spot go in and out, and no button in the title bar says so (r1.92; Karam, 28 December: "we already
+have double tap to full screen"). The page's own edges, 22 px at each side and more, are never under a pankti, so there is
+always a spot, however large the letters. Settings has it for the keys, and Android's Back leaves it.
+It is asked for as the original reader asks for it, inside the tap. Android moves the page a little
 as its bars go and come; Karam has settled that this small jump is fine (r1.30), so nothing is built around it.
 
 **The phone's own bars.** The clock's strip takes the colour of what is under it, in each

@@ -240,7 +240,6 @@ body.fl-line.fm-unsure:not(.fm-playing) .fm-line{--here:color-mix(in srgb,var(--
 #topTitle{flex:1;min-width:0;padding:4px 6px 4px 2px;border-radius:14px;line-height:1.2}
 #ttPlace{display:block;font-size:19px;line-height:1.45;font-weight:700;color:var(--act);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ttName{display:block;font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.is-full #topFull .go,:root:not(.is-full) #topFull .out{display:none}
 .bars-hidden #top,.playing:not(.dock-full):not(.fm-dock) #top{transform:translateY(-110%);visibility:hidden}
 #whisper{position:fixed;z-index:30;top:calc(14px + var(--safe-t));right:18px;font-weight:700;font-size:15px;color:var(--ink-2);background:var(--paper);padding:4px 10px;border-radius:99px;opacity:0;transition:opacity .4s;pointer-events:none}
 #whisper.on{opacity:1}
@@ -269,7 +268,7 @@ body.fl-line.fm-unsure:not(.fm-playing) .fm-line{--here:color-mix(in srgb,var(--
 body:not(.dock-full) .dk-seek,.dock-full :is(#moreBtn,#speedMini),body:not(.playing) #speedMini,body:not(.dock-full):not(.playing) :is(#prevSecBtn,#nextSecBtn),.playing:not(.dock-full) :is(#followBtn:not(.live),#saveBtn,#loopBtn){display:none}
 #speedMini{height:52px;white-space:nowrap;text-align:center;color:var(--act);font-weight:600;font-size:16px}
 /* The pill has one width in every state, and Play one shape, 48 px (DESIGN 5b). tools/pill.py reckons every width */
-body:not(.dock-full) #island{width:min(340px,calc(100% - 20px))}
+body:not(.dock-full) #island{width:min(300px,calc(100% - 20px))}
 body:not(.dock-full) #playBtn{width:48px;height:48px;justify-self:center;flex:none}
 body:not(.dock-full) .dk-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}body:not(.dock-full) .dk-row :is(.ic,#speedMini){width:100%;min-width:0}
 body.fm-dock:not(.dock-full) .dk-row{display:flex}body.fm-dock:not(.dock-full) .dk-row :is(.ic,#speedMini){width:46px;flex:none}body.fm-dock:not(.dock-full) #playBtn{margin:0 4px}
@@ -293,8 +292,7 @@ input[type=range]::-moz-range-track{height:5px;border-radius:9px;background:line
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--act)}
 .dk-row{display:flex;align-items:center;justify-content:space-between}
 .dk-row .ic{width:52px;height:52px}
-/* the pill's theme button. In Night its three dots say which of the three levels is on */
-.dock-full #themeBtn{display:none}
+/* the theme button, at the top right of every screen. In Night its three dots say which of the three levels is on */
 .theme-btn{position:relative}
 .theme-btn .lv-dots{position:absolute;bottom:6px;left:50%;translate:-50% 0}
 .theme-btn svg{transform:translateY(-4px) scale(.88)}

@@ -24,8 +24,8 @@ the button draws itself again while it is pressed. The tap that folds the small 
 2.1 By hand: the title bar and the pill. While the voice plays: the pill only.
 2.2 They come up with a tap on an empty spot or on a word by hand, on opening the page, when a sheet closes and when the voice stops.
 2.3 They go with the same tap, a scroll by hand, or, while the voice plays, 4.5 s after the last press (7 s with the full bar). Nothing else puts them away.
-2.4 The theme button: the next look at once, in this order: Gursevak light, dark, Legacy light, dark, Sepia light, dark, Night dim, medium, bright, and round again. The bars stay for as long as it is pressed on; the page and the place don't move. [test-themes*, buttons*]
-2.5 No button of the pill, the full bar or the title bar puts the bars away but Full screen going in, Search, and Back. [buttons*]
+2.4 The theme button, in the title bar and at the same corner of every other screen: the next look at once, in this order: Gursevak light, dark, Legacy light, dark, Sepia light, dark, Night dim, medium, bright, and round again. The bars stay for as long as it is pressed on; the page and the place don't move. [test-themes*, buttons*]
+2.5 No button of the pill, the full bar or the title bar puts the bars away but Search and Back. [buttons*]
 2.6 From 320 px up, every button inside the pill, 44 px or more, none over another. [pill*]
 2.7 The full bar comes with the arrow and goes with the bars. The speed in the pill steps to the next; in the full bar it opens Listening.
 2.8 The row over the pill (Undo, Redo, Back to the line, See in…) goes to a second line before it leaves the screen. [pill*]
@@ -51,7 +51,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 
 ## 4. Full screen (R 7.9)
 
-4.1 Asked for inside the tap: the title bar's button, two taps on an empty spot, Settings, and Play or two taps on a word when the page follows the voice. Refused, all the rest still works. [test-fullways, smoke*]
+4.1 Asked for inside the tap: two taps on an empty spot, Settings, and Play or two taps on a word when the page follows the voice. Refused, all the rest still works. Two taps on the page's edge go in, with the bars away, and out again: by hand, with Follow me, while the voice plays, in a Shabad, with a mouse, in every layout; the voice and the place stay as they are. [test-fullways, smoke*]
 4.2 Left by hand, it doesn't come back by itself until it is asked for. The page's small jump as Android's bars go is left alone (Karam, 27 December).
 
 ## 5. Taps on the page (R 7.2, 12.9, 13.11)

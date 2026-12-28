@@ -669,9 +669,8 @@ try { localStorage.removeItem("gurbani-reader:rg-strip"); } catch {}         // 
 let left = false, ours = false;
 function goFull() { try { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); p && p.catch && p.catch(() => {}); } catch {} }
 export function toggleFull() { if (isFull()) { left = true; try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } else { left = false; goFull(); } }
-["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { root.classList.toggle("is-full", isFull()); $("topFull").setAttribute("aria-label", isFull() ? "Leave full screen" : "Full screen"); if (!isFull()) { if (ours) left = true; ours = false; } }));
+["fullscreenchange", "webkitfullscreenchange"].forEach(ev => document.addEventListener(ev, () => { root.classList.toggle("is-full", isFull()); if (!isFull()) { if (ours) left = true; ours = false; } }));
 function fullForReading() { if (left || isFull() || !canFull || !settings.autoScroll || !matchMedia("(pointer:coarse)").matches || body.dataset.screen !== "read") return; ours = true; goFull(); }
-$("topFull").hidden = !canFull; $("topFull").onclick = () => { const on = !isFull(); toggleFull(); if (on) setBars(false); };
 /* said once: the quick way in */
 export function hintFull() { if (own.toldFull || !canFull || !matchMedia("(pointer:coarse)").matches) return; setOwn("toldFull", 1); setTimeout(() => { if (body.dataset.screen === "read") toast("Tap an empty spot twice for full screen.", 5000); }, 2500); }
 let lock = null, asking = false;
