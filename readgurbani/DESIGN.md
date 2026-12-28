@@ -180,8 +180,8 @@ swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
 | **Letters** | 34 a screen's name; 24 a part of it; 22 a pankti or a Gurmukhi name in a list; 19 an English name; 16 text; 14.5 the second line; 13 a note, and nothing smaller. Only the reading page follows the text size. |
 | **Air** | 22 at the sides; 4, 8, 12, 16, 24, 34, 44 between things. A part has 44 over it, a group in a list 34. |
 | **A finger** | 48 for whatever is pressed, 44 the least. A press shows in the same frame and lets go in .15 s (4b). |
-| **A row** | 64 high at least, a hairline under it, no box. First line what it is, second line where or how much, `ink-2`, never cut in a word. One press opens it. What else can be done with it is behind three dots, `ink-3`, at the lower right, and behind a swipe to the left: the same two things in the same place. |
-| **A swipe** | Starts after 10 px sideways and never within 24 px of the screen's edges: those are Android's Back. Up and down is always the page's. The row goes with the finger, one to one. Let go early, it stays open on its buttons or goes home; past half its width, with a tick of the phone, it does the last of them. |
+| **A row** | 64 high at least, a hairline under it, no box. First line what it is, second line where or how much, `ink-2`, never cut in a word. One press opens it. What else can be done with it is behind three dots, `ink-3`, at the lower right, and behind a swipe to the left. Where that is two things, the dots open the row on the same two; where it is more, they open a sheet that lists all of them. |
+| **A swipe** | Starts after 10 px sideways and never within 24 px of the screen's edges: those are Android's Back. Up and down is always the page's. The row goes with the finger, one to one. Let go early, it stays open on its buttons or goes home; past half its width, with a tick of the phone, it does the last of them, unless that is asked about first (deleting a Paath): then it only opens. |
 | **What goes** | The row leaves to the side (.18 s), then its room closes (.2 s). A line at the top says so, with Undo for 6 s; several one after another are one line and one Undo. What comes back fades in where it was. |
 | **Moving** | One curve, fast then slow: `cubic-bezier(.2,.7,.2,1)`. A switch, a choice, an opened part .2 to .3 s; the bars, the pill, a sheet .32 to .36 s; the ink from pankti to pankti .45 s; Home to the page .5 s; the day's part of the rule .9 s, once a round. What leaves is quicker than what comes. Only place and see-through move; height only where a row closes. Nothing bounces. |
 | **Nothing there** | One sentence on what will stand here and how it gets there. No picture, no button that isn't needed. |
@@ -474,6 +474,18 @@ said, Play goes from pankti to pankti, Follow me and the lit pankti work as anyw
 - **Your order** keeps its handle, left of the dots.
 - **Folders** have the same rows' manners: dots, swipe, Undo. Their panktis stay at the reading size, since a folder is for reading.
 - Empty: "Tap a word while reading and its pankti lands here."
+
+### 5l. Sehaj Paaths (r1.63; Karam, 28 December: "there should be way to make changes to Sehaj paaths like mark it complete, delete one")
+
+One place for them: the first part of the Library, folded as its other parts are, with "3 under way · 1 complete" on it.
+
+- **A row:** the name, the Ang and the raag it stands in, and how far at the right. Pressed, it opens. Under way first, the
+  one read last on top; then "Another Sehaj Paath"; then, under "Complete", those that are, each with its day.
+- **To the left:** Complete and Delete; for a complete one, Reopen and Delete. **The dots** list all that can be done: open, mark complete, start
+  again, rename, delete. On Home the same dots stand on its card, where the pencil was: the same sheet.
+- **Complete** needs no last Ang: his word is enough. It leaves Home and keeps its place, so reopening goes on from there.
+- **Start again** puts it at Ang 1. **Delete** is asked once, by its name and its place. Every one of them has Undo.
+- Nothing is praised and nothing is said to be left unfinished. (A page for a Paath completed is in 8b, not built.)
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

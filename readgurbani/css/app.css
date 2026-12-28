@@ -586,13 +586,15 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .fav-empty{color:var(--ink-2);font-size:16px;line-height:1.6;padding:24px 0}
 /* a row that opens to the left (DESIGN 4c; js/swipe.js): it moves, and what it uncovers hangs at its right edge */
 .sw-on{translate:var(--sw,0);transition:translate .24s cubic-bezier(.2,.7,.2,1)}.sw-on.held{transition:none}.sw-on.gone{transition-duration:.18s}
-.fav-list:has(>.sw-on){clip-path:inset(0 -22px)}
+.fav-list:has(>.sw-on){clip-path:inset(0 -22px)}.sw-list:has(>.sw-on){clip-path:inset(0 -22px 0 -40px)}
 .sw-acts{position:absolute;left:100%;top:0;bottom:0;width:max(176px,-1*var(--sw,0px));display:flex;gap:8px;padding:8px 0 8px 8px;visibility:hidden}.sw-on>.sw-acts{visibility:visible}
 .sw-acts button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:16px;background:var(--wash);color:var(--act);font:600 13px/1.2 var(--ui);overflow:hidden;transition:flex-grow .2s cubic-bezier(.2,.7,.2,1),opacity .15s,scale .15s}
 .sw-acts button:last-child{background:var(--act);color:var(--on-act)}.night .sw-acts button:last-child{background:var(--wash);color:var(--mark)}.sw-acts svg{width:22px;height:22px}
 .sw-acts.full{gap:0}.sw-acts.full button:not(:last-child){flex-grow:0;opacity:0}
 .sw.closing{overflow:hidden;opacity:0;padding-block:0!important;margin-block:0!important;border-color:#0000;min-height:0!important;transition:height .2s cubic-bezier(.2,.7,.2,1),padding .2s,margin .2s}.rv-group.closing{overflow:hidden;opacity:0;margin-block:0;transition:height .2s,margin .2s,opacity .15s}
 .sw.back{animation:fade .3s}
+/* a Sehaj Paath in the Library (DESIGN 5l) */
+.row-w.sw{position:relative}.row-w.sw>.day-m{bottom:auto;top:50%;margin-top:-24px}.row-w.sw .row{padding-right:36px}.r-t>span b.pa{font-weight:500}.p-done{font-size:19px;font-weight:750;margin:34px 0 2px}.row.do>svg:first-child{color:var(--act);width:22px;height:22px}
 /* Review: the pankti at a list's own size, and under it where it is from (DESIGN 5k) */
 .rv-card{display:flex;flex-direction:column;padding:14px 0 15px}.rv-card>.fav-meta{order:2;margin-top:2px;min-height:20px}.rv-card .fav-place{margin-right:44px}.rv-card:has(.fav-grip) .fav-place{margin-right:88px}
 .rv-card .fav-tools{position:absolute;right:0;bottom:3px}

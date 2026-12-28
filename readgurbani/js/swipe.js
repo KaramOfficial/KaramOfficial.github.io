@@ -47,8 +47,8 @@ addEventListener("pointermove", e => {
     d.on = true; d.x += dx < 0 ? -GO : GO; dx = e.clientX - d.x; if (open && open !== d.r) shut(); if (!d.base) level(d.r, d.y); d.r.classList.add("sw-on", "held"); try { d.r.setPointerCapture(d.id); } catch {}
   }
   const dt = e.timeStamp - d.lt; if (dt > 0) { d.v = d.v * .4 + (e.clientX - d.lx) / dt * .6; d.lx = e.clientX; d.lt = e.timeStamp; }
-  d.now = Math.min(0, d.base + dx); put(d.r, d.now);
-  const full = -d.now > Math.max(d.r.offsetWidth / 2, wide(d.r) + 24), a = acts(d.r); if (full !== a.classList.contains("full")) { a.classList.toggle("full", full); if (full) try { navigator.vibrate && navigator.vibrate(8); } catch {} }
+  const most = wide(d.r), hold = d.r.hasAttribute("data-hold"); d.now = Math.min(0, d.base + dx); if (hold && -d.now > most) d.now = -most - (-d.now - most) * .25; put(d.r, d.now);      // data-hold: what it would do is asked first, so a long pull does nothing by itself
+  const full = !hold && -d.now > Math.max(d.r.offsetWidth / 2, wide(d.r) + 24), a = acts(d.r); if (full !== a.classList.contains("full")) { a.classList.toggle("full", full); if (full) try { navigator.vibrate && navigator.vibrate(8); } catch {} }
 }, { passive: true });
 /* taken by the browser (a scroll, Back, a second finger): as it was before the touch */
 function stop() { const x = d; d = null; if (x) { if (x.base && !x.on) shut(); else if (x.on) { if (x.base) show(x.r); else { open = x.r; shut(); } } } soon(() => flush()); }

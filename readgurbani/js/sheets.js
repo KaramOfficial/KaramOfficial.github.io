@@ -7,7 +7,7 @@ import { volumeRow } from "rg/volume.js";
 import { $, bus, esc, paNum, cleanText } from "gr/util.js";
 import { angKey, peekItem, itemPlace, parseKey, prevKey, nextKey } from "gr/data.js";
 import { usesMse } from "gr/audio.js";
-import { settings, setSetting, activeCtx, getPaaths, getFavs, favById, addFolder, removeFav, isReview, REVIEW, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
+import { settings, setSetting, activeCtx, getFavs, favById, addFolder, removeFav, isReview, REVIEW, GUR_ASCII, speedLadder, getHead, headKey, folderLoops, setFolderLoop } from "gr/store.js";
 import { BANIS } from "gr/config.js";
 import * as E from "gr/engine.js";
 import { toAscii } from "gr/ascii.js";
@@ -16,6 +16,7 @@ import { soundCan, soundArmed, armSound, soundMeta, soundFile, clearSound } from
 import { fmAvailable } from "gr/followme.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
+import { under } from "rg/paaths.js";
 import { ico, toast, showFloat, own, setOwn, stepFont, fontNow, pickFont, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, themeShown, THEME_NAME, LEVELS, SEPIAS, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
@@ -175,7 +176,7 @@ export function openPankti() {
     if (line_) {
       b.appendChild(h("h3", {}, "Make this the place in a Sehaj Paath"));
       const p = h("div", { class: "chips wrap" });
-      getPaaths().list.forEach(x => p.appendChild(btn("chip pa act", esc(x.name), async () => {
+      under().forEach(x => p.appendChild(btn("chip pa act", esc(x.name), async () => {
         const r = await E.assignTo(x.id, line_); shut(); if (!r) return;
         showFloat(`${x.name} is now at ਅੰਗ ${paNum(line_.key.slice(2))}`, [["Go there", () => activeCtx() === "paath:" + x.id ? E.recenter() : E.enterCtx("paath:" + x.id)], ["Undo", () => E.unassign(x.id, r.prev)]], 7000);
       })));

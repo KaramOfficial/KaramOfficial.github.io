@@ -11,6 +11,7 @@ import { ico, showFloat, ctxName, flung } from "rg/ui.js";
 import { h, dayField, nitnemList, refold, toDay, read, openBani } from "rg/screens.js";
 import { dayState, partOfBani, mySet, keepDone } from "rg/today.js";
 import { dayOf, dayOn, noonOf, daysState, said } from "rg/days.js";
+import { gone } from "rg/paaths.js";
 import { goal, countOf, countedOn, goalTimes, goalSince, goalDays } from "rg/goal.js";
 
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
@@ -63,7 +64,7 @@ function nameOf(g, list) {
 /* there, with the way back: where that reading stood is on Undo */
 const there = (g, p) => read(async () => {
   if (g.startsWith("fav:")) { if (favById(g.slice(4))) await E.openFav(g.slice(4)); return; }
-  const c = g.startsWith("paath:") && !paathById(g.slice(6)) ? "free" : g, hd = getHead(c), same = hd && headKey(hd) === p.key && Math.abs(hd.idx - p.idx) <= 12;
+  const c = g.startsWith("paath:") && (!paathById(g.slice(6)) || gone(g.slice(6))) ? "free" : g, hd = getHead(c), same = hd && headKey(hd) === p.key && Math.abs(hd.idx - p.idx) <= 12;
   if (same) { await E.enterCtx(c); return; } await E.openTarget(p.key, p.idx, c); if (hd && hd.ts > 1 && activeCtx() === c) flung();
 });
 

@@ -132,3 +132,13 @@ the button draws itself again while it is pressed. The tap that folds the small 
 14.5 The last row taken out leaves one sentence. (The reader's engine left that row standing until r1.62.) [test-swipe]
 14.6 Review's rows have a size of their own; the text size and two fingers don't change it, and in Review two fingers do nothing. Folders keep the reading size. The letter is the one chosen for reading.
 14.7 Order, groups, Play, Follow me, loop, downloads and sync are the reader's (R 12), unchanged. A row taken out while the voice plays another: it plays on. [test-swipe]
+
+## 15. Sehaj Paaths: complete, start again, rename, delete (DESIGN 5l)
+
+15.1 All of them stand in the Library, under way and complete; Home, its slides and "Make this the place in a Sehaj Paath" have only those under way. [test-paaths]
+15.2 Completing, reopening or deleting one moves no place, its own or another's. If it is the one open, the voice stops and Default is open instead. [test-paaths]
+15.3 Start again puts that one at Ang 1, the open page too; no other moves. [test-paaths]
+15.4 Each has Undo: the state, the place, and what was open. Deleting is asked first, and a long pull on a row deletes nothing. [test-paaths]
+15.5 The reader's own list and places are not changed by a completion or a deletion: the Gurbani Reader still lists a Paath deleted here. What is said here is kept beside them (`rg-paaths`; on the account `rg_paaths`), the later word on each Paath wins, and any two devices come to the same. The reader's list arriving again doesn't bring one back. [test-paaths]
+15.6 History keeps the days read in it, under its name. A reading of a deleted one opens in Default. Goals and Review know nothing of Paaths. [test-paaths]
+15.7 A new name and Start again are changes to the reader's own list and place, as they always were, and so reach the Gurbani Reader on the same account.

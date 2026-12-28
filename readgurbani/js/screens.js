@@ -6,7 +6,7 @@ import { BANIS, ANG_MAX, baniById } from "gr/config.js";
 import { WORKS, SGGS_BANIS } from "gr/texts.js";
 import { angKey, baniKey, getItem, peekItem } from "gr/data.js";
 import { lineEl, lineAtY } from "gr/stream.js";
-import { activeCtx, getHead, headKey, getPaaths, addPaath, renamePaath, getFavs, favById, addFolder, renameFolder, removeFolder, restoreFolder, isReview, REVIEW, entryWords } from "gr/store.js";
+import { activeCtx, getHead, headKey, getFavs, favById, addFolder, renameFolder, removeFolder, restoreFolder, isReview, REVIEW, entryWords } from "gr/store.js";
 import * as E from "gr/engine.js";
 import { renderDays, weekBlock } from "rg/histday.js";
 import { openSearchPanel, closeSearchPanel } from "gr/search.js";
@@ -23,6 +23,7 @@ import { goal, goalWeek, goalTotal, setGoal, setGoalSince, changeDone, countOf, 
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
+import { under, begun, another, openPaath, paathRows, summary } from "rg/paaths.js";
 
 const body = document.body;
 export function h(tag, attrs = {}, html = "") {
@@ -132,7 +133,7 @@ bus.on("goal:part", () => {
   f.forEach(p => { p.outerHTML = howFar(G.part); }); el.querySelectorAll(".ring[data-goal]").forEach(r => r.style.setProperty("--p", x.pct));
 });
 bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
-["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); }));
+["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); if (ev === "paaths") again("library"); }));
 /* a sitting begins or ends: Home is drawn again only when it would say something else */
 bus.on("history", () => { if (now === "home" && drawn !== homeSays(nitnem(today()), weekBlock())) again("home"); again("yours"); });
 
@@ -230,8 +231,8 @@ let slideBy = () => {};
 let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") + JSON.stringify(places().map(x => [x.id, x.key, x.idx, x.first, x.cta, x.count]));
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
-  const now_ = activeCtx(), t = today(), ids = ["free", ...getPaaths().list.map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
-  const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1).sort((a, b) => b.hd.ts - a.hd.ts);
+  const now_ = activeCtx(), t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
+  const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1 && (!x.id.startsWith("paath:") || begun(x.hd))).sort((a, b) => b.hd.ts - a.hd.ts);
   const out = [], seen = new Set(), G = goal(), aim = G && !G.reached ? G.bani : null, done = id => id.startsWith("bani:") && id !== "bani:" + aim && over(id.slice(5), t);
   /* a Bani opens as its name in the list does, where the reader has it: its place, or the
      screen it was left on where the place did not come along. It begins only when it was
@@ -380,18 +381,17 @@ function renderHome(el) {
 }
 let opening = true; bus.on("booted", () => { opening = false; });
 function below(page, nit) {
-  const ps = getPaaths().list.map(x => ({ p: x, h: getHead("paath:" + x.id) })), begun = x => x.h && x.h.ts > 1;
-  ps.sort((a, b) => (begun(b) ? b.h.ts || 0 : 0) - (begun(a) ? a.h.ts || 0 : 0));
-  const sp = h("section", { class: "blk" }, `<h2><span class="pa">ਸਹਜ ਪਾਠ</span><small>${ps.filter(begun).length || "None"} under way</small></h2>`), car = h("div", { class: "carousel" });
+  const ps = under().map(x => ({ p: x, h: getHead("paath:" + x.id) })); ps.sort((a, b) => (begun(b.h) ? b.h.ts : 0) - (begun(a.h) ? a.h.ts : 0));
+  const sp = h("section", { class: "blk" }, `<h2><span class="pa">ਸਹਜ ਪਾਠ</span><small>${ps.filter(x => begun(x.h)).length || "None"} under way</small></h2>`), car = h("div", { class: "carousel" });
   ps.forEach(x => {
-    const a = begun(x) ? x.h.item : 1, r = partOf(a);
-    const c = h("div", { class: "paath" + (begun(x) ? "" : " idle") });
-    const go = btn("paath-go", `<span class="p-name">${esc(x.p.name)}</span><span class="p-line gb"></span><span class="p-ang"><small>ਅੰਗ</small>${paNum(a)}<span class="p-part"><b class="pa">${esc(r[0])}</b> ${esc(r[1])}</span></span><span class="p-bar"><i style="width:${((a - 1) / (ANG_MAX - 1) * 100).toFixed(2)}%"></i></span><span class="p-left">${begun(x) ? paNum(ANG_MAX - a) + " Angs to go" : "Not started"}</span>`, () => read(() => E.enterCtx("paath:" + x.p.id), begun(x) ? { from: pk, key: headKey(x.h), idx: () => x.h.idx } : {})), pk = go.querySelector(".p-line");
-    paathLine(pk, begun(x) ? headKey(x.h) : angKey(1), begun(x) ? x.h.idx : 0, x.h && x.h.pv); c.appendChild(go);
-    c.appendChild(btn("ic edit", ico("edit"), () => rename(x.p.name, "Name this Sehaj Paath", v => renamePaath(x.p.id, v)), { "aria-label": "Rename " + x.p.name }));
+    const a = begun(x.h) ? x.h.item : 1, r = partOf(a);
+    const c = h("div", { class: "paath" + (begun(x.h) ? "" : " idle") });
+    const go = btn("paath-go", `<span class="p-name">${esc(x.p.name)}</span><span class="p-line gb"></span><span class="p-ang"><small>ਅੰਗ</small>${paNum(a)}<span class="p-part"><b class="pa">${esc(r[0])}</b> ${esc(r[1])}</span></span><span class="p-bar"><i style="width:${((a - 1) / (ANG_MAX - 1) * 100).toFixed(2)}%"></i></span><span class="p-left">${begun(x.h) ? paNum(ANG_MAX - a) + " Angs to go" : "Not started"}</span>`, () => read(() => E.enterCtx("paath:" + x.p.id), begun(x.h) ? { from: pk, key: headKey(x.h), idx: () => x.h.idx } : {})), pk = go.querySelector(".p-line");
+    paathLine(pk, begun(x.h) ? headKey(x.h) : angKey(1), begun(x.h) ? x.h.idx : 0, x.h && x.h.pv); c.appendChild(go);
+    c.appendChild(btn("ic edit", ico("dots"), () => openPaath(x.p.id), { "aria-label": "More of " + x.p.name }));
     car.appendChild(c);
   });
-  car.appendChild(btn("paath add", ico("plus") + "<span>Another Sehaj Paath</span>", () => { const n = addPaath(); rename(n.name, "Name this Sehaj Paath", v => renamePaath(n.id, v)); }));
+  car.appendChild(btn("paath add", ico("plus") + "<span>Another Sehaj Paath</span>", another));
   sp.appendChild(car); page.appendChild(sp);
 
   const rv = favById(REVIEW), n = rv ? rv.items.length : 0;
@@ -470,6 +470,7 @@ function renderLibrary(el) {
   pg.appendChild(h("h2", { class: "sub pa" }, "ਸ੍ਰੀ ਗੁਰੂ ਗ੍ਰੰਥ ਸਾਹਿਬ ਜੀ"));
   pg.appendChild(angPicker(start, a => read(() => { const hd = getHead("free"); return hd && hd.item === a && hd.ts > 1 ? E.enterCtx("free") : E.openTarget(angKey(a), 0); })));
   const f = h("div", { class: "folds" }); pg.appendChild(f);
+  f.appendChild(fold("paaths", "ਸਹਜ ਪਾਠ", summary(), paathRows));
   f.appendChild(fold("raag", "ਰਾਗ", RAAGS.length + " raags", c => { const g = h("div", { class: "grid" }); RAAGS.forEach(r => g.appendChild(small(r[0], r[1] + " · Ang " + r[2], () => E.openTarget(angKey(r[2]), 0)))); c.appendChild(g); }));
   f.appendChild(fold("nitnem", "ਨਿਤਨੇਮ", "Nitnem Banis", c => { const t = today(); BANIS.forEach(b => c.appendChild(baniRow(b, t))); }));
   f.appendChild(fold("sggs", "ਹੋਰ ਬਾਣੀਆਂ", "Banis inside Sri Guru Granth Sahib Ji", c => SGGS_BANIS.forEach(b => c.appendChild(small(b.pa, b.en + " · Ang " + b.ang, () => E.openTarget(angKey(b.ang), b.idx || 0))))));
