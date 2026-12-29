@@ -226,7 +226,7 @@ body.fm-on:not(.fm-playing) .w.cur{background:none;box-shadow:none}
 /* one light that goes with the voice, filling each word in the time it takes to say. Not sure of the place, it is paler */
 :is(.w,.p).fm-now{--l:color-mix(in srgb,var(--voice) 40%,transparent);border-radius:.2em;box-shadow:0 0 0 .1em var(--l);background:linear-gradient(90deg,var(--voice) calc(100% - .7em),transparent) 0 0/calc(100% + .7em) 100% no-repeat var(--l);animation:said var(--fm-t,.4s) linear}
 @keyframes said{from{background-size:0 100%}}
-.fm-line .w{transition:background-color .3s,box-shadow .3s}
+:is(.fm-line,.fm-here) .w{transition:background-color .3s,box-shadow .3s}
 /* its ink changes with its light, never without it (SPEC 3.3d) */
 :is(.night,.sepia) body:not(.fl-line,.fl-none,.fm-playing) .w.fm-now{color:var(--mark)}
 body.fm-unsure .fm-now{background:var(--l);box-shadow:none;animation:none}

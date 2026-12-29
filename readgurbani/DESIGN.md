@@ -316,6 +316,8 @@ wrong was only the room it took: Listen was pushed aside and, on a phone 360 px 
   Save where they were.
 - **The light** (r1.61) fills each word from its start to its end in the time this reader takes to say it, so word after
   word is one movement, in the look's own `--voice`. Unsure, it stands and is paler. The page moves at the reader's pace.
+  **With Word chosen it waits with him** (r1.109; Karam, 29 December: "they don't know when to stop, when to pause"): the word lit
+  goes by what was heard, as the dimming does, and stands a word or two on when he pauses. What leads is not seen: it moves the page. No new mark.
 - **Somewhere else in what he reads** (r1.67; Karam, 28 December: "it never jumps ahead or back without asking"): the light
   stays, and one chip comes up over the pill, where Undo and Back to the line come up too: an arrow the way it is, "Go to"
   and the pankti's first three words, 18. It is the row's own chip, in its own colours, and moves nothing. It leaves by itself

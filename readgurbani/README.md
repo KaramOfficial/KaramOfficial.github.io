@@ -198,6 +198,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.8 | r1.105, t119 | a pankti that stands in several places: the first ahead |
 | 1.9 | r1.106, t120 | read fast, it keeps his pace while the phone sends no words, and wakes a mic gone quiet in 4 s, not 40 |
 | 1.10 | r1.108, t121 | a pankti that stands in several places: the closest, a little in favor of ahead |
+| 1.11 | r1.109, t122 | Highlight on Word goes by the word heard, and waits when he pauses |
 
 ## Longer notes
 
