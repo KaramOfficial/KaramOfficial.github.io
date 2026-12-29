@@ -21,10 +21,10 @@ export { dayOf };
 const isOn = id => !!(id && L[id] && L[id].n > 0 && baniById(id)), ids = () => Object.keys(L).filter(isOn).sort((a, b) => L[a].at - L[b].at || (a < b ? -1 : 1));
 export const countOf = (d, id = now_()) => Math.max(0, [days, ...Object.values(others)].reduce((a, x) => a + ((x[d] && x[d][id]) || 0), 0));
 const gap = n => Math.min(40, Math.ceil(n * 0.1)), stale = (r, now = Date.now()) => r.d !== dayOf(now) && now - (r.at || 0) > OLD;
-/* how much of a goal's round under way has gone by, in percent, from its first panktis on; 0 before them and once it is counted */
+/* how much of a goal's round under way has gone by, in percent, from its first panktis on; 0 before them, at its beginning (there it is to begin) and once it is counted */
 function partNow(id) {
   const r = R[id]; if (!r || r.tail || !r.r.length || stale(r)) return 0;
-  const n = lenOf(id); return n ? clamp(Math.round(rangeCount(closed(r.r, gap(n))) / n * 100), 1, 99) : 0;
+  const n = lenOf(id), h = getHead("bani:" + id); return n && !(h && h.ts > 1 && !h.idx) ? clamp(Math.round(rangeCount(closed(r.r, gap(n))) / n * 100), 1, 99) : 0;
 }
 /* round: the one to read now; part: how far it is */
 function state(id) {
@@ -95,12 +95,20 @@ bus.on("went", (id, x, y, n, pos) => {
   if (!isOn(id) || !n) return;
   const now = Date.now(), d = dayOf(now); let r = R[id];
   if (!r || stale(r, now)) r = { bani: id, r: [] };
+  if (Rounds.on("b:" + id) && pos < Rounds.pos() && Rounds.wasRead(pos)) return;          // the last of a round counted as it was gone out of
   if (r.tail) { if (x >= n - 4) return; r = { bani: id, r: [] }; }
   r = { bani: id, d, r: addRange(r.r, x, y), at: now };
   if (y >= n - 3 && rangeCount(closed(r.r, gap(n))) >= n * 0.8) { saveRound(id, { bani: id, d, r: [], at: now, tail: true }); if (Rounds.on("b:" + id)) Rounds.counted(pos); addRound(1, d, id); return; }
   R[id] = r; parts.add(id); clearTimeout(saveT); saveT = setTimeout(() => { keepRounds(); const P = [...parts]; parts.clear(); P.forEach(k => bus.emit("goal:part", k)); }, 1500);
 });
 addEventListener("pagehide", keepRounds);
+/* one judge of a round (DESIGN 5e): how many panktis before this one did not go by. The page asks it for the number below, and says here when it is gone over into */
+const missed = (id, y) => { const r = R[id], n = lenOf(id); return !r || r.tail || stale(r) ? y : y - closed(r.r, gap(n)).reduce((a, [x, z]) => a + Math.max(0, Math.min(z + 1, y) - x), 0); };
+bus.on("round:over", id => { if (!isOn(id)) return; saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), tail: true }); addRound(1, dayOf(), id); });
+bus.on("at", Rounds.settle);
+
+/* for one week from r1.94: the Japji Sahib of 28 December that r1.93 showed as read and did not count */
+bus.on("booted", () => { const d = "2026-12-28", r = R.japji, h = getHead("bani:japji"); if (r && !r.tail && r.d === d && countOf(d, "japji") === 8 && rangeCount(closed(r.r, 39)) >= 308) { saveRound("japji", h && h.idx ? { ...r, r: [[0, h.idx]] } : null); addRound(1, d, "japji"); } });
 
 /* the account's side (goalsync.js) */
 const partOf = id => { const r = R[id]; return isOn(id) && r && r.r.length ? { d: r.d, c: countOf(r.d, id), r: r.r, at: r.at } : null; };
@@ -134,5 +142,5 @@ export function takeGoal(c, more, part, all, ps) {
 }
 
 /* the page and the voice */
-Rounds.init(id => state(id), ids); setKeen(ids().length > 0);
+Rounds.init(id => state(id), ids, missed); setKeen(ids().length > 0);
 const was = player.loopFn; player.loopFn = key => (was ? was(key) : false) || Rounds.more(key);

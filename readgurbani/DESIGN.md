@@ -372,12 +372,12 @@ whole ceremony. No message, no praise, no button: the next round is already ther
   saved place in that Bani, one place; a round is not a place. Next and Previous at a
   round's two ends go into the round after and before. With the controls away the
   name and `6/15` pass softly at the top as the page crosses over, as for any Bani.
-- **The numbers on an open page stand.** Down the page they run 5, 6, 7, and nothing the reader
-  does while scrolling changes one, whichever way and however fast, counted or not. A
-  round crossed out of without being read is not counted; Undo goes back into it, at its
-  pankti. Home always says the round to read now: after an unread 5/15 that is 5/15 still,
-  from where he is in the Bani, and the page says the same when it is opened again. So the
-  two agree every time the page opens. A count from another device, or a new day at 2, waits
+- **What the page says is what is counted** (r1.94; Karam: the page said 10/15, "the preview shows 9/15"). One judge, for
+  the page, Home, Nitnem and Yours. To go on over a round's end into `6/15` counts `5/15`, at that moment, and nothing takes
+  it back. So the line below a round says beforehand what is coming: `6/15` where the round went by, and `5/15` once
+  more where it was flicked through (more than a fifth of it passed over). It is settled while it is out of sight. A
+  number that can be seen stands, whichever way and however fast the page moves, until the reader changes the count himself.
+  Undo after a jump over an end goes back to the pankti he was at. A count from another device, or a new day at 2, waits
   for that moment too. If the page's numbers run out before the count does, Home says how many are left.
 - **By ear** the recitation runs into the next round the same way, and the page with it.
 - **Reached:** under the last round the rule is whole, with `15/15` and a tick, and the page
@@ -414,7 +414,9 @@ are 6, 7, 8. But at the very end of a round that was not counted, a plus counts 
 5/15, and 6/15 comes next, as if it had been read to its end.
 
 **What counts.** What was read of the Bani today before the goal was set belongs to its first round. A round is counted once, when its end is reached and four fifths of it went
-by since the last one: by hand, with Follow me or by ear. Flicking through counts none,
+by since the last one: by hand, with Follow me or by ear. Recited by heart, with the phone dark or lying there, it goes by as well:
+where he finds his place again further on, by Search, Next or a long flick, what there was time to recite since then (four panktis in three
+seconds, of the last hour) went by. Flicking through counts none,
 and the day's part of the rule does not grow. Scrolling back takes nothing away. A day starts at 2 in the morning; a round read across
 it belongs to the day it ends in. Signed in, the goal, each device's counts and the round
 under way are on the account, so one begun on the phone can be finished on the laptop.

@@ -1,8 +1,4 @@
-/* Back (the phone's own, or a browser's). Stands in for the reader's nav.js
-   with the same exports, for an app that has a Home:
-     Home  ← a tab  ·  Home  ← the reading page ← another reading ← a sheet
-   One stack, newest last; the browser's history holds one entry of ours while
-   there is something to go back to, so Back on Home leaves the app. */
+/* Back, for an app that has a Home (README, "Longer notes") */
 import { bus } from "gr/util.js";
 
 let layers = [], armed = !!(history.state && history.state.rgBack), trimming = false, backing = false;

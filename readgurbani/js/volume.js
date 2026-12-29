@@ -1,6 +1,4 @@
-/* Volume, 0 to 200%, the way VLC does it. Up to 100% it is the player's own. A browser won't go past that, so the first time it is
-   asked to, the sound is led through a gain and a limiter that holds the peaks, and stays there until the app is opened again. The
-   recordings are this site's or from memory, so the browser lets them through; the outside copy is asked for with permission. */
+/* Volume, 0 to 200% (README, "Longer notes") */
 import { bus, clamp } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { own, setOwn } from "rg/ui.js";

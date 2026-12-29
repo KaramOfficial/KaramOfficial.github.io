@@ -1,10 +1,4 @@
-/* What a day holds beside its sittings (SPEC 13): which Banis were read that day, as far
-   as History alone can't say it, and for a goal since when it runs and how many it asked for.
-     t: {day: {bani: [v, when]}}        v: 1 ticked by hand, -1 taken back, 2 read to its end here, 0 none of these (an Undo)
-     g: {bani: {s: [day, when], n: {day: [times, when]}}}     since when; from which day how many times
-   Every entry says when it was written and the later one wins, so any two devices end up with
-   the same, whichever wrote first. A day is named by the date it began on; it begins at 2 in
-   the morning. Nothing here is ever worked out from, or changes, a sitting or a place. */
+/* What a day holds beside its sittings (SPEC 13; README, "Longer notes") */
 import { bus, ls } from "gr/util.js";
 
 export const DAY_FROM = 2, KEEP_DAYS = 800;

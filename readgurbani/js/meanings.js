@@ -1,9 +1,4 @@
-/* The English meaning of one pankti, for the pankti sheet. The translations
-   are the reader's own (its Search by meaning, SPEC §7.14): 500 panktis a
-   file, fetched only when a pankti is opened. meaning-map.json says which
-   file holds which Ang or Bani; if the reader's set is ever rebuilt with
-   another count, the map no longer fits and no meaning is shown, never a
-   wrong one. */
+/* The English meaning of one pankti (README, "Longer notes") */
 const DOCS = "/gurbani-reader/meaning/";
 let mapP = null; const shards = {};
 const json = u => fetch(u).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });

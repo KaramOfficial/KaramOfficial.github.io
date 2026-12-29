@@ -1,6 +1,4 @@
-/* A place that came from another device, and the page that must open on it (Karam, 26 December: a Sehaj Paath read on the phone
-   opened on the laptop where its page stood, and the next scroll saved that over the place). 1. Whatever opened a reading, the page
-   opens on its pankti. 2. A place not shown here yet is never replaced by a scroll without a way back to it. */
+/* A place that came from another device (README, "Longer notes") */
 import { bus } from "gr/util.js";
 import { activeCtx, headKey, clearView } from "gr/store.js";
 import { lineEl } from "gr/stream.js";

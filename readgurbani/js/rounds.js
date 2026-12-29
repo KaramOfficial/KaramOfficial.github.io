@@ -6,10 +6,10 @@ import { activeCtx, getHead } from "gr/store.js";
 import * as S from "gr/stream.js";
 import { player } from "gr/audio.js";
 
-let from = () => null, all = () => [], away = false; export const init = (f, ids) => { from = f; all = ids; sync(); };
+let from = () => null, all = () => [], unread_ = () => 0, away = false; export const init = (f, ids, m) => { from = f; all = ids; unread_ = m; sync(); };
 /* one Shabad of the Bani is on the page (shabad.js): no rounds meanwhile */
 export function stand(on) { away = on; sync(); }
-let laps = [], at = 0, sec = null, id = "", eye = null, base = 1;  // laps: {el, pos, no, read} from the top down; at: the real one; base: the number of pos 0
+let laps = [], at = 0, sec = null, id = "", eye = null;            // laps: {el, pos, no, read, seen} from the top down; at: the real one
 const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
 /* the goal whose rounds are on the page; and the one they should be of: that of the Bani being read; else the one there is; else any on the page still to be read */
 const mine = () => away || !sec ? null : from(id);
@@ -35,14 +35,18 @@ export const label = () => { const G = on() && mine(); return G && real().no <= 
 export const sign = (no, n, k = id) => `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>`;
 
 /* which rounds, and their numbers
-   The numbers are given when the page opens and stand while it is open: 5, 6, 7 down the
-   page, whatever is counted meanwhile. (Karam's video, 27 December: an unread round made
-   the 6/15 he was scrolling over turn into 5/15 before his eyes.) They are given again
-   when the page is left, or when he changes the count himself. */
+   The page says what is counted, and the count what the page says: to go over a round's end into one with the next number counts it. So the number
+   below says beforehand whether it will: the next one, or this one again where more than a fifth was passed over (goal.js). It is settled while it is
+   off the screen and stands once it can be seen (Karam's video, 27 December: a 6/15 turned into 5/15 before his eyes) until he changes the count himself. */
+const inView = l => { const r = l.el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+export function settle(k, idx, own) {
+  const l = laps[at + 1]; if (!l || k !== id) return; if (l.seen && !own && inView(l)) return;
+  const by = real().no + (real().read || unread_(id, idx) <= len() * 0.2 ? 1 : 0) - l.no; if (by) { laps.slice(at + 1).forEach(x => { x.no += by; }); number(); } if (laps[at + 1]) laps[at + 1].seen = inView(laps[at + 1]);
+}
 const due = (G, c, h) => c.read && h && h.item === id && h.idx >= len() - 4 ? G.done : G.done + 1;
 export function fresh() {
   const G = mine(); if (!G) return; const c = real(), no = due(G, c, getHead("bani:" + id)); if (c.no === no) return;
-  S.keepAnchor(() => { alone(); base = no - c.pos; c.read = no === G.done; number(G); }, S.lineAtY(innerHeight * 0.35)); soon();
+  S.keepAnchor(() => { alone(); c.no = no; c.read = no === G.done; number(G); }, S.lineAtY(innerHeight * 0.35)); soon();
 }
 export const wasRead = p => { const l = sec && laps.find(x => x.pos === p); return !!l && l.read; };
 export function sync() {
@@ -50,7 +54,7 @@ export function sync() {
   if (!s) { quit(); others(); return; }
   if (s !== sec) {
     quit(); if (G.reached && !G.tail) { others(); return; }
-    id = G.bani; sec = s; plain(s); t0 = null; said = -1; laps = [{ el: s.el, pos: 0, read: false }]; at = 0; base = G.done + 1; again(false);
+    id = G.bani; sec = s; plain(s); t0 = null; said = -1; laps = [{ el: s.el, pos: 0, no: G.done + 1, read: false }]; at = 0; again(false);
   }
   number(G);
 }
@@ -61,7 +65,7 @@ function quit() {
   sec = null; laps = []; again(false); if (on && S.stream.sections[S.stream.sections.length - 1] === s) S.stream.ended.tail = !after("b:" + id); bus.emit("round");
 }
 function number(G = mine()) {
-  if (!sec || !G) return; laps.forEach(l => { l.no = base + l.pos; });
+  if (!sec || !G) return;
   while (laps.length > at + 1 && laps[laps.length - 1].no > G.n) laps.pop().el.remove();
   const go = left() || laps.length > at + 1; again(go);
   if (go) { S.stream.mode = "chain"; S.stream.ended.tail = true; } else if (S.stream.ended.tail && after(key()) && S.stream.sections[S.stream.sections.length - 1] === sec) S.stream.ended.tail = false;
@@ -102,11 +106,11 @@ function copy() {
 /* the round after the real one, ready before it is reached */
 function below() {
   if (!sec || laps.length > at + 1 || !left()) return laps[at + 1];
-  const last = laps[laps.length - 1], l = { el: copy(), pos: last.pos + 1, read: false }; last.el.after(l.el); laps.push(l); number(); watch(l.el); return l;
+  const last = laps[laps.length - 1], h = getHead("bani:" + id), l = { el: copy(), pos: last.pos + 1, no: last.no + 1, read: false }; last.el.after(l.el); laps.push(l); settle(id, h && h.item === id ? h.idx : 0); number(); watch(l.el); return l;
 }
 function above() {
   if (at > 0) return laps[at - 1]; const G = mine(), c = real(); if (!G || c.no < 2 || S.stream.sections[0] !== sec) return null;
-  const l = { el: copy(), pos: c.pos - 1, read: true };
+  const l = { el: copy(), pos: c.pos - 1, no: c.no - 1, read: true };
   S.keepAnchor(() => { const h = c.el.querySelector(":scope > .book-head"); if (h) { l.el.querySelector(":scope > .ang-sep").replaceWith(h); const d = document.createElement("div"); d.innerHTML = S.sepHTML(sec.item); d.firstChild.removeAttribute("id"); c.el.prepend(d.firstChild); } c.el.before(l.el); laps.unshift(l); at++; sec.first = false; number(); }, S.lineAtY(innerHeight * 0.35)); watch(l.el); return l;
 }
 /* one round is kept above; more go once the page is still, and the page does not move */
@@ -118,7 +122,8 @@ export function rest() { if (!sec) return; look(); below(); tidy(); }
 
 /* crossing over */
 function take(i) {
-  if (!sec || i === at || !laps[i]) return; const was = real().el; at = i; const el = real().el;
+  if (!sec || i === at || !laps[i]) return; const w = real(), was = w.el; if (i === at + 1) { if (!laps[i].seen) settle(id, len()); if (!w.read && laps[i].no > w.no) { w.read = true; bus.emit("round:over", id); } }
+  at = i; const el = real().el;
   was.querySelectorAll(".mark,.read,.lit,.cur").forEach(x => x.classList.remove("mark", "read", "lit", "cur"));
   sec.el = el; sec.lineEls = null; sec.first = !!el.querySelector(":scope > .book-head"); sec.dressed = el.firstChild;
   number(); bus.emit("stream:mounted", key()); bus.emit("round:cross", real().no);
@@ -155,17 +160,17 @@ export function lit(k, i) {
 /* Next at a round's end, Previous at its beginning: where to, or null when it is inside the round */
 export function step(dir) {
   const h = getHead(), ss = sec && sec.item.sectionStarts; if (!sec || activeCtx() !== "bani:" + id || !h || h.item !== id) return null;
-  if (dir > 0) return ss.some(i => i > h.idx) || !below() ? null : { pos: laps[at + 1].pos, idx: 0 };
+  if (dir > 0) { if (ss.some(i => i > h.idx)) return null; if (below()) return { pos: laps[at + 1].pos, idx: 0 }; bus.emit("went", id, h.idx, len() - 1, len(), pos()); return null; }       // the day's last: this is its end
   return h.idx > 0 || !above() ? null : { pos: laps[at - 1].pos, idx: ss[ss.length - 1] };
 }
 /* sent to a round: that one is it, whatever passes on the way there, until a hand moves the page */
 let steered = false; export const free = () => { steered = false; }; bus.on("landed", () => { steered = true; });
 export const to = p => { steered = true; take(laps.findIndex(l => l.pos === p)); };
 /* the count was changed by hand: the page's numbers go along (count.js) */
-export function shift(by) { if (sec) { base += by; number(); } }
-export function unread() { if (sec) real().read = false; }
+export function shift(by) { if (sec) { laps.forEach(l => { l.no += by; }); number(); } }
+export function unread() { if (sec) { real().read = false; settle(id, len(), true); } }
 /* it has been read: which one */
-export function counted(p) { const l = sec && laps.find(x => x.pos === p) || sec && real(); if (l) l.read = true; }
+export function counted(p) { const l = sec && laps.find(x => x.pos === p) || sec && real(); if (l) { l.read = true; if (l === real()) settle(id, len(), true); } }
 
 /* opening it */
 /* gone to from anywhere: one round on the page, the one to read now */
@@ -173,7 +178,7 @@ bus.on("ctx:entered", ctx => {
   const G = away || !ctx.startsWith("bani:") ? null : from(ctx.slice(5)); if (!G) return; const s = S.sectionOf("b:" + G.bani); if (!s || G.reached && !G.tail) { if (G.reached) quit(); return; }
   if (s !== sec) sync(); if (!sec) return; alone(); const h = getHead(ctx);
   while (S.stream.sections[S.stream.sections.length - 1] !== sec) S.stream.sections.pop().el.remove();
-  const c = real(); c.read = !!(G.tail && h && h.idx >= len() - 4); base = due(G, c, h) - c.pos; number(); soon();
+  const c = real(); c.read = !!(G.tail && h && h.idx >= len() - 4); c.no = due(G, c, h); number(); soon();
 });
 function alone() {
   const c = real(), h = laps[0].el.querySelector(":scope > .book-head"); laps.forEach(l => { if (l !== c) l.el.remove(); }); laps = [c]; at = 0; headPos = c.pos;

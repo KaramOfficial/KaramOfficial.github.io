@@ -1,7 +1,4 @@
-/* Sehaj Paaths: which are under way, which are complete, which are deleted (DESIGN 5l, SPEC 15). The reader's own list and
-   places stay as they are, since the Gurbani Reader on the same account shows them too: what is said here lies over them,
-   on this device and in a field of its own on the account (goalsync.js).
-     rg-paaths  {id: {d: completed when, g: deleted when, t: said when}}   0 is no; the later word on a Paath wins */
+/* Sehaj Paaths: which are under way, complete, deleted (DESIGN 5l, SPEC 15; README, "Longer notes") */
 import { bus, esc, ls, paNum } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { ANG_MAX } from "gr/config.js";

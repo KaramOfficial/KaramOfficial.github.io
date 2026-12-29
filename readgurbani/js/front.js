@@ -1,6 +1,4 @@
-/* What an opening shows first is here already (SPEC 10.7). Home shows one pankti of each reading, and had every one of those
-   Banis and Angs loaded for it: eleven texts, Sukhmani Sahib among them, before the first of them was read (since r1.1).
-   So the panktis themselves are kept, and what is not on the screen waits until the app stands. */
+/* What an opening shows first is here already (SPEC 10.7; README, "Longer notes") */
 import { ls, bus } from "gr/util.js";
 import { getItem, peekItem } from "gr/data.js";
 import { headKey } from "gr/store.js";

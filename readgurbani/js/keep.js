@@ -1,5 +1,4 @@
-/* What is on the page is known while it stands there (data-keep.js). The audio's own Bani or Ang may stand elsewhere: when the
-   reader has let it go, it is asked for again here. (Karam, 26 December: Japji Sahib, "Active line not updated".) */
+/* When a kept screen is older than its place (README, "Longer notes") */
 import { bus } from "gr/util.js";
 import { sectionOf } from "gr/stream.js";
 import { peekItem, getItem, forgetItem, pageSays } from "gr/data.js";
