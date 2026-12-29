@@ -4,7 +4,7 @@
    by hand (read from a gutka, heard elsewhere) and each Bani's length. */
 import { bus, ls, previewText } from "gr/util.js";
 import { peekItem, getItem, baniKey } from "gr/data.js";
-import { after, pos as round } from "rg/rounds.js";              // after: the next Bani; round: which of the goal's rounds is on the page
+import { after, pos as round, sent } from "rg/rounds.js";              // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
 import { getHead, setHead, getView, activeCtx } from "gr/store.js";
@@ -49,7 +49,7 @@ export function tick(ids, on = true, day = dayOf()) {
 /* what History lets go
    It drops stretches that went by quicker than 1.2 seconds a pankti. So by hand the page is also followed as it moves: up to
    three panktis a second count, with forty in hand for a quick stretch. A fling is still a jump. */
-let went_ = 0, eye = null, spare = 40, spot = null;
+let went_ = 0, eye = null, spare = 40;
 function went(key, x, y, n, pos = round()) {
   const b = book(), W = b.went || (b.went = {}), id = key.slice(2), m = markOf(dayOf(), id); if (W[id] && m && m[0] === -1 && !(W[id].t > m[1])) delete W[id];      // taken back since, here or on another device: it begins again
   const g = W[id] || (W[id] = { n, r: [], t: Date.now() }); g.n = n || g.n; g.r = addRange(g.r, x, y);
@@ -63,17 +63,18 @@ const atEye = () => { const at = lineAtY(readingY()); if (!keen) return at; cons
 let footT = 0;
 function follow() {
   if (!stream.sections.length || !stream.sections[0].key.startsWith("b:")) { eye = null; return; }      // an Ang: nothing to do while it scrolls
-  if (document.body.classList.contains("sheet-open") || !handReading()) { eye = null; if (!player.paused) spot = null; return; }
+  if (document.body.classList.contains("sheet-open") || !handReading()) { eye = null; return; }
   clearTimeout(footT); if (keen) footT = setTimeout(follow, 400);           // and once more where it came to rest
   if (eye && Date.now() - eye.t < 250) return;
-  passed(atEye());
+  if (sent()) eye = null; else passed(atEye());
 }
 function passed(at) {
-  const now = Date.now(), was = eye, pos = round(); if (!at || !at.key.startsWith("b:")) { eye = spot = null; return; }
+  const now = Date.now(), was = eye, pos = round(); if (!at || !at.key.startsWith("b:")) { eye = null; return; }
   if (was && was.key === at.key && was.idx === at.idx && was.pos === pos) { spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3); was.t = now; return; }
-  eye = { key: at.key, idx: at.idx, t: now, pos }; if (!was) { stand(at, pos); return; }
+  eye = { key: at.key, idx: at.idx, t: now, pos }; bus.emit("at", at.key.slice(2)); if (!was) return;
   spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3);
-  const d = far(was, at, pos), ok = d > 0 && d <= spare; if (ok) spare -= d; stand(at, pos, ok); if (ok) by(was, at, pos);
+  const d = far(was, at, pos), ok = d > 0 && d <= spare; if (ok) { spare -= d; by(was, at, pos); }
+  if (d > 0 && at.key !== was.key) bus.emit("past", was.key.slice(2), was.pos);
 }
 /* how many panktis on from one place to another, over an end too; -1: back, or elsewhere */
 function far(was, at, pos) {
@@ -83,16 +84,7 @@ function far(was, at, pos) {
 function by(was, at, pos) {
   const n = peekItem(was.key).lines.length; if (at.key === was.key && pos === was.pos) went(at.key, was.idx, at.idx, n); else { went(was.key, was.idx, n - 1, n, was.pos); went(at.key, 0, at.idx, peekItem(at.key).lines.length); }
 }
-/* recited by heart, the phone dark or left lying: he finds his place again by Search, Next or a long flick. What there was the time to recite since
-   the last place, four panktis in three seconds, went by (Karam's ninth Japji Sahib, 28 December). An hour on, he had gone away.
-   left: how many more that pause has time for */
-function stand(at, pos, ok) {
-  const now = Date.now(), was = spot; if (was && was.key === at.key && was.idx === at.idx && was.pos === pos) { bus.emit("at", at.key.slice(2), at.idx); return; }
-  const T = was ? (now - was.t) / 1000 : 0, left = was ? Math.max(was.left, T < 3600 ? T * 4 / 3 : 0) : 0, d = was ? far(was, at, pos) : -1; spot = { key: at.key, idx: at.idx, pos, t: now, left: Math.max(0, d > 0 ? left - d : left) };
-  if (!ok && d > 0 && d <= left) by(was, at, pos); bus.emit("at", at.key.slice(2), at.idx);
-}
-export const leave = () => { spot = null; };
-addEventListener("scroll", follow, { passive: true }); bus.on("landed", (key, idx) => { eye = null; if (key.startsWith("b:") && handReading()) stand({ key, idx }, round()); else spot = null; }); bus.on("fm:at", a => { if (keen && a) passed(a); else eye = null; });
+addEventListener("scroll", follow, { passive: true }); bus.on("landed", key => { eye = null; if (key.startsWith("b:")) bus.emit("at", key.slice(2)); }); bus.on("fm:at", a => { if (keen && a) passed(a); else eye = null; });
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
 /* heard with the screen off

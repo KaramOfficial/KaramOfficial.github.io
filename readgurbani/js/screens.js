@@ -18,7 +18,7 @@ import { toPankti, toLatest } from "rg/arrive.js";
 import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
-import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over, waits, dayStart, leave } from "rg/today.js";
+import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over, waits, dayStart } from "rg/today.js";
 import { goal, goals, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
@@ -59,7 +59,7 @@ export function show(name, { keep = false } = {}) {
     if (was === "read" && name !== "home" && !one && !back) openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
     if (name === "home") { at = ""; lucky = null; slid = 0; }   // the last place first, a new hukam, the Banis in order
-    letSleep(); if (was === "read") { Rounds.fresh(); leave(); } $(EL[name]).scrollTop = 0; render(name); if (back) sameSearch();
+    letSleep(); if (was === "read") Rounds.fresh(); $(EL[name]).scrollTop = 0; render(name); if (back) sameSearch();
   }
   paintMini(); paintThemeColor();
 }

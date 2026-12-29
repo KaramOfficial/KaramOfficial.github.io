@@ -28,7 +28,8 @@ function partNow(id) {
 }
 /* round: the one to read now; part: how far it is */
 function state(id) {
-  if (!isOn(id)) return null; const n = L[id].n, done = countOf(dayOf(), id); return { bani: id, n, done, round: Math.min(n, done + 1), reached: done >= n, part: done >= n ? 0 : partNow(id), tail: !!(R[id] && R[id].tail) };
+  if (!isOn(id)) return null; const n = L[id].n, done = countOf(dayOf(), id), r = R[id], tail = !!(r && r.tail && done && r.d === dayOf()), h = tail && getHead("bani:" + id), back = !!h && h.idx > 2 && h.idx < lenOf(id) - 4;      // back: gone up again into one that is counted
+  return { bani: id, n, done, round: Math.min(n, back ? done : done + 1), reached: done >= n, part: done >= n ? 0 : partNow(id), tail };
 }
 /* the one to read now, of all: the one under way, else the first not yet read in full; all read, the first */
 function now_() {
@@ -94,20 +95,22 @@ bus.on("went", (id, x, y, n, pos) => {
   if (!isOn(id) || !n) return;
   const now = Date.now(), d = dayOf(now); let r = R[id];
   if (!r || stale(r, now)) r = { bani: id, r: [] };
-  if (Rounds.on("b:" + id) && pos < Rounds.pos() && Rounds.wasRead(pos)) return;          // the last of a round counted as it was gone out of
-  if (r.tail) { if (x >= n - 4) return; r = { bani: id, r: [] }; }
+  const on = Rounds.on("b:" + id); if (on ? Rounds.wasRead(pos) : r.tail && x >= n - 4) return;          // of a round that is counted
+  if (r.tail) r = { bani: id, r: [] };
   r = { bani: id, d, r: addRange(r.r, x, y), at: now };
-  if (y >= n - 3 && rangeCount(closed(r.r, gap(n))) >= n * 0.8) { saveRound(id, { bani: id, d, r: [], at: now, tail: true }); if (Rounds.on("b:" + id)) Rounds.counted(pos); addRound(1, d, id); return; }
+  /* come to its end. (With no rounds on the page, as the goal is reached or one Shabad is open, an end is no round: there it is one where most of it went by) */
+  if (y >= n - 3 && (on || rangeCount(closed(r.r, gap(n))) >= n * 0.8)) { over(id, pos); return; }
   R[id] = r; parts.add(id); clearTimeout(saveT); saveT = setTimeout(() => { keepRounds(); const P = [...parts]; parts.clear(); P.forEach(k => bus.emit("goal:part", k)); }, 1500);
 });
 addEventListener("pagehide", keepRounds);
-/* one judge of a round (DESIGN 5e): how many panktis before this one did not go by. The page asks it for the number below, and says here when it is gone over into */
-const missed = (id, y) => { const r = R[id], n = lenOf(id); return !r || r.tail || stale(r) ? y : y - closed(r.r, gap(n)).reduce((a, [x, z]) => a + Math.max(0, Math.min(z + 1, y) - x), 0); };
-bus.on("round:over", id => { if (!isOn(id)) return; saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), tail: true }); addRound(1, dayOf(), id); });
+/* a round counts once: as he goes on into the next, or comes to its end. Nothing is asked of how he got there (DESIGN 5e) */
+function over(id, pos) { saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), tail: true }); if (Rounds.on("b:" + id)) Rounds.counted(pos); addRound(1, dayOf(), id); }
+bus.on("round:over", id => { if (isOn(id)) over(id, Rounds.pos()); });
+/* the round he is in from here, and whether that one is counted */
+bus.on("round:in", (id, read) => { const r = R[id]; if (isOn(id) && !!(r && r.tail) !== read) saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), ...(read ? { tail: true } : {}) }); });
+/* past the day's last one, into the Bani after it */
+bus.on("past", (id, pos) => { if (isOn(id) && Rounds.on("b:" + id) && !Rounds.wasRead(pos)) over(id, pos); });
 bus.on("at", Rounds.settle);
-
-/* for one week from r1.94: the Japji Sahib of 28 December that r1.93 showed as read and did not count */
-bus.on("booted", () => { const d = "2026-12-28", r = R.japji, h = getHead("bani:japji"); if (r && !r.tail && r.d === d && countOf(d, "japji") === 8 && rangeCount(closed(r.r, 39)) >= 308) { saveRound("japji", h && h.idx ? { ...r, r: [[0, h.idx]] } : null); addRound(1, d, "japji"); } });
 
 /* the account's side (goalsync.js) */
 const partOf = id => { const r = R[id]; return isOn(id) && r && r.r.length ? { d: r.d, c: countOf(r.d, id), r: r.r, at: r.at } : null; };
@@ -141,5 +144,5 @@ export function takeGoal(c, more, part, all, ps) {
 }
 
 /* the page and the voice */
-Rounds.init(id => state(id), ids, missed); setKeen(ids().length > 0);
+Rounds.init(id => state(id), ids); setKeen(ids().length > 0);
 const was = player.loopFn; player.loopFn = key => (was ? was(key) : false) || Rounds.more(key);
