@@ -4,7 +4,7 @@
    by hand (read from a gutka, heard elsewhere) and each Bani's length. */
 import { bus, ls, previewText } from "gr/util.js";
 import { peekItem, getItem, baniKey } from "gr/data.js";
-import { after, pos as round, sent } from "rg/rounds.js";              // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
+import { after, pos as round, posOf, sent } from "rg/rounds.js";              // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
 import { getHead, setHead, getView, activeCtx } from "gr/store.js";
@@ -68,8 +68,8 @@ function follow() {
   if (eye && Date.now() - eye.t < 250) return;
   if (sent()) eye = null; else passed(atEye());
 }
-function passed(at) {
-  const now = Date.now(), was = eye, pos = round(); if (!at || !at.key.startsWith("b:")) { eye = null; return; }
+function passed(at, pos = round()) {
+  const now = Date.now(), was = eye; if (!at || !at.key.startsWith("b:")) { eye = null; return; }
   if (was && was.key === at.key && was.idx === at.idx && was.pos === pos) { spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3); was.t = now; return; }
   eye = { key: at.key, idx: at.idx, t: now, pos }; bus.emit("at", at.key.slice(2)); if (!was) return;
   spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3);
@@ -84,7 +84,7 @@ function far(was, at, pos) {
 function by(was, at, pos) {
   const n = peekItem(was.key).lines.length; if (at.key === was.key && pos === was.pos) went(at.key, was.idx, at.idx, n); else { went(was.key, was.idx, n - 1, n, was.pos); went(at.key, 0, at.idx, peekItem(at.key).lines.length); }
 }
-addEventListener("scroll", follow, { passive: true }); bus.on("landed", key => { eye = null; if (key.startsWith("b:")) bus.emit("at", key.slice(2)); }); bus.on("fm:at", a => { if (keen && a) passed(a); else eye = null; });
+addEventListener("scroll", follow, { passive: true }); bus.on("landed", key => { eye = null; if (key.startsWith("b:")) bus.emit("at", key.slice(2)); }); bus.on("fm:at", a => { if (keen && a) passed(a, posOf(a)); else eye = null; });
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
 /* heard with the screen off

@@ -97,10 +97,12 @@ function round(el, b, no, G, done) {
   const t = `<b>${b.pa}</b>` + (ok ? sign(no, G.n, G.bani) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
   if (x.dataset.t !== t) { x.dataset.t = t; x.innerHTML = t; el.setAttribute("aria-label", b.en + (ok ? `, ${no} of ${G.n}` : "")); }
 }
-/* a copy of the Bani as it stands on the page, without what is lit in it */
+/* a copy of the Bani as it stands on the page, without what is lit in it. A mark left in it stays for good, for whoever put it there moves only his
+   own: until r1.103 the pankti Follow me was at stood in the round to come too, and all before it, the round being read as well, was dimmed */
+const MARKS = ["mark", "read", "lit", "out", "cur", "lite", "found", "playing", "fm-here", "fm-line", "fm-said", "fm-now", "fm-next", "fm-tap"];
 function copy() {
   const el = real().el.cloneNode(true); el.querySelectorAll(":scope > .reached").forEach(x => x.remove());
-  el.querySelectorAll(".mark,.read,.lit,.cur,.lite,.found,.playing").forEach(x => x.classList.remove("mark", "read", "lit", "cur", "lite", "found", "playing"));
+  el.querySelectorAll("." + MARKS.join(",.")).forEach(x => x.classList.remove(...MARKS));
   const head = el.querySelector(":scope > .book-head,:scope > .ang-sep"), d = document.createElement("div"); d.innerHTML = S.sepHTML(sec.item); d.firstChild.removeAttribute("id"); if (head) head.replaceWith(d.firstChild); else el.prepend(d.firstChild);
   return el;
 }
@@ -139,9 +141,9 @@ function watch(el) {
   if (eye) { laps.forEach(l => eye.observe(l.el)); }
 }
 /* a word pressed in a copy: that round is the real one from here */
-export function touch(el) { const i = sec ? laps.findIndex(l => l.el.contains(el)) : -1; if (i >= 0) take(i); }
+export function touch(el) { const i = sec ? laps.findIndex(l => l.el.contains(el)) : -1; if (i >= 0) { if (i !== at) said = -1; take(i); } }
 /* which round the saved place is in: the engine knows one Bani only */
-let headPos = 0; bus.on("head", c => { if (sec && c === "bani:" + id) headPos = pos(); });
+let headPos = 0; bus.on("head", (c, h, o) => { if (!sec || c !== "bani:" + id) return; if (h && !(o && o.remote) && document.body.classList.contains("fm-on")) lit(key(), h.idx); headPos = pos(); });      // Follow me sets the place before it lights it: over the end that is the next round's already
 export const place = () => { const l = sec && laps.find(x => x.pos === headPos), h = getHead("bani:" + id); return l && l !== real() && h ? { pos: headPos, idx: h.idx, el: l.el.querySelectorAll("p.line")[h.idx] } : null; };
 /* the round before or after, from its beginning */
 export function near(dir) { const l = sec && (dir > 0 ? below() : above()); return l ? { pos: l.pos, no: l.no } : null; }
@@ -158,6 +160,11 @@ export function lit(k, i) {
   if (!sec || k !== key()) { said = -1; return; } const was = said, end = len() - 12; said = i;
   if (was > end && i < 12 && below()) { take(at + 1); tidy(); } else if (was >= 0 && was < 12 && i > end && end > 12 && above()) take(at - 1);
 }
+/* the light runs ahead of the voice, so around a round's end the pankti heard last is the round before's still: the one of its copies nearest to the
+   light. Its round's place in the order, and the pankti itself */
+const holds = i => { const d = i - said, n = len() / 2, l = said < 0 ? null : d > n ? laps[at - 1] : d < -n ? laps[at + 1] : null; return l || real(); };
+export const posOf = p => sec && p.key === key() ? holds(p.idx).pos : pos();
+export const heardEl = p => { const l = sec && p.key === key() ? holds(p.idx) : null; return l && l !== real() ? l.el.querySelectorAll("p.line")[p.idx] : S.lineEl(p.key, p.idx); };
 /* Next at a round's end, Previous at its beginning: where to, or null when it is inside the round */
 export function step(dir) {
   const h = getHead(), ss = sec && sec.item.sectionStarts; if (!sec || activeCtx() !== "bani:" + id || !h || h.item !== id) return null;
@@ -166,7 +173,7 @@ export function step(dir) {
 }
 /* sent to a round: that one is it, whatever passes on the way there, until a hand moves the page */
 let steered = false; export const sent = () => steered; export const free = () => { steered = false; }; bus.on("landed", () => { steered = true; });
-export const to = p => { steered = true; take(laps.findIndex(l => l.pos === p)); };
+export const to = p => { steered = true; said = -1; take(laps.findIndex(l => l.pos === p)); };
 /* the count was changed by hand: the page's numbers go along (count.js) */
 export function shift(by) { if (sec) { laps.forEach(l => { l.no += by; }); number(); } }
 export function unread() { if (sec) real().read = false; }

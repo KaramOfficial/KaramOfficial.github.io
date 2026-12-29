@@ -129,7 +129,7 @@ function seen(n = 0) {
   el.classList.add("lit"); el.classList.toggle("out", n > 18); seenT = setTimeout(seen, 110, n + 1);
 }
 function lightPlace() { if (!scrolling()) takeReading(); E.revealReading(); unlit = false; paintLit(); }
-bus.on("fm:at", at => handOn(at));
+bus.on("fm:at", at => { if (!at || Rounds.posOf(at) === Rounds.pos()) handOn(at); });      // the last of the round before, heard as the light is in the next one: the place is there already
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
 bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
 
@@ -254,7 +254,7 @@ export function paintFocus() {
    (R 13.5). The light can be on in the next one by then */
 let putHere = () => {};
 const sungTo = (it, t, D) => { const i = lineAt(it, t), l = it.lines[i], w = l && l.words[0]; return D === "read" && i > 0 && w && t < Math.min(w.end, l.start + 1.5) && lineEl(player.key, i - 1) ? i - 1 : i; };
-{ let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, sungTo(it, player.currentTime, D)) : at && lineEl(at.key, at.idx) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
+{ let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, sungTo(it, player.currentTime, D)) : at && Rounds.heardEl(at) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
   bus.on("fm:at", a => { at = a; put(); }); bus.on("fm", f => { if (!f || !f.on) { at = null; put(); } }); ["stream:changed", "stream:mounted"].forEach(ev => bus.on(ev, put)); }
 
 /* the reader's hand */
