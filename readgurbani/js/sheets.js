@@ -21,7 +21,6 @@ import { ico, toast, showFloat, onGo, own, setOwn, sungDim, stepFont, fontNow, p
 import * as Rounds from "rg/rounds.js";
 import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
-import { meaningOf } from "rg/meanings.js";
 
 const body = document.body, sheet = $("sheet");
 let kind = null, fill = null, leaving = 0, opener = null; sheet.tabIndex = -1;
@@ -162,7 +161,7 @@ export function openPankti() {
     b.appendChild(h("p", { class: "big-pk gb" }, esc(text)));
     const m = h("p", { class: "mean" }); b.appendChild(m);
     const put = r => { mean = r; if (r) m.innerHTML = `${esc(r.en)}<small>${esc(r.by)}</small>`; else m.remove(); };
-    if (mean !== undefined) put(mean); else if (textOnly) m.remove(); else { m.classList.add("wait"); meaningOf(at.key, at.idx).then(r => { m.classList.remove("wait"); put(r); }).catch(() => m.remove()); }
+    if (mean !== undefined) put(mean); else if (textOnly) m.remove(); else { m.classList.add("wait"); import("rg/meanings.js").then(M => M.meaningOf(at.key, at.idx)).then(r => { m.classList.remove("wait"); put(r); }).catch(() => m.remove()); }
     const acts = h("div", { class: "pair" });
     acts.appendChild(btn("chip", ico("copy") + "Copy", async () => { try { await navigator.clipboard.writeText(text + "\n" + itemPlace(at.key)); toast("Copied"); } catch { toast("Copying isn't allowed here."); } }));
     if (navigator.share) acts.appendChild(btn("chip", ico("share") + "Share", () => navigator.share({ text: text + "\n" + itemPlace(at.key) }).catch(() => {})));

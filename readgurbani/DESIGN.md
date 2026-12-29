@@ -626,6 +626,23 @@ A field, a second round button beside it and a line of instructions stood there.
   The mic's breathing round is the only sign that it listens, and it goes out by itself once the pankti is plain. What was heard is not written
   in the box, for the phone often spells it wrong; the cross clears it like anything typed.
 
+### 5o. A place, as it is noted in a notebook (r1.101; Karam, 29 December: "when we are at a title line or the first line it's a good idea to show both", "You know how readers usually note them in notebooks")
+
+A title alone says little: there are hundreds of ਸਲੋਕੁ ਮਃ ੩ ॥. A first pankti alone leaves out what it begins. A reader's own notebook has the two
+together, and so do the places here, when the place is a title or the first pankti under one.
+
+- **Home's large pankti:** both, one over the other as on the page. The one he is on is Home's pankti as it always was, in size, weight and white. The
+  other is two thirds of it, lighter, in the second ink of that ground (`--hero-2`), so the eye lands on his own line first. No mark, no label, no gold: gold is
+  the place's name under it and the words marked in Review.
+- **Everywhere else** (Karam: "just keep it there as text. No need for two styles for where the preview is a small text already in a crowded space"): one
+  run of text in the style that stands there, title first. A Sehaj Paath's card, a day's reading opened in History, Review on Home, a folder's sheet.
+- **One short row** (History's rows, Yours, the bar of what is playing): on a title, the title and as much of its pankti as fits. On the pankti, the
+  pankti alone: a title before it would push out the words he knows the place by. A title of more than seven words is left off above a pankti for the same reason.
+- Of several titles in a row the pankti goes by the last, the nearest to it, and by ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ only where there is no other. On a title, that one.
+- 27 Angs end in a title. There the pankti is the first of the next Ang, and on that Ang the title is the last of the one before.
+- As they were: a Bani not begun (its first pankti, its name under it), a pankti with words marked in Review, Search's results, the sheet of one pankti
+  with Copy and Share, and notices. What opens is his own line; what is saved is his own line.
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |

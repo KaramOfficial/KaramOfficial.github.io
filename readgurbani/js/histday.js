@@ -13,6 +13,7 @@ import { dayState, partOfBani, mySet, keepDone } from "rg/today.js";
 import { dayOf, dayOn, noonOf, daysState, said } from "rg/days.js";
 import { gone } from "rg/paaths.js";
 import { goal, goals, countOf, countedOn, goalTimes, goalSince, goalDays } from "rg/goal.js";
+import { noted, run as asOne } from "rg/note.js";
 
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
 const PARTS = [["morning", "Morning"], ["evening", "Evening"], ["night", "Night"]], ORDER = BANIS.map(b => b.id);
@@ -66,7 +67,7 @@ const eye = window.ResizeObserver && new ResizeObserver(seen => fit(seen.map(s =
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => fit([...document.querySelectorAll(".d2 .pk")]));
 function words(el, t) { el.textContent = t; if (el.closest("button.pk")) el.setAttribute("aria-label", "Open at " + (t || "that place")); if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
 /* first: at a beginning it is the first pankti there, no title (ੴ where the Bani opens with it) */
-export function pankti(el, key, idx, pv, first) { const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (L && L[i]) words(el, cleanText(L[i].text)); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put]); requestAnimationFrame(next); } }
+export function pankti(el, key, idx, pv, first) { const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; const n = noted(key, i, it); words(el, cleanText(asOne(n, !!el.closest(".d2")))); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put]); requestAnimationFrame(next); } }
 const line = (el, p) => pankti(el, p.key, p.idx, pvOf(p));
 function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;

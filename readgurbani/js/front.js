@@ -2,17 +2,18 @@
 import { ls, bus } from "gr/util.js";
 import { getItem, peekItem } from "gr/data.js";
 import { headKey } from "gr/store.js";
+import { noted } from "rg/note.js";
 const MOST = 40; let kept = ls.get("rg-front", null), saveT = 0; if (!kept || typeof kept !== "object" || Array.isArray(kept)) kept = {};
 const save = () => { clearTimeout(saveT); saveT = 0; ls.set("rg-front", kept); };
-/* k: the text's key and the pankti; what is kept: its words, and the pankti they are (a reading not begun shows a later one) */
+/* k: the text's key and the pankti; what is kept: its words, the pankti they are (a reading not begun shows a later one), and what is noted with it (note.js): its words, and 1 where they stand above */
 export const textOf = k => { const x = kept[k]; return Array.isArray(x) && typeof x[0] === "string" && x[1] >= 0 ? x : null; };
-export function keepText(k, text, j) {
-  const was = kept[k]; if (k.startsWith("f:") || was && was[0] === text && was[1] === j) return; delete kept[k]; kept[k] = [text, j];
+export function keepText(k, text, j, by = "", up = false) {
+  const x = [text, j, by, up ? 1 : 0]; if (k.startsWith("f:") || String(kept[k]) === String(x)) return; delete kept[k]; kept[k] = x;
   const all = Object.keys(kept); all.slice(0, Math.max(0, all.length - MOST)).forEach(x => delete kept[x]); if (!saveT) saveT = setTimeout(save, 1500);
 }
 /* the place of each reading as it moves: the pankti the next opening shows */
 const moved = new Map(); let moveT = 0;
-function settle() { clearTimeout(moveT); moveT = 0; moved.forEach(h => { const it = peekItem(headKey(h)), l = it && it.lines[h.idx]; if (l) keepText(headKey(h) + "/" + h.idx, l.text, h.idx); }); moved.clear(); }
+function settle() { clearTimeout(moveT); moveT = 0; moved.forEach(h => { const n = noted(headKey(h), h.idx); if (n.text && !n.need) keepText(headKey(h) + "/" + h.idx, n.text, h.idx, n.by, n.up); }); moved.clear(); }
 bus.on("head", (id, h) => { if (!h) return; moved.set(id, h); if (!moveT) moveT = setTimeout(settle, 2000); });
 export const flush = () => { if (moved.size) settle(); if (saveT) save(); };
 

@@ -22,6 +22,7 @@ import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, next
 import { goal, goals, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
+import { noted, run as asOne } from "rg/note.js";
 import { RAAGS, partOf, isRaag } from "rg/raags.js";
 import { under, begun, another, openPaath, paathRows, summary } from "rg/paaths.js";
 
@@ -258,7 +259,8 @@ function draw() {
       });
       if (!ok.length) continue;
       const w = await One.wholeAt(it.key, ok[Math.floor(Math.random() * ok.length)][0]); if (!w) continue; const { key, idx, text } = w.at;
-      return { ...w, id: "any", key, idx, from: w.key, text, names: [placeName(key), partOf(+key.slice(2))[1]], cta: "Open this hukam" };
+      const n = noted(key, idx);
+      return { ...w, id: "any", key, idx, from: w.key, text, by: n.by, up: n.up, names: [placeName(key), partOf(+key.slice(2))[1]], cta: "Open this hukam" };
     }
     return null;
   })().catch(() => null).then(x => { luckyP = null; return x; }));
@@ -285,21 +287,24 @@ function renderHome(el) {
     const { d } = s, it = peekItem(d.key), k = d.key + "/" + d.idx + (d.first ? "*" : ""), had = !it && textOf(k);
     s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt" data-bani="${d.bani}"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2], d.bani)}</span>` : "");
         /* a reading not begun shows its first pankti: ੴ where it opens with it (Japji Sahib), never a raag's title */
-    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (l) { put(s, l.text, marked(l)); keepLine(k, l.text, j); } };
-    if (d.text) put(s, d.text); else if (it) show_(it);
-    else if (had) { s.j = had[1]; put(s, had[0]); }                    // the whole pankti, from the last time
-    else { if (d.pv) put(s, d.pv); const get = () => getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
+    const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (!l) return; const n = d.first ? { by: "" } : noted(d.key, j, x); put(s, l.text, marked(l), n);
+      if (n.need) later(s.box, () => getItem(n.need).then(() => { if (s.d === d) show_(x); })); else keepLine(k, l.text, j, n.by, n.up); };
+    if (d.text) put(s, d.text, [], d); else if (it) show_(it);
+    else { if (had) { s.j = had[1]; put(s, had[0], [], { by: had[2], up: had[3] }); if (had.length > 2) return; }                    // the whole pankti, from the last time
+      else if (d.pv) put(s, d.pv); const get = () => getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
   }
   /* in Review, the words marked there: each as its text and which of the same words it is */
   function marked(l) {
     const W = l.mw && l.mw.length ? (l.words || []).map(w => cleanText(w.word)) : [];
     return W.length ? l.mw.filter(n => W[n]).map(n => W[n] + "/" + W.slice(0, n).filter(x => x === W[n]).length) : [];
   }
-  function put(s, text, marks = []) {
+  /* what is noted with it (note.js) stands over or under it, quieter: his own is the large one */
+  function put(s, text, marks = [], n = {}) {
     const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), seen = {}, html = ws.map(w => { const t = w.split("\u00a0")[0], n = seen[t] = (seen[t] ?? -1) + 1, on = marks.includes(t + "/" + n); return `<span>${(on ? `<mark>${esc(t)}</mark>` + esc(w.slice(t.length)) : esc(w)).replace(/\u00a0(\S+)$/, '\u00a0<i class="dn">$1</i>')}</span>`; }).join(" ");
-    if (s.html === html) return; s.html = html; s.words = ws.length;
-    s.line.style.setProperty("--n", ws.length > 22 ? 0.72 : ws.length > 13 ? 0.84 : 1);
-    s.line.innerHTML = html; s.line.style.opacity = greeted.has(s.d.key + ":" + s.d.idx) || calm() ? "" : 0;   // not seen yet: hidden until it arrives, so a swipe doesn't show it twice
+    const by = n.by ? `<small>${esc(cleanText(n.by))}</small>` : "", all = by ? (n.up ? by : "") + `<span class="own">${html}</span>` + (n.up ? "" : by) : html, len = ws.length + (by ? Math.round(n.by.split(" ").length / 2) : 0);
+    if (s.html === all) return; s.html = all; s.words = len;
+    s.line.style.setProperty("--n", len > 22 ? 0.72 : len > 13 ? 0.84 : 1);
+    s.line.innerHTML = all; s.line.style.opacity = greeted.has(s.d.key + ":" + s.d.idx) || calm() ? "" : 0;   // not seen yet: hidden until it arrives, so a swipe doesn't show it twice
     if (slides[i] === s) { arrive(s); wait(); }
   }
   /* a pankti comes a word at a time, once */
@@ -307,14 +312,14 @@ function renderHome(el) {
     s.line.style.opacity = "";
     const id = s.d.key + ":" + s.d.idx; if (greeted.has(id) || calm() || !s.words) return; greeted.add(id);
     /* the first one, as the app opens, waits for nobody: all of it is there within a third of a second */
-    const all = [...s.line.children], first = greeted.size === 1; if (first) s.line.classList.add("at-once"); all.forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = (first ? n * Math.min(12, 120 / all.length) : 120 + n * 90) + "ms"; });
+    const all = [...s.line.querySelectorAll(":scope>:not(.own),.own>*")], first = greeted.size === 1; if (first) s.line.classList.add("at-once"); all.forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = (first ? n * Math.min(12, 120 / all.length) : 120 + n * 90) + "ms"; });
   }
   /* the button carries the pankti to its own place on the page, every time: the
      place is made ready first where it is not already there */
   function carry() {
     const s = slides[i], { d, line } = s, here = d.id === activeCtx() && !(d.bani && d.first), hd = here && getHead(), key = hd ? headKey(hd) : d.key, idx = () => hd ? getHead().idx : s.j; hold();
     const run = !here ? () => d.id === "any" ? openHukam(d) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : null;
-    read(run, { from: line, key: d.bani && !here ? null : key, idx }).then(() => { if (here) E.evaluate(); });
+    read(run, { from: line.querySelector(".own") || line, key: d.bani && !here ? null : key, idx }).then(() => { if (here) E.evaluate(); });
   }
   function select(n) {
     i = n; const s = slides[i]; at = s.d.id;
@@ -402,13 +407,13 @@ async function paathLine(el, key, idx, pv) {
   const fit = () => { if (!el.clientHeight || el.scrollHeight <= el.clientHeight + 2) return; const all = [...el.childNodes]; el.append("…"); while (all.length && el.scrollHeight > el.clientHeight + 2) all.pop().remove(); const l = el.childNodes[el.childNodes.length - 2]; if (l && l.nodeType === 3 && !l.data.trim()) l.remove(); };
   const put = text => { const rv = favById(REVIEW), e = rv && rv.items.find(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), it = peekItem(key), l = it && it.lines[idx], ws = e && l && e.parts[0].from === idx ? entryWords(e).map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")) : [];
     el.innerHTML = cleanText(text).split(" ").map(w => ws.includes(w) ? `<mark>${esc(w)}</mark>` : `<span>${esc(w)}</span>`).join(" "); requestAnimationFrame(fit); };
-  const k = key + "/" + idx, had = textOf(k), rv = favById(REVIEW), marked = rv && rv.items.some(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), all = it => { const l = it && it.lines[idx]; if (l) { put(l.text); keepLine(k, l.text, idx); } };
-  if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(had[0]); else if (pv) put(pv); if (!had || marked) later(el, () => load(key).then(all));
+  const k = key + "/" + idx, had = textOf(k), rv = favById(REVIEW), marked = rv && rv.items.some(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), all = it => { const n = noted(key, idx, it); if (!n.text) return; put(asOne(n)); if (n.need) later(el, () => load(n.need).then(x => x && all(it))); else keepLine(k, n.text, idx, n.by, n.up); };
+  if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(asOne({ text: had[0], by: had[2], up: had[3] })); else if (pv) put(pv); if (!had || had.length < 3 || marked) later(el, () => load(key).then(all));
 }
 /* a saved pankti with the words marked in it lit, here and in a folder's list */
 export function fillEntry(el, e, when = (x, f) => f()) {
   const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];
-  const put = it => { const l = it.lines.slice(p.from, p.to + 1).find(x => !x.hdr) || it.lines[p.from]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(l.text).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
+  const put = it => { const at = it.lines.findIndex((x, i) => i >= p.from && i <= p.to && !x.hdr), i = at < 0 ? p.from : at, l = it.lines[i]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(w.length ? l.text : asOne(noted(p.key, i, it))).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
   el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else when(el, () => getItem(p.key).then(put).catch(() => {}));
 }
 export function rename(value, label, save) { import("rg/sheets.js").then(m => m.openName(value, label, save)); }
@@ -519,8 +524,8 @@ function renderYours(el) {
 let played = false;
 function paintMini() {
   const on = played && now !== "read" && !!player.key; $("mini").hidden = !on; body.classList.toggle("has-mini", on); if (!on) return;
-  const hd = getHead(), key = hd && headKey(hd), it = key && peekItem(key), l = it && it.lines[hd.idx];
-  $("miniText").textContent = l ? cleanText(l.text) : ""; $("miniPlace").textContent = [placeName(key), ctxName()].filter(Boolean).join(" · ");
+  const hd = getHead(), key = hd && headKey(hd), n = key && noted(key, hd.idx);
+  $("miniText").textContent = n ? cleanText(asOne(n, true)) : ""; $("miniPlace").textContent = [placeName(key), ctxName()].filter(Boolean).join(" · ");
 }
 bus.on("audio:play", () => { played = true; paintMini(); });
 ["audio:pause", "head", "ctx"].forEach(ev => bus.on(ev, paintMini));

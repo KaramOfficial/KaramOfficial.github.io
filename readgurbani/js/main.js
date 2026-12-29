@@ -18,7 +18,6 @@ import { flush } from "rg/front.js";
 import { getLatest, ask } from "rg/latest.js";
 import { initSync } from "gr/sync.js";
 import "rg/goalsync.js";
-import "rg/count.js";
 
 try { history.scrollRestoration = "manual"; } catch {}
 
@@ -50,7 +49,7 @@ addEventListener("focus", fresh);
   initStream($("stream")); initUI();
   const to = link(); let was = null; try { was = sessionStorage.getItem("gurbani-reader:screen"); } catch {}
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
-  RG.shown = Math.round(performance.now()); $("bootMsg").hidden = true; recover();
+  RG.shown = Math.round(performance.now()); $("bootMsg").hidden = true; import("rg/count.js").catch(() => {}); recover();      // the number to press, once there is one to see
   if (!to) await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 100); });      // what is ready is seen first, then the page behind it is made
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
   bus.emit("booted"); RG.stood = Math.round(performance.now()); setTimeout(() => import("rg/log.js").catch(() => {}), 300); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
