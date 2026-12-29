@@ -157,12 +157,7 @@ export function keepDone(day = dayOf()) {
 }
 let doneT = 0; bus.on("history", () => { clearTimeout(doneT); doneT = setTimeout(keepDone, 800); }); bus.on("booted", () => { keepDone(); keepDone(dayOn(dayOf(), -1)); });
 
-/* what comes first, and why
-   The Banis come in their parts of the day. First the part it is now, unless a
-   Bani of another part is half read; then what is still open from earlier. What is
-   ahead waits for its hour (Karam, 28 December: Rehraas Sahib from 4): until then the
-   Banis begun today and the goals still to be read, the one read last first, then none.
-     now: open and in its time   more: begun, and goals   later: open, waiting */
+/* what comes first, and why (README, "Longer notes") */
 const partAt = p => PARTS.indexOf(p === "afternoon" ? "morning" : p), begun = s => !!s && s.pct >= 3;
 export const waits = (id, t = today(), p = part()) => PARTS.indexOf(partOfBani(id)) > partAt(p) && !begun(t[id]);
 const placeAt = id => { const h = getHead("bani:" + id); return h && h.ts || 0; };       // of two half read, the one read last

@@ -79,11 +79,7 @@ export function setBars(show, { full = false } = {}) {
 $("island").addEventListener("pointerdown", () => { if (!hidden && !player.paused) setBars(true); }, { passive: true });
 $("moreBtn").onclick = () => setBars(true, { full: true });
 
-/* one Bani runs on into the next
-   The Nitnem Banis are one long page. Heard, the place moves from Bani to Bani
-   by itself; read by hand or with Follow me, the engine leaves it at the end of
-   the first one. So it is handed on here: the Bani left behind stands at its
-   end, and the one on the page is the one being read. */
+/* one Bani runs on into the next (README, "Longer notes") */
 const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
 function handOn(at, hand) {
   const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:") || One.viewing()) return;
@@ -296,12 +292,7 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   clearTimeout(idle); idle = setTimeout(() => { if (!covered()) { handOn(atEye(), true); Rounds.rest(); } if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
-/* taps (§7.2, §12.9, §13.11): the reader's, but for one case
-   While the audio plays and the page follows it, each does its work one tap
-   sooner (Karam, 26 Dec): one tap on a word plays from it at once, two play it
-   slower and put it in Review. The second tap is on the same word, so it leaves
-   no second place behind. A verse marker nobody sings, a tap beside the words,
-   and every tap while paused, by hand or in Follow me are as in the reader. */
+/* taps (README, "Longer notes") */
 let braked = false;                                                 // the finger came down on a page still running from a flick: it stops the page, and is no tap on a word
 addEventListener("pointerdown", () => { braked = !E.following() && performance.now() - ranAt < 90; }, { capture: true, passive: true });
 const live = () => !player.paused && settings.autoScroll && !fmOn();
@@ -485,9 +476,7 @@ export function stepFont(d, quiet) {
   if (i < 0 || i >= FONT_SIZES.length) { if (d > 0 && !quiet) toast(innerWidth < innerHeight ? "The largest that fits. Turn the phone for bigger." : "The largest size."); return; }
   const ref = settleRef(); setSetting("fontIdx", i); applyFont(); relayout(ref.line); settle(ref);
 }
-/* the fonts to choose from (Karam, r1.37). The reader's "noto" is Noto Sans here, Learn Shudh Gurbani's letter; the reader
-   keeps Anek for its Advanced mode and has no Legacy, so these two are this app's own choice (own.anek, own.akhar), with "noto"
-   underneath. The theme Legacy begins in its own letter and keeps what is picked in it apart (own.inLegacy) */
+/* the fonts to choose from (README, "Longer notes") */
 export const FONTS = [["noto", "Noto Sans"], ["anek", "Anek"], ["legacy", "Legacy"], ...GUR_FONTS.filter(([id]) => ["santlipi", "mukta", "riyasti", "utara"].includes(id))];
 const FACE = { noto: "Noto Sans Gurmukhi", anek: "Anek Gurmukhi", santlipi: "Sant Lipi", mukta: "Mukta Mahee", riyasti: "Riyasti Hastlikhat", utara: "Utara", legacy: "AnmolUniBani" };
 /* the letter of the page */

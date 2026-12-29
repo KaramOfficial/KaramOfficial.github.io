@@ -604,6 +604,20 @@ and History's tiles. Now it is one: three headings at 30, each with its own act 
 - **Not in it any more:** the circle, the seven bars, the fold, the row of Banis sliding off the edge, "4 saved".
 - **Search**, drawn the same evening, keeps its list of results as it is (Karam: "search current results UI seems to be ok"): the drawn one is not to be built.
 
+### 5n. Search, the box and the page before typing (r1.96; Karam, 28 December: "Same for the search page", "Build both", "Also add search history", "synced across devices. Build it nicely, no bugs.")
+
+A field, a second round button beside it and a line of instructions stood there. Now there is one box, and under it what helps before a word is typed.
+
+- **The box:** 60 high, round, on the tile's ground, as wide as the tiles. A glass at the left a step back, the words at 20, a cross once there is
+  something to clear, the mic at the right as a sign in the colour of actions. While it listens the mic is a filled round, breathing. The box
+  has the focus's ring, not the field in it.
+- **No line about nothing:** "Type a few words, or tap the mic" is gone; the box's own "A line, or an Ang number" says it. How many matches, or what
+  went wrong, still stands there.
+- **Before typing:** Personal hukam on a tile, then **Recent** with "Clear" at its right: a tile of the last eight, one line each at 17, the newest
+  first, a cross to each. A press searches it again. Taken away or cleared has Undo. None yet: no heading and no tile.
+- A search is one worth finding again when something was opened from it, or the keyboard's Search was pressed; what was only being typed is not.
+- **The results** are as they were, list and lines (Karam: "search current results UI seems to be ok").
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |

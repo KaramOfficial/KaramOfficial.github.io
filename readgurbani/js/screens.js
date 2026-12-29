@@ -101,7 +101,7 @@ $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
 /* the reading page's small search: no first screen shows it, so it comes once the page stands, or with the first press on it */
 let Find = null, coming = null; const everywhere = q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } };
 const finder = () => coming || (coming = import("rg/find.js").then(m => { Find = m; m.init(everywhere); return m; }, () => { coming = null; })), openFind = () => { if (Find) Find.open(); else finder().then(m => { if (m && now === "read") m.open(); }); };
-$("topSearch").onclick = openFind; bus.on("booted", finder);
+$("topSearch").onclick = openFind; bus.on("booted", () => { finder(); import("rg/recent.js").catch(() => {}); });
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) redraw($(EL[n]), () => render(n)); };
 /* A list drawn again keeps what the eye and the hand were on: its place, each row's own, and the key's. What changed
@@ -477,15 +477,18 @@ function renderLibrary(el) {
   pg.appendChild(h("p", { class: "foot" }, `Text and audio from <a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.name)}</a>, Sehaj Paath by Bhagat Jaswant Singh Ji. Texts without a recording are from ${esc(sourceName("shabados"))}.`));
 }
 
-/* Search: the reader's own, in this app's clothes */
+/* Search: the reader's own, in this app's clothes (DESIGN 5n) */
 function renderSearch(el) {
   el.innerHTML = `<div class="page"><div id="searchBox"></div></div>`; const pg = el.firstChild; pg.prepend(header("Search"));
   const all = el.querySelector("#searchBox"); openSearchPanel(all); all.querySelector(".search-modes").remove();      // by words and by voice; not by meaning (Karam, 28 December)
-  const inp = el.querySelector("#searchInput"), nums = h("div", { id: "numBox" }); inp.placeholder = "A line, or an Ang number";
-  all.querySelector("#searchStatus").before(nums); const count = () => import("rg/numbers.js").then(m => { all.classList.toggle("by-n", m.show(nums, inp.value, small)); }).catch(() => {}); inp.addEventListener("input", count); count();
-  el.querySelector("#searchMic").innerHTML = ico("mic");
-  const any = btn("row big hukam", `${ico("home")}<span class="r-t"><b>Personal hukam</b><span>A shabad opened at random from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam);
-  pg.appendChild(any); const see = () => { any.hidden = !!inp.value.trim(); }; inp.addEventListener("input", see); see();
+  const inp = el.querySelector("#searchInput"), mic = el.querySelector("#searchMic"), st = all.querySelector("#searchStatus"), nums = h("div", { id: "numBox" }), put = q => { inp.value = q; inp.dispatchEvent(new Event("input", { bubbles: true })); };
+  inp.placeholder = "A line, or an Ang number"; inp.enterKeyHint = "search"; mic.innerHTML = ico("mic"); const x = btn("ic sx", ico("close"), () => { put(""); inp.focus(); }, { "aria-label": "Clear" }); mic.before(x); mic.parentNode.insertAdjacentHTML("afterbegin", ico("search"));
+  st.before(nums); const count = () => import("rg/numbers.js").then(m => { all.classList.toggle("by-n", m.show(nums, inp.value, small)); }).catch(() => {}); inp.addEventListener("input", count); count();
+  /* before anything is typed: a personal hukam, and what was searched for lately */
+  const first = h("div"), c = h("div", { class: "day-c hukam" }), late = h("section", { class: "blk" }); c.appendChild(btn("row", `<span class="r-t"><b>Personal hukam</b><span>A shabad from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam)); first.append(c, late); pg.appendChild(first);
+  import("rg/recent.js").then(m => m.recent(late, put)).catch(() => {});
+  const see = () => { first.hidden = !!inp.value.trim(); x.hidden = !inp.value; st.hidden = !st.textContent || !inp.value.trim() && /^(Type a few|Loading)/.test(st.textContent); }; inp.addEventListener("input", see); see(); if (window.MutationObserver) new MutationObserver(see).observe(st, { childList: true });
+  all.addEventListener("click", e => { if (e.target.closest(".search-hit,#numBox .row")) bus.emit("sought", inp.value); }, true); inp.addEventListener("keydown", e => { if (e.key === "Enter") bus.emit("sought", inp.value); });
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
 

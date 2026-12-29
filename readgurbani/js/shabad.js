@@ -31,9 +31,7 @@ export async function partsOf(key, idx) {
   for (let i = a; i <= b; i++) { const p = parts[parts.length - 1]; if (p && p.key === F[i].key) p.to = F[i].idx; else parts.push({ key: F[i].key, from: F[i].idx, to: F[i].idx }); }
   return parts;
 }
-/* a personal hukam before it is opened: where the whole of it begins, and its first pankti. A Shabad begins at its
-   title; only in a Vaar, where saloks lead up to a pauri, can that be on the Ang before, or the pauri on the one after.
-   One pankti alone is the heading of what follows (a Vaar's tune, whose Bani comes next), and no hukam */
+/* a personal hukam before it is opened (README, "Longer notes") */
 export async function wholeAt(key, idx) {
   const lines = async k => (await getItem(k)).lines.map((l, i) => ({ key: k, idx: i, text: l.text, hdr: l.hdr })), near = async k => k ? lines(k) : [], L = await lines(key); let F = L;
   if (/^(salok|pauri)$/.test(leadsTo(L, idx))) {
