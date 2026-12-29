@@ -65,7 +65,9 @@ function fit(els) {
 const eye = window.ResizeObserver && new ResizeObserver(seen => fit(seen.map(s => s.target)));      // before it is painted, and again when its width changes
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => fit([...document.querySelectorAll(".d2 .pk")]));
 function words(el, t) { el.textContent = t; if (el.closest("button.pk")) el.setAttribute("aria-label", "Open at " + (t || "that place")); if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
-function line(el, p) { const put = it => { const l = it && it.lines[p.idx]; if (l) words(el, cleanText(l.text)); }; words(el, pvOf(p)); const it = peekItem(p.key); if (it) put(it); else { waits.push([el, p.key, put]); requestAnimationFrame(next); } }
+/* first: at a beginning it is the first pankti there, no title (ੴ where the Bani opens with it) */
+export function pankti(el, key, idx, pv, first) { const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (L && L[i]) words(el, cleanText(L[i].text)); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put]); requestAnimationFrame(next); } }
+const line = (el, p) => pankti(el, p.key, p.idx, pvOf(p));
 function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;
   if (k === "paath") return (paathById(g.slice(6)) || {}).name || was || "ਸਹਜ ਪਾਠ"; if (k === "text") return (workById(g.slice(5)) || {}).en || "Text";
@@ -98,15 +100,15 @@ function nitnemRow(box, day, list, N) {
   const c = h("div", { class: "fold-in" }); nitnemList(c, day, N.groups, N.t); if (ms) c.appendChild(btn("textbtn", ico("trash") + "Remove the reading time", () => remove(list, day, "Nitnem\u2019s time is out of " + (day === now ? "today" : dayName(day))), { "data-k": "rm:" + day })); w.appendChild(c);
 }
 /* a row has two presses (Karam, 28 December: "Tap the entry for details and tap the preview pankti for opening the location"): all of it is the first button's, its pankti the second's */
-function entry(box, top, info, act, more, go) {
-  const w = h("div", { class: "day-w" }), r = btn("row day-r", `<span class="dt">${top}</span>`, act, more), p = go && btn("gb pk", "", go); w.appendChild(r); box.appendChild(w);
+export function entry(box, top, info, act, more, go, under = "") {
+  const w = h("div", { class: "day-w" }), r = btn("row day-r", `<span class="dt">${top}</span>${under}`, act, more), p = go && btn("gb pk", "", go); w.appendChild(r); box.appendChild(w);
   if (info) { const l = h("div", { class: "d2" }); if (p) l.appendChild(p); l.appendChild(h("small", {}, info)); w.appendChild(l); } return p;
 }
 function goalRow(box, day, id) {
   const G = goal(id), now = day === dayOf(), mine = now && !!G, n = countOf(day, id), of = goalTimes(day, id), b = baniById(id), sign = mine ? `<b>${G.reached ? Math.max(G.done, G.n) : G.round}</b>/${G.n}` : of ? `<b>${n}</b>/${of}` : `<b>${n}</b> ${n === 1 ? "time" : "times"}`;
   const hd = mine && G.part && getHead("bani:" + id), p = entry(box, `<b class="pa">${esc(b.pa)}</b><span class="tm num"><span class="cnt" data-day="${day}" data-bani="${id}">${sign}</span></span>`, mine && `Daily goal${G.part ? `<span class="pt" data-g="${id}"><i> · </i>${G.part}%</span>` : ""}`,
     e => e.currentTarget.querySelector(".cnt").click(), { "aria-label": `${b.en}, ${n}${of ? " of " + of : ""} read. Change the count` }, hd && (() => read(() => openBani(id))));
-  if (p) { const put = it => { const l = it && it.lines[hd.idx]; if (l) words(p, cleanText(l.text)); }; words(p, hd.pv || b.pa); const it = peekItem("b:" + id); if (it) put(it); }
+  if (p) pankti(p, "b:" + id, hd.idx, hd.pv || b.pa);
 }
 function readingRow(box, day, g, list) {
   const P = placesOf(list), m = P.main, name = nameOf(g, list), k = day + g, p = entry(box, `<b class="${/[\u0A00-\u0A7F]/.test(name) ? "pa" : ""}">${esc(name)}</b><span class="tm">${long(timeOf(list))}</span>`, (m ? esc(where(m)) + " · " : "") + clock((m ? m.s : list[0]).start),

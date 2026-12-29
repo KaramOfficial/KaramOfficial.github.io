@@ -247,7 +247,7 @@ swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
 - **Library:** every way in. Drag through all 1430 Angs with the raag named as
   you go, or open a raag, a Bani, a Granth.
 - **Search:** by words and by voice. A number brings places instead: the Ang on a row of its own, the others (a Bani's pauri, a Vaar, a page) two in a row as in the Library's lists, each its Gurmukhi name with what it is under it. No headings, no counts.
-- **Yours:** Review, folders, the whole of your Nitnem, History.
+- **Yours:** the daily goals, Favourites, History (5m).
 - **Reading:** nothing but Gurbani. A tap brings the title bar and the dock.
 - The last pankti Home offers, and a row in Search, is a **personal hukam**: a
   whole shabad opened at random, named as that and never as the hukamnama. It opens by itself,
@@ -392,14 +392,8 @@ whole ceremony. No message, no praise, no button: the next round is already ther
   and closed. Not on the page itself, where the pankti says it and nothing may change while one reads: its title, the line
   between rounds and the heading keep to `5/15`. The tap that changes the count is the number's alone. Under 350 px
   the percentage goes under the number, level with the English name.
-- **Yours:** the closed row says the Bani and `5/15`. Open: that Bani with its circle (pressed,
-  it counts one read elsewhere, with Undo), seven days as bars with their numbers, times a
-  day, the Banis to choose from, and Stop. Nothing else.
-- **Several** (r1.73; Karam: "there can be multiple goals"). The closed row says the one to read now, "and 2 more".
-  Open, each goal is one line, the row it has in Nitnem (circle, name, `5/15 · 40%`), with a hairline between; the arrow
-  at its right opens its days and settings under it, one goal at a time. One goal alone has no arrow and lies open, as it
-  always did. Under them "Add another goal" and the other Banis: a press adds one at five a day and opens it. A Bani is
-  stopped in its own part, never by choosing another.
+- **Yours:** a row for each goal, and a sheet behind it: 5m. **Several** (r1.73; Karam: "there can be multiple goals") stand
+  under each other in the order they were set. A Bani is stopped in its own sheet, never by choosing another.
 
 **Changing how many are done** (r1.29; Karam: "quickly change number of done ... from places the number
 is shown"). The number itself is the control. A tap on any `5/15`, on Home's slide, the page's
@@ -559,9 +553,6 @@ placement, we can skip a few days from the right maybe?").
   count of, are blank; a day of it with nothing read is an empty line. History shows all, Home three and "1 more in History".
 - No red, no streak, nothing said about an empty day.
 - A day is one column and is pressed as one: it goes to that day in History, open to tick where nothing is there yet.
-- **The goal in Yours** (5e): "59 read since Dec 20", then its seven days as bars under a dashed line at the number a day.
-  Only a day that reached it has the full colour. A bar pressed opens the small pill for its day. Under Times a day stands
-  Started, with the phone's own calendar and Undo; days before it keep their counts and leave the total.
 
 ### 5k. Review, a list (r1.62; Karam, 28 December: "swipe left, normal design fitting list view, and items removing and all")
 
@@ -591,6 +582,27 @@ One place for them: the first part of the Library, folded as its other parts are
 - **Complete** needs no last Ang: his word is enough. It leaves Home and keeps its place, so reopening goes on from there.
 - **Start again** puts it at Ang 1. **Delete** is asked once, by its name and its place. Every one of them has Undo.
 - Nothing is praised and nothing is said to be left unfinished. (A page for a Paath completed is in 8b, not built.)
+
+### 5m. Yours, the page (r1.95; Karam, 28 December: "take a look at the overall yours page, specially the favourites section and the daily goal section. Daily goal is not very clear in itself, should be simpler", then on the drawing "Build both, and no bugs pls")
+
+It was three manners on one page: a list with lines, a fold with a circle, a total, seven bars, two forms and a row of chips in it,
+and History's tiles. Now it is one: three headings at 30, each with its own act at the right, and under each a tile like a day's (5i).
+
+- **Order:** Daily goals ("Add"), Favourites ("New folder"), History ("Pick a day").
+- **One row** for all of them, the one History has (13.8): the name and at the right its number; under it the pankti in the accent
+  colour, cut to whole words, and at the right what goes with it. The pankti opens the reading; all the rest of the row is its details.
+- **A goal's row:** the Bani, `6/15`; the day as a bar 8 high in as many parts as it has rounds, 3 apart: read ones full, the one
+  under way as far as it is; then the pankti to go on from and "24%", or its first and "Begin". It says at a look what the circle, the total and
+  the seven bars said in five places. More than thirty a day is one line, not dots. All read: the bar full, a tick and "All read today".
+- **Its sheet:** the name, "34 read in all", "Continue 6/15"; Read today and Times a day, each with a minus and a plus and to be
+  typed; Began, with the phone's calendar and Undo; Stop this goal, with Undo. The number itself still opens the small pill (5e).
+  The days one by one are History's (5j), so they are not here a second time.
+- **No goal yet:** one tile: "Read one Bani many times a day", an example, "Choose a Bani". **A new goal:** the Banis as chips, how many times,
+  and "Begin 1/5". Nothing is made before that press.
+- **Favourites:** Review, then the folders: how many, the pankti put in last and where it is from. The row opens the folder, the pankti the
+  folder at that pankti. No dots: a folder's name and Delete stand at the top of its own page, Delete with Undo.
+- **Not in it any more:** the circle, the seven bars, the fold, the row of Banis sliding off the edge, "4 saved".
+- **Search**, drawn the same evening, keeps its list of results as it is (Karam: "search current results UI seems to be ok"): the drawn one is not to be built.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

@@ -456,7 +456,10 @@ function dressFolder(el, it) {
     t.insertAdjacentHTML("beforeend", `<button class="sw-dots" aria-label="Download or remove" aria-expanded="false">${ico("dots")}</button>`); c.querySelector(".fav-meta").after(a);
     c.classList.add("sw"); if (backNow.has(c.dataset.e)) c.classList.add("back");
   });
-  if (!isReview(it.id)) return;
+  if (!isReview(it.id)) {      // the folder itself: its name, and away with it (DESIGN 5m)
+    const hd = el.querySelector(".book-head"); let a = hd && hd.querySelector(".fav-acts"); if (!hd) return; if (!a) { a = document.createElement("div"); a.className = "fav-acts"; hd.querySelector(".rule").before(a); }
+    [["edit", "Rename", "nameIt"], ["trash", "Delete", "deleteIt"]].forEach(([i, w, f]) => { const b = document.createElement("button"); b.innerHTML = ico(i) + w; b.onclick = () => import("rg/goalsheet.js").then(m => m[f](it.id)); a.appendChild(b); }); return;
+  }
   const n = it.lines.length, en = el.querySelector(".en-title"), no = el.querySelector(".fav-empty"); if (en) en.textContent = n ? n + (n === 1 ? " pankti" : " panktis") : ""; if (no) no.textContent = "Tap a word while reading and its pankti lands here.";
 }
 function setTitles(sec) {

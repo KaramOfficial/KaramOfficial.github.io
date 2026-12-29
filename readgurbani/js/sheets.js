@@ -38,6 +38,7 @@ export function open(k, title, paint, { clear = false } = {}) {
   setTimeout(() => { if (kind === k && !sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true }); }, 60);      // the keys go to the sheet once it can be seen, and back to what opened it (shut)
 }
 const redo = () => { if (!kind) return; const b = $("shBody"); redraw(b, () => { b.innerHTML = ""; fill(b); }); };
+export const again = k => { if (kind === k) redo(); };
 export function shut() {
   if (!kind) return;
   if (document.activeElement && sheet.contains(document.activeElement)) { document.activeElement.blur(); if (opener && opener.isConnected && opener.matches("button")) opener.focus({ preventScroll: true }); } opener = null;
@@ -221,12 +222,11 @@ export function openNitnem() {
 }
 
 /* a name */
-export function openName(value, label, save, { remove } = {}) {
+export function openName(value, label, save) {
   open("name", label, b => {
     const f = h("form", { class: "nameform" }, `<input class="pa" maxlength="60" autocomplete="off" aria-label="${esc(label)}"><button class="cta">Save</button>`), i = f.firstChild; i.value = value;
     f.addEventListener("submit", e => { e.preventDefault(); const err = save(i.value); if (err) { toast(err); return; } shut(); });
     b.appendChild(f); setTimeout(() => { i.focus(); i.select(); }, 280);
-    if (remove) b.appendChild(btn("textbtn", ico("trash") + "Delete it", () => { shut(); remove(); }));
   });
 }
 

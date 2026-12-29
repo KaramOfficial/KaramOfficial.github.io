@@ -6,7 +6,7 @@ import { getHead } from "gr/store.js";
 import { peekItem } from "gr/data.js";
 import { addRange, rangeCount } from "gr/history.js";
 import { dayStart, closed, setKeen, today, lenOf, setCounts } from "rg/today.js";
-import { dayOf, dayOn, noonOf, sinceOf, setSince, timesOn, setTimes } from "rg/days.js";
+import { dayOf, sinceOf, setSince, timesOn, setTimes } from "rg/days.js";
 import * as Rounds from "rg/rounds.js";
 
 const MAX = 108, OLD = 6 * 3600e3;                                // a round left longer than this over a day's edge is not gone on with
@@ -46,7 +46,6 @@ export function goalSince(id = now_()) {
 }
 export const goalTimes = (day, id = now_()) => isOn(id) && day === dayOf() ? L[id].n : timesOn(id, day) || (isOn(id) ? L[id].n : 0);
 export const goalTotal = (id = now_()) => { const s = goalSince(id), all = new Set([days, ...Object.values(others)].flatMap(x => Object.keys(x))); return [...all].filter(d => d >= s).reduce((a, d) => a + countOf(d, id), 0); };
-export const goalWeek = (id = now_()) => [...Array(7)].map((_, i) => { const day = dayOn(dayOf(), i - 6); return { day, t: noonOf(day), n: countOf(day, id), of: goalTimes(day, id) }; });
 const isIn = () => ids();
 /* the Banis counted on a day, the goals first, in their order: also on a day before it was a goal, or after */
 export const countedOn = day => { const ids = new Set([days, ...Object.values(others)].flatMap(x => Object.keys(x[day] || {}))); const I = isIn(); return [...ids].filter(id => baniById(id) && countOf(day, id) > 0).sort((a, b) => (I.indexOf(a) + 1 || 999) - (I.indexOf(b) + 1 || 999)); };

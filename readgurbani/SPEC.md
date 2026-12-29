@@ -89,6 +89,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 8.4 Wherever a reading is chosen (Home's slide, Nitnem, Library, Yours) the round under way shows `5/15 · 40%` and moves the circle, from its first panktis on, every round alike, each from nothing. The open page shows the number only. What was read today before the goal was set is part of the first round. [test-goal, smoke*]
 8.5 Counts add up over devices; the day starts at 2 in the morning. [test-goal]
 8.6 Several goals run at once, one for a Bani (Karam, 28 December, r1.73). Each has its own number, start, counts, total and round under way, and nothing done to one touches another. One stopped keeps all of that and goes on from it when set again; Undo puts it back in its place. The goal and counts from before r1.73 carry over as they are. [test-goals]
+8.6a In Yours a goal is one row: its number, the day in parts with the round under way moving, the pankti to go on from (its first at a beginning, none once all are read) and the percentage. The pankti opens the Bani, the number the pill, the rest of the row its sheet: read today, times a day, began, stop, each of which changes that goal alone. A new goal is made only by its Begin. (Karam, 28 December, r1.95.) [test-goals, test-yours]
 8.7 Which rounds are on the page: those of the Bani being read. Read or heard on from one goal's last round into the next Bani, that one's rounds begin there; its heading says `1/3` before it is reached. A goal that is reached is a plain Bani again. [test-goals]
 8.8 Home has a slide for each goal still to be read that day (an evening or night Bani's from its hour on, 7.5), the one under way first, then in the order they were set. A Bani in Nitnem that is also a goal shows the goal's number there, and one round of it read or counted is that Bani read for the day. [test-goals]
 8.9 On the account the later change of each goal wins, so goals added on two devices at once both stay. A device still on r1.72 or before sees the first goal only; what it sets or stops there replaces that one and leaves the others. [test-goals]
@@ -160,6 +161,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 14.5 The last row taken out leaves one sentence. (The reader's engine left that row standing until r1.62.) [test-swipe]
 14.6 Review's rows have a size of their own; the text size and two fingers don't change it, and in Review two fingers do nothing. Folders keep the reading size. The letter is the one chosen for reading.
 14.7 Order, groups, Play, Follow me, loop, downloads and sync are the reader's (R 12), unchanged. A row taken out while the voice plays another: it plays on. [test-swipe]
+14.8 In Yours, Review and each folder show how many, the pankti put in last and its place; the row opens it, the pankti opens it there. A folder is renamed and deleted from its own page; Delete goes back to Yours and has Undo. [test-yours]
 
 ## 15. Sehaj Paaths: complete, start again, rename, delete (DESIGN 5l)
 

@@ -88,7 +88,7 @@ this address when it updates, so an offline cache here would not last.
 - **Library:** any Ang by dragging, with its raag named; the 31 raags; Banis;
   Dasam Granth, Bhai Gurdas Ji, Bhai Nand Lal Ji.
 - **Search:** by words and by voice, the reader's own search, on a thread of its own (`js/words.js`, `js/searcher.js`), its index kept on the phone; and by number (`js/numbers.js`).
-- **Yours:** Review, folders, your Nitnem in full, History.
+- **Yours:** the daily goals, Review and folders, History (`js/yours.js`; its sheets, `js/goalsheet.js`, come when asked for).
 - **The page:** tap for the controls, tap again and they go. Tap a word to
   hear it and add its pankti to Review. Double tap a word to play from it.
   While it plays, one tap plays from a word (and adds it to
