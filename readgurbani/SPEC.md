@@ -54,6 +54,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 
 4.1 Asked for inside the tap: two taps on an empty spot, Settings, and Play or two taps on a word when the page follows the voice. Refused, all the rest still works. Two taps on the page's edge go in, with the bars away, and out again: by hand, with Follow me, while the voice plays, in a Shabad, with a mouse, in every layout; the voice and the place stay as they are. [test-fullways, smoke*]
 4.2 Left by hand, it doesn't come back by itself until it is asked for. The page's small jump as Android's bars go is left alone (Karam, 27 December).
+4.3 Opened by its link in a browser, the tabs and the small player stay on the lowest edge that can be seen while the browser's own bars hide and come back, as the pill and the sheets do; nothing shows under them. (Karam's video, 29 December.) [test-themes; the movement itself is the browser's and is seen only on a phone]
 
 ## 5. Taps on the page (R 7.2, 12.9, 13.11)
 

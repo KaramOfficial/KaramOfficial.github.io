@@ -488,6 +488,11 @@ See through is better, and the page is ready for it (`viewport-fit=cover`, `--sa
 Chrome lets an installed app draw there only behind a flag of its own (WebAppShortEdgesCutoutMode, off by default, read in
 its source that day). Nothing in a site or its manifest turns it on. In full screen the strip is gone.
 
+**In a browser's own window** (r1.100; Karam's video, 29 December) its address bar and toolbar go and come with a scroll. While they move the
+page is not laid out again, and only what is fixed by its bottom edge alone goes along with them. The tabs and the small player
+were held by the screen around them, so they stood in the middle of the list for half a second. So whatever sits at the
+bottom is `position:fixed` with a `bottom` and no `top`: the tabs, the small player, the pill, a sheet, a notice.
+
 **The media card's cover** (r1.29) is its own picture, not the app's icon: some phones stretch
 it across the whole card and set the words over it. ੴ is about a third of the width, in a lighter
 blue on the blue, so white words read over it wherever they fall. The icon keeps its gold.

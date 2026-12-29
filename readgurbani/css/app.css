@@ -344,11 +344,12 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .has-mini .screen{padding-bottom:calc(148px + var(--safe-b))}
 .screen.on{display:block}
 .page{max-width:764px;margin:0 auto;padding:calc(26px + var(--safe-t)) 22px 30px}
-#tabs{position:absolute;z-index:3;inset:auto 0 0;touch-action:none;display:flex;justify-content:center;background:var(--tile);border-top:1px solid var(--rule);padding:4px 8px calc(4px + var(--safe-b))}
+/* fixed by their bottom alone: so a browser carries them with its own bars (DESIGN 5h) */
+#tabs{position:fixed;z-index:3;inset:auto 0 0;touch-action:none;display:flex;justify-content:center;background:var(--tile);border-top:1px solid var(--rule);padding:4px 8px calc(4px + var(--safe-b))}
 #tabs button{flex:1;max-width:150px;height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:550;color:var(--ink-2);border-radius:14px}
 #tabs button[aria-current=page]{color:var(--act)}
 #tabs button[aria-current=page] .s{stroke-width:2.2}
-#mini{position:absolute;z-index:2;touch-action:none;inset:auto 0 calc(67px + var(--safe-b));display:flex;align-items:center;background:var(--tile);border-top:1px solid var(--rule);padding:4px 10px 4px 22px}
+#mini{position:fixed;z-index:2;touch-action:none;inset:auto 0 calc(67px + var(--safe-b));display:flex;align-items:center;background:var(--tile);border-top:1px solid var(--rule);padding:4px 10px 4px 22px}
 #miniOpen{flex:1;min-width:0;min-height:54px}
 #miniText,#miniPlace{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #miniText{font:600 18px/1.5 "Noto Sans Gurmukhi",sans-serif}#miniPlace{font-size:13px;color:var(--ink-2)}
