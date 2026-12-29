@@ -17,7 +17,6 @@ import { recover } from "rg/shabad.js";
 import { flush } from "rg/front.js";
 import { getLatest, ask } from "rg/latest.js";
 import { initSync } from "gr/sync.js";
-import "rg/goalsync.js";
 
 try { history.scrollRestoration = "manual"; } catch {}
 
@@ -52,7 +51,7 @@ addEventListener("focus", fresh);
   RG.shown = Math.round(performance.now()); $("bootMsg").hidden = true; import("rg/count.js").catch(() => {}); recover();      // the number to press, once there is one to see
   if (!to) await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 100); });      // what is ready is seen first, then the page behind it is made
   if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
-  bus.emit("booted"); RG.stood = Math.round(performance.now()); setTimeout(() => import("rg/log.js").catch(() => {}), 300); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
+  bus.emit("booted"); RG.stood = Math.round(performance.now()); setTimeout(() => import("rg/log.js").catch(() => {}), 300); setTimeout(() => import("rg/goalsync.js").catch(() => {}), 200); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
   if (Date.now() < Date.UTC(2026, 11, 31)) import("rg/bring-back.js").then(m => m.bringBack()).catch(() => {});
   setTimeout(() => import("rg/words.js").catch(() => {}), 1500);      // Search's own thread
   initSync();

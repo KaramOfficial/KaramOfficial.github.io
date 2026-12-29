@@ -237,18 +237,21 @@ function followMe(b) {
   fmLit(b); const snd = soundMeta();
   if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
 }
-/* what the app did, what Follow me heard, and the voice if it was recorded: one Send for all of it, one Copy, one Clear (SPEC 16) */
+/* what the app did, what Follow me heard, and the voice if it was recorded: one Send for all of it, one Copy, one Clear (SPEC 16); of the last so many minutes, or all */
+const AGO = [[5, "5 min"], [15, "15 min"], [30, "30 min"], [0, "All"]];
 function logs(b) {
-  const snd = voiceOf(), mins = snd ? Math.max(1, Math.round(snd.secs / 60)) : 0, voice = snd ? soundFile() : null, p = h("div", { class: "pair" }), L = () => import("rg/log.js");      // the voice is read before the press: a share has to follow it at once
+  const from = () => own.logFor ? Date.now() - own.logFor * 60e3 : 0, all = voiceOf(), snd = all && all.t0 + all.secs * 1000 >= from() ? all : null, mins = snd ? Math.max(1, Math.round(snd.secs / 60)) : 0, voice = snd ? soundFile() : null, p = h("div", { class: "pair" }), L = () => import("rg/log.js");      // the voice is read before the press: a share has to follow it at once
+  const heard = m => own.logFor && m ? m.since(fmLogText(), from(), true) : fmLogText();
   b.appendChild(h("h3", {}, "If something goes wrong"));
   b.appendChild(h("p", { class: "sh-sub" }, `What the app and Follow me did lately${mins ? `, with ${mins} min of your voice` : ""}. It stays on this device until you send it, and has no sign-in or email in it.`));
+  b.appendChild(seg(AGO, own.logFor || 0, v => setOwn("logFor", v), "How much of the log to send, from the end"));
   p.append(btn("chip", "Send the log", async () => {
-    const mine = await L().then(m => m.logFile()).catch(() => null), files = [mine, fmLogSize() && (f => new File([named(), f], f.name, { type: f.type }))(fmLogFile())].concat(await voice || []).filter(Boolean); if (!files.length) return;
+    const m = await L().catch(() => null), mine = m && await m.logFile(from()).catch(() => null), files = [mine, fmLogSize() && (f => new File([named(), own.logFor && m ? heard(m) : f], f.name, { type: f.type }))(fmLogFile())].concat(await voice || []).filter(Boolean); if (!files.length) return;
     if (navigator.canShare && navigator.canShare({ files })) { try { await navigator.share({ files }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
     for (const f of files) { const a = h("a", { href: URL.createObjectURL(f), download: f.name }); body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
     toast("Saved to your downloads: " + files.map(f => f.name).join(", "));
-  }), btn("chip", "Copy", async () => { try { await navigator.clipboard.writeText(await L().then(m => m.logText()).catch(() => "") + (fmLogSize() ? "\n\n" + named() + fmLogText() : "")); toast("Log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear", async () => {
-    const back = await L().then(m => m.clearLog()).catch(() => () => {}), o = clearFmLog(), gone = snd ? setTimeout(() => clearSound(snd.t0), 7500) : 0; if (kind === "settings") redo(); showFloat(mins ? "Log and recording cleared" : "Log cleared", [["Undo", () => { clearTimeout(gone); restoreFmLog(o); back(); if (kind === "settings") redo(); }]], 7000);
+  }), btn("chip", "Copy", async () => { try { const m = await L().catch(() => null); await navigator.clipboard.writeText((m ? await m.logSince(from()).catch(() => "") : "") + (fmLogSize() ? "\n\n" + named() + heard(m) : "")); toast("Log copied"); } catch { toast("Copying isn't allowed here."); } }), btn("chip", "Clear all", async () => {
+    const back = await L().then(m => m.clearLog()).catch(() => () => {}), o = clearFmLog(), gone = all ? setTimeout(() => clearSound(all.t0), 7500) : 0; if (kind === "settings") redo(); showFloat(all ? "Log and recording cleared" : "Log cleared", [["Undo", () => { clearTimeout(gone); restoreFmLog(o); back(); if (kind === "settings") redo(); }]], 7000);
   }));
   b.appendChild(p);
 }

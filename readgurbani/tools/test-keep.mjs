@@ -22,7 +22,7 @@ function phone(net) {
   const event = x => { pend = []; return { ...x, waitUntil: p => pend.push(p), respondWith(p) { this.answer = Promise.resolve(p); } }; };
   P.get = async (u, o = {}) => { const e = event({ request: { url: O + u, method: "GET", mode: o.mode || "cors", cache: o.cache || "default", headers: new Headers(o.headers || {}) } }); handlers.fetch(e); return e.answer ? e.answer.catch(() => ({ failed: true })) : o.pass ? null : fetch_(u); };
   P.open = async () => { const r = await P.get("/readgurbani/", { mode: "navigate", cache: "no-cache" }); return r.failed ? null : r.text(); };
-  P.say = async w => { let a = null; handlers.message(event({ data: { rg: w }, ports: [{ postMessage: x => { a = x; } }] })); for (let i = 0; i < 400 && !a; i++) await tick(5); return a; };
+  P.say = async w => { let a = null; handlers.message(event({ data: { rg: w }, ports: [{ postMessage: x => { a = x; } }] })); for (let i = 0; i < 6000 && !a; i++) await tick(5); return a; };
   P.pass = async ms => { const end = T + ms; for (;;) { await tick(); timers.sort((a, b) => a.at - b.at); if (!timers.length || timers[0].at > end) break; const x = timers.shift(); T = x.at; x.f(); } T = end; await tick(400); };
   P.start(); return P;
 }

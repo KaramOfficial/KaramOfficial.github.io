@@ -57,17 +57,22 @@ const pvOf = p => [p.s.to, p.s.from].map(x => x && x.key === p.key && x.idx === 
 const waits = []; let busy = 0;
 function next() { while (busy < 4 && waits.length) { const [el, key, put] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; getItem(key).then(put, () => {}).then(() => { busy--; next(); }); } }
 /* in a day's row a pankti only says where: its first words, whole ones, as many as stand beside the Angs and the hour (Karam, 28 December: "preview can be smaller in length") */
-const cut = new WeakMap(); let pen = null;
+const cut = new WeakMap(), wide = new Map(); let pen = null, face = "";
+/* A word is measured once for its font and the widths are added up from the front, only as far as the row goes: measuring whole panktis, shorter and shorter,
+   held the page for near half a second at each opening (his log, 29 December). All is read first, then all is written, so the page is laid out once */
+const span = (w, font) => { const k = font + "|" + w; let x = wide.get(k); if (x == null) { pen = pen || document.createElement("canvas").getContext("2d"); if (face !== font) pen.font = face = font; x = pen.measureText(w).width; if (wide.size > 4000) wide.clear(); wide.set(k, x); } return x; };
 function fit(els) {
-  const room = els.map(e => e.clientWidth);
-  els.forEach((e, i) => { const t = cut.get(e), W = (t || "").split(" "); let n = W.length; if (!t || !room[i]) return; pen = pen || document.createElement("canvas").getContext("2d"); pen.font = getComputedStyle(e).font || '500 15.5px "Noto Sans Gurmukhi"'; const w = s => pen.measureText(s).width;
-    if (w(t) > room[i]) { while (n > 1 && w(W.slice(0, n).join(" ") + " …") > room[i]) n--; while (n > 1 && !/[\u0a05-\u0a39\u0a72\u0a73]/.test(W[n - 1])) n--; } e.textContent = n < W.length ? W.slice(0, n).join(" ") + " …" : t; });
+  els.map(e => { const t = cut.get(e), room = t ? e.clientWidth : 0; if (!room) return null; const c = getComputedStyle(e); return { e, t, room, font: c.font || '500 15.5px "Noto Sans Gurmukhi"', more: parseFloat(c.wordSpacing) || 0 }; }).filter(Boolean).map(({ e, t, room, font, more }) => {
+    const W = t.split(" "), gap = span(" ", font) + more, dots = gap + span("…", font); let x = 0, n = 0, i = 0; for (; i < W.length; i++) { x += (i ? gap : 0) + span(W[i], font); if (x > room) break; if (x + dots <= room) n = i + 1; }
+    if (i === W.length) return [e, t]; n = Math.max(1, n); while (n > 1 && !/[\u0a05-\u0a39\u0a72\u0a73]/.test(W[n - 1])) n--; return [e, W.slice(0, n).join(" ") + " …"];
+  }).forEach(([e, t]) => { if (e.textContent !== t) e.textContent = t; });
 }
 const eye = window.ResizeObserver && new ResizeObserver(seen => fit(seen.map(s => s.target)));      // before it is painted, and again when its width changes
-document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => fit([...document.querySelectorAll(".d2 .pk")]));
+document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { wide.clear(); fit([...document.querySelectorAll(".d2 .pk")]); });
 function words(el, t) { el.textContent = t; if (el.closest("button.pk")) el.setAttribute("aria-label", "Open at " + (t || "that place")); if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
 /* first: at a beginning it is the first pankti there, no title (ੴ where the Bani opens with it) */
-export function pankti(el, key, idx, pv, first) { const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; const n = noted(key, i, it); words(el, cleanText(asOne(n, !!el.closest(".d2")))); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put]); requestAnimationFrame(next); } }
+const known = new Map();      // a row's pankti once its text was read: the next opening needs no text at all (a folder's can change)
+export function pankti(el, key, idx, pv, first) { const k = key + "/" + idx + (first ? "*" : "") + (el.closest(".d2") ? "" : "+"), had = known.get(k); if (had) { words(el, had); return; } const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; const n = noted(key, i, it); const t = cleanText(asOne(n, !!el.closest(".d2"))); words(el, t); if (!n.need && !key.startsWith("f:")) known.set(k, t); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put]); requestAnimationFrame(next); } }
 const line = (el, p) => pankti(el, p.key, p.idx, pvOf(p));
 function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;

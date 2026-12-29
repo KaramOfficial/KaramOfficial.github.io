@@ -49,7 +49,19 @@ export async function logText() {
   let size = ""; try { size = Object.keys(localStorage).filter(k => /^readgurbani:/.test(k)).map(k => k.slice(12) + " " + Math.ceil((localStorage.getItem(k) || "").length / 1024)).join(", "); } catch {}
   return `ReadGurbani ${window.RG.version} on ${window.RG.engine}, ${dayOf(Date.now())} ${clock(Date.now())}, ${navigator.userAgent}\nNow:${say(state())}\nSettings:${say({ ...settings })}${say({ ...own })}\nKept, in KB: ${clean(size)}\n\n${list.join("")}`;
 }
-export const logFile = async () => new File([await logText()], `readgurbani-log-${dayOf(Date.now())}.txt`, { type: "text/plain" });
+/* only what came after a moment, of this log or of Follow me's: the lines before the first day's stay, for they say what it is. Both name the day where it
+   changes. Follow me's begins where that reading of it began (whole), or its words could not be played again */
+export function since(text, from, whole) {
+  const L = text.split("\n"), head = L.findIndex(l => /^(==|—) \d{4}-/.test(l)); if (head < 0) return text; let base = 0, name = "", last = 0, on = -1, day = "";
+  for (let i = head; i < L.length; i++) {
+    const h = /^(?:==|—) (\d{4})-(\d\d)-(\d\d)/.exec(L[i]); if (h) { base = new Date(+h[1], h[2] - 1, +h[3]).getTime(); name = L[i]; last = 0; continue; }
+    const m = /^(\d\d):(\d\d):(\d\d)\S* (\S+)/.exec(L[i]); if (!m) continue; const s = (+m[1] * 60 + +m[2]) * 60 + +m[3]; if (s < last - 3600) base = new Date(base).setDate(new Date(base).getDate() + 1); last = s;
+    if (whole && m[4] === "start") { on = i; day = name; } if (base + s * 1000 + 999 >= from) { const at = whole && on >= 0 ? on : i; return [...L.slice(0, head), at === i ? name : day, ...L.slice(at)].join("\n"); } if (m[4] === "stop") on = -1;
+  }
+  return L.slice(0, head).concat("(nothing in that time)").join("\n");
+}
+export const logSince = async from => { const t = await logText(); return from ? since(t, from) : t; };
+export const logFile = async from => new File([await logSince(from)], `readgurbani-log-${dayOf(Date.now())}.txt`, { type: "text/plain" });
 /* emptied at once; what comes back puts it as it was */
 export async function clearLog() {
   save(); const had = new Map([...wait, [id, text]]); let old = []; try { const k = await work("readonly", s => s.getAllKeys()), v = await work("readonly", s => s.getAll()); old = k.map((x, i) => [x, v[i]]); await work("readwrite", s => s.clear()); } catch {}

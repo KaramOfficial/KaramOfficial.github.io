@@ -336,7 +336,8 @@ same two lines in both (r1.83; Karam, 28 December: "similar settings for audio p
 Word) and Dim (Off, Read, Others), in the same three-part switch, each pair under its own heading, so the lines need
 no other names. A note stands under Dim alone and says what this choice does; the two pairs never change each other. The sheet
 behind the speed has both too. **If something goes wrong** (r1.93), near the foot: one line that says what is kept and that it stays
-here, and three chips, Send the log, Copy, Clear, for the app's log and Follow me's alike. Nothing of it shows anywhere else.
+here, how much of it to send (5, 15, 30 min or All, r1.104: the switch that is used everywhere, over the whole width, no label of its own), and
+three chips, Send the log, Copy, Clear all, for the app's log and Follow me's alike. Nothing of it shows anywhere else.
  Over
 the reading page it takes up the lower half, so a change shows on the text as it is made.
 
