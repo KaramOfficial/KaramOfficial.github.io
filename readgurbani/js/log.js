@@ -60,6 +60,55 @@ export function since(text, from, whole) {
   }
   return L.slice(0, head).concat("(nothing in that time)").join("\n");
 }
+/* ---------- short enough for a message ----------
+   A message takes some 20 KB and loses its end, the newest, without a word. So Copy gives a short form, and of that the newest that fits; Send has all of it.
+   Follow me's: what the phone heard, where the light was, and everything rare. A line begins with its time; then, between bars, the hundredths of a second
+   since the one before and what it was: ",k,i" and words, a guess (its first k words as before, of the i-th phrase, each told when it changes; ! at its
+   end: final); ">" the pankti and word lit; "*" anything else. What Follow me made of each word follows from these. tools/log-long.mjs writes it out again */
+const bytes = s => new TextEncoder().encode(s).length, cs = l => (((+l[1] * 60 + +l[2]) * 60 + +l[3]) * 100 + Math.round(+l[4] / 10)), parse = x => { try { return JSON.parse(x); } catch { return null; } };
+const LEAVE = /^(word|late|refill|search|ear|kept|gap|turn|caught)$/;
+export function briefFm(text, most) {
+  const L = text.split("\n"), said = [], all = []; let day = "", at = "";
+  for (const l of L) {
+    if (/^— \d{4}-/.test(l)) { day = l; continue; } const m = /^(\d\d):(\d\d):(\d\d)\.(\d+) (\S+) ?(.*)$/.exec(l); if (!m || LEAVE.test(m[5])) continue; const e = { t: cs(m), day, ev: m[5], raw: m[6], at };
+    if (e.ev === "mic.on") said.length = 0;
+    if (e.ev === "res") { const d = parse(m[6]); if (!d) continue; e.i = d.i; e.w = (d.k ? (said[d.i] || []).slice(0, d.k) : []).concat(d.t ? d.t.split(/\s+/) : []); e.f = d.f; e.c = d.c; said[d.i] = e.w; said.length = d.i + 1; }
+    else if (e.ev === "place") { const d = parse(m[6]), to = d && (d.shown || d.at); if (!to || to === at) continue; e.to = at = to; }
+    all.push(e);
+  }
+  const write = from => {
+    const out = []; let line = "", last = 0, i = -1, k = -1, key = "", d = "", off = [], was = []; const put = (e, x) => { if (e.day !== d) { if (line) out.push(line); out.push(d = e.day); line = ""; } if (!line || line.length > 240 || e.t < last) { if (line) out.push(line); const c = e.t; line = `${two(Math.floor(c / 360000))}:${two(Math.floor(c / 6000) % 60)}:${two(Math.floor(c / 100) % 60)}.${two(c % 100)}`; last = e.t; } line += `|${e.t - last || ""}${x}`; last = e.t; };
+    const first = all[from]; if (from && first && first.ev !== "start" && first.at) { const m = /^(.*):(\d+)/.exec(first.at); put(first, `*start ${JSON.stringify({ near: m ? { key: m[1], li: +m[2] } : null, cut: true })}`); put(first, "*mic.on"); }
+    for (const e of all.slice(from)) {
+      if (e.ev === "mic.on") { off = []; was = []; i = k = -1; }
+      if (e.ev === "res") {
+        if (off[e.i] == null) off[e.i] = from && !was.length && e.w.length > 14 ? e.w.length - 12 : 0; const w = e.w.slice(off[e.i]), p = was[e.i] || []; let n = 0; while (n < w.length && n < p.length && w[n] === p[n]) n++; was[e.i] = w; was.length = e.i + 1; off.length = e.i + 1;
+        put(e, (e.i !== i ? `,${n},${e.i}` : n !== k ? `,${n}` : "") + " " + w.slice(n).join(" ") + (e.c != null && e.c !== 1 ? "~" + e.c : "") + (e.f ? "!" : "")); i = e.i; k = n;
+      } else if (e.to && /:\d[\d.]*$/.test(e.to)) { const m = /^(.*):([\d.]+)$/.exec(e.to); put(e, ">" + (m[1] === key ? "" : m[1] + ":") + m[2]); key = m[1]; } else put(e, "*" + e.ev + (e.raw && e.raw !== "null" ? " " + e.raw.replace(/\|/g, "/") : ""));
+    }
+    if (line) out.push(line); return out.join("\n");
+  };
+  if (all.length > 6000 && most < 1e6) all.splice(0, all.length - 6000);      // far more than a message holds
+  return fit(all, write, most);
+}
+/* the app's own: without what comes every few seconds and says little */
+export function briefApp(text, most) {
+  const L = text.split("\n"), head = L.findIndex(l => /^== \d{4}-/.test(l)); let day = ""; const all = []; if (head < 0) return { text: "", cut: false, from: 0 };
+  for (const l of L.slice(head)) { if (/^== \d{4}-/.test(l)) { day = l; continue; } const m = /^(\d\d):(\d\d):(\d\d)\S* (\S+)(.*)/.exec(l); if (!m) continue; if (/^sync\.|^at$/.test(m[4]) || /back to the line/.test(l)) continue; all.push({ t: ((+m[1] * 60 + +m[2]) * 60 + +m[3]) * 100, day, l: `${m[1]}:${m[2]}:${m[3]} ${m[4]}${m[5]}` }); }
+  return fit(all, from => { let d = ""; return all.slice(from).map(e => e.day === d ? e.l : (d = e.day) + "\n" + e.l).join("\n"); }, most);
+}
+/* the newest of it that fits: how much is found by halves, for each line's length hangs on the one before */
+function fit(all, write, most) {
+  let text = write(0), lo = 0, hi = all.length; if (bytes(text) <= most) return { text, cut: false }; while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (bytes(write(mid)) <= most) hi = mid; else lo = mid; }
+  const a = all[hi], z = all[all.length - 1]; return { text: write(hi), cut: true, secs: a ? Math.round((z.t - a.t) / 100 + 86400) % 86400 : 0 };
+}
+export const MESSAGE = 18000;
+/* what Copy gives. of: "fm", "app" or "" (both); fm: Follow me's log from the chosen moment, name: its first line */
+export async function brief(of, from, fm, name) {
+  const top = `ReadGurbani ${window.RG.version} on ${window.RG.engine}, the short log, ${dayOf(Date.now())} ${clock(Date.now()).slice(0, 8)}\n`, a = of === "fm" ? null : briefApp(await logSince(from), of === "app" || !fm ? MESSAGE - 200 : 4000), room = MESSAGE - 400 - (a ? bytes(a.text) : 0), f = of === "app" || !fm ? null : briefFm(fm, room), least = f && f.cut ? f : a && a.cut ? a : null;
+  return { text: top + (a ? "\nThe app\n" + a.text + "\n" : "") + (f ? `\n${name}` + f.text : ""), secs: least ? least.secs : 0, cut: !!least };
+}
+
 export const logSince = async from => { const t = await logText(); return from ? since(t, from) : t; };
 export const logFile = async from => new File([await logSince(from)], `readgurbani-log-${dayOf(Date.now())}.txt`, { type: "text/plain" });
 /* emptied at once; what comes back puts it as it was */
