@@ -180,6 +180,23 @@ rg_paaths      {id: {d, g, t}}              Sehaj Paaths completed or deleted
 rg_finds       {c, q: {words: [t, on, said]}}  what was searched for, the later word on each; all said up to c is gone
 ```
 
+## Follow me's versions
+
+Karam, 29 December: "just like we're versioning the app, we should also version the follow me tech ... anytime we change something in follow me". The number stands in `js/follow-config.js`
+(`FOLLOW_ME`), in Settings under About, and in every Follow me log. Every change to how Follow me listens, follows, scrolls or lights raises it, with a line here.
+
+| Follow me | in | what changed |
+| --- | --- | --- |
+| 1 | r1.66, reader t107 | what he read with early on 28 December |
+| 1.1 | r1.67, t109 | never far away without asking: a place costs more words the further it is |
+| 1.2 | r1.72, t110 | the light stays with the voice; only what was read is dim; a pankti said again is found sooner; a tapped word is the place; a hand on the page stops the scrolling |
+| 1.3 | r1.74, t111 | the page is let go only when a hand moves it away from the light |
+| 1.4 | r1.82, t112 | goes on at his pace while nothing is heard, and runs to words that come again |
+| 1.5 | r1.87, t115 | the pankti not yet read to its end stays on the screen |
+| 1.6 | r1.97, t117 | a Bani read round after round is one text: no standing still near its end |
+| 1.7 | r1.103, t118 | over the join of two rounds nothing goes dim, and the place is right |
+| 1.8 | r1.105, t119 | a pankti that stands in several places: the first ahead |
+
 ## Longer notes
 
 What some files say at length, kept here so that the app itself stays light (SPEC 10.7).

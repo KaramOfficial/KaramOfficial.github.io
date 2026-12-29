@@ -14,6 +14,7 @@ import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogFile, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { soundCan, soundArmed, armSound, soundMeta, soundFile, clearSound } from "gr/fmsound.js";
 import { fmAvailable } from "gr/followme.js";
+import { FOLLOW_ME } from "rg/follow-config.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
 import { under } from "rg/paaths.js";
@@ -231,7 +232,7 @@ export function openName(value, label, save) {
 }
 
 /* settings */
-const named = () => `ReadGurbani ${window.RG.version}, on the reader named below\n`;      // Follow me's log names the reader it runs on in its own first line
+const named = () => `ReadGurbani ${window.RG.version}, Follow me ${FOLLOW_ME}, on the reader named below\n`;      // Follow me's log names the reader it runs on in its own first line
 const voiceOf = () => { const s = soundMeta(); return s && s.pieces ? s : null; };
 function followMe(b) {
   fmLit(b); const snd = soundMeta();
@@ -272,7 +273,7 @@ export function openSettings() {
     b.appendChild(h("h3", {}, "About"));
     const key = E.viewedItemKey(), s = key && sourceOf(key), src = s && SOURCES[s.text];
     if (src) b.appendChild(h("p", { class: "sh-sub" }, `${esc(sourceLine(key))} · <a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(src.name)}</a>`));
-    b.appendChild(h("p", { class: "sh-sub" }, `ReadGurbani ${esc(RG.version)}, on Gurbani Reader ${esc(RG.engine)} · audio ${usesMse() ? "exact" : "decoded"}`));
+    b.appendChild(h("p", { class: "sh-sub" }, `ReadGurbani ${esc(RG.version)}, Follow me ${FOLLOW_ME}, on Gurbani Reader ${esc(RG.engine)} · audio ${usesMse() ? "exact" : "decoded"}`));
     const p = h("div", { class: "pair" }); p.append(btn("chip", "Get the latest", getLatest), h("a", { class: "chip", href: "/gurbani-reader/" }, "Open the Gurbani Reader")); b.appendChild(p);
   }, { clear: screen() === "read" });
   const f = $("shBody").querySelector(".fonts"), on = f && f.querySelector(".on"); if (on) f.scrollLeft = on.offsetLeft - f.offsetLeft - 60;

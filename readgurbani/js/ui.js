@@ -18,6 +18,7 @@ import * as Rounds from "rg/rounds.js";
 import * as One from "rg/shabad.js";
 import { fmOn, fmAvailable, sayWord, stopWord, fmBack, fmTakes } from "gr/followme.js";
 import { flog } from "gr/fmlog.js";
+import { FOLLOW_ME } from "rg/follow-config.js";
 
 const body = document.body, root = document.documentElement;
 const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .stream-status, .fav-tools, .fav-acts, .fav-fold, .fav-pv, .rv-sort, .rv-jump, .sw-acts";
@@ -424,7 +425,7 @@ $("followBtn").classList.toggle("none", !fmAvailable);
     if (card && card.key === o.key) { card.take = o.take; if (notes.includes(card.n)) say(card); return; } if (no.has(o.key)) return;
     const c = card = { key: o.key, take: o.take }; c.n = showFloat([["pl-top", "You seem to be here"], ["pl-sec", placeName(o.key)], ["pl-line", ""]], [["Go there", () => { c.took = true; c.take(); }]], 0, "fm-offer"); say(c);
   }); }
-bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) { setBars(true); flog("app", { readgurbani: window.RG.version }); }      // told at each change of state too: put away, the bars stay away
+bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) { setBars(true); flog("app", { readgurbani: window.RG.version, followme: FOLLOW_ME }); }      // told at each change of state too: put away, the bars stay away
   paintThemeColor(); paintWay(); paintFocus(); });
 
 bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });
