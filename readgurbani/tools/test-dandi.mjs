@@ -2,7 +2,8 @@
    breaks the JUP title ... Let's just remove it from the whole app ... just like even on both sides" */
 import fs from "fs"; import { boot, checker } from "./app.mjs"; const ok = checker(), RG = new URL("..", import.meta.url).pathname, P = "gurbani-reader:";
 const css = fs.readFileSync(RG + "css/app.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, ""), rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(m => [m[1].trim(), m[2]]);
-ok("no rule gives a dandi room of its own, on the page or on Home", !rules.some(([s, b]) => /(?<!#find )\.dn\b/.test(s) && /margin|padding|letter-spacing|word-spacing|inset|translate/.test(b)), rules.filter(([s]) => /\.dn\b/.test(s)).map(String).join(" | "));
+ok("no rule gives a dandi room of its own, on the page or on Home", !rules.some(([s, b]) => /(?<!#find )\.dn\b/.test(s) && !/^\.run /.test(s) && /margin|padding|letter-spacing|word-spacing|inset|translate/.test(b)), rules.filter(([s]) => /\.dn\b/.test(s)).map(String).join(" | "));
+/* (Larivaar takes the letter's space back and gives the dandi as much on both sides: test-larivaar.mjs) */
 const font = q => { const r = rules.find(([s]) => s.includes(q)); return r && (/font-size:([^;]+)/.exec(r[1]) || [])[1]; }, line = rules.find(([s]) => s === ".line"), size = /font-size:([^;]+)/.exec(line[1])[1];
 ok("the space between two panktis in a row is the letter's own size", font(".lines:not(.fav-list)") === size, font(".lines:not(.fav-list)") + " " + size);
 /* the text to the left and right of an element, inside its pankti or, in a row of panktis, up to the next */

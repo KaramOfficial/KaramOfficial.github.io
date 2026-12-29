@@ -489,6 +489,9 @@ export function pickFont(id) {
 /* the Legacy letter's rows: as in the old app, or as far apart as the other letters' (Karam, 28 December: "I want that as a setting, because I want to be able to see the difference") */
 root.classList.toggle("even", own.rows === "even");
 export function setRows(v) { const ref = settleRef(); setOwn("rows", v); root.classList.toggle("even", v === "even"); relayout(ref.line); settle(ref); }
+/* Larivaar: only how it is drawn (DESIGN 5p). The words, their spaces and all that goes by them stay as they are */
+root.classList.toggle("run", !!own.run);
+export function setRun(v) { const ref = settleRef(); setOwn("run", v); root.classList.toggle("run", v); settle(ref); }
 let ik = null, fontSeq = 0;
 function fitIk() {                                                 // §1.5 ੴ fitted to each font's own drawing
   const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(fontNow());

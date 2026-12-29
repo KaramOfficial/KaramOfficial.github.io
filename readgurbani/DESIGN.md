@@ -643,6 +643,19 @@ together, and so do the places here, when the place is a title or the first pank
 - As they were: a Bani not begun (its first pankti, its name under it), a pankti with words marked in Review, Search's results, the sheet of one pankti
   with Copy and Share, and notices. What opens is his own line; what is saved is his own line.
 
+### 5p. Larivaar (r1.102; Karam, 29 December: "throughout the reader, can you add a larivaar option in setting")
+
+The words of a pankti run together, as in the old saroops. One switch among the look settings, off to begin with, kept on this device as the font and layout are.
+
+- **Only the space goes.** Each letter's own space (`--sp`, measured in its font file) is taken back, so words stand edge to edge and no letter comes nearer to
+  its neighbour inside a word. The text, its words and their spaces are as they were: a tap still finds its word, the voice and Follow me light one word at a
+  time, vishraam colours show where to breathe, and Copy and Share give the panktis with their spaces.
+- **A row ends between two words**, never inside one, as before.
+- **A dandi keeps its room**, a fifth of a letter on both sides, the same before as after. Without it ॥੧॥ reads as part of the word. Where one pankti follows another in a row, the space between them stays.
+- **Where:** every pankti that is read or shown as a place: the reading page in each layout, one Shabad, folders and Review, Home's large pankti, and the small previews.
+- **Where not:** Search's results, the small search's matches and Recent, where the eye looks for a word; names of Banis, raags and Paaths; anything in English.
+- The place on the page stays under the eye when it is switched.
+
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
 | Tap | Does |

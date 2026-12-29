@@ -15,7 +15,7 @@
 /* Legacy's letter, GNU GPL 2 (fonts/legacy) */
 @font-face{font-family:"AnmolUniBani";src:url("/readgurbani/fonts/AnmolUniBani-Heavy.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"AnmolUniBani";src:url("/readgurbani/fonts/sub-Legacy.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
-/* the small numbers below the line (ਪੰਚਪਦੇ₂), from each font's own (tools/small-numbers.py) */
+/* the small numbers (ਪੰਚਪਦੇ₂): tools/small-numbers.py */
 @font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/sub-NotoSans.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Shudh UI";src:url("/readgurbani/fonts/sub-NotoSans.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Mukta Mahee";src:url("/readgurbani/fonts/sub-Mukta.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
@@ -23,14 +23,14 @@
 @font-face{font-family:"Utara";src:url("/readgurbani/fonts/sub-Utara.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 @font-face{font-family:"Anek Gurmukhi";src:url("/readgurbani/fonts/sub-Anek.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+2080-2089}
 /* one visual size for every font: the reader's measured factors (its SPEC §1.7) */
-:root{--ui:"Shudh UI",system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--gur-font:"Noto Sans Gurmukhi","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.05;--gl:1.86;--gwdth:100;--gwt:600;--reader-fs:26px;--hi:-.145em -10px .105em;--hb:-.25em;--lit:color-mix(in srgb,var(--mark) 17%,transparent)}
+:root{--ui:"Shudh UI",system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;--gur-font:"Noto Sans Gurmukhi","Anek Gurmukhi",sans-serif;--gs:1;--gw:1.05;--gl:1.86;--gwdth:100;--gwt:600;--sp:-.26em;--reader-fs:26px;--hi:-.145em -10px .105em;--hb:-.25em;--lit:color-mix(in srgb,var(--mark) 17%,transparent)}
 :root[class*="gf-"]{--gwt:500}
-:root.gf-santlipi{--gur-font:"Sant Lipi","Anek Gurmukhi",sans-serif;--gs:1.05;--gw:.97;--hi:-.075em -10px .035em;--hb:-.05em}
-:root.gf-mukta{--gur-font:"Mukta Mahee","Anek Gurmukhi",sans-serif;--gs:1.07;--gw:1.01;--hi:-.079em -10px .039em;--hb:-.06em}
-:root.gf-riyasti{--gur-font:"Riyasti Hastlikhat";--gs:.98;--gw:1.14;--hi:-.129em -10px .089em;--hb:-.22em}
-:root.gf-utara{--gur-font:"Utara","Noto Sans Gurmukhi",sans-serif;--gs:.63;--gw:1.51;--hi:.02em -10px -.06em;--hb:.04em}
-:root.gf-anek{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:1.03;--gwdth:100;--hi:-.073em -10px .033em;--hb:-.1em}
-:root.gf-legacy{--gur-font:"AnmolUniBani","Noto Sans Gurmukhi",sans-serif;--gs:.95;--gw:1.02;--gl:1.36;--hi:-.195em -10px .071em;--hb:-.09em}
+:root.gf-santlipi{--gur-font:"Sant Lipi","Anek Gurmukhi",sans-serif;--gs:1.05;--gw:.97;--hi:-.075em -10px .035em;--hb:-.05em;--sp:-.221em;--nb:.105em}
+:root.gf-mukta{--gur-font:"Mukta Mahee","Anek Gurmukhi",sans-serif;--gs:1.07;--gw:1.01;--hi:-.079em -10px .039em;--hb:-.06em;--sp:-.226em}
+:root.gf-riyasti{--gur-font:"Riyasti Hastlikhat";--gs:.98;--gw:1.14;--hi:-.129em -10px .089em;--hb:-.22em;--sp:-.35em;--nb:-.05em}
+:root.gf-utara{--gur-font:"Utara","Noto Sans Gurmukhi",sans-serif;--gs:.63;--gw:1.51;--hi:.02em -10px -.06em;--hb:.04em;--sp:-.32em}
+:root.gf-anek{--gur-font:"Anek Gurmukhi",sans-serif;--gs:1.02;--gw:1.03;--gwdth:100;--hi:-.073em -10px .033em;--hb:-.1em;--sp:-.276em}
+:root.gf-legacy{--gur-font:"AnmolUniBani","Noto Sans Gurmukhi",sans-serif;--gs:.95;--gw:1.02;--gl:1.36;--hi:-.195em -10px .071em;--hb:-.09em;--sp:-.317em}
 :root.gf-legacy.even{--gl:1.86;--hi:-.133em -10px .133em}
 .gf-legacy .line{--hf:linear-gradient(var(--here),var(--here)) 0 0/100% calc(100% - .15em) no-repeat}
 
@@ -89,7 +89,7 @@
 /* ground rules */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scrollbar-gutter:stable;background:var(--paper);overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-/* behind Home and the other screens the page does not move, so neither does the browser's own bar, nor ours */
+/* behind the other screens the page does not move */
 html.still{overflow:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);overflow-x:clip;overflow-anchor:none;touch-action:pan-y;
   font:450 16px/1.4 var(--ui);-webkit-font-smoothing:antialiased}
@@ -103,11 +103,11 @@ svg{width:24px;height:24px;display:block;flex:none}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--act) 60%,transparent);outline-offset:3px}
 .gb{font-family:"Noto Sans Gurmukhi",sans-serif;font-weight:600}
 .ic{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--act);flex:none;transition:transform .15s}
-/* pressed, or reached with the keys: one true circle round the sign, 44 px, whatever width the button has (DESIGN 4) */
+/* pressed, or reached with the keys: one true circle (DESIGN 4) */
 .ic:not(.live):active{background:radial-gradient(closest-side,var(--wash) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
 .ic:not(.live):focus-visible{outline:0;background:radial-gradient(closest-side,#0000 calc(100% - 4px),color-mix(in srgb,var(--act) 60%,transparent) calc(100% - 3px) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
 .ic:active{transform:scale(.94)}
-/* everything else that is pressed (DESIGN 4b): a shape of its own draws in; a bare row or tab is lit in its room; bare words step back */
+/* everything else that is pressed: DESIGN 4b */
 :is(.chip,.cta,.s-d,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.paath,.tickbox>*,.switch i,:is(.theme,.font) i){transition:scale .15s}
 :is(.chip,.s-d,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.sw-acts button):active,:is(.switch,.theme,.font):active i{scale:.96}
 .cta:active,.row.here:active,.paath.add:active,.paath:has(>.paath-go:active){scale:.98}
@@ -129,11 +129,14 @@ svg{width:24px;height:24px;display:block;flex:none}
 .lay-lines .line + .line{margin-top:.46em}
 /* the old page's rows, steps and dandi */
 .gf-legacy:not(.even) .lay-lines .line + .line{margin-top:12px}.gf-legacy:not(.even) :is(.line,.lines){word-spacing:.06em}
+/* Larivaar: each letter's own space (--sp, DESIGN 5p) taken back; a row still breaks there */
+.run.run.run .line{word-spacing:var(--sp)}.run :is(.hero-line,.hero-line small,.p-line,.r-t>b.gb,.d2 .pk,#miniText,.fav-pv,.big-pk){word-spacing:-.26em}
+.run .dn{margin:0 .2em 0 calc(.2em + var(--nb,0em))}.run .dn:first-child{margin-left:0}.run .dn:last-child{margin-right:0}
 .centred .lay-lines :is(.line,.book-head,.ang-sep,.section-head){text-align:center}
 .w{white-space:nowrap;border-radius:.28em;transition:opacity .3s,background-color .15s,color .2s}
 .p{white-space:nowrap}
 .w.num,.p.num{white-space:normal}
-/* a dandi, alone or round a number (.dn, ui.js), stays with the word before it, with the letter's own space on both sides */
+/* a dandi (.dn, ui.js) stays with the word before it */
 .dn{white-space:nowrap!important}
 :is(.lay-para,.lay-print) :is(.lines:not(.fav-list),.fav-card){font-family:var(--gur-font);font-size:min(calc(var(--reader-fs) * var(--gs)),calc((100vw - 64px) / 6 / var(--gw)));line-height:1}
 .dn.whole wbr{display:none}   /* a short number (॥੧॥) never splits; it takes its last word with it */
@@ -450,7 +453,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .idle .p-bar i{display:none}
 .p-left{font-size:14.5px;color:var(--ink-2)}
 .paath.add{display:grid;place-items:center;align-content:center;gap:10px;color:var(--act);font-weight:600;flex-basis:170px}
-/* the last days at a look (DESIGN 5j): how long, as bars; Nitnem; a row to each goal. A row's name is at the left (--nm wide), over columns pressed as one */
+/* the last days at a look (DESIGN 5j). --nm: the names' width */
 .lastd{--nm:106px;background:var(--tile);border-radius:20px;margin:16px -12px 0;padding:16px}
 .s-g{position:relative;display:flex;padding-left:var(--nm)}.s-l{position:absolute;inset:0;pointer-events:none}
 .s-d,.s-l{display:flex;flex-direction:column;align-items:center;color:var(--ink-2)}.s-l{align-items:flex-start}.s-d{flex:1 1 0;min-width:0;border-radius:12px}
