@@ -196,6 +196,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.6 | r1.97, t117 | a Bani read round after round is one text: no standing still near its end |
 | 1.7 | r1.103, t118 | over the join of two rounds nothing goes dim, and the place is right |
 | 1.8 | r1.105, t119 | a pankti that stands in several places: the first ahead |
+| 1.9 | r1.106, t120 | read fast, it keeps his pace while the phone sends no words, and wakes a mic gone quiet in 4 s, not 40 |
 
 ## Longer notes
 
