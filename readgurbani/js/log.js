@@ -66,6 +66,7 @@ bus.on("head", (id, h, o) => {
   if (far) place(from); soon();
 });
 bus.on("hand:jump", () => note("hand", "scrolled far from the place")); bus.on("landed", (k, i) => note("page", `opened at ${k}/${i}`)); bus.on("recenter", r => { if (r && r.show !== back) { back = r.show; note("back to the line", back ? "offered" : "gone"); } }); let back = false;
+bus.on("voice", x => note("voice", x));
 bus.on("setting", (k, v) => note("setting", { [k]: v }));
 /* the voice, and any wait for it that can be felt */
 let loads = 0; bus.on("audio:loading", on => { if (on) loads = loads || now(); else if (loads) { const ms = now() - loads; loads = 0; if (ms > 800) note("audio.wait", ms + " ms"); } });

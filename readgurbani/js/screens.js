@@ -45,7 +45,7 @@ export function cover() {
 }
 export function show(name, { keep = false } = {}) {
   const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); return; }
-  if (was === "search") closeSearchPanel(); if (was === "read" && Find) Find.close();
+  if (was === "search") { closeSearchPanel(); bus.emit("search:left"); } if (was === "read" && Find) Find.close();
   const back = was === "read" && name === "search" && One.fromResults(), one = was === "read" && One.viewing();
   if (one) One.leave(); else if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); One.leave(); }                             // the pankti being read, before anything shows it
   if (name === "read") Rounds.fresh(); now = name; body.dataset.screen = name; cover();
@@ -93,7 +93,7 @@ document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.onclick = () => s
 const onePage = () => ($("topBack").setAttribute("aria-label", One.fromResults() ? One.last ? "Search results" : "Search" : "Home"), resetTo("read", () => show(One.fromResults() ? "search" : "home")));
 One.init({ settled: () => { if (now === "read") { onePage(); paintTitle(); setBars(true); } } });
 function sameSearch() {
-  const inp = $("searchInput"), was = One.last; if (!inp || !was || !was.q) return; inp.value = was.q; inp.dispatchEvent(new Event("input", { bubbles: true }));
+  const inp = $("searchInput"), was = One.last; if (!inp || !was || !was.q) return; if (was.heard) import("rg/listen.js").then(m => m.again()); else { inp.value = was.q; inp.dispatchEvent(new Event("input", { bubbles: true })); }
   let n = 0; const t = setInterval(() => { if (now !== "search" || ++n > 60) { clearInterval(t); return; } if ($("searchResults").children.length) { clearInterval(t); $("scrSearch").scrollTop = was.y; } }, 100);
 }
 $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
@@ -101,7 +101,7 @@ $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
 /* the reading page's small search: no first screen shows it, so it comes once the page stands, or with the first press on it */
 let Find = null, coming = null; const everywhere = q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } };
 const finder = () => coming || (coming = import("rg/find.js").then(m => { Find = m; m.init(everywhere); return m; }, () => { coming = null; })), openFind = () => { if (Find) Find.open(); else finder().then(m => { if (m && now === "read") m.open(); }); };
-$("topSearch").onclick = openFind; bus.on("booted", () => { finder(); import("rg/recent.js").catch(() => {}); });
+$("topSearch").onclick = openFind; bus.on("booted", () => { finder(); import("rg/recent.js").catch(() => {}); import("rg/listen.js").catch(() => {}); });
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) redraw($(EL[n]), () => render(n)); };
 /* A list drawn again keeps what the eye and the hand were on: its place, each row's own, and the key's. What changed
@@ -487,8 +487,9 @@ function renderSearch(el) {
   /* before anything is typed: a personal hukam, and what was searched for lately */
   const first = h("div"), c = h("div", { class: "day-c hukam" }), late = h("section", { class: "blk" }); c.appendChild(btn("row", `<span class="r-t"><b>Personal hukam</b><span>A shabad from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam)); first.append(c, late); pg.appendChild(first);
   import("rg/recent.js").then(m => m.recent(late, put)).catch(() => {});
-  const see = () => { first.hidden = !!inp.value.trim(); x.hidden = !inp.value; st.hidden = !st.textContent || !inp.value.trim() && /^(Type a few|Loading)/.test(st.textContent); }; inp.addEventListener("input", see); see(); if (window.MutationObserver) new MutationObserver(see).observe(st, { childList: true });
-  all.addEventListener("click", e => { if (e.target.closest(".search-hit,#numBox .row")) bus.emit("sought", inp.value); }, true); inp.addEventListener("keydown", e => { if (e.key === "Enter") bus.emit("sought", inp.value); });
+  import("rg/listen.js").then(m => m.attach(all, el)).catch(() => {});      // until it is there the mic is the reader's own
+  const see = () => { const v = inp.dataset.heard; first.hidden = !!(inp.value.trim() || v || mic.classList.contains("listening")); x.hidden = !(inp.value || v); st.hidden = !st.textContent || !inp.value.trim() && /^(Type a few|Loading)/.test(st.textContent); }; inp.addEventListener("input", see); inp.addEventListener("heard", see); see(); if (window.MutationObserver) new MutationObserver(see).observe(st, { childList: true });
+  all.addEventListener("click", e => { const b = e.target.closest(".search-hit,#numBox .row"), l = b && b.querySelector(".sh-text"); if (b) bus.emit("sought", inp.value || l && l.textContent.replace(/[॥।;,.\d੦-੯]+/g, " ")); }, true); inp.addEventListener("keydown", e => { if (e.key === "Enter") bus.emit("sought", inp.value); });
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
 

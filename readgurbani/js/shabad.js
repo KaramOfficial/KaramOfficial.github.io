@@ -70,7 +70,7 @@ bus.on("stream:changed", () => {
 /* in */
 export function fromSearch(key, idx) {
   const box = document.getElementById("searchInput"), scr = document.getElementById("scrSearch");
-  results = true; last = { q: box ? box.value : "", y: scr ? scr.scrollTop : 0 }; return open(key, idx, { key, idx });
+  results = true; last = { q: box ? box.value || box.dataset.heard : "", heard: !!box && !box.value, y: scr ? scr.scrollTop : 0 }; return open(key, idx, { key, idx });
 }
 /* a personal hukam, from Home or from Search: its own page from its beginning, the tab on the pankti it is known by */
 export function hukam(x) {

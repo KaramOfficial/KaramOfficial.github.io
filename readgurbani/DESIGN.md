@@ -617,6 +617,11 @@ A field, a second round button beside it and a line of instructions stood there.
   first, a cross to each. A press searches it again. Taken away or cleared has Undo. None yet: no heading and no tile.
 - A search is one worth finding again when something was opened from it, or the keyboard's Search was pressed; what was only being typed is not.
 - **The results** are as they were, list and lines (Karam: "search current results UI seems to be ok").
+- **By voice** (r1.98; Karam: "Mic should start using the new tech from follow me to quickly show results and update them on the fly"): the same
+  list, from his second word on, and it sharpens while he speaks. Calm comes first: a better first result comes at once, the rest at most once in
+  .9 s; rows keep their order and new ones come under them; one passes another only when it is clearly the better; under a finger nothing moves.
+  The mic's breathing round is the only sign that it listens, and it goes out by itself once the pankti is plain. What was heard is not written
+  in the box, for the phone often spells it wrong; the cross clears it like anything typed.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
