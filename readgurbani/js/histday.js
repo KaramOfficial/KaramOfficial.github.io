@@ -56,7 +56,7 @@ const pvOf = p => [p.s.to, p.s.from].map(x => x && x.key === p.key && x.idx === 
 /* its whole text: four at a time, and none any more once the list is gone from sight */
 const waits = []; let busy = 0;
 function next() { while (busy < 4 && waits.length) { const [el, key, put] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; getItem(key).then(put, () => {}).then(() => { busy--; next(); }); } }
-/* in a day's row a pankti only says where: its first words, whole ones, as many as stand beside the Angs and the hour */
+/* in a day's row a pankti only says where: its first words, whole ones */
 const cut = new WeakMap(), wide = new Map(); let pen = null, face = "";
 /* a word is measured once for its font and the widths are added up from the front, as far as the row goes; all is read first, then all is written */
 const span = (w, font) => { const k = font + "|" + w; let x = wide.get(k); if (x == null) { pen = pen || document.createElement("canvas").getContext("2d"); if (face !== font) pen.font = face = font; x = pen.measureText(w).width; if (wide.size > 4000) wide.clear(); wide.set(k, x); } return x; };
@@ -136,7 +136,7 @@ export function goDay(d) {
   if (document.body.dataset.screen === "yours") refold("pick", go); else go(); toDay(d);
 }
 /* the last days at a look: time, then Nitnem, then the goals (DESIGN 5j) */
-/* so many days leave each name its own place at the left: five on a phone, more where there is room */
+/* five days on a phone, more where there is room */
 const lastN = () => innerWidth >= 900 ? 14 : innerWidth >= 560 ? 7 : 5, WORDS = { 5: "five", 7: "seven", 14: "fourteen" };
 let drawnN = lastN(); addEventListener("resize", () => { if (lastN() !== drawnN) { drawnN = lastN(); bus.emit("history"); } });
 const brief = ms => { const m = Math.round(ms / 60e3); if (!ms) return ""; if (m < 60) return Math.max(1, m) + "m"; const x = Math.round(m / 30); return (x >> 1) + (x % 2 ? "½" : "") + "h"; };

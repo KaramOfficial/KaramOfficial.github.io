@@ -12,7 +12,7 @@ export const standing = () => away;
 export function stand(on) { away = on; sync(); }
 let laps = [], at = 0, sec = null, id = "", eye = null;            // laps: {el, pos, no, read} from the top down; at: the real one
 const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
-/* the goal whose rounds are on the page; and the one they should be of: that of the Bani being read; else the one there is; else any on the page still to be read */
+/* the goal whose rounds are on the page; and the one they should be of: the Bani's being read; else the one there is */
 const mine = () => away || !sec ? null : from(id);
 function ask() {
   if (away) return null; const here = k => { const G = k && from(k); return G && S.sectionOf("b:" + k) ? G : null; }, live = G => !!G && !(G.reached && !G.tail);

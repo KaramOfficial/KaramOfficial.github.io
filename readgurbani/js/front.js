@@ -5,7 +5,7 @@ import { headKey } from "gr/store.js";
 import { noted } from "rg/note.js";
 const MOST = 40; let kept = ls.get("rg-front", null), saveT = 0; if (!kept || typeof kept !== "object" || Array.isArray(kept)) kept = {};
 const save = () => { clearTimeout(saveT); saveT = 0; ls.set("rg-front", kept); };
-/* k: the text's key and the pankti; what is kept: its words, the pankti they are (a reading not begun shows a later one), and what is noted with it (note.js): its words, and 1 where they stand above */
+/* k: the text's key and the pankti; what is kept: its words, the pankti they are, and what is noted with it (note.js), 1 where that stands above */
 export const textOf = k => { const x = kept[k]; return Array.isArray(x) && typeof x[0] === "string" && x[1] >= 0 ? x : null; };
 export function keepText(k, text, j, by = "", up = false) {
   const x = [text, j, by, up ? 1 : 0]; if (k.startsWith("f:") || String(kept[k]) === String(x)) return; delete kept[k]; kept[k] = x;

@@ -16,7 +16,6 @@ let hooks = { settled() {} }; export const init = h => { hooks = h; };
 export const viewing = () => !!view || coming;
 /* the page was reached from Search: Back goes there */
 export const fromResults = () => results;
-export const wholeName = () => found && found.key;
 export let last = null;                                           // the search as it was: { q, y }
 
 /* which lines */
@@ -103,12 +102,17 @@ async function open(key, idx, tab) {
   } finally { if (my === seq) { mine = false; coming = false; hear(); hooks.settled(); } }
 }
 /* Next and Previous: the Shabad after this one; its own beginning, then the one before */
-export async function step(dir) {
+export async function step(dir, straight) {
   if (!view || coming) return; const a = view.parts[0], z = view.parts[view.parts.length - 1], h = getHead();
-  if (dir < 0 && h && !(headKey(h) === a.key && h.idx <= a.from + 2)) return open(a.key, a.from);
+  if (dir < 0 && !straight && h && !(headKey(h) === a.key && h.idx <= a.from + 2)) return open(a.key, a.from);
   const n = dir > 0 ? (z.to + 1 < peekItem(z.key).lines.length ? { key: z.key, idx: z.to + 1 } : { key: z.key.startsWith("a:") && nextKey(z.key), idx: 0 }) : a.from ? { key: a.key, idx: a.from - 1 } : { key: a.key.startsWith("a:") && prevKey(a.key), idx: Infinity };
   if (!n.key) return; if (dir > 0) return open(n.key, n.idx);
   const it = await getItem(n.key).catch(() => null); if (!it || !view) return; const p = (await partsOf(n.key, Math.min(n.idx, it.lines.length - 1)))[0]; return open(p.key, p.from);
+}
+/* what stands beside the one on the page: is there one before it, and after */
+export function beside() {
+  if (!view) return null; const a = view.parts[0], z = view.parts[view.parts.length - 1], it = peekItem(z.key), ang = a.key.startsWith("a:");
+  return { bani: ang ? null : a.key.slice(2), prev: a.from > 0 || ang && !!prevKey(a.key), next: !it || z.to + 1 < it.lines.length || ang && !!nextKey(z.key) };
 }
 /* what the account is told of a reading that is only borrowed (sync-store.js) */
 export const placeFor = (id = activeCtx()) => snap && id === snap.ctx ? snap.head : getHead(id);

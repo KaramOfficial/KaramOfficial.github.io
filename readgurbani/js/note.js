@@ -15,5 +15,5 @@ export function noted(key, i, it = peekItem(key)) {
   if (i) return title(L[i - 1]) && with_(L[i - 1]) ? { ...out, by: last(L, i - 1), up: true } : out;
   if (!ENDS.includes(n - 1)) return out; const k = "a:" + (n - 1), x = peekItem(k); return x ? { ...out, by: last(x.lines, x.lines.length - 1), up: true } : { ...out, need: k };
 }
-/* the two run on as one, where a preview is small. His own line is never pushed out: a title above it is left off where there is one short row, and when it is long */
+/* the two run on as one, where a preview is small. His own line is never pushed out: a long title above it is left off */
 export const run = (n, short = false) => !n.by || n.up && (short || n.by.split(" ").length > 7) ? n.text : n.up ? n.by + " " + n.text : n.text + " " + n.by;

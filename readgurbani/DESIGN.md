@@ -449,10 +449,15 @@ they do anywhere. What changes is only this:
   active line is a thin grey bar beside the text and a sung word is a wash, so the
   three never look alike, and one pankti can carry all of them. The tab stays when
   the reading goes on in the Granth, and goes when the page is left.
-- **One way out to the whole.** Over the dock, where the way back stands: "See in
-  Sri Guru Granth Sahib Ji" (or the Bani's name). It opens on the same pankti.
+- **One row for this page** (r1.115; Karam, 30 December: "shabad view should show next and previous
+  buttons to show next or previous shabads"). Over the dock, where the way back stands, in place of the one
+  button that was there: Previous, Whole Ang (or Whole Bani), Next, in words, three parts of one tile with a hairline between
+  them. The title above says Shabad, so Next is the next Shabad without saying it. Whole Ang is what "See in
+  Sri Guru Granth Sahib Ji" was, on the same pankti; the long name left no room for the other two. The row comes and goes
+  with the pill, by hand and with Follow me on. Where there is no Shabad further, that part is at .35 (4b).
 - **The title** says Shabad where the reading's name stands. No other label.
-- **Next and Previous** go to the next Shabad and the one before, each by itself too.
+- **Next and Previous** go to the next Shabad and the one before, each by itself too, from its title. The full bar's two arrows do the same;
+  its left one goes to this Shabad's own beginning first, as an arrow beside Play does everywhere.
 - **It is a look-up.** No saved place moves, not even Default's, until he goes on
   into the Granth. Back returns to the results as they were (from a hukam: to Home, or Search).
 - **The audio** ends with the Shabad and stands ready at its beginning.

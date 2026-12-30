@@ -22,7 +22,7 @@ export { dayOf };
 const isOn = id => !!(id && L[id] && L[id].n > 0 && baniById(id)), ids = () => Object.keys(L).filter(isOn).sort((a, b) => L[a].at - L[b].at || (a < b ? -1 : 1));
 export const countOf = (d, id = now_()) => Math.max(0, [days, ...Object.values(others)].reduce((a, x) => a + ((x[d] && x[d][id]) || 0), 0));
 const gap = n => Math.min(40, Math.ceil(n * 0.1)), stale = (r, now = Date.now()) => r.d !== dayOf(now) && now - (r.at || 0) > OLD;
-/* how much of a goal's round under way has gone by, in percent, from its first panktis on; 0 before them, at its beginning (there it is to begin) and once it is counted */
+/* how much of a goal's round under way has gone by, in percent; 0 at its beginning and once it is counted */
 function partNow(id) {
   const r = R[id]; if (!r || r.tail || !r.r.length || stale(r)) return 0;
   const n = lenOf(id), h = getHead("bani:" + id); return n && !(h && h.ts > 1 && !h.idx) ? clamp(Math.round(rangeCount(closed(r.r, gap(n))) / n * 100), 1, 99) : 0;

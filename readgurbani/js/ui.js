@@ -196,15 +196,16 @@ function paintWay() {
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;
   const t = on && fm && !!there; if ($("thereBtn").hidden === t) $("thereBtn").hidden = !t;
-  const w = on && !hidden && !fm && !c && One.viewing(), wb = $("wholeBtn");
-  if (w) { const k = One.wholeName() || "a:"; wb.textContent = "See in " + (k.startsWith("b:") ? baniById(k.slice(2)).en : "Sri Guru Granth Sahib Ji"); } if (wb.hidden === w) wb.hidden = !w;
+  /* one Shabad's own row (DESIGN 5f) */
+  const n = on && !hidden && !c && One.beside(), w = $("wholeBtn"), B = [$("onePrev"), w, $("oneNext")];
+  if (n) { w.textContent = n.bani ? "Whole Bani" : "Whole Ang"; w.setAttribute("aria-label", "See in " + (n.bani ? baniById(n.bani).en : "Sri Guru Granth Sahib Ji")); B[0].disabled = !n.prev; B[2].disabled = !n.next; } if (w.hidden === !!n) [$("oneRow"), ...B].forEach(x => { x.hidden = !n; });
 }
-$("wholeBtn").onclick = () => One.seeWhole();
+$("wholeBtn").onclick = () => One.seeWhole(); $("onePrev").onclick = () => One.step(-1, true); $("oneNext").onclick = () => One.step(1);
 /* Follow me: a finger that scrolls takes the page, and it stays taken (Karam, 28 December): this is the way back to the light */
 let taken = false; bus.on("fm:hand", v => { taken = v; paintWay(); });
 $("recenterBtn").onclick = () => { if (fmOn() && taken && fmBack()) return; takeReading(); E.recenter(); };
-/* Follow me hears him clearly somewhere else in what he reads, further than his pace explains (R 13.3, "What a move costs"): the light stays, and
-   this chip goes there. It goes by itself: he reads on here, or nothing more is heard there. Swiped away, that part isn't offered again */
+/* Follow me hears him clearly somewhere else in what he reads (R 13.3, "What a move costs"): the light stays, and this chip goes there.
+   Swiped away, that part isn't offered again */
 let there = null; const noThere = [];
 async function offerThere(o) {
   if (o && noThere.some(x => x.key === o.key && Math.abs(x.li - o.li) < 2 * NEAR)) o = null; const fresh = o && !there; there = o; if (!o) { paintWay(); return; }
@@ -415,7 +416,7 @@ function paintLoop() { const id = folderOfCtx(); $("loopBtn").hidden = !id; $("s
 $("loopBtn").onclick = () => { const id = folderOfCtx(); if (!id) return; const on = !folderLoops(id); setFolderLoop(id, on); toast(on ? "Loop on: the folder repeats" : "Loop off: stops at the end"); };
 ["ctx", "favs", "favs:loop"].forEach(ev => bus.on(ev, paintLoop));
 $("followBtn").classList.toggle("none", !fmAvailable);
-/* Follow me hears another place clearly: offered on the place card, never gone to by itself. One put away is not offered again until it is started anew (R 13.4) */
+/* Follow me hears another place clearly: offered on the place card (R 13.4) */
 { let card = null; const no = new Set();
   bus.on("fm", f => { if (!f.on) { no.clear(); noThere.length = 0; offerThere(null); } });
   bus.on("fm:offer", o => {
@@ -486,7 +487,7 @@ export function pickFont(id) {
   if (theme() === "legacy") { setOwn("inLegacy", id); return switchFont(); }
   const to = id === "anek" || id === "legacy" ? "noto" : id, same = settings.gurFont === to; setOwn("anek", id === "anek"); setOwn("akhar", id === "legacy"); setSetting("gurFont", to); if (same) switchFont();
 }
-/* the Legacy letter's rows: as in the old app, or as far apart as the other letters' */
+/* the Legacy letter's rows */
 root.classList.toggle("even", own.rows === "even");
 export function setRows(v) { const ref = settleRef(); setOwn("rows", v); root.classList.toggle("even", v === "even"); relayout(ref.line); settle(ref); }
 /* Larivaar: only how it is drawn (DESIGN 5p). The words, their spaces and all that goes by them stay as they are */

@@ -60,7 +60,10 @@ for width in range(320, 481, 2):
         if tw(t, px, 600) > r: bad.append(f"full bar {width}: {t} is cut, {tw(t, px, 600):.0f} in {r:.0f}")
 if "#way{position:fixed;z-index:39;left:50%;width:max-content;max-width:calc(100% - 20px);flex-wrap:wrap" not in css: bad.append("the row over the pill doesn't wrap")
 for width in (320, 344, 360):
-    for t in ("Back to the line", "See in Sri Guru Granth Sahib Ji"):
+    for mid in ("Whole Ang", "Whole Bani"):      # DESIGN 5f: Previous, Whole Ang, Next in one row
+        p, px = (20, 15) if width <= 350 else (32, 16); w = sum(tw(t, px, 600) for t in ("Previous", mid, "Next")) + 3 * p - (0 if width <= 350 else 8) + 40 + 2
+        if w > width - 20: bad.append(f"{width} px: a Shabad's row is wider than the screen, {w:.0f}")
+    for t in ("Back to the line",):
         if tw(t, 16, 600) + (28 if width <= 350 else 44) > width - 20: bad.append(f"{width} px: '{t}' is wider than the screen")
 # DESIGN 5e: a Bani's name, its round and how far it is, in one row: Home's lead (27 px) and the lists (23 px)
 for width in range(320, 481, 2):

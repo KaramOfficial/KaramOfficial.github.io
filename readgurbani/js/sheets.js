@@ -238,7 +238,7 @@ function followMe(b) {
   fmLit(b); const snd = soundMeta();
   if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
 }
-/* what the app did, what Follow me heard, and the voice if it was recorded: one Send for all of it, one Copy, one Clear (SPEC 16); of the last so many minutes, or all */
+/* the logs: one Send, one Copy, one Clear (SPEC 16) */
 const AGO = [[5, "5 min"], [15, "15 min"], [30, "30 min"], [0, "All"]];
 const OF = [["fm", "Follow me"], ["app", "The app"], ["", "Both"]];
 function logs(b) {
