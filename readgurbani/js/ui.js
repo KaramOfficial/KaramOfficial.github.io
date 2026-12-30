@@ -320,7 +320,7 @@ document.addEventListener("click", e => {
   /* asked of the way the press came, not of where its target is now: a button that draws itself again as it is
      pressed (the theme) has thrown the pressed icon away by then, and that was taken for a tap on the page */
   if (body.dataset.screen !== "read" || e.composedPath().some(n => n.matches && n.matches(UI_SEL))) return;
-  const bl = e.target.closest("#stream .bani-link"); if (bl) { E.openBani(bl.dataset.b); return; }
+  const bl = e.target.closest("#stream .bani-link"); if (bl) { import("rg/screens.js").then(m => m.openBani(bl.dataset.b)); return; }
   if (fmTakes) seen();
   if (E.handReading()) lightPlace();                              // whatever else this tap does: say a word, bring the controls or put them away
   const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() || fmOn() ? 9 : 22));

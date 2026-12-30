@@ -22,7 +22,8 @@ bus.on("ctx", () => { if (switching()) { E.app.landingUntil = Infinity; free = h
 ["landed", "audio:play", "fm"].forEach(ev => bus.on(ev, () => { if (switching()) return; if (free) free(); free = null; if (E.app.landingUntil === Infinity) E.app.landingUntil = 0; }));
 bus.on("landed", (key, idx) => { const a = came[activeCtx()]; if (a && a.key === key && a.idx === idx) delete came[activeCtx()]; });
 bus.on("head", (id, h, o) => {
-  if (o && o.remote) { came[id] = { key: headKey(h), idx: h.idx }; return; }
+  if (o && o.remote) { if (E.app.placeless(id, h.idx, h.ts)) { delete came[id]; return; }      // a Bani completed there: nothing to go back to
+    came[id] = { key: headKey(h), idx: h.idx }; return; }
   const a = came[id]; if (!a) return; delete came[id];
   if (!(o && o.follow) || document.body.dataset.screen === "read" && lineEl(a.key, a.idx) && onPage(a.key, a.idx)) return;   // a jump keeps its own way back
   showFloat("Your other device was at " + itemPlace(a.key), [["Go there", () => E.arriveIn(id, a.key, a.idx)]], 12000, "place");

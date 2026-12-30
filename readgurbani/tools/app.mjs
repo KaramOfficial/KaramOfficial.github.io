@@ -26,9 +26,9 @@ export async function boot({ ls = {}, lh = 44, now = new Date(2026, 11, 26, 20, 
   const measure = () => {
     if (mo.takeRecords().length) dirty = true; if (!dirty) return; dirty = false; tops = new Map(); let y = 80; const st = d.getElementById("stream");
     [...st.children].forEach(sec => { const y0 = y; const walk = n => { for (const c of n.children) { if (c.matches("p.line")) { if (E2.air && c.matches(".title.opens")) y += E2.air; const h = E2.lh * (1 + Math.floor((c.textContent.length || 1) / E2.wrap)); tops.set(c, [y, h]); y += h; } else if (c.matches("header.book-head")) { tops.set(c, [y, 160]); y += 160; } else if (c.matches(".ang-sep,.section-head")) { tops.set(c, [y, E2.sep]); y += E2.sep; } else if (c.matches(".lines")) walk(c); } }; walk(sec); tops.set(sec, [y0, y - y0]); });
-    H = y + 300;
+    H = y + E2.foot;
   };
-  const E2 = { lh, wrap: 60, frame: 16, sep: 90, air: 0 };      // sep: an Ang's separator; air: before a title. As on a phone: 170 and 55
+  const E2 = { lh, wrap: 60, frame: 16, sep: 90, air: 0, foot: 300 };      // sep: an Ang's separator; air: before a title. As on a phone: 170 and 55; foot: under the last line, there 60% of the screen
   const rect = (t, h) => ({ top: t, bottom: t + h, height: h, left: 20, right: 380, width: 360, x: 20, y: t });
   w.Element.prototype.getBoundingClientRect = function () { measure(); let e = this; if (e.className === "post") return rect(parseFloat(e.style.top) / 100 * vh, 0); const s = e.closest && e.closest("#stream"); if (!s) return rect(0, 0); while (e && !tops.has(e)) e = e.parentElement; if (!e || e === s) return rect(80 - sy, H); const [t, h] = tops.get(e); return rect(t - sy, h); };
   w.Element.prototype.getClientRects = function () { return [this.getBoundingClientRect()]; };

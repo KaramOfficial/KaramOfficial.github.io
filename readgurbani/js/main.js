@@ -10,7 +10,7 @@ import { initStream } from "gr/stream.js";
 import { activeCtx, ready, flushPlace } from "gr/store.js";
 import * as E from "gr/engine.js";
 import { initUI, own, showFloat } from "rg/ui.js";
-import { show } from "rg/screens.js";
+import { show, openBani } from "rg/screens.js";
 import "rg/sheets.js";
 import "gr/history.js";
 import { recover } from "rg/shabad.js";
@@ -50,9 +50,8 @@ addEventListener("focus", fresh);
   show(to || own.openTo === "read" || was === "read" ? "read" : "home");
   RG.shown = Math.round(performance.now()); $("bootMsg").hidden = true; import("rg/count.js").catch(() => {}); recover();      // the number to press, once there is one to see
   if (!to) await new Promise(r => { requestAnimationFrame(() => setTimeout(r, 0)); setTimeout(r, 100); });      // what is ready is seen first, then the page behind it is made
-  if (to) await E.openTarget(to.key, to.idx); else { viewOf(); await E.enterCtx(activeCtx()); }
+  if (to) await E.openTarget(to.key, to.idx); else { viewOf(); const c = activeCtx(); if (own.openTo === "read" && was !== "read" && c.startsWith("bani:")) await openBani(c.slice(5)); else await E.enterCtx(c); }
   bus.emit("booted"); RG.stood = Math.round(performance.now()); setTimeout(() => import("rg/log.js").catch(() => {}), 300); setTimeout(() => import("rg/goalsync.js").catch(() => {}), 200); setTimeout(() => fresh(true), 4000);      // the page came from the phone: is there a newer one?
-  if (Date.now() < Date.UTC(2026, 11, 31)) import("rg/bring-back.js").then(m => m.bringBack()).catch(() => {});
   setTimeout(() => import("rg/words.js").catch(() => {}), 1500);      // Search's own thread
   initSync();
   if (/:copied$/.test(ls.raw("first") || "") && !ls.raw("told")) { ls.set("told", 1); showFloat("Your places and Paaths came across from the Gurbani Reader.", [], 5000); }

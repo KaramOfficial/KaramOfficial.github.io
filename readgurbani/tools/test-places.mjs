@@ -7,7 +7,7 @@ T.set=(id,h,o={})=>{T.heads[id]=h;T.bus.emit("head",id,h,o)};
 const M={util:"export const bus=T.bus,ls={get:(k,d)=>T.ls[k]??d,set(){}},previewText=x=>x;",store:"export const activeCtx=()=>T.active,headKey=h=>(h.mode==='bani'?'b:':'a:')+h.item,clearView=()=>{},getHead=(i=T.active)=>T.heads[i],getView=()=>null,setHead=T.set;",
 stream:"export const stream={sections:[]},lineAtY=()=>null,lineEl=(k,i)=>k+'/'+i in T.tops?{getBoundingClientRect:()=>({top:T.tops[k+'/'+i]})}:null;",
 data:"export const itemPlace=k=>k,peekItem=()=>null,baniKey=x=>'b:'+x,nextKey=()=>null,getItem=async()=>({lines:Array.from({length:800},(_,i)=>({start:i,text:'l'+i}))});",
-engine:"export const app={landingUntil:0},readingY=()=>200,handReading=()=>true,arriveIn=()=>{},land=async(k,i)=>{T.lands.push(k+'/'+i);T.tops[k+'/'+i]=60;T.bus.emit('landed',k,i);return true};",
+engine:"export const app={landingUntil:0,hist:{},placeless:()=>false},readingY=()=>200,handReading=()=>true,arriveIn=()=>{},land=async(k,i)=>{T.lands.push(k+'/'+i);T.tops[k+'/'+i]=60;T.bus.emit('landed',k,i);return true};",
 sync:"export const goThere=()=>{T.go++},offerPlace=()=>{};",ui:"export const holdHand=()=>()=>{},showFloat=(t)=>T.notes.push(t);",config:"export const BANIS=[{id:'japji'},{id:'jaap'}];",rounds:"export const after=k=>k==='b:japji'?'b:jaap':null,pos=()=>0,posOf=()=>0,sent=()=>false;",audio:"export const player={paused:true,el:{}};",
 history:"export const sessions=()=>T.hist,addRange=(r,a,b)=>[...r,[a,b]],rangeCount=r=>r.reduce((s,[a,b])=>s+b-a+1,0);"};
 for(const k in M)fs.writeFileSync(D0+"/"+k+".mjs",M[k]);

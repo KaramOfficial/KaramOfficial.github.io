@@ -18,7 +18,7 @@ import { toPankti, toLatest } from "rg/arrive.js";
 import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
-import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, over, waits, dayStart } from "rg/today.js";
+import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, begin, over, waits, dayStart } from "rg/today.js";
 import { goal, goals, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
@@ -144,7 +144,8 @@ bus.on("history", () => { if (now === "home" && drawn !== homeSays(nitnem(today(
 /* a Bani for today: one that was read starts from its beginning */
 export async function openBani(id) {
   await getItem(baniKey(id)).catch(() => null);                  // its length says whether its place is its end
-  return fromStart(id) ? E.openTarget(baniKey(id), 0) : E.openBani(id);
+  if (fromStart(id) && !(!player.paused && player.key === baniKey(id))) begin(id);      // its last panktis are being played: to them
+  return E.openBani(id);
 }
 /* a Bani and its day: the circle says how far it has been read today and, pressed,
    ticks it (read from a gutka, heard elsewhere) or takes the tick back */

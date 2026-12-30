@@ -7,10 +7,10 @@ import { peekItem, getItem, baniKey } from "gr/data.js";
 import { after, pos as round, posOf, sent } from "rg/rounds.js";              // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
-import { getHead, setHead, getView, activeCtx } from "gr/store.js";
+import { getHead, setHead, getView, clearView, activeCtx } from "gr/store.js";
 import { player } from "gr/audio.js";
 import { stream, lineAtY } from "gr/stream.js";
-import { readingY, handReading } from "gr/engine.js";
+import { readingY, handReading, app as E_app } from "gr/engine.js";
 import { DAY_FROM, dayStart, dayOf, dayOn, startOf, markOf, setMark } from "rg/days.js";
 
 /* the day: from 2 in the morning to 2 in the morning
@@ -114,7 +114,7 @@ export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length
 let theirs = null; const reader = () => { if (!theirs) { const h = window.readerHistory && window.readerHistory(); theirs = h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []).filter(s => s && s.id && s.items) : []; } return theirs; };
 addEventListener("storage", e => { if (!e.key || e.key === "gurbani-reader:history-v1") theirs = null; }); document.addEventListener("visibilitychange", () => { theirs = null; });
 /* a round of the goal read or counted is that Bani read (goal.js says how many) */
-let countOn = () => 0, toRead = () => []; export const setCounts = (f, g) => { countOn = f; toRead = g; };
+let countOn = () => 0, toRead = () => [], aimed = () => false; export const setCounts = (f, g, on) => { countOn = f; toRead = g; aimed = on; };
 export const today = (list = sessions(), now = Date.now()) => dayState(dayOf(now), list);
 export function dayState(day, list = sessions()) {
   const b = day === dayOf() ? book() : {}, got = {}, out = {}, from = startOf(day), till = startOf(dayOn(day, 1)), then = s => { const m = s.start + (s.act || 0) / 2; return m >= from && m < till; };
@@ -182,7 +182,7 @@ export function lenOf(id) {
 /* true, false, or null while the length is still being fetched */
 export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!hd || !(hd.ts > 1)) return false;
-  const n = lenOf(id); return n ? hd.idx >= n * 0.96 : null;
+  const n = lenOf(id); return n ? hd.idx >= Math.min(n * 0.96, n - 3) : null;      // the last three: as a sitting's end is told above; a short Bani's last one doesn't come up to the reading line
 }
 /* a Bani read on another device
    The account carries all of History, but no place for a Bani. So its place comes from where the percentage comes from: the
@@ -197,7 +197,8 @@ export async function bringPlaces() {
   for (const k in best) {
     const id = "bani:" + k.slice(2), b = best[k], later = () => { const h = getHead(id); return !h || !(h.ts > 1) || b.at > h.ts + 60e3 && h.idx !== b.idx && (!b.own || Math.abs(h.idx - b.idx) > 25); };
     if (!later()) continue;
-    const it = await getItem(k).catch(() => null), l = it && it.lines[b.idx]; if (!l || !later() || id === activeCtx() && !player.paused) continue;
+    const it = await getItem(k).catch(() => null), l = it && it.lines[b.idx], end = !!l && fromStart(k.slice(2), today(), { idx: b.idx, ts: b.at }); if (end && (b.own || id === activeCtx() && document.body.dataset.screen === "read")) continue;      // completed: nothing to go back to
+    if (!l || !later() || id === activeCtx() && !player.paused) continue;
     setHead(id, { mode: "bani", item: k.slice(2), idx: b.idx, start: l.start, t: l.start, ts: b.at, pv: previewText(l.text) }, { remote: true }); any = true;
     if (id === activeCtx() && document.body.dataset.screen === "read") import("gr/sync.js").then(m => m.offerPlace());
   }
@@ -205,9 +206,18 @@ export async function bringPlaces() {
 }
 let bringT = 0; const bring = () => { clearTimeout(bringT); bringT = setTimeout(bringPlaces, 400); };
 bus.on("history", bring); bus.on("booted", bring);
-/* pressed, a Bani opens where it was left. From its beginning only when that place
-   is its end and it has been read: today, or on a day before */
-export function fromStart(id, t = today()) { const h = getHead("bani:" + id); return atEnd(id) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()); }
+/* pressed, a Bani opens where it was left. A completed one has no place to go back to (Karam, 30 December: "next time opening should start again right,
+   instead of saying oh I know you place"): its place is its end and it has been read, today or on a day before; or it was ticked by hand after that
+   place was left (a goal's tick says "one read elsewhere", not this round). The place itself stays, so a tick taken back gives it again */
+const ticked = (id, h) => !aimed(id) && [dayOf(), dayOf(h.ts)].some(d => { const m = markOf(d, id); return !!m && m[0] === 1 && m[1] > h.ts; });
+export function fromStart(id, t = today(), h = getHead("bani:" + id)) { return !!h && h.ts > 1 && (atEnd(id, h) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()) || ticked(id, h)); }
+/* …and is not offered as one: a place in it from another sitting or device (sync.js asks) */
+E_app.placeless = (ctx, idx, at) => ctx.startsWith("bani:") && fromStart(ctx.slice(5), today(), { idx, ts: at });
+/* begun again: from its first pankti, with nothing behind it on Undo */
+export function begin(id) {
+  const it = peekItem(baniKey(id)), l = it && it.lines[0], c = "bani:" + id; if (!l) return; if (!player.paused) player.pause();
+  delete E_app.hist[c]; clearView(c); setHead(c, { mode: "bani", item: id, idx: 0, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) });
+}
 /* read, and not begun again: its place says nothing more, so the next Bani has the say */
 export function over(id, t = today()) { const h = getHead("bani:" + id); return fromStart(id, t) || !!(h && h.idx <= 2 && t[id] && t[id].done); }
 /* where a Bani opens: 0 when it was never opened or was read to its end */
