@@ -18,6 +18,8 @@ const read = async (a, key, idx, ctx) => { await a.scr.read(() => a.E.openTarget
   ok("a Paath's card, on a title: the two run on as one", await card("a:83", 2) === T("a:83", 2) + " " + T("a:83", 3), txt(a.$(".paath .p-line"))); ok("on the pankti: title first", await card("a:83", 3) === T("a:83", 2) + " " + T("a:83", 3), txt(a.$(".paath .p-line")));
   ok("a title of more than seven words is left off", (() => { const L = item("a:14").lines; return L[1].text.split(" ").length > 7; })() ? await card("a:14", 2) === T("a:14", 2) : true, txt(a.$(".paath .p-line")));
   const N = await a.imp("rg/note"), D = await a.imp("gr/data"); await D.getItem("a:83"); const n = i => N.noted("a:83", i); ok("one short row: a title with its pankti, a pankti alone", clean(N.run(n(2), true)) === T("a:83", 2) + " " + T("a:83", 3) && clean(N.run(n(3), true)) === T("a:83", 3));
+  /* a line kept by itself (folders.js), a title in an Ang that ends in one: alone, not joined with the next Ang's pankti */
+  { const lines = new Array(40); lines[7] = { text: "ਸਲੋਕੁ ॥", hdr: true }; await D.getItem("a:88"); ok("a title kept without what follows it stands alone", N.noted("a:87", 7, { lines }).by === "" && !N.noted("a:87", 7, { lines }).need); }
   /* a folder: a line of another entry is never its title */
   const two = { lines: [{ text: "ਸਲੋਕੁ ॥", hdr: true, eid: "x" }, { text: "ਇਕ ਪੰਕਤੀ ॥", eid: "y" }] }; ok("a folder's entries stay apart", N.noted("f:z", 1, two).by === "" && N.noted("f:z", 0, two).by === ""); errs.push(...a.errs); }
 /* what is shown is a run of lines as they stand there: never one left out between two (Karam, 30 December, Ang 80) */

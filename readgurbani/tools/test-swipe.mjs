@@ -3,7 +3,7 @@
 import { boot, checker } from "./app.mjs"; const ok = checker(), J = JSON.stringify;
 const a = await boot({ phone: true }), d = a.d, $ = a.$, RV = a.store.REVIEW, key = "f:" + RV, items = () => a.store.favById(RV).items.map(e => e.id);
 for (const [k, i, w] of [["b:japji", 10, 0], ["b:japji", 40, 1], ["a:26", 4, 1], ["a:26", 8, 1], ["a:300", 5, 0]]) await a.E.addReview(k, i, w); { const it = a.store.favById(RV).items; it[0].ts -= 3 * 864e5; }
-await a.scr.read(() => a.E.openFav(RV)); await a.pass(2500); await a.pass(500);
+{ const p = a.scr.read(() => a.E.openFav(RV)); await a.pass(2500); await p; await a.pass(500); }
 const cards = () => [...d.querySelectorAll("#stream .fav-card")], card = id => cards().find(c => c.dataset.e === id), sw = c => parseFloat(c.style.getPropertyValue("--sw")) || 0, notes = () => [...d.querySelectorAll("#float .note:not(.out)")].map(n => n.querySelector("span").textContent);
 let clock = 1e5; const P = (t, el, x, y, o = {}) => { const e = new a.w.Event(t, { bubbles: true, cancelable: true }); Object.assign(e, { clientX: x, clientY: y, pointerId: 7, isPrimary: true, pointerType: "touch", ...o }); Object.defineProperty(e, "timeStamp", { value: clock }); el.dispatchEvent(e); };
 const click = (el, detail = 1) => { const e = new a.w.MouseEvent("click", { bubbles: true, cancelable: true, detail, clientX: 200, clientY: 300 }); el.dispatchEvent(e); return e; };
@@ -33,7 +33,7 @@ for (const id of ids.slice(0, 4)) { card(id).querySelector(".fav-del").click(); 
 await a.pass(7000); { const b = card(ids[0]).querySelector(".fav-del"); b.click(); b.click(); await a.pass(700); ok("pressed twice: one taken out", items().length === 4 && J(notes()) === J(["Removed from Review"]), J(notes())); d.querySelector("#float .note-act").click(); await a.pass(1000); }
 { const c = card(ids[0]); c.querySelector(".fav-del").click(); await a.pass(100); a.w.dispatchEvent(new a.w.Event("pagehide")); await a.pass(700); ok("the app put away half way: still taken out once", items().length === 4); d.querySelector("#float .note-act").click(); await a.pass(1000); }
 /* while it plays */
-a.E.playFrom(key, 2, 0); await a.pass(1500); const eid = a.data.peekItem(key).lines[2].eid; card(ids[0]).querySelector(".fav-del").click(); await a.pass(900); ok("a row above taken out while the voice plays: it plays on, on its pankti", !a.player.paused && a.data.peekItem(key).lines[+a.head("fav:" + RV).split("/")[1]].eid === eid, a.head("fav:" + RV)); a.player.pause(); d.querySelector("#float .note-act").click(); await a.pass(1000);
+a.E.playFrom(key, 2, 0); await a.pass(1500); const eid = (await a.imp("rg/data-keep")).peekItem(key).lines[2].eid; card(ids[0]).querySelector(".fav-del").click(); await a.pass(900); ok("a row above taken out while the voice plays: it plays on, on its pankti", !a.player.paused && (await a.imp("rg/data-keep")).peekItem(key).lines[+a.head("fav:" + RV).split("/")[1]].eid === eid, a.head("fav:" + RV)); a.player.pause(); d.querySelector("#float .note-act").click(); await a.pass(1000);
 /* its own size */
 a.ui.stepFont(1); await a.pass(800); ok("the rows are still rows after the text size changes", cards().length === 5 && cards().every(c => c.classList.contains("sw") && c.querySelectorAll(".sw-acts button").length === 2 && c.querySelectorAll(".sw-dots").length === 1));
 a.store.setSetting("reviewSort", "own"); await a.pass(800); ok("Your order keeps its handle", cards().every(c => c.querySelector(".fav-tools .fav-grip"))); a.store.setSetting("reviewSort", "new"); await a.pass(500);

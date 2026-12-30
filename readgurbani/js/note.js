@@ -10,7 +10,7 @@ export function noted(key, i, it = peekItem(key)) {
   const L = it ? it.lines : [], l = L[i], n = ang(key), out = { text: l ? l.text : "", by: "", up: false, need: null }, with_ = x => !!x && x.eid === l.eid; if (!l) return out;
   if (title(l)) {
     let j = i + 1; while (title(L[j]) && with_(L[j])) j++; if (L[j]) return with_(L[j]) ? { ...out, by: text(L.slice(i + 1, j + 1)) } : out;
-    if (!ENDS.includes(n)) return out; const k = "a:" + (n + 1), x = peekItem(k); if (!x) return { ...out, need: k }; const p = x.lines.findIndex(y => !title(y)); return p < 0 ? out : { ...out, by: text([...L.slice(i + 1), ...x.lines.slice(0, p + 1)]) };
+    if (j < L.length || !ENDS.includes(n)) return out; const k = "a:" + (n + 1), x = peekItem(k); if (!x) return { ...out, need: k }; const p = x.lines.findIndex(y => !title(y)); return p < 0 ? out : { ...out, by: text([...L.slice(i + 1), ...x.lines.slice(0, p + 1)]) };
   }
   if (i) return title(L[i - 1]) && with_(L[i - 1]) ? { ...out, by: above(L, i - 1, x => title(x) && with_(x)), up: true } : out;
   if (!ENDS.includes(n - 1)) return out; const k = "a:" + (n - 1), x = peekItem(k); return x ? { ...out, by: above(x.lines, x.lines.length - 1), up: true } : { ...out, need: k };

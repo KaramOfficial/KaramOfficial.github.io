@@ -138,7 +138,6 @@ bus.on("goal:part", id => {
 });
 bus.on("nitnem", () => { again("home"); again("library"); again("yours"); });
 ["paaths", "favs"].forEach(ev => bus.on(ev, () => { again("home"); again("yours"); if (ev === "paaths") again("library"); }));
-/* a sitting begins or ends: Home is drawn again only when it would say something else */
 bus.on("history", () => { if (now === "home" && drawn !== homeSays(nitnem(today()), weekBlock())) again("home"); again("yours"); });
 
 /* a Bani for today: one that was read starts from its beginning */
@@ -202,7 +201,6 @@ export function nitnemList(c, day, groups, t) {
 export function refold(k, change) {
   const el = $(EL.yours), of = () => el.querySelector(`[data-k="${k}"]`), a = of(), y = a ? a.getBoundingClientRect().top : 0; redraw(el, () => { change(); render("yours"); }); const b = of(); if (b && a) el.scrollTop += b.getBoundingClientRect().top - y;
 }
-/* Home's days, and Pick a day: History at that day */
 export function toDay(day) { if (now !== "yours") show("yours"); const el = $(EL.yours), x = el.querySelector(`[data-day-head="${day}"]`) || el.querySelector(".hist"); if (x) el.scrollTop += x.getBoundingClientRect().top - el.getBoundingClientRect().top - 24; }
 /* the phone's own calendar behind a word: a day up to today */
 export function dayField(label, value, done, more = {}) {
@@ -221,7 +219,6 @@ let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") 
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
-  /* an evening Bani's place from a day before waits for its hour, as the Bani does */
   const later = (id, hd) => id.startsWith("bani:") && waits(id.slice(5), t) && !(hd && hd.ts >= dayStart());
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1 && (!x.id.startsWith("paath:") || begun(x.hd))).sort((a, b) => b.hd.ts - a.hd.ts);
   const out = [], seen = new Set(), G = goal(), aims = goals().filter(x => !x.reached).sort((a, b) => (b.bani === G.bani) - (a.bani === G.bani)), aim = id => aims.find(x => "bani:" + x.bani === id), done = id => id.startsWith("bani:") && !aim(id) && over(id.slice(5), t);
@@ -229,7 +226,6 @@ function places() {
      screen it was left on where the place did not come along. It begins only when it was
      never opened or was read to its end */
   const at_ = id => { const { idx, pv } = placeOf(id, t), on = idx > 0; return { id: "bani:" + id, bani: id, key: "b:" + id, idx, first: !on, pv, names: [placeName("b:" + id), ctxName("bani:" + id)], cta: on ? "Continue" : "Begin" }; };
-  /* the Bani just finished gives its place to the next one */
   if (done(now_)) { const n = nextBani(now_.slice(5), t); if (n) { const x = at_(n); seen.add(x.key + ":" + x.idx); out.push(x); } }
   [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
     if (done(id) || later(id, hd) || out.some(x => x.id === id)) return;
@@ -238,7 +234,6 @@ function places() {
     const fresh = !hd || !(hd.ts > 1), raag = id === "free" && key.startsWith("a:") ? partOf(+key.slice(2))[1] : ctxName(id);
     out.push({ id, key, idx, first: fresh, pv: hd && hd.pv, names: [placeName(key), raag], cta: fresh ? "Begin" : id === "fav:" + REVIEW ? "Go to Review" : "Continue" });
   });
-  /* today's next Bani keeps its place here too, second, until it is read */
   const nx = plan(t).first, bx = nx && "bani:" + nx;
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
   /* each daily goal has its place here until the day's number is reached; the one under way comes first */
@@ -266,7 +261,6 @@ function draw() {
     return null;
   })().catch(() => null).then(x => { luckyP = null; return x; }));
 }
-/* the same from Search */
 async function hukam() { const x = await draw(); if (!x) { toast("Couldn't open one. Check your connection and try again."); return; } read(() => openHukam(x)); }
 const openHukam = x => One.hukam({ key: x.from, open: x.open, at: x });
 function renderHome(el) {
@@ -292,7 +286,7 @@ function renderHome(el) {
       if (n.need) later(s.box, () => getItem(n.need).then(() => { if (s.d === d) show_(x); })); else keepLine(k, l.text, j, n.by, n.up); };
     if (d.text) put(s, d.text, [], d); else if (it) show_(it);
     else { if (had) { s.j = had[1]; put(s, had[0], [], { by: had[2], up: had[3] === 3 }); if (had.length > 2) return; }  // the whole pankti, from the last time
-      else if (d.pv) put(s, d.pv); const get = () => getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
+      else if (d.pv) put(s, d.pv); const get = () => (d.key[0] === "f" ? Fo().then(m => m.ready()) : Promise.resolve()).then(() => getItem(d.key)).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
   }
   /* in Review, the words marked there: each as its text and which of the same words it is */
   function marked(l) {
@@ -355,7 +349,6 @@ function renderHome(el) {
   }
   track.addEventListener("scroll", () => { if (turning || !track.clientWidth) return; const n = Math.min(slides.length - 1, Math.max(0, Math.round(track.scrollLeft / track.clientWidth))); if (n !== i) select(n); }, { passive: true });
   ["pointerdown", "touchmove", "wheel"].forEach(ev => track.addEventListener(ev, hold, { passive: true }));
-  /* an arrow key moves the row as a swipe does, one slide on; pressed quickly, as many slides as it was pressed */
   let aim = -1, aimT = 0;
   slideBy = d => {
     if (turning) return; hold(); const n = Math.min(slides.length - 1, Math.max(0, (aim < 0 ? i : aim) + d));
@@ -417,11 +410,12 @@ async function paathLine(el, key, idx, pv) {
   const k = key + "/" + idx, had = textOf(k), rv = favById(REVIEW), marked = rv && rv.items.some(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), all = it => { const n = noted(key, idx, it); if (!n.text) return; put(asOne(n)); if (n.need) later(el, () => load(n.need).then(x => x && all(it))); else keepLine(k, n.text, idx, n.by, n.up); };
   if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(asOne({ text: had[0], by: had[2], up: had[3] === 3 })); else if (pv) put(pv); if (!had || had.length < 3 || marked) later(el, () => load(key).then(all));
 }
+const Fo = () => import("rg/folders.js");
 /* a saved pankti with the words marked in it lit, here and in a folder's list */
 export function fillEntry(el, e, when = (x, f) => f()) {
   const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];
   const put = it => { const at = it.lines.findIndex((x, i) => i >= p.from && i <= p.to && !x.hdr), i = at < 0 ? p.from : at, l = it.lines[i]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(w.length ? l.text : asOne(noted(p.key, i, it))).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
-  el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else when(el, () => getItem(p.key).then(put).catch(() => {}));
+  el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else when(el, () => (marks.length ? Fo().then(m => m.line(e)) : Promise.resolve()).then(l => l || getItem(p.key)).then(put).catch(() => {}));
 }
 export function rename(value, label, save) { import("rg/sheets.js").then(m => m.openName(value, label, save)); }
 
@@ -520,7 +514,6 @@ addEventListener("keydown", e => {
   if (now === "read") { openFind(); return; } if (now !== "search") show("search"); const box = $("searchInput"); if (box) box.focus();
 });
 
-/* Yours */
 function renderYours(el) {
   el.innerHTML = ""; const pg = h("div", { class: "page" }), hs = h("section", { class: "blk hist" }); pg.appendChild(header("Yours")); el.appendChild(pg); drawYours(pg); pg.appendChild(hs); renderDays(hs);
 }
