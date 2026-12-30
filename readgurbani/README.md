@@ -221,6 +221,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.18 | r1.121, t128 | Kirtan: the light waits through Jaap (Waheguru, Dhann Dhann Sri Guru Naanak Dev Ji and the like) and Fateh, where the Shabad itself doesn't have those words; everything else as in 1.17 |
 | 1.19 | r1.122, t129 | One Shabad: with a pankti pinned by hand, that one is lit and waited for, and none is found beside it; without one, everything is as in 1.18 |
 | 1.20 | r1.127, t130 | Under Settings or another sheet the page goes along with him, as without one, and a finger on a sheet, a pop-up or a bar never stops it |
+| 1.21 | r1.128, t131 | The page rests by what was heard, as the dims do: the pankti not dimmed yet keeps its height, and a stop is a stop. The place, the light and the dims are as in 1.20, but for text that was taken in twice and could lose the place |
 
 ## Longer notes
 
