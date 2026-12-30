@@ -14,8 +14,8 @@ Four rules carry it:
 1. **One column, one voice.** Gurbani is set left-aligned and large. A
    wrapped row starts level with the first; the air between two panktis, not an
    indent, says where the next one begins (Karam, r1.2).
-2. **Gold on blue means press.** The bars that hold the controls are blue
-   with gold in them, as in Learn Shudh Gurbani. On the pale page the text is
+2. **On blue, white is to press and yellow is what is on** (by day since r1.124, 2d; in the dark
+   gold is still to press). The bars that hold the controls are blue. On the pale page the text is
    blue and nothing is gold; the word being sung stands on a bluish grey.
 3. **One dock.** Everything you do while reading is in one bar at the bottom,
    within reach of a thumb. It is there when you tap and gone when you read.
@@ -29,7 +29,7 @@ Four rules carry it:
 
 Since r1.1 the palette is Learn Shudh Gurbani's, read from its App Store
 screenshots: bars #17428E, Home #2352A0, page #E8E8E8, gold #F8D340, white
-cards. The dark theme is ours, built from the same blues, since the store shows
+cards. By day the blue and the yellow are gursevak.com's own since r1.124 (2d). The dark theme is ours, built from the same blues, since the store shows
 none.
 
 | Token | Day | Dark | Night | Use |
@@ -38,9 +38,9 @@ none.
 | `tile` | #FFFFFF | #152649 | #060505 | cards |
 | `ink` | #17428E | #E6EBF6 | #39352D | Gurbani, titles |
 | `text`, `ink-2` | #2B2F38, #4F5665 | #D5DBE8, #A7B4CF | as ink | English, secondary words |
-| `bar` | #17428E | #0F244A | #000 | title bar, dock, tabs, now playing |
-| `gold` | #F8D340 | #F8D340 | bone | press on blue, the place on Home |
-| `hero` | #2352A0 | #112C5E | #000 | the Continue screen |
+| `bar`, `act` | #2251A0 | #0F244A | #000 | title bar, dock, tabs, now playing |
+| `gold` | #FFDE49 | #F8D340 | bone | what is on, the place on Home; in the dark also press on blue |
+| `hero` | #2251A0 | #112C5E | #000 | the Continue screen |
 | `voice` | #BCCAE4 | rgba(150,178,232,.34) | bone at .2 | the word being sung |
 
 - One control, the same everywhere: four themes for the whole app, Gursevak (the two columns above), Legacy, Sepia,
@@ -54,28 +54,24 @@ none.
   flame, moon and star, with a dot for each step under it, one lit (Karam, r1.7).
 - Settings has the four, and under them Shade or Level. Another theme comes in the shade that is on: from the dark, its dark.
 - Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
-  mauve, `,` gold, `.` clay.
+  mauve, `,` ochre, `.` clay.
 
-### 2d. Gursevak light, by role (30 December; drawn, not in the app)
+### 2d. Gursevak light, by role (r1.124)
 
 Karam: "make the default light theme better looking with blue and white yellow accents. This yellow doesn't go nicely with this blue as contracting colors
 everywhere"; "Not softer yellow, stay rooted in gursevak.com colors but just make it more like accent color". The colors above came from the old app's store
-pictures; these are read from gursevak.com itself: blue #2251A0, yellow #FFDE49, white. Its header is white with blue in it, its panels are blue with white,
-and yellow marks one thing.
+pictures; these are read from gursevak.com itself: blue #2251A0, yellow #FFDE49, white. There yellow marks one thing. A first drawing with white pages and white
+bars, as the site's own header is, was turned down ("No this is too much white now"): the layout, the blue bars and the grey page stay, and only the yellow steps back ("Yes this is better").
 
 | Role | Color |
 |---|---|
-| every page; title bar, tabs (a hairline #DFE4EC ends them) | #FFFFFF |
-| what stands on a page as a field or a chip | #F1F4F9 |
-| what is pressed, on white: signs, titles, Previous and Next | #2251A0, 7.6 to 1 |
-| Gurbani, names | #17428E as before, 9.5 to 1 |
-| second lines; third | #565F6E, 6.4; #6F7888, 4.5 |
-| a panel: Home's top, the pill, now playing | #2251A0, with white words, signs and buttons (Play, Continue) |
-| **yellow, only what is on now** | #FFDE49: Following, the bar over the open tab, the Bani and the slide on Home; words on it #17428E, 7.2 |
-| `;` `,` `.` | as before; on white 6.8, 5.6, 5.5 (on grey 5.5, 4.6, 4.5) |
-| highlight, dim | as before: the blue at .12, the letters at .36 |
-
-Legacy light stays the one with a blue title bar on grey. Dark, Sepia and Night are untouched.
+| page | #E8E8E8, as before; cards, chips, the search box and lists on it white |
+| a panel: title bar, tabs, Home's top, the pill, now playing | #2251A0, one blue for all; its words and signs white, 7.6 to 1; second lines #D3DEF1, 5.6; tabs that are off #BCCDEA, 4.7 |
+| what is pressed on a panel: Continue, Play | white with #2251A0 in it |
+| **yellow, only what is on now** | #FFDE49: Following (its words in the bar's blue, 5.7), a bar 28 by 3 over the open tab (its word white), the Bani, the slide and a marked word on Home |
+| what is pressed or chosen on the page: chips, the order of Review, Download, Tick, the mic, History's pankti | #2251A0, 6.2 on grey, 7.6 on white; filled ones have white words |
+| messages, the small counter | #0F2D63 as before, a darker blue, for they lie over the bars; what is pressed is white on a pale oval, as in Legacy |
+| Gurbani, names, second and third lines, vishraams, highlight, dim | as before |
 
 ### 2c. Legacy (r1.75, the whole app since r1.78)
 
@@ -346,7 +342,7 @@ wrong was only the room it took: Listen was pushed aside and, on a phone 360 px 
 
 - **The pill keeps its size.** By hand and with Follow me on, playing or not, it is one width: 300 px, 340 until r1.92: one button fewer, and the
   others as far apart as they were. That is also the narrowest phone less 20, so it is the same pill on every phone.
-- **Play is always the same round gold button**, no word on it (Karam, r1.36: "can be just circle no text"). By hand and while
+- **Play is always the same round button**, gold (white by day since r1.124), no word on it (Karam, r1.36: "can be just circle no text"). By hand and while
   the voice plays every button has an equal share of the row, so Pause comes up under the finger that pressed Play.
 - **It opens from the mic's place** and the others close up to the right of it, evenly; Play then stays put while the
   voice starts and stops. Both are 48 px high.
@@ -569,7 +565,7 @@ one line, opening on a press, and seven days without their hours and the goal. D
 - **A day:** its name, and at the right the time read in it. Under it always in this order: Nitnem, the goal, then each
   other reading once, the newest first. The right end always says how much: a time, or for the goal its number.
 - **A row has two lines, and two levels** (r1.90; Karam, 28 December: "needs a bit more space between the title and preview and or maybe info text can be placed else where like right bottom?", "preview can be smaller in length"). Three lines at one left edge read as one block. Above: what was read, and at the right how much. Then 8 clear, and below: where, a pankti's first words, and at the right the Angs and the hour, right under the time. So the left is words, the right is numbers, and each is found without reading the other.
-  - **The pankti** is 15.5 in `pv`, the look's own accent (deep gold by day, pale gold in the dark, Legacy's blue, Sepia's brown, Night's gold), 210 wide at most on every screen: three to five whole words, then " …". Never half a word, never a sign left alone at the end. The whole of it is a press away, on the page.
+  - **The pankti** is 15.5 in `pv`, the look's own accent (the site's blue by day, pale gold in the dark, Legacy's blue, Sepia's brown, Night's gold), 210 wide at most on every screen: three to five whole words, then " …". Never half a word, never a sign left alone at the end. The whole of it is a press away, on the page.
   - **The Angs and the hour** are 14 in `ink-2`. Where they and 96 of pankti don't fit beside each other (a long range at 320 wide, large letters), they take a line of their own, still at the right.
   - **Two presses, no dots** (r1.91; Karam, 28 December: "Tap the entry for details and tap the preview pankti for opening the location"). The accent says it: what is in the accent goes to a place, all the rest of the row says more about itself. The pankti's own ground is 210 by 47, from under the name to the row's edge; pressed, it steps back as a word that opens does, and the row lights only when the row is pressed. Both are buttons with names, one after the other for the keys. With no dots every time and every hour ends at the tile's inside edge.
   - 16 above and below, twice what is inside a row; a goal's row, a reading's and Nitnem's have the same steps.
