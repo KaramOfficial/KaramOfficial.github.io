@@ -5,6 +5,11 @@ at https://karamofficial.github.io/readgurbani/. The look and its rules are in
 [DESIGN.md](DESIGN.md), written before the code; how it behaves is in [SPEC.md](SPEC.md), one rule to a line, each with its check. The reader itself is not
 changed by anything here.
 
+## Starting here
+
+New to it? In this order: this page (how it is put together, how it is changed), [SPEC.md](SPEC.md) (what it does), [DESIGN.md](DESIGN.md) (how it looks), and [FOLLOW.md](FOLLOW.md) before touching Follow me: its goals, what Paath,
+a hukam and Kirtan are like, what is live, what is measured and off, and what is only an idea. All four are changed in the same commit as the code.
+
 ## It runs on the reader's own engine
 
 There is no copy of the texts, word timings, audio code, Follow me, Search or
@@ -205,6 +210,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.15 | r1.116, t125 | Settings chooses what listens: Automatic (as 1.14), Phone, or TinyASR on the phone itself; the log says which |
 | 1.16 | r1.118, t126 | Kirtan: the pankti he comes back to is held at the top while another is sung, and the page doesn't move for it; the place is found exactly as in 1.15 |
 | 1.17 | r1.119, t127 | Kirtan: a refrain of two panktis, sung together time after time, is held whole, the one sung bright; everything else as in 1.16 |
+| 1.18 | r1.121, t128 | Kirtan: the light waits through Jaap (Waheguru, Dhann Dhann Sri Guru Naanak Dev Ji and the like) and Fateh, where the Shabad itself doesn't have those words; everything else as in 1.17 |
 
 ## Longer notes
 
