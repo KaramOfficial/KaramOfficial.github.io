@@ -56,6 +56,27 @@ none.
 - Vishraam colours are the reader's, a step deeper by day to hold on grey: `;`
   mauve, `,` gold, `.` clay.
 
+### 2d. Gursevak light, by role (30 December; drawn, not in the app)
+
+Karam: "make the default light theme better looking with blue and white yellow accents. This yellow doesn't go nicely with this blue as contracting colors
+everywhere"; "Not softer yellow, stay rooted in gursevak.com colors but just make it more like accent color". The colors above came from the old app's store
+pictures; these are read from gursevak.com itself: blue #2251A0, yellow #FFDE49, white. Its header is white with blue in it, its panels are blue with white,
+and yellow marks one thing.
+
+| Role | Color |
+|---|---|
+| every page; title bar, tabs (a hairline #DFE4EC ends them) | #FFFFFF |
+| what stands on a page as a field or a chip | #F1F4F9 |
+| what is pressed, on white: signs, titles, Previous and Next | #2251A0, 7.6 to 1 |
+| Gurbani, names | #17428E as before, 9.5 to 1 |
+| second lines; third | #565F6E, 6.4; #6F7888, 4.5 |
+| a panel: Home's top, the pill, now playing | #2251A0, with white words, signs and buttons (Play, Continue) |
+| **yellow, only what is on now** | #FFDE49: Following, the bar over the open tab, the Bani and the slide on Home; words on it #17428E, 7.2 |
+| `;` `,` `.` | as before; on white 6.8, 5.6, 5.5 (on grey 5.5, 4.6, 4.5) |
+| highlight, dim | as before: the blue at .12, the letters at .36 |
+
+Legacy light stays the one with a blue title bar on grey. Dark, Sepia and Night are untouched.
+
 ### 2c. Legacy (r1.75, the whole app since r1.78)
 
 The old Learn Shudh Gurbani app, asked for by Karam: "I want the legacy reading experience back", then, seeing Gursevak's dark
@@ -725,11 +746,12 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
     A press opens that Shabad as the page, still following, with Undo. A swipe to the side puts it away, as the row over the pill.
   - *It goes* once a pankti of the page's own Shabad is sung again. Through music it stays. The page behind never moves for it.
 
-- **By hand** (30 December; drawn, not built). Karam: "Instead of just audio based pramaans make it such that someone inside shabad mode can pin a pankti and can
+- **By hand** (30 December; the pin is in since r1.122, the Pramaans are drawn). Karam: "Instead of just audio based pramaans make it such that someone inside shabad mode can pin a pankti and can
   search for pramaans and display them manually as well." The same pin and the same pill, with Follow me on or off; nothing new floats.
   - **A pankti held for half a second is pinned.** Taps keep all they do (a word said, Review, the place, the controls). A small pin in `--act` stands at the right of its first
     row, on the page and at the top: it says who pinned it, and a press on it takes it off. One or two; a third takes the place of the older. While one stands,
-    Follow me pins nothing itself, and only lights the one being sung. In Shabad view a hold no longer picks out text; Copy stays in Save.
+    Follow me pins nothing itself, and only lights the one being sung. In Shabad view a hold no longer picks out text; Copy stays in Save. The pin is 14 by 18
+    in the margin (44 high to press), and drops in from 7 px above in .2 s: that is the answer to the hold. Without Follow me nothing dims and it stays while a hand has the page.
   - **The search is the title bar's own.** A row pressed opens that Shabad, as before. At its right a round 30 (44 to press): + on `--wash` adds it as a Pramaan, a check on gold says it is
     there and a press takes it off. The list stays open for more, the page doesn't move, and × is back where he was.
   - **On the pill:** the heard Pramaan's own part, the Ang beside the name. Several are dots, as on Home, and a swipe goes between them. Up and down goes through that

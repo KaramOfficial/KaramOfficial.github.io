@@ -3,7 +3,7 @@
 For whoever works on it next. What it *does* is in the reader's SPEC (13) and in this app's SPEC (3); how it *looks* in DESIGN (5c, 5f, 5q); its versions in README. This page is the
 rest: why, what Paath, a hukam and Kirtan are like, what was tried, and what is still only an idea. Keep it in step with every build.
 
-**[K]** Karam's words. **[M]** measured, in the replay tools or a recording of real use. **[S]** read in a source, named at the end. **[I]** inferred, not proven.
+**[K]** the owner's own words. **[M]** measured, in the replay tools or a recording of real use. **[S]** read in a source, named at the end. **[I]** inferred, not proven.
 **Live**, **off** (built or measured, not in the app) and **idea** say where a thing stands.
 
 ## What it is for
@@ -42,7 +42,7 @@ slow reader and "not heard" of a fast one. Panktis come again: the nearest one, 
 - **One Shabad, sung round and round.** The refrain (often the Rahao) first, then each part with the refrain after it. [S3, S4] Most panktis are sung twice so the sangat can join. [S2, S5] So any pankti of
   the Shabad is near, and none is asked about. **Live**
 - **That it is Kirtan** is told by what is said again, and how slowly: no setting. **Live.** By rhythm too: see below.
-- **The refrain is pinned** at the top once it is come back to; two when they come back to both together, never three. **Live** Pinned by hand: **drawn**.
+- **The refrain is pinned** at the top once it is come back to; two when they come back to both together, never three. **Live** Pinned by hand [K]: hold a pankti; his own win, in Paath too. **Live**
 - **A Pramaan** [K] is a pankti of another Shabad, quoted while this one is sung; the next can be from a third. Found by ear: 192 of 234 in made-up Kirtan, one shown that nobody sang in 654 panktis. [M] **Off**,
   till he says so. Chosen by hand: **drawn**.
 - **Jaap** [K]: Waheguru; Dhann Guru Dhann Guru Pyaare; Dhann Dhann Baba Ajit Singh Ji; Dhann Dhann Baba Fateh Singh Ji; Dhann Dhann Sri Guru Naanak Dev Ji, or Naanak Sahib Ji, or Naanak Dev Sahib Ji.

@@ -14,6 +14,7 @@ let view = null, found = null, results = false, snap = null, seq = 0, mine = fal
 let hooks = { settled() {} }; export const init = h => { hooks = h; };
 /* one Shabad is on the page, or on its way */
 export const viewing = () => !!view || coming;
+export const parts = () => view && !coming ? view.parts : null;
 /* the page was reached from Search: Back goes there */
 export const fromResults = () => results;
 export let last = null;                                           // the search as it was: { q, y }
@@ -30,7 +31,7 @@ export async function partsOf(key, idx) {
   for (let i = a; i <= b; i++) { const p = parts[parts.length - 1]; if (p && p.key === F[i].key) p.to = F[i].idx; else parts.push({ key: F[i].key, from: F[i].idx, to: F[i].idx }); }
   return parts;
 }
-/* a personal hukam before it is opened (README, "Longer notes") */
+/* a personal hukam before it is opened */
 export async function wholeAt(key, idx) {
   const lines = async k => (await getItem(k)).lines.map((l, i) => ({ key: k, idx: i, text: l.text, hdr: l.hdr })), near = async k => k ? lines(k) : [], L = await lines(key); let F = L;
   if (/^(salok|pauri)$/.test(leadsTo(L, idx))) {
@@ -40,7 +41,7 @@ export async function wholeAt(key, idx) {
   const [a, b] = shabadRange(F, F.findIndex(x => x.key === key && x.idx === idx)); let i = a; while (i < b && isT(F[i])) i++;
   return isT(F[i]) || i === b && b < F.length - 1 ? null : { key: F[a].key, open: F[a].idx, at: F[i] };
 }
-/* its lines are all the text there is, for the page, the audio and Follow me (README, "Longer notes") */
+/* its lines are all the text there is, for the page, the audio and Follow me */
 let hushed = false, late = 0;
 const text = parts => { S.stream.only = parts; clearTimeout(late); if (!hushed) { hushed = true; bus.emit("fm:text", false); } }, hear = () => { clearTimeout(late); if (hushed) { hushed = false; bus.emit("fm:text", true); } };
 const has = (key, idx) => view.parts.some(p => p.key === key && idx >= p.from && idx <= p.to);
@@ -99,7 +100,7 @@ async function open(key, idx, tab) {
     const i = parts.findIndex(p => p.key === key), grow = async (p, run, side) => { for (let n = 0; n < 3 && view && my === seq && !S.hasItem(p.key); n++) { S.stream.ended[side] = false; await run(); } if (view) S.stream.ended[side] = true; };
     for (const p of parts.slice(i + 1)) await grow(p, S.append, "tail");
     for (const p of parts.slice(0, i).reverse()) await grow(p, S.prepend, "head");
-  } finally { if (my === seq) { mine = false; coming = false; hear(); hooks.settled(); } }
+  } finally { if (my === seq) { mine = false; coming = false; hear(); hooks.settled(); if (view) import("rg/pin.js").then(m => m.look(), Boolean); } }
 }
 /* Next and Previous: the Shabad after this one; its own beginning, then the one before */
 export async function step(dir, straight) {
@@ -109,12 +110,12 @@ export async function step(dir, straight) {
   if (!n.key) return; if (dir > 0) return open(n.key, n.idx);
   const it = await getItem(n.key).catch(() => null); if (!it || !view) return; const p = (await partsOf(n.key, Math.min(n.idx, it.lines.length - 1)))[0]; return open(p.key, p.from);
 }
-/* what stands beside the one on the page: is there one before it, and after */
+/* is there one before it, and after */
 export function beside() {
   if (!view) return null; const a = view.parts[0], z = view.parts[view.parts.length - 1], it = peekItem(z.key), ang = a.key.startsWith("a:");
   return { bani: ang ? null : a.key.slice(2), prev: a.from > 0 || ang && !!prevKey(a.key), next: !it || z.to + 1 < it.lines.length || ang && !!nextKey(z.key) };
 }
-/* what the account is told of a reading that is only borrowed (sync-store.js) */
+/* what the account is told meanwhile (sync-store.js) */
 export const placeFor = (id = activeCtx()) => snap && id === snap.ctx ? snap.head : getHead(id);
 
 /* out */
