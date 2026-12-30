@@ -9,6 +9,8 @@ import { player } from "gr/audio.js";
 import * as E from "gr/engine.js";
 import { shabadRange, leadsTo, isT } from "rg/shabad-range.js";
 import * as Rounds from "rg/rounds.js";
+import { parseTextId } from "gr/texts.js";
+import { baniById } from "gr/config.js";
 
 let view = null, found = null, results = false, snap = null, seq = 0, mine = false, coming = false, leaving = null;
 let hooks = { settled() {} }; export const init = h => { hooks = h; };
@@ -19,13 +21,15 @@ export const parts = () => view && !coming ? view.parts : null;
 export const fromResults = () => results;
 export let last = null;                                           // the search as it was: { q, y }
 
+/* read on over a page's edge: an Ang, and a page of the Dasam Granth */
+const paged = key => /^(a|t:dg):/.test(key), text_ = key => key[0] === "t" && parseTextId(key.slice(2)).w;
 /* which lines */
 export async function partsOf(key, idx) {
-  const ang = key.startsWith("a:"), before = [], after = [];
+  const ang = paged(key), before = [], after = [];
   if (ang) { for (let k = prevKey(key), n = 0; k && n < 2; n++, k = prevKey(k)) before.push(k); for (let k = nextKey(key), n = 0; k && n < 3; n++, k = nextKey(k)) after.push(k); }
   const got = async ks => { const r = await Promise.all(ks.map(k => getItem(k).catch(() => null))), i = r.indexOf(null); return i < 0 ? r : r.slice(0, i); };
   const [it, up, down] = await Promise.all([getItem(key), got(before), got(after)]), items = [...up.reverse(), it, ...down];
-  const F = items.flatMap(x => x.lines.map((l, i) => ({ key: x.key, idx: i, text: l.text, hdr: l.hdr, group: !ang && l.groupStart })));
+  const F = items.flatMap(x => x.lines.map((l, i) => ({ key: x.key, idx: i, text: l.text.replace(/।/g, "॥"), hdr: l.hdr, group: ang ? l.groupTitle : l.groupStart || /^t:(vbg|ks)/.test(key) && i && /[੦-੯]\s*।\s*$/.test(x.lines[i - 1].text) })));
   const at = F.findIndex(x => x.key === key && x.idx === Math.min(idx, it.lines.length - 1));
   const [a, b] = shabadRange(F, at, { start: ang && !!prevKey(items[0].key), end: ang && !!nextKey(items[items.length - 1].key) }), parts = [];
   for (let i = a; i <= b; i++) { const p = parts[parts.length - 1]; if (p && p.key === F[i].key) p.to = F[i].idx; else parts.push({ key: F[i].key, from: F[i].idx, to: F[i].idx }); }
@@ -90,7 +94,7 @@ async function open(key, idx, tab) {
     const parts = await partsOf(key, idx).catch(() => null); if (my !== seq) return;
     if (!parts) { if (view) return; found = null; results = coming = false; return E.openTarget(key, idx); }      // no connection: the engine says so
     if (!player.paused) player.pause();
-    const ctx = key.startsWith("b:") ? "bani:" + key.slice(2) : "free";
+    const ctx = key[0] === "a" ? "free" : E.ctxOfKey(key);
     if (!snap) { snap = { active: activeCtx(), ctx, head: getHead(ctx), view: getView(ctx) }; ls.set("rg-shabad", snap); }
     if (tab) found = { key: tab.key, idx: tab.idx }; view = { parts, at: { key, idx } }; mine = true; text(parts);
     Rounds.stand(true); E.app.landingUntil = Infinity;             // the reading before this one saves nothing from this page
@@ -106,20 +110,20 @@ async function open(key, idx, tab) {
 export async function step(dir, straight) {
   if (!view || coming) return; const a = view.parts[0], z = view.parts[view.parts.length - 1], h = getHead();
   if (dir < 0 && !straight && h && !(headKey(h) === a.key && h.idx <= a.from + 2)) return open(a.key, a.from);
-  const n = dir > 0 ? (z.to + 1 < peekItem(z.key).lines.length ? { key: z.key, idx: z.to + 1 } : { key: z.key.startsWith("a:") && nextKey(z.key), idx: 0 }) : a.from ? { key: a.key, idx: a.from - 1 } : { key: a.key.startsWith("a:") && prevKey(a.key), idx: Infinity };
+  const n = dir > 0 ? (z.to + 1 < peekItem(z.key).lines.length ? { key: z.key, idx: z.to + 1 } : { key: a.key[0] !== "b" && nextKey(z.key), idx: 0 }) : a.from ? { key: a.key, idx: a.from - 1 } : { key: a.key[0] !== "b" && prevKey(a.key), idx: Infinity };
   if (!n.key) return; if (dir > 0) return open(n.key, n.idx);
   const it = await getItem(n.key).catch(() => null); if (!it || !view) return; const p = (await partsOf(n.key, Math.min(n.idx, it.lines.length - 1)))[0]; return open(p.key, p.from);
 }
 /* is there one before it, and after */
 export function beside() {
-  if (!view) return null; const a = view.parts[0], z = view.parts[view.parts.length - 1], it = peekItem(z.key), ang = a.key.startsWith("a:");
-  return { bani: ang ? null : a.key.slice(2), prev: a.from > 0 || ang && !!prevKey(a.key), next: !it || z.to + 1 < it.lines.length || ang && !!nextKey(z.key) };
+  if (!view) return null; const a = view.parts[0], z = view.parts[view.parts.length - 1], it = peekItem(z.key), on = a.key[0] !== "b", w = text_(a.key);
+  return { whole: w ? [w.unitEn, w.en] : on ? ["Ang", "Sri Guru Granth Sahib Ji"] : ["Bani", baniById(a.key.slice(2)).en], prev: a.from > 0 || on && !!prevKey(a.key), next: !it || z.to + 1 < it.lines.length || on && !!nextKey(z.key) };
 }
 /* what the account is told meanwhile (sync-store.js) */
 export const placeFor = (id = activeCtx()) => snap && id === snap.ctx ? snap.head : getHead(id);
 
 /* out */
-const start = ctx => ctx === "free" ? { mode: "ang", item: 1, idx: 0, ts: 1 } : { mode: "bani", item: ctx.slice(5), idx: 0, ts: 1 };
+const start = ctx => ({ ...E.defaultHead(ctx), ts: 1 });
 function putBack(s) { setHead(s.ctx, s.head || start(s.ctx)); if (s.view) setView(s.ctx, s.view); else clearView(s.ctx); }
 function finish(back) {
   const s = snap; seq++; view = snap = null; mine = coming = false; ls.set("rg-shabad", null); document.body.classList.remove("popup-open"); Rounds.stand(false);

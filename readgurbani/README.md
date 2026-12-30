@@ -59,6 +59,14 @@ Two small stand-ins, wired by the import map's scopes, let the reader's own file
 they are: `search-engine.js` (a result opens here) and `sync-store.js` (a look-up is not
 told to the account). Check: `tools/test-shabad.mjs`, and `ONE=0.12 tools/monkey.mjs`.
 
+**The other texts in Search** (SPEC 9.11, DESIGN 5n). Bhai Gurdas Ji's Vaaran and Kabitt Savaiye, the Dasam Granth, Bhai Nand Lal Ji and Ardas are
+the reader's `data/texts`, from the Shabad OS database (MIT; `search/LICENSE-shabados.md`). `tools/works.mjs` packs them into three files, `search/vbg.json`,
+`more.json` and `dg.json` (144, 131 and 1,041 KB as they travel); `js/worksworker.js` fetches them when Search is opened, keeps them (`rg-texts`), and makes the
+matcher's index from the words itself; `js/works.js` puts what it finds among Search's own rows and opens it. The reader's search, its index
+(gurbani-voice-search) and Follow me know nothing of them. **To look for a pankti from elsewhere** (a Pramaan by hand): `import("rg/works.js")`, then
+`find(text)` for these texts and the reader's `searchPlaces(text)` for the Granth and the Banis. When the reader's texts change: `GR=… GS=… node tools/works.mjs`,
+then stamp. Check: `tools/test-works.mjs`.
+
 **The small search** (DESIGN 5g). `js/find.js` is the title bar as a field, the list and the
 walk from match to match; `js/find-lines.js` gives the reader's own matcher an index of only
 the lines that are open. All of the Granth goes through the reader's `searchPlaces`. Check:
@@ -92,7 +100,7 @@ this address when it updates, so an offline cache here would not last.
   last seven days.
 - **Library:** any Ang by dragging, with its raag named; the 31 raags; Banis;
   Dasam Granth, Bhai Gurdas Ji, Bhai Nand Lal Ji.
-- **Search:** by words and by voice, the reader's own search, on a thread of its own (`js/words.js`, `js/searcher.js`), its index kept on the phone; and by number (`js/numbers.js`); the mic finds as he speaks (`js/listen.js`); what was searched for lately stands under the box, on every device (`js/finds.js`, `js/recent.js`; the account's field `rg_finds`).
+- **Search:** by words and by voice, the reader's own search, on a thread of its own (`js/words.js`, `js/searcher.js`), its index kept on the phone; and by number (`js/numbers.js`); beside it Bhai Gurdas Ji, the Dasam Granth, Bhai Nand Lal Ji and Ardas (`js/works.js`); the mic finds as he speaks (`js/listen.js`); what was searched for lately stands under the box, on every device (`js/finds.js`, `js/recent.js`; the account's field `rg_finds`).
 - **Yours:** the daily goals, Review and folders, History (`js/yours.js`; its sheets, `js/goalsheet.js`, come when asked for).
 - **The page:** tap for the controls, tap again and they go. Tap a word to
   hear it and add its pankti to Review. Double tap a word to play from it.
@@ -235,6 +243,10 @@ What some files say at length, kept here so that the app itself stays light (SPE
 - `js/keep.js`: What is on the page is known while it stands there (data-keep.js). The audio's own Bani or Ang may stand elsewhere: when the reader has let it go, it is asked for again here. (Karam, 26 December: Japji Sahib, "Active line not updated".)
 - `js/follow-stream.js`: The page as Follow me sees it: the reader's own stream, told to the rounds first (rounds.js). The light runs a word or two ahead of what was heard, so it is the first over a round's end: the next round has to be the real one before it is lit. Only gr/followme.js gets this in place of the reader's stream.js (the import map's scopes, index.html).
 - `js/nav.js`: Back (the phone's own, or a browser's). Stands in for the reader's nav.js with the same exports, for an app that has a Home: Home ← a tab · Home ← the reading page ← another reading ← a sheet One stack, newest last; the browser's history holds one entry of ours while there is something to go back to, so Back on Home leaves the app.
+- `js/data-keep.js`, a Vaar's number: the reader's files cut a long Vaar in two or three, so the 41 Vaaran are 52 files, and its title counts files: Vaar 28 stood as "੩੬". Here a title says the Vaar's own number.
+- `js/shabad.js`, a pauri of the other texts: the rules are the Shabad's own (`shabad-range.js`), with ।੧। read as ॥੧॥. In Bhai Gurdas Ji's Vaaran and Kabitt Savaiye every number ends a pauri, heading or none. A page of the Dasam Granth goes on into the next, as an Ang does.
+- `js/today.js`, a few of its measures: a Bani read on another device: its place comes from the newest sitting, when it is later than the place kept here; a few panktis' glance is no reading. What History lets go: stretches quicker than 1.2 seconds a pankti; by hand the page is also followed as it moves, up to three panktis a second. Heard with the screen off: if the audio moved on by as much as the time that passed, without a jump, all of that was heard.
+- `js/histday.js`, how much of a pankti goes in a row: a word is measured once for its font and the widths are added up from the front, as far as the row goes; all is read first, then all is written.
 - `js/front.js`: What an opening shows first is here already (SPEC 10.7). Home shows one pankti of each reading, and had every one of those Banis and Angs loaded for it: eleven texts, Sukhmani Sahib among them, before the first of them was read (since r1.1). So the panktis themselves are kept, and what is not on the screen waits until the app stands.
 - `js/ui.js`, taps: taps (§7.2, §12.9, §13.11): the reader's, but for one case While the audio plays and the page follows it, each does its work one tap sooner (Karam, 26 Dec): one tap on a word plays from it at once, two play it slower and put it in Review. The second tap is on the same word, so it leaves no second place behind. A verse marker nobody sings, a tap beside the words, and every tap while paused, by hand or in Follow me are as in the reader.
 - `js/ui.js`, one Bani into the next: one Bani runs on into the next The Nitnem Banis are one long page. Heard, the place moves from Bani to Bani by itself; read by hand or with Follow me, the engine leaves it at the end of the first one. So it is handed on here: the Bani left behind stands at its end, and the one on the page is the one being read.

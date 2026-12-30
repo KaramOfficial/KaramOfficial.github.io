@@ -3,6 +3,7 @@ import { bus } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { Ear } from "gr/follower.js";
 import { searchHeard, showFound, warmSearch, MIC_FATAL } from "gr/search.js";
+import { join, put } from "rg/works.js";
 
 import("rg/ear.js").catch(() => {});      // what listens: the phone's own, or TinyASR
 const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition, SAY = "Listening… recite the line.";
@@ -22,11 +23,14 @@ function hear(ev) {
 /* one search at a time; the words that came meanwhile go next, all of them at once */
 async function ask() {
   const L = line(), q = L.join(" "); if (busy || !run || L.length < LEAST || q === asked) return; asked = q; busy = true; const my = run;
-  const top = await searchHeard(q, (g, len) => { if (my === run && ui && g.length) { next = { g: calm(g), len, q }; draw(); } }).catch(() => 0);
-  busy = false; if (my === run) best = top || 0;
+  let g = [], len = 0; await searchHeard(q, (a, b) => { g = a; len = b; }).catch(() => 0); if (my === run && ui) g = await join(q, g, len);
+  if (my === run && ui && g.length) { next = { g: calm(g), len, q }; draw(); }
+  busy = false; if (my === run) best = Math.max(0, ...g.map(x => x.best.score));
   /* plain already: five words and more, one pankti first for a second and well before the next. No need to wait until he stops */
   if (on && my === run && best >= PLAIN && L.length >= 5 && !next && Date.now() - firstAt > 1000 && clear()) return stop("found"); if (line().join(" ") !== asked) ask(); else if (on && Date.now() - at >= REST) rest(0);
 }
+/* the other texts are in now: the same words again */
+bus.on("works", () => { if (run && ui) { asked = ""; ask(); } });
 /* quiet, and the line is found: the mic's work is done. Not found: it stays on, and what comes next is a line begun again */
 function rest(ms = REST) { clearTimeout(restT); restT = setTimeout(() => { if (on && !busy && best >= SURE && line().length > LEAST) stop("found"); }, ms); }
 function none() { clearTimeout(noneT); noneT = setTimeout(() => stop("nothing", drawn() ? null : "Nothing heard. Tap the mic and recite again, a little closer."), NONE); }
@@ -39,15 +43,16 @@ function calm(g) {
   return L;
 }
 const clear = () => { const [a, b] = list.g; return !b || a.best.score - b.best.score > EDGE; };
+const show = x => { showFound(x.g.filter(y => !y.own), x.len); put(x.g, x.len); };
 const look = x => JSON.stringify([x.g.map(g => [id(g), g.angs, g.banis]), x.len < 8 || x.g[0].best.score < 0.5]);
 /* a better first one comes at once, the rest now and then. Never under his finger: it waits until the hand has left the list */
 const hand = e => { held = Date.now() + (e.type === "pointerdown" ? 5000 : 700); };
 function draw() {
   clearTimeout(drawT); if (!next || !ui) return; const turn = !list || id(list.g[0]) !== id(next.g[0]), wait = ui.res.contains(document.activeElement) ? 700 : Math.max(held, turn ? 0 : drawnAt + SLOW) - Date.now(); if (wait > 0) { drawT = setTimeout(draw, wait + 20); return; }
-  const x = next, same = list && look(list) === look(x), y = ui.scr.scrollTop; next = null; list = x; if (turn) firstAt = Date.now(); if (!same) { drawnAt = Date.now(); showFound(x.g, x.len); if (ui.scr.scrollTop !== y) ui.scr.scrollTop = y; } heard(x.q);
+  const x = next, same = list && look(list) === look(x), y = ui.scr.scrollTop; next = null; list = x; if (turn) firstAt = Date.now(); if (!same) { drawnAt = Date.now(); show(x); if (ui.scr.scrollTop !== y) ui.scr.scrollTop = y; } heard(x.q);
 }
 /* Back from a result: the list as it was left */
-export function again() { if (ui && drawn()) { showFound(list.g, list.len); heard(list.q); } }
+export function again() { if (ui && drawn()) { show(list); heard(list.q); } }
 
 /* ---------- the mic ---------- */
 function start() {

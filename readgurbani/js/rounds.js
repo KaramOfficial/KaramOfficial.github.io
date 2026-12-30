@@ -97,7 +97,7 @@ function round(el, b, no, G, done) {
   const t = `<b>${b.pa}</b>` + (ok ? sign(no, G.n, G.bani) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
   if (x.dataset.t !== t) { x.dataset.t = t; x.innerHTML = t; el.setAttribute("aria-label", b.en + (ok ? `, ${no} of ${G.n}` : "")); }
 }
-/* a copy of the Bani as it stands on the page, without what is lit in it: a mark left in it would stay for good (r1.103) */
+/* a copy of the Bani as it stands, without what is lit in it (r1.103) */
 const MARKS = ["mark", "read", "lit", "out", "cur", "lite", "found", "playing", "fm-here", "fm-line", "fm-said", "fm-now", "fm-next", "fm-tap"];
 function copy() {
   const el = real().el.cloneNode(true); el.querySelectorAll(":scope > .reached").forEach(x => x.remove());

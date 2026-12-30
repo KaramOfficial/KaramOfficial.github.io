@@ -137,7 +137,7 @@ function listen(b) {
   const id = folderOfCtx(); if (id) b.appendChild(line("Loop this folder", sw(folderLoops(id), v => setFolderLoop(id, v), "Loop")));
   if (fmAvailable) fmLit(b);
 }
-/* what is lit and what steps back, the same two lines for the recitation and for Follow me, each under its own heading (DESIGN 5c) */
+/* what is lit and what steps back (DESIGN 5c) */
 function lit(b, who, L, setL, D, setD, [read, rest]) {
   b.appendChild(line("Highlight", seg([["none", "Off"], ["line", "Pankti"], ["word", "Word"]], L, setL, who + " highlight")));
   b.appendChild(line("Dim", seg([["none", "Off"], ["read", "Read"], ["rest", "Others"]], D, setD, who + " dim"), D === "read" ? read : D === "rest" ? rest : L === "none" ? "Nothing shows your place" : "Everything stays clear"));
@@ -262,7 +262,7 @@ function logs(b) {
   b.appendChild(p);
 }
 export function openSettings() {
-  /* everything in one place, as in the reader's Menu; over the reading page it leaves the page in view, so a change shows as it is made */
+  /* everything in one place, as in the reader's Menu */
   open("settings", "Settings", b => {
     const k = installKind();
     if (k && screen() !== "read") b.appendChild(btn("row big", `<span class="r-t"><b>${k === "ios" ? "Add to Home Screen" : "Install the app"}</b><span>Its own icon and window</span></span>${ico("chev-r")}`, async () => { if (k === "ios") toast("In Safari, tap Share, then “Add to Home Screen”.", 7000); else { await promptInstall(); redo(); } }));

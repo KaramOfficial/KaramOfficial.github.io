@@ -58,7 +58,7 @@ const waits = []; let busy = 0;
 function next() { while (busy < 4 && waits.length) { const [el, key, put] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; getItem(key).then(put, () => {}).then(() => { busy--; next(); }); } }
 /* in a day's row a pankti only says where: its first words, whole ones */
 const cut = new WeakMap(), wide = new Map(); let pen = null, face = "";
-/* a word is measured once for its font and the widths are added up from the front, as far as the row goes; all is read first, then all is written */
+/* how much of a pankti goes in a row (README) */
 const span = (w, font) => { const k = font + "|" + w; let x = wide.get(k); if (x == null) { pen = pen || document.createElement("canvas").getContext("2d"); if (face !== font) pen.font = face = font; x = pen.measureText(w).width; if (wide.size > 4000) wide.clear(); wide.set(k, x); } return x; };
 function fit(els) {
   els.map(e => { const t = cut.get(e), room = t ? e.clientWidth : 0; if (!room) return null; const c = getComputedStyle(e); return { e, t, room, font: c.font || '500 15.5px "Noto Sans Gurmukhi"', more: parseFloat(c.wordSpacing) || 0 }; }).filter(Boolean).map(({ e, t, room, font, more }) => {

@@ -198,7 +198,7 @@ function paintWay() {
   const t = on && fm && !!there; if ($("thereBtn").hidden === t) $("thereBtn").hidden = !t;
   /* one Shabad's own row, in the bar (DESIGN 5f) */
   const n = on && One.beside(), w = $("wholeBtn"), B = [$("onePrev"), w, $("oneNext")];
-  if (n) { w.textContent = n.bani ? "Whole Bani" : "Whole Ang"; w.setAttribute("aria-label", "See in " + (n.bani ? baniById(n.bani).en : "Sri Guru Granth Sahib Ji")); B[0].disabled = !n.prev; B[2].disabled = !n.next; } if (w.hidden === !!n) [$("oneRow"), ...B].forEach(x => { x.hidden = !n; });
+  if (n) { w.textContent = "Whole " + n.whole[0]; w.setAttribute("aria-label", "See in " + n.whole[1]); B[0].disabled = !n.prev; B[2].disabled = !n.next; } if (w.hidden === !!n) [$("oneRow"), ...B].forEach(x => { x.hidden = !n; });
 }
 $("wholeBtn").onclick = () => One.seeWhole(); $("onePrev").onclick = () => One.step(-1, true); $("oneNext").onclick = () => One.step(1);
 /* Follow me: a finger that scrolls takes the page, and it stays taken (Karam, 28 December): this is the way back to the light */

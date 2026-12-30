@@ -44,7 +44,7 @@ export function tick(ids, on = true, day = dayOf()) {
   return () => { was.forEach(([id, v, w]) => { setMark(day, id, v); if (w && now && day === dayOf()) (book().went = hand.went || {})[id] = w; }); if (now) ls.set("rg-nitnem-day", hand); bus.emit("nitnem"); };
 }
 
-/* what History lets go: stretches quicker than 1.2 seconds a pankti. By hand the page is also followed as it moves, up to three panktis a second */
+/* what History lets go (README) */
 let went_ = 0, eye = null, spare = 40;
 function went(key, x, y, n, pos = round()) {
   const b = book(), W = b.went || (b.went = {}), id = key.slice(2), m = markOf(dayOf(), id); if (W[id] && m && m[0] === -1 && !(W[id].t > m[1])) delete W[id];      // taken back since, here or on another device: it begins again
@@ -93,7 +93,7 @@ function by(was, at, pos) {
 addEventListener("scroll", follow, { passive: true }); bus.on("landed", (key, idx) => { eye = null; armed = ""; from = { key, idx }; if (!key.startsWith("b:")) return; if (idx <= 5 && ended(key.slice(2))) setEnd(key.slice(2)); bus.emit("at", key.slice(2)); sees(); }); bus.on("fm:at", a => { if (a) passed(a, posOf(a)); else eye = null; });
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
-/* heard with the screen off: if the audio moved on by as much as the time that passed, without a jump, all of that was heard */
+/* heard with the screen off (README) */
 let ear = null;
 const lineOf = (it, t) => { let i = it.lines.findIndex(l => l.start > t); return Math.max(0, (i < 0 ? it.lines.length : i) - 1); };
 function listen() {
@@ -184,7 +184,7 @@ export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!hd || !(hd.ts > 1)) return false;
   const n = lenOf(id); return n ? hd.idx >= Math.min(n * 0.96, n - 3, ends[id] ?? n) : null;      // where he stood when the end was in view, or in the last three
 }
-/* a Bani read on another device: its place comes from the newest sitting, when it is later than the place kept here. A few panktis' glance is no reading */
+/* a Bani read on another device (README) */
 const mark3 = ls.get("history-dev", null);
 export async function bringPlaces() {
   const best = {};

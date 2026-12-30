@@ -676,6 +676,9 @@ A field, a second round button beside it and a line of instructions stood there.
   first, a cross to each. A press searches it again. Taken away or cleared has Undo. None yet: no heading and no tile.
 - A search is one worth finding again when something was opened from it, or the keyboard's Search was pressed; what was only being typed is not.
 - **The results** are as they were, list and lines (Karam: "search current results UI seems to be ok").
+- **The other texts** (Bhai Gurdas Ji, the Dasam Granth, Bhai Nand Lal Ji, Ardas): rows like the rest, in the same list. No heading, no filter, no colour: the line
+  under the pankti says where it is from, as it does for an Ang ("Bhai Gurdas Ji · Vaar 1 · Pauri 27"). One that fits clearly better stands higher, so the right pankti is first
+  whichever text it is in. Opened, it is a Shabad page as in 5f; the middle of its row says Whole Vaar, Whole Page or Whole Part.
 - **By voice** (r1.98; Karam: "Mic should start using the new tech from follow me to quickly show results and update them on the fly"): the same
   list, from his second word on, and it sharpens while he speaks. Calm comes first: a better first result comes at once, the rest at most once in
   .9 s; rows keep their order and new ones come under them; one passes another only when it is clearly the better; under a finger nothing moves.
@@ -777,7 +780,7 @@ made-up Kirtan with one to three Pramaans between the panktis of a Shabad, 57 of
 the Shabad itself was sung; the page's own pankti was right on coming back 28 times in 29. To be made better before it goes live: the first and the third of these, and how soon it goes away. The search takes .3 s on his phone as a rule, 1.5 s one time in ten.
 
 What it can't do: a pankti sung quickly and once can be over before it shows; one that stands in several places shows one of its Angs; a pankti under four words isn't
-found; Bhai Gurdas Ji's Vaaran and Bhai Nand Lal Ji aren't in what is searched, so a Pramaan from them shows nothing.
+found; Bhai Gurdas Ji's Vaaran and Bhai Nand Lal Ji aren't in what Follow me searches, so a Pramaan from them shows nothing. By hand they can be found (js/works.js, SPEC 9.11).
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 
