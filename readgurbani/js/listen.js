@@ -4,6 +4,7 @@ import { player } from "gr/audio.js";
 import { Ear } from "gr/follower.js";
 import { searchHeard, showFound, warmSearch, MIC_FATAL } from "gr/search.js";
 
+import("rg/ear.js").catch(() => {});      // what listens: the phone's own, or TinyASR
 const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition, SAY = "Listening… recite the line.";
 const LEAST = 2, MOST = 9, SURE = 0.6, PLAIN = 0.7, REST = 2000, SLOW = 900, EDGE = 0.05, NONE = 60000, FAILS = 5;      // words searched with; a real match (the reader's 0.6); ms of quiet that end a line; how much better a result has to be to pass another; ms between two changes below the first
 let ui = null, on = false, run = 0, rec = null, ear = new Ear(), said = [], open = [], from = 0, at = 0, fails = 0, t0 = 0, asked = "", busy = false, best = 0, openT = 0, restT = 0, noneT = 0, drawT = 0, drawnAt = 0, firstAt = 0, held = 0, list = null, next = null;
@@ -67,7 +68,7 @@ function listen() {
 function stop(why, say) {
   if (!on) return; on = false; [openT, restT, noneT].forEach(clearTimeout); const r = rec; rec = null; if (r) { r.onend = r.onerror = r.onresult = null; try { r.abort(); } catch {} }
   ui.mic.classList.remove("listening"); ui.mic.setAttribute("aria-pressed", "false"); if (say != null) tell(say); else if (!drawn() && !next && ui.st.textContent === SAY) tell(""); ui.inp.dispatchEvent(new Event("heard"));
-  bus.emit("voice", { why, s: Math.round((Date.now() - t0) / 1000), heard: line().join(" "), best: +best.toFixed(2), found: list ? list.g.length : 0, hindi: r && r.raw || undefined });
+  bus.emit("voice", { why, s: Math.round((Date.now() - t0) / 1000), heard: line().join(" "), best: +best.toFixed(2), found: list ? list.g.length : 0, hindi: r && r.raw || undefined, with: window.RG.ear || undefined });
 }
 /* what else needs the microphone, the ear or the page */
 const left = why => () => stop(why); bus.on("audio:play", left("audio")); bus.on("fm", x => { if (x.on) stop("follow"); }); document.addEventListener("visibilitychange", () => { if (document.hidden) stop("away"); });

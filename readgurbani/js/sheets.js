@@ -235,7 +235,7 @@ export function openName(value, label, save) {
 const named = () => `ReadGurbani ${window.RG.version}, Follow me ${FOLLOW_ME}, on the reader named below\n`;      // Follow me's log names the reader it runs on in its own first line
 const voiceOf = () => { const s = soundMeta(); return s && s.pieces ? s : null; };
 function followMe(b) {
-  fmLit(b); const snd = soundMeta();
+  fmLit(b); bus.emit("ears", b, line, seg); const snd = soundMeta();
   if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
 }
 /* the logs: one Send, one Copy, one Clear (SPEC 16) */

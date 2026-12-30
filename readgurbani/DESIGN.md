@@ -353,6 +353,10 @@ behind the speed has both too. **If something goes wrong** (r1.93), near the foo
 here, whose log (Follow me, The app or Both, r1.107) and how much of it (5, 15, 30 min or All, r1.104): two of the switches that are used
 everywhere, one under the other, over the whole width, no label of their own; and three chips, Send the log, Copy, Clear all. Send comes first, for it
 gives everything; Copy says so when it could not. Nothing of it shows anywhere else.
+**Listens with** (r1.116) is one more line under Follow me's two, in the same three-part switch: Automatic, Phone, TinyASR. Its note says
+what the choice does, as Dim's does. Only what a choice needs comes under it, in the place where it was pressed: Download 41 MB beside Cancel,
+which counts as it comes; and, when TinyASR is on the device and not chosen, one quiet line that removes it. No other names, sizes or
+scores: the listeners are told apart by using them.
  Over
 the reading page it takes up the lower half, so a change shows on the text as it is made.
 
