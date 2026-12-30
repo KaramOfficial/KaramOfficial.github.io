@@ -196,8 +196,8 @@ function paintWay() {
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;
   const t = on && fm && !!there; if ($("thereBtn").hidden === t) $("thereBtn").hidden = !t;
-  /* one Shabad's own row (DESIGN 5f) */
-  const n = on && !hidden && !c && One.beside(), w = $("wholeBtn"), B = [$("onePrev"), w, $("oneNext")];
+  /* one Shabad's own row, in the bar (DESIGN 5f) */
+  const n = on && One.beside(), w = $("wholeBtn"), B = [$("onePrev"), w, $("oneNext")];
   if (n) { w.textContent = n.bani ? "Whole Bani" : "Whole Ang"; w.setAttribute("aria-label", "See in " + (n.bani ? baniById(n.bani).en : "Sri Guru Granth Sahib Ji")); B[0].disabled = !n.prev; B[2].disabled = !n.next; } if (w.hidden === !!n) [$("oneRow"), ...B].forEach(x => { x.hidden = !n; });
 }
 $("wholeBtn").onclick = () => One.seeWhole(); $("onePrev").onclick = () => One.step(-1, true); $("oneNext").onclick = () => One.step(1);

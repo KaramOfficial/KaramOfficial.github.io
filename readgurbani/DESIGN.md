@@ -459,11 +459,15 @@ they do anywhere. What changes is only this:
   three never look alike, and one pankti can carry all of them. The tab stays when
   the reading goes on in the Granth, and goes when the page is left.
 - **One row for this page** (r1.115; Karam, 30 December: "shabad view should show next and previous
-  buttons to show next or previous shabads"). Over the dock, where the way back stands, in place of the one
-  button that was there: Previous, Whole Ang (or Whole Bani), Next, in words, three parts of one tile with a hairline between
-  them. The title above says Shabad, so Next is the next Shabad without saying it. Whole Ang is what "See in
-  Sri Guru Granth Sahib Ji" was, on the same pankti; the long name left no room for the other two. The row comes and goes
-  with the pill, by hand and with Follow me on. Where there is no Shabad further, that part is at .35 (4b).
+  buttons to show next or previous shabads"; r1.120: "Put the previous and next somewhere on the top make it nice UI UX").
+  It is the title bar's second row: Previous at the left with its arrow outside, Next at the right with its own, both in `--act`, and Whole Ang
+  (or Whole Bani) between them on a soft ground (`--wash`, 32 high, 16 round), for it goes somewhere else. Everything about where he is stands
+  at the top, everything about listening below; the place over the pill is free. The title says Shabad, so Next is the next Shabad without saying it.
+  Whole Ang opens Sri Guru Granth Sahib Ji (or the Bani) on the same pankti.
+  - *Size:* 15, 600, each 44 to press; the bar is 98 with it. The Shabad begins 32 lower, so the row stands on none of it. From 700 wide, and with the phone on its side,
+    it is in the bar's one row, after the title.
+  - It comes and goes with the bar, by hand and with Follow me on, and steps aside for the small search. Where there is no Shabad further, that part is at .35 (4b).
+    While the audio plays the bar is away; the pill's own two arrows are there then.
 - **The title** says Shabad where the reading's name stands. No other label.
 - **Next and Previous** go to the next Shabad and the one before, each by itself too, from its title. The full bar's two arrows do the same;
   its left one goes to this Shabad's own beginning first, as an arrow beside Play does everywhere.
@@ -687,7 +691,7 @@ The words of a pankti run together, as in the old saroops. One switch among the 
 - **Where not:** Search's results, the small search's matches and Recent, where the eye looks for a word; names of Banis, raags and Paaths; anything in English.
 - The place on the page stays under the eye when it is switched.
 
-### 5q. A hukam and Kirtan, by ear (30 December; Kirtan's held pankti is in the app, js/pin.js; the Pramaan and "one press" are drawn, not built)
+### 5q. A hukam and Kirtan, by ear (30 December; Kirtan's held pankti is in the app, js/pin.js; the rest is drawn, not in it)
 
 Karam: "kirtan or hukum landing on a shabad usually stay within, sometimes kirtan might have mangals played from other
 shabads. Both need specific base tech and UI UX designed around them." One idea, and no mode: **the Shabad is the place,
@@ -720,6 +724,19 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
   - *A finger up or down on it* goes through that Pramaan's own Shabad, a pankti at a time, in the same room; the next one sung brings it back.
     A press opens that Shabad as the page, still following, with Undo. A swipe to the side puts it away, as the row over the pill.
   - *It goes* once a pankti of the page's own Shabad is sung again. Through music it stays. The page behind never moves for it.
+
+- **By hand** (30 December; drawn, not built). Karam: "Instead of just audio based pramaans make it such that someone inside shabad mode can pin a pankti and can
+  search for pramaans and display them manually as well." The same pin and the same pill, with Follow me on or off; nothing new floats.
+  - **A pankti held for half a second is pinned.** Taps keep all they do (a word said, Review, the place, the controls). A small pin in `--act` stands at the right of its first
+    row, on the page and at the top: it says who pinned it, and a press on it takes it off. One or two; a third takes the place of the older. While one stands,
+    Follow me pins nothing itself, and only lights the one being sung. In Shabad view a hold no longer picks out text; Copy stays in Save.
+  - **The search is the title bar's own.** A row pressed opens that Shabad, as before. At its right a round 30 (44 to press): + on `--wash` adds it as a Pramaan, a check on gold says it is
+    there and a press takes it off. The list stays open for more, the page doesn't move, and × is back where he was.
+  - **On the pill:** the heard Pramaan's own part, the Ang beside the name. Several are dots, as on Home, and a swipe goes between them. Up and down goes through that
+    Pramaan's Shabad. Folded, it is one thin row on the normal pill, 40 high: "Pramaan" and how many, with an arrow; a press opens it, another folds it. (Karam, on a small pill of
+    its own: "not sure about it, where will the normal pill show up?") The row is there only with the controls; with them away an open one stands alone, and folded there is only the page.
+    No fifth button in the pill: "Following" would have no room, and Save stays. One is taken off where it was added, by its check in the search, which shows the chosen first.
+  - **They stay with the Shabad** on this phone: opened again, its pins are there and its Pramaans stand folded. One that is heard shows while it is sung, then the chosen come back.
 
 **How a Pramaan is found** (thought through and tried on his Kirtan log and on made-up singing; not built)
 
