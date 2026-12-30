@@ -837,7 +837,7 @@ had been marked and never drawn since r1.0). One pankti is lit at a time: the vo
 - **A list drawn again stands still** (r1.39). A tick or a count draws Home and Yours again; each row keeps its own
   place sideways, the name that was pressed stays under the finger, and the keys stay where they were. Only what changed
   moves: a switch slides over, a choice fades, a tick lands, an opened part's arrow turns and what it holds comes in.
-- **A sheet over the page holds the page.** A finger on it, or beside it, never moves what is behind. It comes down with
+- **A finger on a sheet never moves the page behind it.** What Follow me or the audio moves there goes on moving, its dims and its scroll together (r1.127, SPEC 3.3h). It comes down with
   a pull of 90 px or a quick flick, in the middle of a wide screen too.
 - With reduced motion asked for, all of it is still.
 

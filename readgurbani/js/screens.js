@@ -41,7 +41,7 @@ const TABS = ["home", "library", "search", "yours"], EL = { home: "scrHome", lib
 let now = "boot";
 export const screen = () => now;
 export function cover() {
-  const on = now !== "read" || body.classList.contains("sheet-on"); body.classList.toggle("sheet-open", on); bus.emit("fm:hold", on);  // the engine's word for "the page is covered"
+  const on = now !== "read" || body.classList.contains("sheet-on"); body.classList.toggle("sheet-open", on); bus.emit("fm:hold", now !== "read");  // another screen: the page waits. Under a sheet it goes along (SPEC 3.3h)
   document.documentElement.classList.toggle("still", on);  // and a finger on what covers it doesn't move it
 }
 export function show(name, { keep = false } = {}) {

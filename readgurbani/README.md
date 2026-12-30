@@ -220,6 +220,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.17 | r1.119, t127 | Kirtan: a refrain of two panktis, sung together time after time, is held whole, the one sung bright; everything else as in 1.16 |
 | 1.18 | r1.121, t128 | Kirtan: the light waits through Jaap (Waheguru, Dhann Dhann Sri Guru Naanak Dev Ji and the like) and Fateh, where the Shabad itself doesn't have those words; everything else as in 1.17 |
 | 1.19 | r1.122, t129 | One Shabad: with a pankti pinned by hand, that one is lit and waited for, and none is found beside it; without one, everything is as in 1.18 |
+| 1.20 | r1.127, t130 | Under Settings or another sheet the page goes along with him, as without one, and a finger on a sheet, a pop-up or a bar never stops it |
 
 ## Longer notes
 
