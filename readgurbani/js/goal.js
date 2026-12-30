@@ -144,7 +144,7 @@ export const goalState = () => {
   return { goal: { g: g && { ...g, auto: true }, ts: changed, m: 1 }, goals: Object.fromEntries(Object.entries(L).map(([k, v]) => [k, [v.n, v.at, v.ts]])), days: Object.fromEntries(Object.keys(days).filter(k => Object.keys(days[k]).length).sort().slice(-400).map(k => [k, days[k]])),
     part: top ? { bani: top, ...P[top] } : null, parts: P };
 };
-/* c: the one goal an older device writes and reads (m: written by one that knows several, for those that don't); all: every goal, the later change of each wins */
+/* c: the one goal an older device writes and reads (m: by one that knows several); all: every goal, the later change of each wins */
 export function takeGoal(c, more, part, all, ps) {
   let any = JSON.stringify(others) !== JSON.stringify(more); if (any) { others = more; ls.set("rg-goal-others", others); }
   const L0 = JSON.stringify(L), stop = (id, ts) => { L[id] = { n: 0, at: L[id].at, ts, was: L[id].n }; };

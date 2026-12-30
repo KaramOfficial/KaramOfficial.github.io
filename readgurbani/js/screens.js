@@ -213,7 +213,7 @@ export function dayField(label, value, done, more = {}) {
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
 
-/* Home: its preview is a row of panktis: where each reading was left, the latest first, then a personal hukam, a new one each time Home is opened */
+/* Home's preview: where each reading was left, the latest first, then a personal hukam, a new one each time */
 const MAX_PLACES = 6, HOLD = 12000;
 const greeted = new Set();
 let slideBy = () => {};
@@ -241,7 +241,7 @@ function places() {
   /* today's next Bani keeps its place here too, second, until it is read */
   const nx = plan(t).first, bx = nx && "bani:" + nx;
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
-  /* each daily goal has its place here until the day's number is reached: the round to read now, as the page will say it. The one under way comes first */
+  /* each daily goal has its place here until the day's number is reached; the one under way comes first */
   aims.filter(g => !waits(g.bani, t)).reverse().forEach(g => { if (!out.some(x => x.id === "bani:" + g.bani)) out.splice(1, 0, at_(g.bani)); });
   out.forEach(x => { const g = aim(x.id); if (g) Object.assign(x, at_(g.bani), { count: [g.round, g.n, g.part] }); else if (x.id.startsWith("bani:")) x.times = timesOf(x.id.slice(5), undefined, t[x.id.slice(5)]); });
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
@@ -419,28 +419,29 @@ export function fillEntry(el, e, when = (x, f) => f()) {
 }
 export function rename(value, label, save) { import("rg/sheets.js").then(m => m.openName(value, label, save)); }
 
-/* the Ang picker: drag through all 1430, or type */
+/* the Ang picker */
 export function angPicker(start, go, { word = "Read" } = {}) {
   let a = clamp(start || 1, 1, ANG_MAX);
   const box = h("div", { class: "picker" });
-  const num = h("input", { class: "pick-num", inputmode: "numeric", autocomplete: "off", "aria-label": "Ang number", maxlength: "4" });
+  const num = h("input", { class: "pick-num", inputmode: "numeric", enterkeyhint: "go", autocomplete: "off", "aria-label": "Ang number" }), nb = h("span", { class: "pick-n" });
+  const fit = v => { num.value = v; nb.dataset.v = v || num.placeholder; };      // it is as wide as what is in it
   const name = h("p", { class: "pick-part" }), ticks = RAAGS.map(r => `<i style="left:${((r[2] - 1) / (ANG_MAX - 1) * 100).toFixed(2)}%"></i>`).join("");
   const rail = h("div", { class: "pick-rail" }, `<div class="ticks">${ticks}</div>`), range = h("input", { type: "range", min: "1", max: String(ANG_MAX), step: "1", "aria-label": "Ang" }); rail.appendChild(range);
   const cta = btn("cta", "", () => go(a));
   const paint = typing => {
-    if (!typing) num.value = paNum(a);
+    if (!typing) fit(paNum(a));
     range.value = a; range.style.setProperty("--p", (a - 1) / (ANG_MAX - 1) * 100 + "%");
     const r = partOf(a); name.innerHTML = `<b class="pa">${isRaag(r) ? "ਰਾਗੁ " : ""}${esc(r[0])}</b> ${esc(r[1])}`; cta.textContent = `${word} Ang ${a}`;
   };
   const step = d => { a = clamp(a + d, 1, ANG_MAX); paint(); };
   range.addEventListener("input", () => { a = +range.value; paint(); });
-  num.addEventListener("focus", () => num.select());
-  num.addEventListener("input", () => { const n = parseInt(latinNum(num.value).replace(/\D/g, ""), 10); num.value = isNaN(n) ? "" : paNum(n); if (n >= 1 && n <= ANG_MAX) { a = n; paint(true); } });
+  num.addEventListener("focus", () => { num.placeholder = paNum(a); fit(""); });
+  num.addEventListener("input", () => { let n = +latinNum(num.value).replace(/\D/g, ""); while (n > ANG_MAX) n = Math.floor(n / 10); fit(n ? paNum(n) : ""); if (n) { a = n; paint(true); } });
   num.addEventListener("blur", () => paint());
   num.addEventListener("keydown", e => { if (e.key === "Enter") { num.blur(); go(a); } });
   const top = h("div", { class: "pick-top" });
   top.append(btn("ic", ico("minus"), () => step(-1), { "aria-label": "One Ang back" }), h("label", { class: "pick-lab" }, "<small>ਅੰਗ</small>"), btn("ic", ico("plus"), () => step(1), { "aria-label": "One Ang on" }));
-  top.children[1].appendChild(num);
+  nb.append(num); top.children[1].append(nb);
   box.append(top, name, rail, cta); paint();
   return box;
 }
@@ -499,7 +500,7 @@ function renderSearch(el) {
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
 
-/* keys, on a computer: left and right move Home's preview, Ctrl or Cmd with F opens Search; none while a word is typed or a sheet is open */
+/* keys, on a computer: left and right move Home's preview, Ctrl or Cmd with F opens Search */
 export function keyFor(e, { screen, sheet }) {
   const t = e.target, mod = e.ctrlKey || e.metaKey, k = String(e.key).toLowerCase();
   if (e.defaultPrevented || sheet || screen === "boot" || e.altKey || e.shiftKey || t && t.matches && t.matches("input, textarea, select, [contenteditable]")) return "";

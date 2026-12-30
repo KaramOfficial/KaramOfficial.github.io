@@ -104,7 +104,7 @@ function nitnemRow(box, day, list, N) {
   const w = h("div", { class: "day-f" + (on ? " open" : "") + (turned === k ? " just" : "") }); w.appendChild(b); box.appendChild(w); if (!on) return;
   const c = h("div", { class: "fold-in" }); nitnemList(c, day, N.groups, N.t); if (ms) c.appendChild(btn("textbtn", ico("trash") + "Remove the reading time", () => remove(list, day, "Nitnem\u2019s time is out of " + (day === now ? "today" : dayName(day))), { "data-k": "rm:" + day })); w.appendChild(c);
 }
-/* a row has two presses: all of it is the first button's, its pankti the second's */
+/* a row has two presses: its pankti's, and the rest's */
 export function entry(box, top, info, act, more, go, under = "") {
   const w = h("div", { class: "day-w" }), r = btn("row day-r", `<span class="dt">${top}</span>${under}`, act, more), p = go && btn("gb pk", "", go); w.appendChild(r); box.appendChild(w);
   if (info) { const l = h("div", { class: "d2" }); if (p) l.appendChild(p); l.appendChild(h("small", {}, info)); w.appendChild(l); } return p;

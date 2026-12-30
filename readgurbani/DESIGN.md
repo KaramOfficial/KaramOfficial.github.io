@@ -245,7 +245,12 @@ swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
   length of the pankti; a touch holds it. Scroll and it recedes: your Nitnem (5a),
   your Sehaj Paaths, each with the pankti it stands at, Review, then your last five days (5j).
 - **Library:** every way in. Drag through all 1430 Angs with the raag named as
-  you go, or open a raag, a Bani, a Granth.
+  you go, type the Ang, or open a raag, a Bani, a Granth.
+  **The big number is the field** (r1.117; Karam, 30 December: "let my type in Ang numbers in the Ang selectors. Make the UI simple").
+  It could be typed over before, and nothing said so. Now a thin line stands under it, `ink-3`, as under anything to be filled in; pressed, the
+  line takes the colour of actions, the old number steps back and the phone's number keys come up. Nothing is added beside it: no box, no
+  label, no button. The slider, − and + and "Read Ang" go with what is typed. The number has the room it needs: until r1.116 its box was
+  measured by the phone's own 0, which is narrower than ੩, and cut the last digit. The title's sheet has the same one.
 - **Search:** by words and by voice. A number brings places instead: the Ang on a row of its own, the others (a Bani's pauri, a Vaar, a page) two in a row as in the Library's lists, each its Gurmukhi name with what it is under it. No headings, no counts.
 - **Yours:** the daily goals, Favourites, History (5m).
 - **Reading:** nothing but Gurbani. A tap brings the title bar and the dock.
@@ -681,6 +686,50 @@ The words of a pankti run together, as in the old saroops. One switch among the 
 - **Where:** every pankti that is read or shown as a place: the reading page in each layout, one Shabad, folders and Review, Home's large pankti, and the small previews.
 - **Where not:** Search's results, the small search's matches and Recent, where the eye looks for a word; names of Banis, raags and Paaths; anything in English.
 - The place on the page stays under the eye when it is switched.
+
+### 5q. A hukam and Kirtan, by ear (30 December; drawn, not in the app)
+
+Karam: "kirtan or hukum landing on a shabad usually stay within, sometimes kirtan might have mangals played from other
+shabads. Both need specific base tech and UI UX designed around them." One idea, and no mode: **the Shabad is the place,
+and the page listens to it.** Which of the two it is, what he does tells (R 13.3); nothing is to be chosen.
+
+- **Shared: from hearing to following in one press.** A result pressed while Search's mic listens opens as its Shabad and
+  goes on listening: the pill says Following. Now the mic stops there and Follow me is a second press. It ends as ever, with the ×.
+- **A hukam** is read: slowly, once through. What was read steps back, the light goes on to the next pankti, the title
+  said again brings the page back up. The mangal before it (the invocation a hukam or Kirtan opens with) and Fateh are waited through. All of that is there since r1.114; nothing new to see.
+- **Kirtan** goes round. *The pankti he comes back to stays at the top*, over a hairline, while another is sung under it: back to it,
+  only the brightness goes there and the page doesn't move. What was sung steps back and what is ahead stays clear, as in reading
+  (28 December: "keep the next bani (below) not dim"): the first clear pankti is the one sung. The held pankti takes hold when he has
+  come back to it once, and lets go when he reads on.
+- **A Pramaan** is one pankti quoted from another Shabad while this one is sung; the next can be from a third Shabad a moment later. (Karam,
+  30 December: "The window should say Pramaan somewhere coz I was saying Mangal but it's actually Pramaan. Mangal is something else";
+  "Pramaan can switch quickly from one shabad to another but always will be one line". His first words above say mangals for it.) Two looks were turned down:
+  one line on white over the pill, and a white window of three panktis ("I don't like the new window design. Try something else maybe similar to that pill").
+  - **The pill grows one part taller.** The same blue, the same 300 px, 30 round: over its row "Pramaan" in gold, 14, its Ang at the right, and the pankti
+    in white at 20, on two rows when it is long. With the controls away that part stands alone where the pill does. No second thing floats over the page.
+  - *The next one* takes its place there: the words change over in .2 s, the shape doesn't move, for its room is always two rows (three for the few panktis that need it).
+  - *A finger up or down on it* goes through that Pramaan's own Shabad, a pankti at a time, in the same room; the next one sung brings it back.
+    A press opens that Shabad as the page, still following, with Undo. A swipe to the side puts it away, as the row over the pill.
+  - *It goes* once a pankti of the page's own Shabad is sung again. Through music it stays. The page behind never moves for it.
+
+**How a Pramaan is found** (thought through and tried on his Kirtan log and on made-up singing; not built)
+
+1. Follow me stays as it is. On this page its text is the one Shabad, so it already says of each word whether it is that Shabad's. That is
+   the question a Pramaan needs answered first, and it costs nothing.
+2. After four words in a row that aren't, those words are looked for in all of Gurbani, by the search there is, on its own thread; again with each word more.
+3. A pankti is shown only when it fits well (.6) and stands clearly (.15) before every other. Else nothing is shown: unsure is silent.
+4. It is never a place. It has no head, no History, no Undo, no saved view; it is only what the pill says. So the next one, from anywhere, is the same step again,
+   and the page's own pankti is where it was when he comes back.
+5. Nothing is looked for before the Shabad itself has begun, so the mangal it opens with brings up nothing.
+
+Tried: 150 panktis from anywhere in Sri Guru Granth Sahib Ji, sung at 1.3 words a second and heard as his phone hears: 132 known, 3 taken for another, 15 not shown;
+half of them after four words, 4 s, nearly all before the pankti was over (119). His Kirtan log: in eight minutes of one Shabad nothing came up wrongly; the pankti
+from Ang 527 that he sang after it was known after four words. Harder, and nearer to what he does:
+made-up Kirtan with one to three Pramaans between the panktis of a Shabad, 57 of them: 40 shown, half within 6 s, 35 before they were over; one wrong; 4 times in 147 something came up while
+the Shabad itself was sung; the page's own pankti was right on coming back 28 times in 29. To be made better before it goes live: the first and the third of these, and how soon it goes away. The search takes .3 s on his phone as a rule, 1.5 s one time in ten.
+
+What it can't do: a pankti sung quickly and once can be over before it shows; one that stands in several places shows one of its Angs; a pankti under four words isn't
+found; Bhai Gurdas Ji's Vaaran and Bhai Nand Lal Ji aren't in what is searched, so a Pramaan from them shows nothing.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

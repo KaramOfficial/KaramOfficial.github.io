@@ -71,6 +71,13 @@ for width in range(320, 481, 2):
         right = max(tw("15/15", 14, 450), tw("99%", 14, 450)) if width <= 350 else tw("15/15 · 99%", 14, 450)
         for px, w, room in ((27, 700, width - 44 - 37 - 4 - 12), (23, 650, width - 44 - 38 - 4 - 12)):
             if tw(name, px, w) + right > room: bad.append(f"{width} px: {name} and 15/15 · 99% don't fit in a row, {tw(name, px, w) + right:.0f} in {room}")
+# DESIGN 5, Library: the Ang's number, whole, between its two buttons: 1 to 4 digits, the ink of the last one within the field
+f = ImageFont.truetype(FONT, 760); f.set_variation_by_axes([800] if len(f.get_variation_axes()) == 1 else [800, 100]); past = max(f.getbbox(c)[2] - f.getlength(c) for c in "੦੧੨੩੪੫੬੭੮੯") / 760 + .03
+if past > .08: bad.append(f"the Ang's last digit is cut: {past:.3f} em past its place")
+if "font-size:min(76px,calc((100vw - 214px)/2.4))" not in css or css.count("padding:0 .08em") != 2: bad.append("the Ang's number has other sums")
+for width in range(320, 481, 2):
+    px = min(76, (width - 214) / 2.4); n = tw("੧੪੩੦", px, 800) - 4 * .03 * px + .16 * px; room = width - 44 - 2 * 52 - 16
+    if n + 10 + tw("ਅੰਗ", 22, 650) > room: bad.append(f"{width} px: ਅੰਗ ੧੪੩੦ is {n + 10 + tw('ਅੰਗ', 22, 650):.0f} in {room}")
 # DESIGN 4: the mark of a press is a circle, never the button's own box
 if ".ic:not(.live):active{background:radial-gradient(closest-side" not in css or css.count("center/min(100%,44px) min(100%,44px) no-repeat") != 4: bad.append("a pressed icon has no circle of its own")
 for m in re.findall(r"([^{}]*\.ic\b[^{}]*:(?:active|focus-visible)[^{}]*)\{([^}]*)", css):

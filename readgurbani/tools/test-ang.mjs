@@ -1,0 +1,13 @@
+/* An Ang typed where one is picked: the Library and the title's sheet (DESIGN 5, SPEC 9.6b). Karam, 30 December. GR JSDOM */
+import { boot, checker } from "./app.mjs"; const ok = checker(), a = await boot({ phone: true }), $ = a.$, P = q => a.d.querySelector(q);
+const type = async (n, t) => { n.value = t; n.dispatchEvent(new a.w.Event("input", { bubbles: true })); await a.pass(60); }, wide = b => b.querySelector(".pick-n").dataset.v;
+async function field(box, word) {
+  const n = box.querySelector(".pick-num"), cta = box.querySelector(".cta"), rail = box.querySelector("[type=range]"), was = n.value, at = rail.value; ok(word + ": as wide as its number", was && wide(box) === was, wide(box));
+  n.focus(); n.dispatchEvent(new a.w.Event("focus")); await a.pass(60); ok("pressed: empty to type in, the old one behind", n.value === "" && n.placeholder === was && wide(box) === was); n.blur(); n.dispatchEvent(new a.w.Event("blur")); ok("left as it was", n.value === was && rail.value === at);
+  n.dispatchEvent(new a.w.Event("focus")); for (const [t, s, x] of [["7", "੭", 7], ["੭0", "੭੦", 70], ["੭੦3", "੭੦੩", 703]]) { await type(n, t); ok(`${t}: ${s}`, n.value === s && wide(box) === s && +rail.value === x && cta.textContent === `${word} Ang ${x}`, n.value + " " + cta.textContent); }
+  await type(n, "੭੦੩੯"); ok("a digit past 1430 isn't taken", n.value === "੭੦੩" && cta.textContent === `${word} Ang 703`, n.value); await type(n, "1431"); ok("nor 1431", n.value === "੧੪੩", n.value); await type(n, "1430"); ok("1430 is", n.value === "੧੪੩੦" && wide(box) === "੧੪੩੦"); await type(n, "0"); ok("nor a nought first", n.value === "" && cta.textContent === `${word} Ang 1430`, n.value); await type(n, "12a"); ok("only numbers", n.value === "੧੨");
+  rail.value = 500; rail.dispatchEvent(new a.w.Event("input")); ok("the slider sets it", n.value === "੫੦੦" && wide(box) === "੫੦੦"); box.querySelectorAll(".ic")[1].click(); ok("and +", n.value === "੫੦੧" && wide(box) === "੫੦੧"); n.dispatchEvent(new a.w.Event("focus")); await type(n, "26"); return n;
+}
+a.scr.show("library"); await a.pass(900); { const n = await field(P("#scrLibrary .picker"), "Read"); n.dispatchEvent(new a.w.KeyboardEvent("keydown", { key: "Enter", bubbles: true })); await a.pass(4000); ok("Go opens it", a.scr.screen() === "read" && a.head("free") === "a:26/0", a.head("free")); }
+a.ui.setBars(true); await a.pass(200); a.press("#topTitle"); await a.pass(900); { const n = await field(P("#shBody .picker"), "Go to"); P("#shBody .picker .cta").click(); await a.pass(4000); ok("the button does too", a.head("free") === "a:26/0", a.head("free")); }
+ok("no errors", !a.errs.length, a.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 700)); ok.end();
