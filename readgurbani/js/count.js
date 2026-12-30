@@ -1,9 +1,9 @@
-/* A tap on the goal's number, wherever it stands, opens one small pill by it: how many are
+/* A tap on the goal's number, or on how many times another Bani was read, wherever it stands, opens one small pill by it: how many are
    done, one fewer, one more (DESIGN 5e). Listened for before anything under the number is,
    so the slide, the row or the title it stands in does nothing. */
 import { bus } from "gr/util.js";
 import { baniById } from "gr/config.js";
-import { goal, changeDone, countOf, goalTimes } from "rg/goal.js";
+import { goal, changeDone, countOf, goalTimes, aimed, timesRead } from "rg/goal.js";
 import { dayOf } from "rg/days.js";
 import * as Rounds from "rg/rounds.js";
 import { ico } from "rg/ui.js";
@@ -13,7 +13,7 @@ const box = document.createElement("div"); box.id = "count"; box.hidden = true; 
 box.innerHTML = `<button class="ic" aria-label="One fewer done">${ico("minus")}</button><p role="status"></p><button class="ic" aria-label="One more done">${ico("plus")}</button>`;
 const [less, more] = box.querySelectorAll("button"), said = box.querySelector("p"); let from = null, put = -Infinity, day = "", bani = "";      // of which day and Bani: a number says so itself; the page's title is the round on the page
 function paint() {
-  const G = goal(), now = day === dayOf(); if (!bani) { close(); return; } const n = countOf(day, bani), of = goalTimes(day, bani), t = `<b>${n}</b> ${of ? `of ${of} done` : n === 1 ? "time" : "times"}`; if (said.innerHTML !== t) said.innerHTML = t; less.disabled = n < 1; box.setAttribute("aria-label", baniById(bani).en + (now ? " today" : " that day"));
+  const G = goal(), now = day === dayOf(); if (!bani) { close(); return; } const g = aimed(day, bani), n = g ? countOf(day, bani) : timesRead(bani, day), of = g ? goalTimes(day, bani) : 0, t = `<b>${n}</b> ${of ? `of ${of} done` : "complete"}`; if (said.innerHTML !== t) said.innerHTML = t; less.disabled = n < 1; box.setAttribute("aria-label", baniById(bani).en + (now ? " today" : " that day"));
 }
 function open(el) {
   const G = goal(); day = el.dataset.day || dayOf(); bani = el.dataset.bani || (el.id === "ttName" && Rounds.ofBani()) || (G ? G.bani : ""); if (!bani) return; from = el; box.hidden = false; document.body.classList.add("counting"); paint();

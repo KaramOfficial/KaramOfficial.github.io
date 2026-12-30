@@ -7,6 +7,7 @@ import * as S from "gr/stream.js";
 import { player } from "gr/audio.js";
 
 let from = () => null, all = () => [], away = false; export const init = (f, ids) => { from = f; all = ids; sync(); };
+export const standing = () => away;
 /* one Shabad of the Bani is on the page (shabad.js): no rounds meanwhile */
 export function stand(on) { away = on; sync(); }
 let laps = [], at = 0, sec = null, id = "", eye = null;            // laps: {el, pos, no, read} from the top down; at: the real one
@@ -34,11 +35,9 @@ const left = () => { const G = mine(); return !!G && G.bani === id && real().no 
 export const label = () => { const G = on() && mine(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
 export const sign = (no, n, k = id) => `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>`;
 
-/* which rounds, and their numbers
-   One after the other, always: the real one is the day's count and one more, or, once it is counted, the count itself; those below go on from it. To go
-   on into the next counts the one before, however he got there (goal.js; Karam, 29 December: "if I've completed one by jumping or by scrolling or
-   whatever ... just count 10 as complete ... Show 11 then"). Where the count is changed elsewhere, or the day turns at 2, the page's numbers go along
-   together, once none of them can be seen (his video, 27 December: a 6/15 turned into 5/15 before his eyes). */
+/* which rounds, and their numbers (DESIGN 5e, SPEC 8.1, 8.2)
+   The real one is the day's count and one more, or, once it is counted, the count itself; those below go on from it. A count changed elsewhere
+   reaches the page once none of its numbers can be seen. */
 const seen = () => !document.body.classList.contains("bars-hidden") || laps.some(l => { const t = l.el.getBoundingClientRect().top; return t < innerHeight && t > -160; });
 export function settle(k) {
   const G = k === id && mine(); if (!G) return; const by = G.done + (real().read ? 0 : 1) - real().no; if (by && !(real().read && !G.done) && !seen()) shift(by);
@@ -92,13 +91,13 @@ function paint(l, G) {
   if (want && !end) { end = document.createElement("div"); end.innerHTML = S.sepHTML(sec.item); end = end.firstChild; end.removeAttribute("id"); end.classList.add("reached"); round(end, b, G.n, G, G.n - 1); l.el.appendChild(end); void end.offsetWidth; }
   if (end) want ? round(end, b, G.n, G, G.n) : end.remove();
 }
+export const saysDone = n => n > 1 ? n + " complete" : "Complete";      // how many times a Bani without a goal was read
 function round(el, b, no, G, done) {
   const ok = no > 0 && no <= G.n; el.classList.toggle("round", ok); el.style.setProperty("--day", Math.min(1, done / G.n).toFixed(4));
   const t = `<b>${b.pa}</b>` + (ok ? sign(no, G.n, G.bani) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
   if (x.dataset.t !== t) { x.dataset.t = t; x.innerHTML = t; el.setAttribute("aria-label", b.en + (ok ? `, ${no} of ${G.n}` : "")); }
 }
-/* a copy of the Bani as it stands on the page, without what is lit in it. A mark left in it stays for good, for whoever put it there moves only his
-   own: until r1.103 the pankti Follow me was at stood in the round to come too, and all before it, the round being read as well, was dimmed */
+/* a copy of the Bani as it stands on the page, without what is lit in it: a mark left in it would stay for good (r1.103) */
 const MARKS = ["mark", "read", "lit", "out", "cur", "lite", "found", "playing", "fm-here", "fm-line", "fm-said", "fm-now", "fm-next", "fm-tap"];
 function copy() {
   const el = real().el.cloneNode(true); el.querySelectorAll(":scope > .reached").forEach(x => x.remove());

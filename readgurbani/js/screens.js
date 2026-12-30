@@ -19,7 +19,7 @@ import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
 import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, begin, over, waits, dayStart } from "rg/today.js";
-import { goal, goals, changeDone, countOf, goalTimes, goalSince } from "rg/goal.js";
+import { goal, goals, changeDone, countOf, goalTimes, goalSince, aimed, timesRead, setRead } from "rg/goal.js";
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
 import { noted, run as asOne } from "rg/note.js";
@@ -128,7 +128,7 @@ let dayWas = dayId() + part();      // and what Home puts forward changes with t
 const newDay = () => { const d = dayId() + part(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
-bus.on("goal", () => { again("home"); again("yours"); });   // counted, or changed: the page says it itself (rounds.js)
+bus.on("goal", () => { again("home"); again("library"); again("yours"); });   // counted, or changed: the page says it itself (rounds.js)
 /* the round under way has come further, every few seconds while it is heard: only the figure and the circle change. Home
    drawn again each time took a press that was under way with it, and its slides never got to turn (r1.40) */
 bus.on("goal:part", id => {
@@ -149,12 +149,16 @@ export async function openBani(id) {
 }
 /* a Bani and its day: the circle says how far it has been read today and, pressed,
    ticks it (read from a gutka, heard elsewhere) or takes the tick back */
-function mark(ids, on, said, day) { const undo = tick(ids, on, day); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
-const tickBtn = (b, done, pct = 0, day) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? mark([b.id], false, b.en + " is open again", day) : mark([b.id], true, b.en + (day ? " ticked" : " ticked for today"), day), { "data-k": "tick:" + (day || "") + b.id, "aria-pressed": done ? "true" : "false", "aria-label": (done ? day ? "Read: " : "Read today: " : day ? "Tick as read: " : "Tick as read today: ") + b.en });
+function mark(ids, on, said, day) { const undo = on ? tick(ids, on, day) : setRead(0, day, ids[0]); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
+/* no goal, and complete that day: "Complete", then "2 complete", the same piece everywhere (DESIGN 5a) */
+export const timesOf = (id, day, s, from = 1) => { const n = timesRead(id, day, s); return n >= from ? numOf(id, day, Rounds.saysDone(n)) : ""; };
+const numOf = (id, day, t) => `<span class="cnt"${day ? ` data-day="${day}"` : ""} data-bani="${id}">${t}</span>`;
+function oneBack(b, day) { const n = timesRead(b.id, day), un = setRead(n - 1, day, b.id); showFloat(`${b.en}, ${n - 1} complete`, [["Undo", un]], 6000, "nitnem"); }
+const tickBtn = (b, done, pct = 0, day) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? timesRead(b.id, day) > 1 ? oneBack(b, day) : mark([b.id], false, b.en + " is open again", day) : mark([b.id], true, b.en + (day ? " ticked" : " ticked for today"), day), { "data-k": "tick:" + (day || "") + b.id, "aria-pressed": done ? "true" : "false", "aria-label": (done ? day ? "Read: " : "Read today: " : day ? "Tick as read: " : "Tick as read today: ") + b.en });
 /* the goal's Bani: its circle is the day, the round under way with it, and pressed it counts one read elsewhere.
    Beside 5/15 stands how far that round is, as beside any Bani: 5/15 · 40% */
 const goalOf = (id, day) => {
-  if (day && day !== dayOf()) { const G = goal(id), done = countOf(day, id), n = goalTimes(day, id); return done || G && day >= goalSince(id) ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
+  if (day && day !== dayOf()) { const G = goal(id), done = countOf(day, id), n = goalTimes(day, id); return aimed(day, id) && (done || G && day >= goalSince(id)) ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
   const G = goal(id); return G ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
 };
 export const howFar = (p, id) => p ? `<span class="pt" data-g="${id}"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
@@ -165,8 +169,8 @@ function roundBtn(b, G, day) {
 }
 /* day: another day than today, in History */
 export function baniRow(b, t, day) {
-  const s = t[b.id], G = goalOf(b.id, day), done = G ? G.reached : !!(s && s.done), pct = G ? G.pct : s && !done ? s.pct : 0, n = G ? G.sign : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
-  w.append(G ? roundBtn(b, G, day) : tickBtn(b, done, pct, day), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st"><span class="cnt"${day ? ` data-day="${day}"` : ""} data-bani="${b.id}">${n}</span>${howFar(G.part, b.id)}</span>` : done ? `<span class="st">${s.hand ? "Ticked" : day ? "Read" : "Read today"}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
+  const s = t[b.id], G = goalOf(b.id, day), done = G ? G.reached : !!(s && s.done), pct = G ? G.pct : s && !done ? s.pct : 0, n = G ? G.sign : "", more = done && !G ? timesOf(b.id, day, s) : "", w = h("div", { class: "row-w bani" + (done ? " is-done" : "") });
+  w.append(G ? roundBtn(b, G, day) : tickBtn(b, done, pct, day), btn("row", `<span class="r-t"><b class="pa">${esc(b.pa)}</b><span>${esc(b.en)}</span></span>${n ? `<span class="st">${numOf(b.id, day, n)}${howFar(G.part, b.id)}</span>` : done ? `<span class="st">${more}</span>` : pct ? `<span class="st">${pct}%</span>` : ico("chev-r")}`, () => read(() => openBani(b.id)), { "aria-label": b.en }));
   return w;
 }
 const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" };
@@ -178,8 +182,8 @@ function nitnem(t) {
   if (first) { const w = baniRow(baniById(first), t); w.classList.add("lead"); w.append(w.firstChild); box.appendChild(w); }     // its circle at the right hand
   const all = goals(), done = id => { const G = all.find(x => x.bani === id); return G ? G.reached : t[id] && t[id].done; };
   [...new Set([...all.map(G => G.bani).filter(id => !waits(id, t)), ...P.now, ...P.more, ...P.later, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
-    const b = baniById(id), g = goalOf(id), pct = g ? g.pct : !done(id) && t[id] ? t[id].pct : 0, n = g ? g.sign : pct ? pct + "%" : "";
-    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring"${g ? ` data-goal="${id}"` : ""} style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt" data-bani="${id}">${n}</span>${howFar(g.part, id)}</small>` : `<small>${n}</small>` : ""), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? ", read today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
+    const b = baniById(id), g = goalOf(id), pct = g ? g.pct : !done(id) && t[id] ? t[id].pct : 0, n = g ? g.sign : pct ? pct + "%" : "", x = !g && done(id) ? timesOf(id, undefined, t[id]) : "";
+    chips.appendChild(btn("chip pa" + (done(id) ? " done" : ""), (done(id) ? ico("check") : pct ? `<i class="ring"${g ? ` data-goal="${id}"` : ""} style="--p:${pct}"></i>` : "") + esc(b.pa) + (n ? g ? `<small><span class="cnt" data-bani="${id}">${n}</span>${howFar(g.part, id)}</small>` : `<small>${n}</small>` : x && `<small>${x}</small>`), () => read(() => openBani(id)), { "aria-label": b.en + (done(id) ? timesRead(id, undefined, t[id]) > 1 ? `, ${timesRead(id, undefined, t[id])} complete today` : ", complete today" : g ? g.part ? `, this round ${g.part}% read` : "" : pct ? `, ${pct}% read today` : "") + (g ? `, ${g.done} of ${g.n} read today` : "") }));
   });
   chips.addEventListener("scroll", () => { if (chips.isConnected) slid = chips.scrollLeft; }, { passive: true }); requestAnimationFrame(() => { chips.scrollLeft = slid; });
   box.appendChild(chips); return box;
@@ -209,15 +213,11 @@ export function dayField(label, value, done, more = {}) {
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
 
-/* Home
-   Its preview is a row of panktis, one to a screen: where each reading was
-   left, the latest first, then a personal hukam: a shabad from anywhere in Sri
-   Guru Granth Sahib Ji, a new one each time Home is opened. A hand swipes it; left alone, it turns
-   by itself. */
+/* Home: its preview is a row of panktis: where each reading was left, the latest first, then a personal hukam, a new one each time Home is opened */
 const MAX_PLACES = 6, HOLD = 12000;
 const greeted = new Set();
 let slideBy = () => {};
-let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") + JSON.stringify(places().map(x => [x.id, x.key, x.idx, x.first, x.cta, x.count]));
+let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") + JSON.stringify(places().map(x => [x.id, x.key, x.idx, x.first, x.cta, x.count, x.times]));
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
   const now_ = activeCtx(), t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
@@ -243,7 +243,7 @@ function places() {
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
   /* each daily goal has its place here until the day's number is reached: the round to read now, as the page will say it. The one under way comes first */
   aims.filter(g => !waits(g.bani, t)).reverse().forEach(g => { if (!out.some(x => x.id === "bani:" + g.bani)) out.splice(1, 0, at_(g.bani)); });
-  out.forEach(x => { const g = aim(x.id); if (g) Object.assign(x, at_(g.bani), { count: [g.round, g.n, g.part] }); });
+  out.forEach(x => { const g = aim(x.id); if (g) Object.assign(x, at_(g.bani), { count: [g.round, g.n, g.part] }); else if (x.id.startsWith("bani:")) x.times = timesOf(x.id.slice(5), undefined, t[x.id.slice(5)]); });
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
@@ -286,7 +286,7 @@ function renderHome(el) {
   }
   function fill(s) {
     const { d } = s, it = peekItem(d.key), k = d.key + "/" + d.idx + (d.first ? "*" : ""), had = !it && textOf(k);
-    s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt" data-bani="${d.bani}"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2], d.bani)}</span>` : "");
+    s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count || d.times ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt" data-bani="${d.bani}"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2], d.bani)}</span>` : d.times ? `<span>${d.times}</span>` : "");
         /* a reading not begun shows its first pankti: ੴ where it opens with it (Japji Sahib), never a raag's title */
     const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (!l) return; const n = d.first ? { by: "" } : noted(d.key, j, x); put(s, l.text, marked(l), n);
       if (n.need) later(s.box, () => getItem(n.need).then(() => { if (s.d === d) show_(x); })); else keepLine(k, l.text, j, n.by, n.up); };
@@ -499,10 +499,7 @@ function renderSearch(el) {
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
 
-/* keys, on a computer
-   Left and right move Home's preview; Ctrl or Cmd with F opens Search, its box
-   ready. Space, undo and redo are the page's own (ui.js). None of them while a
-   word is being typed or a sheet is open: then Ctrl F is the browser's find. */
+/* keys, on a computer: left and right move Home's preview, Ctrl or Cmd with F opens Search; none while a word is typed or a sheet is open */
 export function keyFor(e, { screen, sheet }) {
   const t = e.target, mod = e.ctrlKey || e.metaKey, k = String(e.key).toLowerCase();
   if (e.defaultPrevented || sheet || screen === "boot" || e.altKey || e.shiftKey || t && t.matches && t.matches("input, textarea, select, [contenteditable]")) return "";

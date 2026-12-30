@@ -637,7 +637,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 /* a day's Nitnem at a glance: the names in two columns, read ones in ink, open ones a step back */
 .np-near{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin-top:8px;font-size:16px;line-height:28px}.np-l{font-size:14.5px;color:var(--ink-2)}
 .np-b{display:grid;grid-template-columns:repeat(2,minmax(min-content,1fr));gap:0 12px}.np-b>span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:color-mix(in srgb,var(--ink-2) 50%,var(--ink-3))}.np-b .on,.np-b .half{color:var(--ink);font-weight:500}.np-b small{font-size:13px;font-weight:450;color:var(--ink-2)}.night .np-b>span:not(.on,.half){color:var(--ink-2)}
-@media (max-width:384px){.np-b{display:flex;flex-wrap:wrap;gap:0 14px}}
+.np-b.wide-n{display:flex;flex-wrap:wrap;gap:0 14px}@media (max-width:384px){.np-b{display:flex;flex-wrap:wrap;gap:0 14px}}
 .np-far{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:8px;font-size:14.5px;color:var(--ink-2)}.np{display:inline-flex;align-items:center;gap:5px}.np b{font-weight:600;color:var(--ink)}
 .tk{width:15px;height:15px;color:var(--act)}.no{width:11px;height:11px;margin:0 2px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--ink-3)}.np-b .ring{width:15px;height:15px;-webkit-mask:radial-gradient(#0000 4.4px,#000 5px);mask:radial-gradient(#0000 4.4px,#000 5px)}
 .night .tk{color:var(--mark)}

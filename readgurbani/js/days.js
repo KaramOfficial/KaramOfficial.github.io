@@ -34,8 +34,9 @@ export function setMark(day, id, v, at) { const o = D.t[day] || (D.t[day] = {});
 const G = id => D.g[id] || (D.g[id] = {});
 export const sinceOf = id => { const e = obj(D.g[id]).s; return ok(e) ? e[0] : null; };
 export function setSince(id, day) { if (!isDay(day)) return; const g = G(id); g.s = [day, when(g.s)]; save(); }
-/* how many times a day it asked for on that day: the last change up to it; before the first one, what that said */
-export function timesOn(id, day) { const n = obj(obj(D.g[id]).n), ks = Object.keys(n).sort(); if (!ks.length) return 0; const k = [...ks].reverse().find(x => x <= day) || ks[0]; return n[k][0]; }
+/* how many times a day it asked for on that day: the last change up to it; before the first one, what that said. 0: stopped by then; null: never a goal */
+export function timesOn(id, day) { const n = obj(obj(D.g[id]).n), ks = Object.keys(n).sort(); if (!ks.length) return null; const k = [...ks].reverse().find(x => x <= day) || ks[0]; return n[k][0]; }
+export const timesFrom = id => Object.keys(obj(obj(D.g[id]).n)).sort()[0] || null;
 export function setTimes(id, day, n, at) { const g = G(id), o = g.n || (g.n = {}); if (at && ok(o[day]) && o[day][1] >= at) return; o[day] = [n, at || when(o[day])]; save(); }
 /* the account's side (goalsync.js) */
 export const daysState = () => D;

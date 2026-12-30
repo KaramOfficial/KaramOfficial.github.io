@@ -29,56 +29,43 @@ async function leave(ctx) {
 if (activeCtx().startsWith("paath:") && gone(activeCtx().slice(6))) setActiveCtx("free");
 
 /* what can be done with one */
-const nameOf = id => (paathById(id) || {}).name || "";
+export const nameOf = id => (paathById(id) || {}).name || "";
 async function change(id, x, words, ms = 8000) {
   const w = P[id] || { d: 0, g: 0 }, was = { d: w.d, g: w.g }, ctx = "paath:" + id, open = x.d || x.g ? await leave(ctx) : false; put(id, x);
   showFloat(words, [["Undo", () => { put(id, was); if (open && activeCtx() === "free") E.enterCtx(ctx); }]], ms, "paath");
 }
-export const complete = id => change(id, { d: Date.now() }, nameOf(id) + " is complete");
+export const complete = id => change(id, { d: Date.now() }, nameOf(id) + " is Sampooran");
 export const reopen = id => change(id, { d: 0 }, nameOf(id) + " is under way again");
 export const remove = id => change(id, { g: Date.now() }, "Deleted " + nameOf(id), 10000);
 export async function restart(id) {
   const ctx = "paath:" + id, hd = getHead(ctx), was = hd && { ...hd }, here = async to => { await E.unassign(id, to); if (activeCtx() === ctx) { if (!player.paused) player.pause(); await E.enterCtx(ctx); } bus.emit("paaths"); };
   await here(null); showFloat(nameOf(id) + " is back at ਅੰਗ ੧", [["Undo", () => here(was)]], 8000, "paath");
 }
-const newName = id => rename(nameOf(id), "Name this Sehaj Paath", v => { const err = renamePaath(id, v); return err && getPaaths().list.some(p => p.id !== id && gone(p.id) && p.name.toLowerCase() === v.trim().toLowerCase()) ? "A Paath you deleted had that name. Choose another." : err; });
+export const newName = id => rename(nameOf(id), "Name this Sehaj Paath", v => { const err = renamePaath(id, v); return err && getPaaths().list.some(p => p.id !== id && gone(p.id) && p.name.toLowerCase() === v.trim().toLowerCase()) ? "A Paath you deleted had that name. Choose another." : err; });
 export function another() { const n = addPaath(); newName(n.id); }
 
-/* its sheet, from the dots of its row and of its card on Home */
-const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
-const pct = hd => begun(hd) ? Math.max(1, Math.min(99, Math.floor((hd.item - 1) / (ANG_MAX - 1) * 100))) : 0;
-const where = hd => begun(hd) ? `ਅੰਗ ${paNum(hd.item)} · ${pct(hd)}%` : "Not started";
-const when = t => { const d = new Date(t); return said(d, { month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
-export function openPaath(id) {
-  import("rg/sheets.js").then(S => S.open("paath", nameOf(id), b => {
-    const hd = getHead("paath:" + id), d = done(id), row = (i, t, run, sub = "") => rows.appendChild(btn("row do", `${ico(i)}<span class="r-t"><b>${t}</b>${sub ? `<span>${sub}</span>` : ""}</span>`, () => { S.shut(); run(); })), rows = h("div", { class: "rows" });
-    b.append(h("p", { class: "sh-sub" }, d ? `Completed ${esc(when(d))} · ${where(hd)}` : where(hd)), btn("cta", d ? "Open" : begun(hd) ? "Continue" : "Begin", () => { S.shut(); read(() => E.enterCtx("paath:" + id)); }), rows);
-    if (d) row("undo", "Back under way", () => reopen(id), "From where it stands"); else { row("check", "Mark complete", () => complete(id)); if (begun(hd)) row("loop", "Start again", () => restart(id), "From ਅੰਗ ੧"); }
-    row("edit", "Rename", () => setTimeout(() => newName(id), 60)); row("trash", "Delete", () => setTimeout(() => ask(id), 60));
-  }));
-}
-/* asked once, by name; and Undo after */
-export function ask(id, go = () => remove(id)) {
-  import("rg/sheets.js").then(S => S.open("paath", `Delete ${nameOf(id)}?`, b => {
-    const hd = getHead("paath:" + id); b.append(h("p", { class: "sh-sub" }, `${begun(hd) ? `It stands at ਅੰਗ ${paNum(hd.item)}, ${pct(hd)}% of the way.` : "It isn’t started."} The days you read in it stay in History.`), btn("cta", "Delete", () => { S.shut(); go(); }), btn("textbtn", "Keep it", () => S.shut()));
-  }));
-}
+export const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
+export const pct = hd => begun(hd) ? Math.max(1, Math.min(99, Math.floor((hd.item - 1) / (ANG_MAX - 1) * 100))) : 0;
+export const where = hd => begun(hd) ? `ਅੰਗ ${paNum(hd.item)} · ${pct(hd)}%` : "Not started";
+export const when = t => { const d = new Date(t); return said(d, { month: "short", day: "numeric", ...(d.getFullYear() === new Date().getFullYear() ? {} : { year: "numeric" }) }); };
+/* its sheets (paathsheet.js) */
+export const openPaath = id => import("rg/paathsheet.js").then(m => m.openPaath(id)), ask = (id, go) => import("rg/paathsheet.js").then(m => m.ask(id, go));
 
 /* its part of the Library */
-export const summary = () => { const n = under().filter(p => begun(getHead("paath:" + p.id))).length, d = completed().length; return [n ? n + " under way" : "None under way", d ? d + " complete" : ""].filter(Boolean).join(" · "); };
+export const summary = () => { const n = under().filter(p => begun(getHead("paath:" + p.id))).length, d = completed().length; return [n ? n + " under way" : "None under way", d ? d + " Sampooran" : ""].filter(Boolean).join(" · "); };
 export function paathRows(c) {
   let Sw = null; import("rg/swipe.js").then(m => { Sw = m; }, () => {}); c.classList.add("sw-list");
   const row = p => {
     const hd = getHead("paath:" + p.id), d = done(p.id), w = h("div", { class: "row-w sw", "data-hold": true }), r = begun(hd) ? partOf(hd.item) : null;
     const acts = h("div", { class: "sw-acts" }), act = (i, t, run) => acts.appendChild(btn("", ico(i) + `<span>${t}</span>`, run));
-    act(d ? "undo" : "check", d ? "Reopen" : "Complete", () => d ? reopen(p.id) : away(() => complete(p.id)));
+    act(d ? "undo" : "check", d ? "Reopen" : "Sampooran", () => d ? reopen(p.id) : away(() => complete(p.id)));
     act("trash", "Delete", () => { if (Sw) Sw.shut(); ask(p.id, () => away(() => remove(p.id))); });
     const away = f => Sw && w.isConnected ? Sw.leave(w, f) : f();
-    w.append(btn("row", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(p.name) ? "pa" : ""}">${esc(p.name)}</b><span>${d ? "Completed " + esc(when(d)) + (hd && hd.item < ANG_MAX ? " · ਅੰਗ " + paNum(hd.item) : "") : r ? `ਅੰਗ ${paNum(hd.item)} · <b class="pa">${esc(r[0])}</b>` : "Not started"}</span></span>${!d && r ? `<span class="st">${pct(hd)}%</span>` : ""}`, () => read(() => E.enterCtx("paath:" + p.id)), { "data-k": "paath:" + p.id }),
+    w.append(btn("row", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(p.name) ? "pa" : ""}">${esc(p.name)}</b><span>${d ? "Sampooran on " + esc(when(d)) + (hd && hd.item < ANG_MAX ? " · ਅੰਗ " + paNum(hd.item) : "") : r ? `ਅੰਗ ${paNum(hd.item)} · <b class="pa">${esc(r[0])}</b>` : "Not started"}</span></span>${!d && r ? `<span class="st">${pct(hd)}%</span>` : ""}`, () => read(() => E.enterCtx("paath:" + p.id)), { "data-k": "paath:" + p.id }),
       acts, btn("ic day-m", ico("dots"), () => openPaath(p.id), { "aria-label": "More of " + p.name, "data-k": "more:paath:" + p.id }));
     return w;
   };
   const at = p => { const x = getHead("paath:" + p.id); return begun(x) ? x.ts : 0; };
   under().sort((a, b) => at(b) - at(a)).forEach(p => c.appendChild(row(p))); c.appendChild(btn("row add", `${ico("plus")}<span class="r-t">Another Sehaj Paath</span>`, another, { "data-k": "paath:add" }));
-  const D = completed(); if (D.length) { c.appendChild(h("h3", { class: "p-done" }, "Complete")); D.forEach(p => c.appendChild(row(p))); }
+  const D = completed(); if (D.length) { c.appendChild(h("h3", { class: "p-done" }, "Sampooran")); D.forEach(p => c.appendChild(row(p))); }
 }

@@ -8,7 +8,7 @@ import { workById } from "gr/texts.js";
 import { sessions, kindOf, rangeCount, removeSession, restoreSession, clearHistory, restoreHistory } from "gr/history.js";
 import * as E from "gr/engine.js";
 import { ico, showFloat, ctxName, flung } from "rg/ui.js";
-import { h, dayField, nitnemList, refold, toDay, read, openBani } from "rg/screens.js";
+import { h, dayField, nitnemList, refold, toDay, read, openBani, timesOf } from "rg/screens.js";
 import { dayState, partOfBani, mySet, keepDone } from "rg/today.js";
 import { dayOf, dayOn, noonOf, daysState, said } from "rg/days.js";
 import { gone } from "rg/paaths.js";
@@ -58,8 +58,7 @@ const waits = []; let busy = 0;
 function next() { while (busy < 4 && waits.length) { const [el, key, put] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; getItem(key).then(put, () => {}).then(() => { busy--; next(); }); } }
 /* in a day's row a pankti only says where: its first words, whole ones, as many as stand beside the Angs and the hour (Karam, 28 December: "preview can be smaller in length") */
 const cut = new WeakMap(), wide = new Map(); let pen = null, face = "";
-/* A word is measured once for its font and the widths are added up from the front, only as far as the row goes: measuring whole panktis, shorter and shorter,
-   held the page for near half a second at each opening (his log, 29 December). All is read first, then all is written, so the page is laid out once */
+/* a word is measured once for its font and the widths are added up from the front, as far as the row goes; all is read first, then all is written */
 const span = (w, font) => { const k = font + "|" + w; let x = wide.get(k); if (x == null) { pen = pen || document.createElement("canvas").getContext("2d"); if (face !== font) pen.font = face = font; x = pen.measureText(w).width; if (wide.size > 4000) wide.clear(); wide.set(k, x); } return x; };
 function fit(els) {
   els.map(e => { const t = cut.get(e), room = t ? e.clientWidth : 0; if (!room) return null; const c = getComputedStyle(e); return { e, t, room, font: c.font || '500 15.5px "Noto Sans Gurmukhi"', more: parseFloat(c.wordSpacing) || 0 }; }).filter(Boolean).map(({ e, t, room, font, more }) => {
@@ -91,17 +90,17 @@ const open = new Set(), picked = new Set(); let many = 14, turned = "";
 const fold = k => () => { turned = k; refold(k, () => { open.has(k) ? open.delete(k) : open.add(k); }); turned = ""; };
 const TICK = '<svg class="tk" aria-hidden="true"><use href="#i-check"/></svg>', NONE = '<i class="no" aria-hidden="true"></i>';
 /* Nitnem's day at a glance: today and yesterday by name, older days by number */
-function glance(N, near) {
+function glance(N, near, day) {
   return N.groups.map(g => { const done = g.ids.filter(N.isDone);
     if (!near) return `<span class="np">${g.name} ${done.length === g.ids.length ? TICK : g.ids.length === 1 ? NONE : `<b>${done.length} of ${g.ids.length}</b>`}</span>`;
-    return `<span class="np-l">${g.name}</span><span class="np-b">${g.ids.map(id => { const x = N.t[id], on = N.isDone(id), pct = !on && x ? x.pct : 0; return `<span class="${on ? "on" : pct ? "half" : ""}">${on ? TICK : pct ? `<i class="ring" style="--p:${pct}"></i>` : NONE}${esc(baniById(id).pa)}${pct ? `<small>${pct}%</small>` : ""}</span>`; }).join("")}</span>`; }).join("");
+    const L = g.ids.map(id => { const x = N.t[id], on = N.isDone(id), pct = !on && x ? x.pct : 0, more = on ? timesOf(id, day, x, 2) : ""; return `<span class="${on ? "on" : pct ? "half" : ""}">${on ? TICK : pct ? `<i class="ring" style="--p:${pct}"></i>` : NONE}${esc(baniById(id).pa)}${pct ? `<small>${pct}%</small>` : more && `<small>${more}</small>`}</span>`; }).join(""); return `<span class="np-l">${g.name}</span><span class="np-b${/class="cnt"/.test(L) ? " wide-n" : ""}">${L}</span>`; }).join("");
 }
 function remove(list, day, said) {
   keepDone(day); const gone = list.map(s => removeSession(s.id)).filter(Boolean); if (gone.length) showFloat(said, [["Undo", () => [...gone].reverse().forEach(restoreSession)]], 8000, "hist");
 }
 function nitnemRow(box, day, list, N) {
   const k = "nit:" + day, on = open.has(k), ms = timeOf(list), now = dayOf(), empty = day !== now && !ms && !N.any && !box.dataset.some;
-  const b = btn("row day-n" + (on ? " on" : ""), empty && !on ? `<span class="r-t quiet">Nothing here yet</span>${ico("chev-r")}` : `<span class="dt"><b class="pa">ਨਿਤਨੇਮ</b><small>${N.done} of ${N.all}</small>${ms ? `<span class="tm">${long(ms)}</span>` : ""}${ico("chev-r")}</span>${on ? "" : `<span class="${day >= dayOn(now, -1) ? "np-near" : "np-far"}">${glance(N, day >= dayOn(now, -1))}</span>`}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" });
+  const b = btn("row day-n" + (on ? " on" : ""), empty && !on ? `<span class="r-t quiet">Nothing here yet</span>${ico("chev-r")}` : `<span class="dt"><b class="pa">ਨਿਤਨੇਮ</b><small>${N.done} of ${N.all}</small>${ms ? `<span class="tm">${long(ms)}</span>` : ""}${ico("chev-r")}</span>${on ? "" : `<span class="${day >= dayOn(now, -1) ? "np-near" : "np-far"}">${glance(N, day >= dayOn(now, -1), day)}</span>`}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" });
   const w = h("div", { class: "day-f" + (on ? " open" : "") + (turned === k ? " just" : "") }); w.appendChild(b); box.appendChild(w); if (!on) return;
   const c = h("div", { class: "fold-in" }); nitnemList(c, day, N.groups, N.t); if (ms) c.appendChild(btn("textbtn", ico("trash") + "Remove the reading time", () => remove(list, day, "Nitnem\u2019s time is out of " + (day === now ? "today" : dayName(day))), { "data-k": "rm:" + day })); w.appendChild(c);
 }

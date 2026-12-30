@@ -278,15 +278,27 @@ Vaar comes in by the same door as every Bani: begun today, a goal, or one of his
 - Its place from an evening before waits with it: last night's Rehraas Sahib is no slide in the morning.
 - Morning runs to noon, afternoon to 4, evening to 9, then night. The day starts
   at 2 in the morning, so Sohila at half past midnight belongs to the day before.
-- **Finished** (Karam, 26 December: Japji Sahib read to its end said 40%): 95% of it;
-  or 80% with its end reached; or read on over its end into the next Bani with a
-  quarter or more recorded. Any number of sittings count, and what was read in the
-  Gurbani Reader on the same phone, what passed under the eye quicker than History takes it (up to three panktis a second), and
-  what was heard with the screen off. Stretches gone
-  over fast between two that were read are closed, up to a tenth of the Bani. A jump
-  straight to the end is not reading it.
+- **Complete** (r1.113; Karam, 30 December: "make it simple", "once last pankti shows up on screen and comes in a bit"): the page
+  rests with the whole last pankti a bit up from the lower edge (a seventh of the screen, 110 at least), whatever the letters' size
+  and wherever the active pankti stands; or he goes on into the next Bani; or its last pankti is heard or followed. One rule for
+  every Bani, a goal or not, and no share of it to be read. Once, until it is begun again. A fling to the end counts, and Undo after
+  it takes that back. Sent to the end (Search, a saved pankti) is not coming to it. What the Gurbani Reader on the same
+  phone recorded, where nobody saw the end, is complete with its end reached and 80% of it; the days before keep what they say.
+- **Marked as a goal is** (Karam: "Like currently the goal complete"): under its last pankti comes the goal's own line, whole, with the
+  name, "Complete" and the tick (5e). It grows once, never while the page moves, and moves nothing above it. No notice, no praise.
+- **How many** (r1.113; Karam, 30 December: "It can of course track more occurances like it tracks the goal baani", "wherever it can
+  show anywhere you are showing Nitnem Baani name", "show done for the first time and then n done for next rounds", "Complete is
+  better", "let user do changes like goal banis"). Every Bani is counted by the day, by the goals' counter (5e): a goal only
+  adds the number to reach. `Complete` stands where the goal has its `5/15` and a Bani begun its `40%`, then `2 complete`: the same
+  small ink, right after the name, never a badge, a new line or a list. One piece draws it wherever a Nitnem Bani is chosen or
+  looked back at: Home's large row, its chips and its slide, Library, Nitnem's rows. In a day at a glance in History the tick before the name is the
+  word; from the second on the number stands after it, and that part of the day runs on in place of two columns, so the longest name
+  has room. Not where Banis are only picked, for the Nitnem or a goal.
+  It is the control, as the goal's number is: the same small pill, one fewer, one more, for any day. None left, the Bani is open
+  again. The tick of one complete more than once takes one back, as a goal's does. Made a goal that day, what was read counts
+  towards it; no goal any more, that day keeps its number.
 - **A place moves only by reading or by a press that goes somewhere.** A Bani opens
-  where it was left. It opens at its beginning only when it was read to the end.
+  where it was left. A completed one opens at its beginning, and its end is not offered as a place (SPEC 7.1c).
 - **Home and a Bani's name open the same place.** Continue and Begin are read from it,
   never kept beside it. A Bani not begun shows its first pankti, ੴ where it opens so.
 - The words invite. Nothing is missed, late or lost.
@@ -555,8 +567,8 @@ placement, we can skip a few days from the right maybe?").
 - **Nitnem and a row to each goal:** the name, and under it what the numbers are out of: "of 7", "15 a day". Under each number a
   line as wide as the bar fills to the share of that day; a day that has all of it has the full colour, and Nitnem a tick. So the
   whole picture is one kind of mark, bars of one width.
-- **Which goals:** today's first, then any other Bani counted on one of the days, the newest first: "was 2 a day", or no note
-  where it never was a goal. Each day goes by the number asked for on it. Days before a goal began, and days an earlier goal has no
+- **Which goals:** today's first, then any other that was a goal on one of the days, the newest first: "was 2 a day". A Bani that was
+  none is not here, however often it was read: the day itself says how many (5a). Each day goes by the number asked for on it. Days before a goal began, and days an earlier goal has no
   count of, are blank; a day of it with nothing read is an empty line. History shows all, Home three and "1 more in History".
 - No red, no streak, nothing said about an empty day.
 - A day is one column and is pressed as one: it goes to that day in History, open to tick where nothing is there yet.
@@ -580,13 +592,14 @@ said, Play goes from pankti to pankti, Follow me and the lit pankti work as anyw
 
 ### 5l. Sehaj Paaths (r1.63; Karam, 28 December: "there should be way to make changes to Sehaj paaths like mark it complete, delete one")
 
-One place for them: the first part of the Library, folded as its other parts are, with "3 under way · 1 complete" on it.
+One place for them: the first part of the Library, folded as its other parts are, with "3 under way · 1 Sampooran" on it.
 
 - **A row:** the name, the Ang and the raag it stands in, and how far at the right. Pressed, it opens. Under way first, the
-  one read last on top; then "Another Sehaj Paath"; then, under "Complete", those that are, each with its day.
-- **To the left:** Complete and Delete; for a complete one, Reopen and Delete. **The dots** list all that can be done: open, mark complete, start
+  one read last on top; then "Another Sehaj Paath"; then, under "Sampooran", those that are, each with its day. Karam, 30 December: "Sehaj Paath should have
+  Sampooran"; a Bani is Complete (5a).
+- **To the left:** Sampooran and Delete; for one that is, Reopen and Delete. **The dots** list all that can be done: open, mark as Sampooran, start
   again, rename, delete. On Home the same dots stand on its card, where the pencil was: the same sheet.
-- **Complete** needs no last Ang: his word is enough. It leaves Home and keeps its place, so reopening goes on from there.
+- **Sampooran** needs no last Ang: his word is enough. It leaves Home and keeps its place, so reopening goes on from there.
 - **Start again** puts it at Ang 1. **Delete** is asked once, by its name and its place. Every one of them has Undo.
 - Nothing is praised and nothing is said to be left unfinished. (A page for a Paath completed is in 8b, not built.)
 

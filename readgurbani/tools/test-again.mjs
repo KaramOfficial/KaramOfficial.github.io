@@ -1,6 +1,6 @@
 /* A Bani completed starts from its beginning at the next opening, and its end is not offered (SPEC 7.1c; Karam, 30 December: "next time opening should
    start again right, instead of saying oh I know you place and click go there takes you to the end"). One left partway keeps its place. */
-import { boot, checker } from "./app.mjs"; const ok = checker(), P = "gurbani-reader:", NOW = new Date(2026, 11, 29, 18, 40).getTime(), H = 36e5;
+import { boot, checker } from "./app.mjs"; const ok = checker(), P = "gurbani-reader:", NOW = new Date(2027, 0, 5, 18, 40).getTime(), H = 36e5;
 const start = async (ls = {}, now = NOW) => { const a = await boot({ phone: true, now, ls }); a.layout.foot = 480; a.h = (id = "tav") => { const x = a.store.getHead("bani:" + id); return x ? x.idx : null; }; a.said = () => [...a.d.querySelectorAll("#float .note:not(.out)")].map(x => x.textContent).filter(t => /Go there/.test(t)); a.n = {};
   a.open = async (id = "tav") => { a.scr.show("home"); await a.pass(500); await a.scr.read(() => a.scr.openBani(id)); await a.pass(2500); a.n[id] = (await a.data.getItem("b:" + id)).lines.length; }; a.T_ = await a.imp("rg/today"); a.done = id => !!(a.T_.today()[id] || {}).done; return a; };
 const sit = (id, n, r, last, end, by = "zzz") => ({ id: "s" + end + "-" + by, g: "nitnem", ctx: "bani:" + id, name: "Nitnem", start: end - 3e5, end, act: 3e5, w: end, order: ["b:" + id], items: { ["b:" + id]: { n, r, last } }, from: { key: "b:" + id, idx: 0 }, to: { key: "b:" + id, idx: last } });

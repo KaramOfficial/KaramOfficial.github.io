@@ -17,10 +17,8 @@ bus.on("favs", id => {
   const f = id && player.key === "f:" + id && favById(id), at = f && player.segs[player.seg]; if (!at || f.items.some(e => e.id === at.eid)) return;
   if (f.items.length && !player.paused) return; if (!player.paused) player.pause(); player.seg = -1; player.pendingAt = 0;
 });
-/* The screen a reading was left on (its view) is older than its place after a jump that
-   nobody scrolled after: Home and back would open the old screen over the new place. In
-   the reader there is no Home to come back from. Nor is a screen kept whose top was still
-   the end of the Bani before: opened again, only that one stood there, and the place went to it */
+/* The screen a reading was left on is older than its place after a jump nobody scrolled after: Home and back would open the old screen over the new
+   place. Nor is one kept whose top was still the end of the Bani before */
 export function viewOf(ctx = activeCtx()) { const v = getView(ctx), h = getHead(ctx); if (v && h && (h.ts > v.at + 1000 || ctx.startsWith("bani:") && v.key !== headKey(h))) clearView(ctx); }
 ["landed", "stream:changed", "audio:play"].forEach(ev => bus.on(ev, keep));
 document.addEventListener("visibilitychange", keep);

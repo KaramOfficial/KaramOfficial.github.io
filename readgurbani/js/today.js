@@ -1,15 +1,13 @@
-/* Today's Nitnem: which Banis are this reader's, how much of each has been read
-   today, which are finished, and which comes first now, with the reason.
-   What was read is the reader's own History. Kept here: the set, the ticks made
-   by hand (read from a gutka, heard elsewhere) and each Bani's length. */
+/* Today's Nitnem: which Banis are this reader's, how much of each has been read today, which are complete, and which comes first now. Kept here: the set,
+   what went by today and each Bani's length */
 import { bus, ls, previewText } from "gr/util.js";
 import { peekItem, getItem, baniKey } from "gr/data.js";
-import { after, pos as round, posOf, sent } from "rg/rounds.js";              // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
+import { after, pos as round, posOf, sent, standing } from "rg/rounds.js";              // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
 import { getHead, setHead, getView, clearView, activeCtx } from "gr/store.js";
 import { player } from "gr/audio.js";
-import { stream, lineAtY } from "gr/stream.js";
+import { stream, lineAtY, lineEl } from "gr/stream.js";
 import { readingY, handReading, app as E_app } from "gr/engine.js";
 import { DAY_FROM, dayStart, dayOf, dayOn, startOf, markOf, setMark } from "rg/days.js";
 
@@ -46,35 +44,43 @@ export function tick(ids, on = true, day = dayOf()) {
   return () => { was.forEach(([id, v, w]) => { setMark(day, id, v); if (w && now && day === dayOf()) (book().went = hand.went || {})[id] = w; }); if (now) ls.set("rg-nitnem-day", hand); bus.emit("nitnem"); };
 }
 
-/* what History lets go
-   It drops stretches that went by quicker than 1.2 seconds a pankti. So by hand the page is also followed as it moves: up to
-   three panktis a second count, with forty in hand for a quick stretch. A fling is still a jump. */
+/* what History lets go: stretches quicker than 1.2 seconds a pankti. By hand the page is also followed as it moves, up to three panktis a second */
 let went_ = 0, eye = null, spare = 40;
 function went(key, x, y, n, pos = round()) {
   const b = book(), W = b.went || (b.went = {}), id = key.slice(2), m = markOf(dayOf(), id); if (W[id] && m && m[0] === -1 && !(W[id].t > m[1])) delete W[id];      // taken back since, here or on another device: it begins again
   const g = W[id] || (W[id] = { n, r: [], t: Date.now() }); g.n = n || g.n; g.r = addRange(g.r, x, y);
-  bus.emit("went", id, x, y, g.n, pos);
+  bus.emit("went", id, x, y, g.n, pos, near(key, y));
   clearTimeout(went_); went_ = setTimeout(() => { ls.set("rg-nitnem-day", hand); keepDone(); }, 1500);
 }
-/* the last Bani on the page can't bring its last pankti up to the reading line: at
-   the very bottom of the page it has been reached all the same */
-let keen = false; export const setKeen = on => { keen = on; };        // a goal is set: only then is it looked at this closely
-const atEye = () => { const at = lineAtY(readingY()); if (!keen) return at; const it = at && peekItem(at.key), foot = scrollY + innerHeight >= document.documentElement.scrollHeight - 4; return foot && it && at.key === stream.sections[stream.sections.length - 1].key ? { key: at.key, idx: it.lines.length - 1 } : at; };
-let footT = 0;
+/* a Bani's end (SPEC 13.3): the page rests with the whole last pankti well above the lower edge, having come there by reading on. ends: {bani: the
+   pankti at the reading line then}, until it is begun again: once for each time */
+const ends = ls.get("rg-ends", {}) || {}, saveEnds = () => ls.set("rg-ends", ends), low = () => innerHeight - Math.max(110, innerHeight / 7);
+export const ended = id => ends[id] != null;
+export function setEnd(id, idx) { if (idx == null) delete ends[id]; else ends[id] = idx; saveEnds(); bus.emit("end", id); }
+let armed = "", from = null, leap = "", stillT = 0;      // armed: the Bani at the reading line, its last pankti still below; from: where the page was sent to; leap: a fling went through it
+const near = (key, idx) => !!from && from.key === key && idx - from.idx < 3;
+export const leapt = id => leap === id, noLeap = () => { leap = ""; };
+function sees(rest) {
+  const at = lineAtY(readingY()); if (!at || !at.key.startsWith("b:") || standing()) return; if (from && from.key === at.key) from.idx = Math.min(from.idx, at.idx);
+  const it = peekItem(at.key), n = it ? it.lines.length : 0, el = n && lineEl(at.key, n - 1); if (!el) return;
+  if (el.getBoundingClientRect().bottom > low()) { armed = at.key; return; }
+  if (rest && (armed === at.key || from && from.key === at.key && !near(at.key, at.idx))) { armed = ""; bus.emit("ended", at.key.slice(2), round(), at.idx); }
+}
+function still() { follow(); if (!sent() && handReading() && !document.body.classList.contains("sheet-open")) sees(true); bus.emit("still"); }
 function follow() {
   if (!stream.sections.length || !stream.sections[0].key.startsWith("b:")) { eye = null; return; }      // an Ang: nothing to do while it scrolls
   if (document.body.classList.contains("sheet-open") || !handReading()) { eye = null; return; }
-  clearTimeout(footT); if (keen) footT = setTimeout(follow, 400);           // and once more where it came to rest
+  clearTimeout(stillT); if (!sent()) stillT = setTimeout(still, 400);           // and once more where it came to rest
   if (eye && Date.now() - eye.t < 250) return;
-  if (sent()) eye = null; else passed(atEye());
+  if (sent()) eye = null; else { sees(); passed(lineAtY(readingY())); }
 }
 function passed(at, pos = round()) {
   const now = Date.now(), was = eye; if (!at || !at.key.startsWith("b:")) { eye = null; return; }
   if (was && was.key === at.key && was.idx === at.idx && was.pos === pos) { spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3); was.t = now; return; }
-  eye = { key: at.key, idx: at.idx, t: now, pos }; bus.emit("at", at.key.slice(2)); if (!was) return;
+  eye = { key: at.key, idx: at.idx, t: now, pos }; bus.emit("at", at.key.slice(2)); if (ended(at.key.slice(2)) && (at.idx <= 5 || was && was.key + was.pos !== at.key + pos && far(was, at, pos) >= 0)) setEnd(at.key.slice(2)); if (!was) return;
   spare = Math.min(40, spare + Math.min(60, (now - was.t) / 1000) * 3);
-  const d = far(was, at, pos), ok = d > 0 && d <= spare; if (ok) { spare -= d; by(was, at, pos); }
-  if (d > 0 && at.key !== was.key) bus.emit("past", was.key.slice(2), was.pos);
+  const d = far(was, at, pos), ok = d > 0 && d <= spare; if (ok) { spare -= d; by(was, at, pos); } else if (d > 0) leap = at.key.slice(2);
+  if (d > 0 && at.key !== was.key && !near(was.key, was.idx)) bus.emit("past", was.key.slice(2), was.pos);
 }
 /* how many panktis on from one place to another, over an end too; -1: back, or elsewhere */
 function far(was, at, pos) {
@@ -84,19 +90,16 @@ function far(was, at, pos) {
 function by(was, at, pos) {
   const n = peekItem(was.key).lines.length; if (at.key === was.key && pos === was.pos) went(at.key, was.idx, at.idx, n); else { went(was.key, was.idx, n - 1, n, was.pos); went(at.key, 0, at.idx, peekItem(at.key).lines.length); }
 }
-addEventListener("scroll", follow, { passive: true }); bus.on("landed", key => { eye = null; if (key.startsWith("b:")) bus.emit("at", key.slice(2)); }); bus.on("fm:at", a => { if (keen && a) passed(a, posOf(a)); else eye = null; });
+addEventListener("scroll", follow, { passive: true }); bus.on("landed", (key, idx) => { eye = null; armed = ""; from = { key, idx }; if (!key.startsWith("b:")) return; if (idx <= 5 && ended(key.slice(2))) setEnd(key.slice(2)); bus.emit("at", key.slice(2)); sees(); }); bus.on("fm:at", a => { if (a) passed(a, posOf(a)); else eye = null; });
 addEventListener("pagehide", () => { if (hand) ls.set("rg-nitnem-day", hand); });
 
-/* heard with the screen off
-   In a pocket History may not get to look. So the audio is checked against the clock: if it moved on by as much as the time
-   that passed, without a jump, all of that was heard. */
+/* heard with the screen off: if the audio moved on by as much as the time that passed, without a jump, all of that was heard */
 let ear = null;
 const lineOf = (it, t) => { let i = it.lines.findIndex(l => l.start > t); return Math.max(0, (i < 0 ? it.lines.length : i) - 1); };
 function listen() {
   const was = ear, key = player.key, it = key && key.startsWith("b:") ? peekItem(key) : null;
   ear = it && !player.paused ? { key, t: player.currentTime, at: Date.now(), n: it.lines.length, dur: player.duration, rate: player.el.playbackRate || 1 } : null;
   if (!was || !it) return;
-  if (!keen && Date.now() - was.at < 20e3) { if (ear && ear.key === was.key && ear.rate === was.rate) ear = was; return; }
   const t = player.currentTime, on = after(was.key) === key, again = key === was.key && t < was.t - 1 && player.loops, moved = again ? was.dur - was.t + t : key === was.key ? t - was.t : on ? was.dur - was.t + t : -1, due = (Date.now() - was.at) / 1000 * was.rate;
   if (moved <= 0 || Math.abs(moved - due) > Math.max(4, due * 0.08)) return;
   const from = peekItem(was.key), a = from ? lineOf(from, was.t) : was.n - 1;
@@ -104,13 +107,10 @@ function listen() {
 }
 setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; }); bus.on("round:ear", listen);
 
-/* how far, and what counts as finished (DESIGN 5a)
-   All of today's sittings together, here and in the reader on the same phone, each pankti once. A sitting across the day's
-   edge belongs to the day that holds most of it. Gaps up to a tenth of the Bani (40 panktis at most) are closed. A tick by
-   hand counts, and one taken back starts that Bani again. */
+/* how far, and what is complete where the end was not seen here (DESIGN 5a): in the reader on the same phone, or before r1.113. A sitting belongs to
+   the day that holds most of it. Gaps up to a tenth of the Bani (40 panktis at most) are closed */
 export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
-/* The reader's History is long, and Home asks for eight days of it: it is read once, and again when the reader has written
-   to it or the app is come back to (r1.2 read it for each question, six times an opening, and with r1.44's seven days 23) */
+/* the reader's History is long: it is read once, and again when the reader has written to it or the app is come back to */
 let theirs = null; const reader = () => { if (!theirs) { const h = window.readerHistory && window.readerHistory(); theirs = h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []).filter(s => s && s.id && s.items) : []; } return theirs; };
 addEventListener("storage", e => { if (!e.key || e.key === "gurbani-reader:history-v1") theirs = null; }); document.addEventListener("visibilitychange", () => { theirs = null; });
 /* a round of the goal read or counted is that Bani read (goal.js says how many) */
@@ -131,7 +131,7 @@ export function dayState(day, list = sessions()) {
   }
   for (const id in got) {
     const { n, at, on } = got[id]; if (!n) continue;
-    const r = closed(got[id].r, Math.min(40, Math.ceil(n * 0.1))), read = rangeCount(r), end = r[r.length - 1][1] >= n - 3, done = read >= n * 0.95 || end && read >= n * 0.8 || on && read >= n * 0.25;
+    const r = closed(got[id].r, Math.min(40, Math.ceil(n * 0.1))), read = rangeCount(r), end = r[r.length - 1][1] >= n - 3, done = day < "2026-12-30" && read >= n * 0.95 || end && read >= n * 0.8 || on && read >= n * 0.25;
     out[id] = { pct: done ? 100 : Math.min(99, Math.round(read / n * 100)), done, at, r: got[id].r };
   }
   BANIS.forEach(({ id }) => {
@@ -182,11 +182,9 @@ export function lenOf(id) {
 /* true, false, or null while the length is still being fetched */
 export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!hd || !(hd.ts > 1)) return false;
-  const n = lenOf(id); return n ? hd.idx >= Math.min(n * 0.96, n - 3) : null;      // the last three: as a sitting's end is told above; a short Bani's last one doesn't come up to the reading line
+  const n = lenOf(id); return n ? hd.idx >= Math.min(n * 0.96, n - 3, ends[id] ?? n) : null;      // where he stood when the end was in view, or in the last three
 }
-/* a Bani read on another device
-   The account carries all of History, but no place for a Bani. So its place comes from where the percentage comes from: the
-   newest sitting, when it is later than the place kept here. A few panktis' glance is no reading. */
+/* a Bani read on another device: its place comes from the newest sitting, when it is later than the place kept here. A few panktis' glance is no reading */
 const mark3 = ls.get("history-dev", null);
 export async function bringPlaces() {
   const best = {};
@@ -206,17 +204,17 @@ export async function bringPlaces() {
 }
 let bringT = 0; const bring = () => { clearTimeout(bringT); bringT = setTimeout(bringPlaces, 400); };
 bus.on("history", bring); bus.on("booted", bring);
-/* pressed, a Bani opens where it was left. A completed one has no place to go back to (Karam, 30 December: "next time opening should start again right,
-   instead of saying oh I know you place"): its place is its end and it has been read, today or on a day before; or it was ticked by hand after that
-   place was left (a goal's tick says "one read elsewhere", not this round). The place itself stays, so a tick taken back gives it again */
+/* pressed, a Bani opens where it was left; a completed one (SPEC 7.1c), or one ticked since that place was left, from the beginning. The place stays,
+   so a tick taken back gives it again */
 const ticked = (id, h) => !aimed(id) && [dayOf(), dayOf(h.ts)].some(d => { const m = markOf(d, id); return !!m && m[0] === 1 && m[1] > h.ts; });
-export function fromStart(id, t = today(), h = getHead("bani:" + id)) { return !!h && h.ts > 1 && (atEnd(id, h) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()) || ticked(id, h)); }
+const farthest = (x, h) => !!x && x.done && !x.counted && !!(x.r && x.r.length) && h.ts >= dayStart() && h.idx >= x.r[x.r.length - 1][1] - 1;
+export function fromStart(id, t = today(), h = getHead("bani:" + id)) { return !!h && h.ts > 1 && (farthest(t[id], h) || atEnd(id, h) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()) || ticked(id, h)); }
 /* …and is not offered as one: a place in it from another sitting or device (sync.js asks) */
 E_app.placeless = (ctx, idx, at) => ctx.startsWith("bani:") && fromStart(ctx.slice(5), today(), { idx, ts: at });
 /* begun again: from its first pankti, with nothing behind it on Undo */
 export function begin(id) {
   const it = peekItem(baniKey(id)), l = it && it.lines[0], c = "bani:" + id; if (!l) return; if (!player.paused) player.pause();
-  delete E_app.hist[c]; clearView(c); setHead(c, { mode: "bani", item: id, idx: 0, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) });
+  delete E_app.hist[c]; clearView(c); setEnd(id); setHead(c, { mode: "bani", item: id, idx: 0, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) });
 }
 /* read, and not begun again: its place says nothing more, so the next Bani has the say */
 export function over(id, t = today()) { const h = getHead("bani:" + id); return fromStart(id, t) || !!(h && h.idx <= 2 && t[id] && t[id].done); }
