@@ -1,7 +1,7 @@
 /* Boot: the place first, the page behind, Home in front. */
 import "rg/switch.js";                                            // first: it must hear of a change before History does
 import "rg/rounds.js";                                            // and this one the voice, before the engine
-import "rg/install.js";
+import { ios } from "rg/install.js";
 import { viewOf } from "rg/keep.js";
 import { $, rlog, ls, bus } from "gr/util.js";
 import { ANG_MAX, baniById } from "gr/config.js";
@@ -27,6 +27,9 @@ function link() {
   const idx = n >= 0 ? n : 0;
   return bani && baniById(bani) ? { key: baniKey(bani), idx } : ang >= 1 && ang <= ANG_MAX ? { key: angKey(ang), idx } : null;
 }
+/* an iPhone or iPad hears no Punjabi: there the phone listens in Hindi (iphone.js, SPEC 3.7). ?ear=hindi tries that on any phone, for one visit */
+const apple = ios(), hindi = new URLSearchParams(location.search).get("ear") === "hindi";
+if (apple || hindi) import("rg/iphone.js").then(m => m.hearHindi(apple)).catch(e => rlog("error", "hindi.fail", String(e)));
 const keep = () => { E.saveViewNow(); viewOf(); flushPlace(); flush(); };
 addEventListener("pagehide", keep);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") keep(); });

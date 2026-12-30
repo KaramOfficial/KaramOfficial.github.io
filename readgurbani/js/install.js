@@ -1,7 +1,7 @@
 /* Installing: Chrome's own sheet where it offers one, words on an iPhone. */
 import { bus } from "gr/util.js";
 const standalone = () => matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches || navigator.standalone === true;
-const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+export const ios = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 let installed = standalone();
 addEventListener("rg:bip", () => bus.emit("install"));
 addEventListener("appinstalled", () => { installed = true; window.__bip = null; bus.emit("install"); });

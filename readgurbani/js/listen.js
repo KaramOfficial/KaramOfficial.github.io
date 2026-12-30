@@ -4,7 +4,7 @@ import { player } from "gr/audio.js";
 import { Ear } from "gr/follower.js";
 import { searchHeard, showFound, warmSearch, MIC_FATAL } from "gr/search.js";
 
-const SR = window.SpeechRecognition || window.webkitSpeechRecognition, SAY = "Listening… recite the line.";
+const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition, SAY = "Listening… recite the line.";
 const LEAST = 2, MOST = 9, SURE = 0.6, PLAIN = 0.7, REST = 2000, SLOW = 900, EDGE = 0.05, NONE = 60000, FAILS = 5;      // words searched with; a real match (the reader's 0.6); ms of quiet that end a line; how much better a result has to be to pass another; ms between two changes below the first
 let ui = null, on = false, run = 0, rec = null, ear = new Ear(), said = [], open = [], from = 0, at = 0, fails = 0, t0 = 0, asked = "", busy = false, best = 0, openT = 0, restT = 0, noneT = 0, drawT = 0, drawnAt = 0, firstAt = 0, held = 0, list = null, next = null;
 let runs = 0;      // run: the listening whose words may still draw; 0 once he types or leaves
@@ -56,9 +56,9 @@ function start() {
   const say = () => { if (on && !drawn()) tell(SAY); }; warmSearch().then(ok => { if (ok) say(); else if (on) stop("no index", ui.st.textContent); }); say(); setTimeout(say, 320); none(); listen();
 }
 function listen() {
-  clearTimeout(openT); if (!on) return; ear.reset(); const r = rec = new SR(); r.lang = "pa-IN"; r.continuous = r.interimResults = true; r.maxAlternatives = 1;
+  clearTimeout(openT); if (!on) return; ear.reset(); const r = rec = new (SR())(); r.lang = "pa-IN"; r.continuous = r.interimResults = true; r.maxAlternatives = 1;
   r.onresult = ev => { if (rec === r) hear(ev); };
-  r.onerror = ev => { if (rec !== r) return; if (MIC_FATAL[ev.error]) stop(ev.error, MIC_FATAL[ev.error]); else if (ev.error !== "no-speech" && ev.error !== "aborted") fails++; };
+  r.onerror = ev => { if (rec !== r) return; if (MIC_FATAL[ev.error]) stop(ev.error, ev.say || MIC_FATAL[ev.error]); else if (ev.error !== "no-speech" && ev.error !== "aborted") fails++; };
   /* the phone ends a listening after some quiet: it is opened again, what was heard stays */
   const more = () => { said.push(...open); open = []; if (fails >= FAILS) stop("failed", navigator.onLine === false ? "Voice needs a network connection. Check it, or type the line." : "Voice didn't work that time. Tap to retry, or type the line."); else openT = setTimeout(listen, 400 * fails); };
   r.onend = () => { if (rec === r && on) more(); };
@@ -67,14 +67,14 @@ function listen() {
 function stop(why, say) {
   if (!on) return; on = false; [openT, restT, noneT].forEach(clearTimeout); const r = rec; rec = null; if (r) { r.onend = r.onerror = r.onresult = null; try { r.abort(); } catch {} }
   ui.mic.classList.remove("listening"); ui.mic.setAttribute("aria-pressed", "false"); if (say != null) tell(say); else if (!drawn() && !next && ui.st.textContent === SAY) tell(""); ui.inp.dispatchEvent(new Event("heard"));
-  bus.emit("voice", { why, s: Math.round((Date.now() - t0) / 1000), heard: line().join(" "), best: +best.toFixed(2), found: list ? list.g.length : 0 });
+  bus.emit("voice", { why, s: Math.round((Date.now() - t0) / 1000), heard: line().join(" "), best: +best.toFixed(2), found: list ? list.g.length : 0, hindi: r && r.raw || undefined });
 }
 /* what else needs the microphone, the ear or the page */
 const left = why => () => stop(why); bus.on("audio:play", left("audio")); bus.on("fm", x => { if (x.on) stop("follow"); }); document.addEventListener("visibilitychange", () => { if (document.hidden) stop("away"); });
 bus.on("search:left", () => { stop("left"); run = 0; clearTimeout(drawT); next = null; ui = null; });
 
 export function attach(box, scr) {
-  if (!SR) return; const $ = s => box.querySelector(s); ui = { inp: $("#searchInput"), mic: $("#searchMic"), st: $("#searchStatus"), res: $("#searchResults"), scr };
+  if (!SR()) return; const $ = s => box.querySelector(s); ui = { inp: $("#searchInput"), mic: $("#searchMic"), st: $("#searchStatus"), res: $("#searchResults"), scr };
   ui.mic.onclick = () => on ? stop("tapped") : start(); ui.mic.setAttribute("aria-pressed", "false");
   ui.inp.addEventListener("input", e => { stop("typed"); run = 0; clearTimeout(drawT); list = next = null; delete ui.inp.dataset.heard; }, true);
   for (const e of ["pointerdown", "pointerup", "pointercancel", "pointermove", "wheel", "touchmove"]) ui.res.addEventListener(e, hand, { passive: true }); scr.addEventListener("scroll", hand, { passive: true });
