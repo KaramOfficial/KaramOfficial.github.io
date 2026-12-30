@@ -46,8 +46,8 @@
   --bar-t:max(6px,calc(var(--safe-t) - 12px))}
 :root.dark{
   --ground:#0a1326;--paper:#0c1730;--tile:#152649;--ink:#e6ebf6;--text:#d5dbe8;--ink-2:#a7b4cf;--ink-3:#7d8cac;--rule:rgba(200,216,255,.15);
-  --act:#a9c1f0;--on-act:#0c1a3a;--wash:rgba(169,193,240,.15);--voice:rgba(150,178,232,.34);--mark:#a9c1f0;--bar:#0f244a;--gold:#f8d340;--cta:#f8d340;--b1:#f8d340;--b2:#c6d4ee;--b3:#92a9d6;--b0:#17428e;
-  --pv:#dcc98a;--hero:#112c5e;--hero-2:#b3c5e8;--on-cta:#12306b;--v1:#d7a3c5;--v2:#dcc98a;--v3:#eeaa7d;
+  --act:#a9c1f0;--on-act:#0c1a3a;--wash:rgba(169,193,240,.15);--voice:rgba(150,178,232,.34);--mark:#a9c1f0;--bar:#0f244a;--cta:#e6ebf6;--b2:#c6d4ee;--b3:#92a9d6;--b0:#17428e;
+  --pv:#a9c1f0;--hero:#112c5e;--hero-2:#b3c5e8;--on-cta:#12306b;--v1:#d7a3c5;--v2:#dcc98a;--v3:#eeaa7d;
   --float:0 18px 48px rgba(0,0,0,.6),0 0 0 1px rgba(200,216,255,.08);color-scheme:dark}
 :root:not(.night,.sepia) :is(#top,#island,#tabs,#mini){--tile:var(--bar);--ink:#fff;--ink-2:var(--b2);--ink-3:var(--b3);--act:var(--b1);--on-act:var(--b0);--wash:rgba(255,255,255,.13);--rule:rgba(255,255,255,.24);color:var(--ink)}
 /* Legacy (DESIGN 2c) */
@@ -61,8 +61,8 @@
 .legacy #content{--ink:#0063f8;--wash:rgba(248,211,64,.42)}.legacy.dark #content{--ink:#fff;--wash:rgba(248,211,64,.22)}
 .legacy [aria-current=page],:root:not(.night,.sepia) #followBtn.live{--act:var(--gold)}
 /* yellow is only what is on now */
-:root:not(.dark,.legacy,.sepia,.night) .wordmark{color:#fff}:root:not(.dark,.legacy,.sepia,.night) #tabs{--ink-2:var(--b3)}:root:not(.dark,.legacy,.sepia,.night) #tabs [aria-current=page]{background:linear-gradient(var(--gold),var(--gold)) 50% 0/28px 3px no-repeat}
-.legacy :is(.note,#count,.pill-note){outline:1px solid rgba(255,255,255,.24);outline-offset:-1px}:is(html:not(.night,.sepia,.dark),.legacy) :is(.note,#count){--gold:#fff}:is(html:not(.night,.sepia,.dark),.legacy) .note-act{padding:0 14px;border-block:6px solid #0000;border-radius:99px;background:rgba(255,255,255,.17) padding-box}
+:root:not(.legacy,.sepia,.night) .wordmark{color:#fff}:root:not(.legacy,.sepia,.night) #tabs{--ink-2:var(--b3)}:root:not(.legacy,.sepia,.night) #tabs [aria-current=page]{background:linear-gradient(var(--gold),var(--gold)) 50% 0/28px 3px no-repeat}
+.legacy :is(.note,#count,.pill-note){outline:1px solid rgba(255,255,255,.24);outline-offset:-1px}html:not(.night,.sepia) :is(.note,#count){--gold:#fff}html:not(.night,.sepia) .note-act{padding:0 14px;border-block:6px solid #0000;border-radius:99px;background:rgba(255,255,255,.17) padding-box}
 /* Sepia, light and dark (DESIGN 2b) */
 :root.sepia{
   --ground:#f7f2e9;--paper:#f7f2e9;--tile:#fffdf7;--bar:#fffdf7;--ink:#241a0e;--text:#4d3f2d;--ink-2:#4d3f2d;--ink-3:#8a7860;--rule:rgba(74,56,28,.13);
@@ -388,7 +388,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .come{animation:come .7s both cubic-bezier(.2,.7,.2,1)}.at-once .come{animation-duration:.22s}
 @keyframes come{from{opacity:0;transform:translateY(.22em)}}
 .hero-place{display:flex;flex-wrap:wrap;gap:0 14px;color:var(--hero-2);font-size:16px;margin:10px 0 18px}
-.hero-place>span:first-child{color:var(--gold);font-weight:700}
+.hero-place>span:first-child{color:var(--gold);font-weight:700}.dark:not(.legacy) .hero-place>span:first-child{color:var(--on-hero)}
 .cta{display:block;width:100%;max-width:480px;min-height:56px;border-radius:99px;background:var(--act);color:var(--on-act);font-weight:650;font-size:18px;text-align:center;padding:0 26px}
 .night .cta{background:var(--wash);color:var(--mark)}
 .hero .cta{background:var(--cta);color:var(--on-cta)}
