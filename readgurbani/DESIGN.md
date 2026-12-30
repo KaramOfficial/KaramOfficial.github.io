@@ -67,9 +67,10 @@ bars, as the site's own header is, was turned down ("No this is too much white n
 | page | #E8E8E8, as before; cards, chips, the search box and lists on it white |
 | a panel: title bar, tabs, Home's top, the pill, now playing | #2251A0, one blue for all; its words and signs white, 7.6 to 1; second lines #D3DEF1, 5.6; tabs that are off #BCCDEA, 4.7 |
 | what is pressed on a panel: Continue, Play | white with #2251A0 in it |
-| **yellow, only what is on now** | #FFDE49: Following (its words in the bar's blue, 5.7), a bar 28 by 3 over the open tab (its word white), the Bani, the slide and a marked word on Home |
+| **yellow, what is on now** (and marked words, below) | #FFDE49: Following (its words in the bar's blue, 5.7), a bar 28 by 3 over the open tab (its word white), the Bani, the slide and a marked word on Home |
 | what is pressed or chosen on the page: chips, the order of Review, Download, Tick, the mic, History's pankti | #2251A0, 6.2 on grey, 7.6 on white; filled ones have white words |
 | messages, the small counter | #0F2D63 as before, a darker blue, for they lie over the bars; what is pressed is white on a pale oval, as in Legacy |
+| a word marked in Review (r1.131; Karam: "can be yellow too I think like in the legacy light theme") | Legacy light's: a yellow ground, #F8D340 at .42 on the page, #F1DC8C in previews, over a line of #B98900; the letters as they were (10 to 1), vishraams 4.1 and more. A marked word being sung has the voice's blue ground and keeps its line. On Home's blue as before; the lit pankti and Follow me's light stay blue |
 | Gurbani, names, second and third lines, vishraams, highlight, dim | as before |
 
 **By dark** (r1.125; Karam: "Now fix the yellow accents on dark gursevak theme as well", "It's mostly ok", "Just here and there sprinkle in yellow as accents instead of full text

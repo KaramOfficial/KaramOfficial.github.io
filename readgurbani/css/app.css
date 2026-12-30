@@ -42,7 +42,7 @@
   --pv:#2251a0;--v1:#8d3f74;--v2:#846300;--v3:#a9501a;--rest:.36;--next:.5;
   --float:0 18px 48px rgba(10,28,72,.24),0 2px 8px rgba(10,28,72,.12);
   --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);color-scheme:light;
-  /* the space above the title bar's row: under a camera or clock, up to that strip's edge */
+  /* above the title bar's row: under a camera or clock */
   --bar-t:max(6px,calc(var(--safe-t) - 12px))}
 :root.dark{
   --ground:#0a1326;--paper:#0c1730;--tile:#152649;--ink:#e6ebf6;--text:#d5dbe8;--ink-2:#a7b4cf;--ink-3:#7d8cac;--rule:rgba(200,216,255,.15);
@@ -60,7 +60,8 @@
   --pv:#8ab4ff;--act:#8ab4ff;--on-act:#10244a;--wash:rgba(138,180,255,.12);--voice:rgba(248,211,64,.26);--mark:#f3d43a}
 .legacy #content{--ink:#0063f8;--wash:rgba(248,211,64,.42)}.legacy.dark #content{--ink:#fff;--wash:rgba(248,211,64,.22)}
 .legacy [aria-current=page],:root:not(.night,.sepia) #followBtn.live{--act:var(--gold)}
-/* yellow is only what is on now */
+/* yellow is only what is on now, and the words marked in Review (DESIGN 2d); one being sung keeps the voice's blue */
+:root:not(.dark,.legacy,.sepia,.night){--mg:rgba(248,211,64,.42);--mb:#f1dc8c;--ml:#b98900;--mc:var(--voice)}
 :root:not(.legacy,.sepia,.night) .wordmark{color:#fff}:root:not(.legacy,.sepia,.night) #tabs{--ink-2:var(--b3)}:root:not(.legacy,.sepia,.night) #tabs [aria-current=page]{background:linear-gradient(var(--gold),var(--gold)) 50% 0/28px 3px no-repeat}
 .legacy :is(.note,#count,.pill-note){outline:1px solid rgba(255,255,255,.24);outline-offset:-1px}html:not(.night,.sepia) :is(.note,#count){--gold:#fff}html:not(.night,.sepia) .note-act{padding:0 14px;border-block:6px solid #0000;border-radius:99px;background:rgba(255,255,255,.17) padding-box}
 /* Sepia, light and dark (DESIGN 2b) */
@@ -156,7 +157,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 .lay-para .line.hdr,.lay-print .line.hdr{font-weight:700;color:var(--ink-2)}
 .lay-para .line.hdr.own{display:block;margin:1.2em 0 .3em}
 
-/* Night: titles, and numbers that hold sung words (Ang 947 to 956), in the one gold */
+/* Night: titles, and numbers that hold sung words, in the one gold */
 .night .line:is(.title,.hdr):not(.mool),.night .w.sung:not(body:not(.hand):not(.fm-on:not(.fm-playing)) .cur){color:var(--head)}.night .line.hdr:not(.mool) .w:not(body:not(.hand):not(.fm-on:not(.fm-playing)) .cur){color:inherit}
 .night .line:is(.title,.hdr):is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line),.night .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line) .w.sung:not(body:not(.hand):not(.fm-on:not(.fm-playing)) .cur){color:var(--headu)}.night body:not(.hand):not(.fm-on:not(.fm-playing)) .lay-lines .line.title .w.cur{color:var(--mark)}
 
@@ -169,7 +170,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ang-sep-rule{display:none}
 .ang-sep-label{color:var(--ink-3);font-size:14.5px}
 .ang-sep-label b{color:var(--ink-3);font:800 34px/1.15 var(--ui);font-stretch:115%;letter-spacing:-.01em}
-/* a round of the daily goal: the rule is the day, its done part drawn in (DESIGN 5e) */
+/* a round of the daily goal (DESIGN 5e) */
 .ang-sep.round{border-top:0;padding-top:20px;background:linear-gradient(var(--act),var(--act)) 0 0/calc(var(--day,0)*100%) 3px no-repeat,linear-gradient(var(--rule),var(--rule)) 0 1px/100% 1px no-repeat;transition:background-size .9s cubic-bezier(.2,.7,.2,1)}
 .ang-sep.round .ang-sep-label{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}.ang-sep.reached{margin-bottom:0}
 .rd{font-variant-numeric:tabular-nums;white-space:nowrap}.ang-sep-label .rd{color:var(--ink)}.rd i{font-style:normal;font-weight:600;color:var(--ink-3)}
@@ -194,7 +195,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 /* the voice moves the ink */
 .sung #stream .line{opacity:var(--rest)}
 .sung #stream .line:is(.cur,.fm-here,:has(.w.cur)){opacity:1}
-.w.cur{background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
+.w.cur{--mg:var(--mc);background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
 :is(.night,.sepia) body:not(.hand):not(.fm-on:not(.fm-playing)) .w.cur{color:var(--mark)}
 .sung .line .w.cur ~ :is(.w,.p){opacity:var(--next)}
 body.hand .w.cur{background:none;box-shadow:none}
@@ -214,7 +215,7 @@ body.hand .w.cur{background:none;box-shadow:none}
 @keyframes fade{from{opacity:0}}
 .item:is(.lay-para,.lay-print) .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line){background:var(--hf,var(--here));box-shadow:0 var(--hb) var(--here)}
 .w:is(.lite,.tap,.fm-tap){background:var(--wash);box-shadow:0 0 0 .1em var(--wash)}
-.w.mw{background:var(--wash);text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:.09em;text-underline-offset:.28em}
+.w.mw{background:var(--mg,var(--wash));text-decoration:underline;text-decoration-color:var(--ml,var(--mark));text-decoration-thickness:.09em;text-underline-offset:.28em}
 .line.marked{animation:got 1.1s ease-out}
 @keyframes got{30%{background:var(--wash);box-shadow:0 0 0 .3em var(--wash)}}
 /* Follow me speaks the same language, in the reader's own voice */
@@ -314,7 +315,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 #followBtn.none{visibility:hidden}
 #followBtn :is(.fm-dot,.fm-label,.fm-x){display:none}
 .fm-dock #prevSecBtn,.fm-dock:not(.dock-full) #nextSecBtn{display:none}
-/* in the full bar it takes the places of the mic and Previous: nothing after it moves */
+/* in the full bar: in place of the mic and Previous */
 #followBtn.live{width:calc(104px + (100% - 272px)/4);border-radius:99px;display:flex;align-items:center;justify-content:flex-start;gap:4px;padding:0 9px;font-size:15px;background:var(--act);color:var(--on-act);font-weight:600}
 
 #followBtn.live>svg:first-child{display:none}
@@ -323,7 +324,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 #followBtn.live .fm-x{width:14px;height:14px}
 #followBtn.live .fm-dot{display:block;width:8px;height:8px;border-radius:50%;background:currentColor;animation:wait .8s ease-in-out infinite alternate}
 #followBtn.live.locked .fm-dot{animation:none}
-/* the word is never cut: the dot goes first, then the size, then the padding */
+/* never cut: the dot goes first, then the size, the padding */
 @media (max-width:359px){#followBtn.live .fm-dot{display:none!important}}
 @media (max-width:439px){.dock-full #followBtn.live .fm-dot{display:none}}
 @media (max-width:380px){.dock-full #followBtn.live{font-size:14px;padding:0 8px}}
@@ -349,7 +350,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .has-mini .screen{padding-bottom:calc(148px + var(--safe-b))}
 .screen.on{display:block}
 .page{max-width:764px;margin:0 auto;padding:calc(26px + var(--safe-t)) 22px 30px}
-/* fixed by their bottom alone: so a browser carries them with its own bars (DESIGN 5h) */
+/* fixed by their bottom alone (DESIGN 5h) */
 #tabs{position:fixed;z-index:3;inset:auto 0 0;touch-action:none;display:flex;justify-content:center;background:var(--tile);border-top:1px solid var(--rule);padding:4px 8px calc(4px + var(--safe-b))}
 #tabs button{flex:1;max-width:150px;height:58px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;font-weight:550;color:var(--ink-2);border-radius:14px}
 #tabs button[aria-current=page]{color:var(--act)}
@@ -383,7 +384,7 @@ body:not([data-screen=read]) :is(#way,#top,#island,#whisper){display:none}
 .hero-line{flex:1;display:block;min-height:0;overflow:hidden;font:600 calc(clamp(24px,7.2vw,38px) * var(--n,1))/1.62 "Noto Sans Gurmukhi",sans-serif;text-align:left;align-content:center;padding:6px 0}
 .hero-line span{display:inline-block}
 .hero-line .own{display:block}.hero-line small{display:block;font-size:.66em;font-weight:500;color:var(--hero-2);margin:.2em 0}
-/* a word marked in Review, as in Review itself, in the gold that stands on this blue */
+/* a word marked in Review, in the gold that stands on this blue */
 .hero-line mark{--on:color-mix(in srgb,var(--gold) 24%,transparent);background:var(--on);color:inherit;border-radius:.2em;box-shadow:0 0 0 .06em var(--on);text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2.5px;text-underline-offset:.2em}
 .come{animation:come .7s both cubic-bezier(.2,.7,.2,1)}.at-once .come{animation-duration:.22s}
 @keyframes come{from{opacity:0;transform:translateY(.22em)}}
@@ -564,7 +565,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .mean{font-size:18px;line-height:1.5;color:var(--text)}.mean small{display:block;font-size:13px;color:var(--ink-2);margin-top:6px}
 .mean.wait{height:54px;border-radius:12px;background:var(--rule);animation:wait .8s ease-in-out infinite alternate}
 .count{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}.count b{min-width:110px;text-align:center;font-size:18px}
-.gb mark{background:var(--voice);color:inherit;border-radius:.24em;box-shadow:0 0 0 .08em var(--voice);text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2.5px;text-underline-offset:6px}
+.gb mark{--g:var(--mb,var(--voice));background:var(--g);color:inherit;border-radius:.24em;box-shadow:0 0 0 .08em var(--g);text-decoration:underline;text-decoration-color:var(--ml,var(--mark));text-decoration-thickness:2.5px;text-underline-offset:6px}
 .way-back{margin:0 0 14px}
 .nameform{display:grid;gap:14px;padding:10px 0}.nameform input{font-size:24px;min-height:64px}
 .textbtn{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--act);font-weight:600}
