@@ -687,7 +687,7 @@ The words of a pankti run together, as in the old saroops. One switch among the 
 - **Where not:** Search's results, the small search's matches and Recent, where the eye looks for a word; names of Banis, raags and Paaths; anything in English.
 - The place on the page stays under the eye when it is switched.
 
-### 5q. A hukam and Kirtan, by ear (30 December; drawn, not in the app)
+### 5q. A hukam and Kirtan, by ear (30 December; Kirtan's held pankti is in the app, js/pin.js; the Pramaan and "one press" are drawn, not built)
 
 Karam: "kirtan or hukum landing on a shabad usually stay within, sometimes kirtan might have mangals played from other
 shabads. Both need specific base tech and UI UX designed around them." One idea, and no mode: **the Shabad is the place,
@@ -699,15 +699,23 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
   said again brings the page back up. The mangal before it (the invocation a hukam or Kirtan opens with) and Fateh are waited through. All of that is there since r1.114; nothing new to see.
 - **Kirtan** goes round. *The pankti he comes back to stays at the top*, over a hairline, while another is sung under it: back to it,
   only the brightness goes there and the page doesn't move. What was sung steps back and what is ahead stays clear, as in reading
-  (28 December: "keep the next bani (below) not dim"): the first clear pankti is the one sung. The held pankti takes hold when he has
+  (28 December: "keep the next bani (below) not dim"): the first clear pankti is the one sung. There is only ever one (Karam: "it will never be two, right?"); another refrain takes its place. The held pankti takes hold when he has
   come back to it once, and lets go when he reads on.
+  - *Where it stands:* where the pankti itself would be if it stuck to the top as the page went by: the same words, size, place and color, 14 px from the top (6 under the title bar when that is there), so
+    nothing appears or jumps: it only stays. While the pankti is on the screen itself there is no second one, and it is lit there. Behind it the page's own color, under it 14 px and one hairline (`--rule`), across the screen.
+  - *Its light:* at `--rest` like all that was sung, whole while he sings it; then the last pankti sung steps back too. With Dim off nothing of it dims; a highlight chosen for Follow me shows on it as on the page.
+  - *Room:* it never comes down to the row being sung: where it would (a long pankti, a large size, the phone on its side) it is smaller, .85, .7, then .6, and at last cut after its first rows.
+  - *Not there:* while a hand has the page (Recenter brings both back), while the app's own audio plays, and once Follow me is closed. A press on a word of it is a press on that word.
 - **A Pramaan** is one pankti quoted from another Shabad while this one is sung; the next can be from a third Shabad a moment later. (Karam,
   30 December: "The window should say Pramaan somewhere coz I was saying Mangal but it's actually Pramaan. Mangal is something else";
   "Pramaan can switch quickly from one shabad to another but always will be one line". His first words above say mangals for it.) Two looks were turned down:
   one line on white over the pill, and a white window of three panktis ("I don't like the new window design. Try something else maybe similar to that pill").
   - **The pill grows one part taller.** The same blue, the same 300 px, 30 round: over its row "Pramaan" in gold, 14, its Ang at the right, and the pankti
     in white at 20, on two rows when it is long. With the controls away that part stands alone where the pill does. No second thing floats over the page.
-  - *The next one* takes its place there: the words change over in .2 s, the shape doesn't move, for its room is always two rows (three for the few panktis that need it).
+  - *Several panktis of it* (Karam, 30 December: "Can this be built for multiple panktis?" "Pramaan"). One is sung: one is shown. When he goes on in that
+    Shabad, the pill opens upward to two or three of its panktis, as many as fit in four rows: the one sung in white, the ones beside it at half. It goes on inside
+    itself as he sings, and the page's own Shabad stays put.
+  - *The next one,* from another Shabad, takes its place there: the words change over in .2 s and it is one pankti again.
   - *A finger up or down on it* goes through that Pramaan's own Shabad, a pankti at a time, in the same room; the next one sung brings it back.
     A press opens that Shabad as the page, still following, with Undo. A swipe to the side puts it away, as the row over the pill.
   - *It goes* once a pankti of the page's own Shabad is sung again. Through music it stays. The page behind never moves for it.

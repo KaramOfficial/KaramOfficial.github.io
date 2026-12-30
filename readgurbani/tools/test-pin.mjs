@@ -1,0 +1,32 @@
+/* Kirtan with its Shabad on the page (SPEC 3.9, DESIGN 5q; the reader's 13.3 and 13.6, from t126): the pankti come back to is held at the top while another is sung, and the page doesn't move for it. One at a
+   time; none in Paath. Karam, 30 December: "it will never be two, right? For one shabd, right?" GR GC GS JSDOM */
+import { boot, checker } from "./app.mjs"; import { speak, go } from "./follow-card.mjs"; const ok = checker(), P = "gurbani-reader:", F = process.env.GR + "/tools/followme/", { items } = await import(F + "data.mjs");
+const A = "a:227", REF = 37, S = (key, li, lines = 1, pause = 0.8) => ({ key, li, lines, pause }), place = l => l ? l.closest("section").dataset.k + "/" + l.dataset.i : "", R = A + "/" + REF;
+async function open(own = {}) {
+  const b = await boot({ phone: true, mic: true, ls: { [P + "rg-own"]: { fmLight: "none", fmDim: "read", ...own } } }), One = await b.imp("rg/shabad"); await go(b, { key: "a:320", li: 9 }); b.scr.show("search"); await b.pass(600); b.scr.show("read"); One.fromSearch(A, REF); await b.pass(4000); ok("one Shabad", One.viewing()); return b;
+}
+const look = b => { const e = b.d.querySelector("#pin"), r = b.S.lineEl(A, REF).getBoundingClientRect(), c = b.d.body.classList; return { y: b.y, on: !!e && e.classList.contains("on"), off: !!e && e.classList.contains("off"), text: e ? e.textContent.trim() : "", n: b.d.querySelectorAll("#pin .line").length, held: c.contains("fm-held"), line: place(b.d.querySelector("#stream .fm-line")), here: place(b.d.querySelector("#stream .fm-here")), top: r.top, way: c.contains("fm-hand") || !!b.d.querySelector("#recenterBtn:not([hidden])") }; };
+async function sing(b, plan, read = { wps: 1.3 }) { const seen = [], x = await speak(b, null, plan, { ...read, items }, { live: 1, style: "phone", acts: Array.from({ length: 1400 }, (_, i) => [i / 2, async () => seen.push({ t: i / 2, ...look(b) })]) }, 5); seen.forEach(s => { const w = x.words.filter(w => w.t0 <= s.t).pop(); s.said = w ? w.key + "/" + w.li : ""; }); return seen; }
+
+/* ---------- sung ---------- */
+{
+  const b = await open(), v = i => i < 18 ? S(A, REF + i) : S("a:228", i - 18), r = S(A, REF); const seen = await sing(b, [r, r, v(3), v(3), r, v(9), v(9), v(10), r, v(12), v(12), r, v(14), v(14), r, r]);
+  if (process.env.V) console.log(seen.filter((_, i) => i % 4 === 0).map(s => [s.t.toFixed(0), s.said, s.line, s.here, s.on ? "PIN" : "", s.off ? "off" : "", s.held ? "HELD" : "", Math.round(s.y), Math.round(s.top)].join(" ")).join("\n"));
+  const text = b.S.lineEl(A, REF).textContent.trim(), back = seen.filter(s => s.said === R && s.held), away = seen.filter(s => s.said !== R && s.line === s.said && s.off);
+  ok("it is held once he has come back to it", back.length > 20 && away.length > 30, back.length + " " + away.length);
+  ok("off the top of the page: it stands over it, dimmed, while another is sung", away.filter(s => s.top < -1).length > 10 && away.every(s => s.on === s.top < -0.5), JSON.stringify(away.find(s => s.on !== s.top < -0.5)));
+  ok("its own words, once", seen.every(s => !s.on || s.n === 1 && s.text === text)); ok("back to it: lit there", back.every(s => !s.off && s.on === s.top < -0.5));
+  let moved = 0; for (let i = 6; i < seen.length; i++) if (seen.slice(i - 6, i + 1).every(s => s.held)) moved = Math.max(moved, Math.abs(seen[i].y - seen[i - 1].y)); ok("…and the page doesn't move for it", moved < 1, String(moved));
+  ok("what was sung stays behind it: the page's own mark waits at the last of it", back.every(s => s.here !== R), JSON.stringify(back.find(s => s.here === R))); ok("nothing to go back to: no Recenter", !seen.some(s => s.held && s.way));
+  /* a hand on the page: it goes, and comes back when the page does */
+  ok("still held", look(b).held && look(b).on); const y = look(b).y; b.w.dispatchEvent(Object.assign(new b.w.Event("touchstart"), { touches: [{ clientX: 100, clientY: 400 }] })); await b.pass(50); await b.scroll(-420, 300); b.w.dispatchEvent(Object.assign(new b.w.Event("touchend"), { touches: [] })); await b.pass(1500);
+  ok("a hand takes the page: nothing over it", !look(b).on && Math.abs(look(b).y - y) > 200, JSON.stringify(look(b))); const rc = b.d.querySelector("#recenterBtn"); if (rc) rc.click(); await b.pass(3000); ok("Recenter: the page is back where he sang, and it with it", look(b).on && Math.abs(look(b).y - y) < 60, look(b).y + " " + y);
+  /* a press on it is one on the pankti */
+  let hit = null; b.S.lineEl(A, REF).addEventListener("click", e => { hit = e.target.textContent; }); const w = b.d.querySelectorAll("#pin .w")[1]; w.dispatchEvent(new b.w.MouseEvent("click", { bubbles: true, cancelable: true })); ok("a press on a word of it is that word's", hit === w.textContent, String(hit)); await b.pass(1500);
+  b.d.querySelector("#followBtn").click(); await b.pass(500); ok("Follow me closed: nothing is left of it", !look(b).on && !look(b).held && !look(b).n); ok("no errors", !b.errs.length, String(b.errs[0] && b.errs[0].stack).slice(0, 300));
+}
+/* ---------- read ---------- */
+{
+  const b = await open(), seen = await sing(b, [S(A, 32, 23, 1), S("a:228", 0, 7), S(A, 32, 6, 2)], { wps: 2 }); ok("Paath of the same Shabad, its beginning said again: nothing is held", !seen.some(s => s.on || s.held || s.n)); ok("no errors", !b.errs.length, String(b.errs[0] && b.errs[0].stack).slice(0, 300));
+}
+ok.end();

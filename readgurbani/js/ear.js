@@ -17,9 +17,9 @@ bus.on("ears", (b, line, seg) => {
 });
 
 /* the log says of each reading what listened */
-let on = false; const says = () => flog("listens", { with: window.RG.ear || ((window.SpeechRecognition || {}).name === "Hindi" ? "the phone, in Hindi" : "the phone"), chosen: own.ear || "auto" });
-bus.on("fm", x => { if (x.on && !on) Promise.resolve().then(says); on = x.on; });
-if (document.body.classList.contains("fm-on")) { on = true; says(); }
+let on = false; const pin = () => import("rg/pin.js").catch(() => {}), says = () => flog("listens", { with: window.RG.ear || ((window.SpeechRecognition || {}).name === "Hindi" ? "the phone, in Hindi" : "the phone"), chosen: own.ear || "auto" });
+bus.on("fm", x => { if (x.on && !on) { Promise.resolve().then(says); pin(); } on = x.on; });
+if (document.body.classList.contains("fm-on")) { on = true; says(); pin(); }      // …and Kirtan's refrain has its place on the page (pin.js)
 
 /* chosen: in place of the phone's own, and on an iPhone after its Hindi, which it gives back when it can't */
 if (own.ear === "tiny") (ios() ? import("rg/iphone.js").catch(() => {}) : Promise.resolve()).then(() => withTiny(m => m.begin())).catch(e => rlog("error", "tiny.fail", String(e)));

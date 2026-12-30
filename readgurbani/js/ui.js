@@ -215,7 +215,7 @@ async function offerThere(o) {
 }
 $("thereBtn").onclick = () => { const o = there; there = null; paintWay(); if (o) { o.take(); E.fmHead(o.key, o.li); } };      // his own press: the place goes along at once
 /* a far move of the light, by that press or because he read on there: the pankti left is on Undo, as after any far jump */
-{ let was = null; bus.on("fm:at", at => { const p = was; was = at; if (p && at && p.key === at.key && Math.abs(p.idx - at.idx) > NEAR) E.noteJumpFrom({ key: p.key, idx: p.idx }); }); }
+{ let was = null; bus.on("fm:at", at => { const p = was; was = at; if (p && at && !p.held && !at.held && p.key === at.key && Math.abs(p.idx - at.idx) > NEAR) E.noteJumpFrom({ key: p.key, idx: p.idx }); }); }
 /* one press, one move: the engine's own Undo and Redo, one after the other when
    pressed fast, and a step that would land where the reader already stands is
    passed over, so a press is never spent on the same line */
@@ -257,7 +257,7 @@ export function paintFocus() {
 let putHere = () => {};
 const sungTo = (it, t, D) => { const i = lineAt(it, t), l = it.lines[i], w = l && l.words[0]; return D === "read" && i > 0 && w && t < Math.min(w.end, l.start + 1.5) && lineEl(player.key, i - 1) ? i - 1 : i; };
 { let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, sungTo(it, player.currentTime, D)) : at && Rounds.heardEl(at) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };
-  bus.on("fm:at", a => { at = a; put(); }); bus.on("fm", f => { if (!f || !f.on) { at = null; put(); } }); ["stream:changed", "stream:mounted"].forEach(ev => bus.on(ev, put)); }
+  bus.on("fm:at", a => { if (!a || !a.held) at = a; put(); }); bus.on("fm", f => { if (!f || !f.on) { at = null; put(); } }); ["stream:changed", "stream:mounted"].forEach(ev => bus.on(ev, put)); }
 
 /* the reader's hand */
 let lastGesture = -Infinity, touchY = null, pinch = 0;
