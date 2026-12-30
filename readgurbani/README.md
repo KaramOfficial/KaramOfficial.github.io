@@ -204,6 +204,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.14 | r1.114, t125 | One Shabad on the page (a hukam, a search result): Follow me stays in it, waits through mangals and Fateh, and goes back to its title and first panktis by itself; any other page as 1.13 |
 | 1.15 | r1.116, t125 | Settings chooses what listens: Automatic (as 1.14), Phone, or TinyASR on the phone itself; the log says which |
 | 1.16 | r1.118, t126 | Kirtan: the pankti he comes back to is held at the top while another is sung, and the page doesn't move for it; the place is found exactly as in 1.15 |
+| 1.17 | r1.119, t127 | Kirtan: a refrain of two panktis, sung together time after time, is held whole, the one sung bright; everything else as in 1.16 |
 
 ## Longer notes
 

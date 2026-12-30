@@ -699,10 +699,11 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
   said again brings the page back up. The mangal before it (the invocation a hukam or Kirtan opens with) and Fateh are waited through. All of that is there since r1.114; nothing new to see.
 - **Kirtan** goes round. *The pankti he comes back to stays at the top*, over a hairline, while another is sung under it: back to it,
   only the brightness goes there and the page doesn't move. What was sung steps back and what is ahead stays clear, as in reading
-  (28 December: "keep the next bani (below) not dim"): the first clear pankti is the one sung. There is only ever one (Karam: "it will never be two, right?"); another refrain takes its place. The held pankti takes hold when he has
+  (28 December: "keep the next bani (below) not dim"): the first clear pankti is the one sung. One as a rule; two when he keeps coming back to two together (Karam, first "it will never be two, right?", then: "Pinning two when needed is a good idea I guess"), never three; another refrain takes their place. The held pankti takes hold when he has
   come back to it once, and lets go when he reads on.
   - *Where it stands:* where the pankti itself would be if it stuck to the top as the page went by: the same words, size, place and color, 14 px from the top (6 under the title bar when that is there), so
     nothing appears or jumps: it only stays. While the pankti is on the screen itself there is no second one, and it is lit there. Behind it the page's own color, under it 14 px and one hairline (`--rule`), across the screen.
+  - *Two:* in the text's order, .46em between as on the page, one hairline under both. Each stands there only while it is off the page itself. The one sung is whole, the other at `--rest`. Neither changes size as the other comes.
   - *Its light:* at `--rest` like all that was sung, whole while he sings it; then the last pankti sung steps back too. With Dim off nothing of it dims; a highlight chosen for Follow me shows on it as on the page.
   - *Room:* it never comes down to the row being sung: where it would (a long pankti, a large size, the phone on its side) it is smaller, .85, .7, then .6, and at last cut after its first rows.
   - *Not there:* while a hand has the page (Recenter brings both back), while the app's own audio plays, and once Follow me is closed. A press on a word of it is a press on that word.
