@@ -41,6 +41,9 @@ export async function wholeAt(key, idx) {
   const [a, b] = shabadRange(F, F.findIndex(x => x.key === key && x.idx === idx)); let i = a; while (i < b && isT(F[i])) i++;
   return isT(F[i]) || i === b && b < F.length - 1 ? null : { key: F[a].key, open: F[a].idx, at: F[i] };
 }
+/* its lines are all the text there is, for the page, the audio and Follow me (README, "Longer notes") */
+let hushed = false, late = 0;
+const text = parts => { S.stream.only = parts; clearTimeout(late); if (!hushed) { hushed = true; bus.emit("fm:text", false); } }, hear = () => { clearTimeout(late); if (hushed) { hushed = false; bus.emit("fm:text", true); } };
 const has = (key, idx) => view.parts.some(p => p.key === key && idx >= p.from && idx <= p.to);
 
 /* the page, cut to them */
@@ -72,7 +75,7 @@ export function fromSearch(key, idx) {
   const box = document.getElementById("searchInput"), scr = document.getElementById("scrSearch");
   results = true; last = { q: box ? box.value || box.dataset.heard : "", heard: !!box && !box.value, y: scr ? scr.scrollTop : 0 }; return open(key, idx, { key, idx });
 }
-/* a personal hukam, from Home or from Search: its own page from its beginning, the tab on the pankti it is known by */
+/* a personal hukam: from its beginning, the tab on the pankti it is known by */
 export function hukam(x) {
   results = document.body.dataset.screen === "search"; last = null; return open(x.key, x.open, x.at);
 }
@@ -89,7 +92,7 @@ async function open(key, idx, tab) {
     if (!player.paused) player.pause();
     const ctx = key.startsWith("b:") ? "bani:" + key.slice(2) : "free";
     if (!snap) { snap = { active: activeCtx(), ctx, head: getHead(ctx), view: getView(ctx) }; ls.set("rg-shabad", snap); }
-    if (tab) found = { key: tab.key, idx: tab.idx }; view = { parts, at: { key, idx } }; mine = true;
+    if (tab) found = { key: tab.key, idx: tab.idx }; view = { parts, at: { key, idx } }; mine = true; text(parts);
     Rounds.stand(true); E.app.landingUntil = Infinity;             // the reading before this one saves nothing from this page
     await S.open(key); if (my !== seq) return;
     await E.enterCtx(ctx, { target: { key, idx } }); if (my !== seq) return;
@@ -97,9 +100,9 @@ async function open(key, idx, tab) {
     const i = parts.findIndex(p => p.key === key), grow = async (p, run, side) => { for (let n = 0; n < 3 && view && my === seq && !S.hasItem(p.key); n++) { S.stream.ended[side] = false; await run(); } if (view) S.stream.ended[side] = true; };
     for (const p of parts.slice(i + 1)) await grow(p, S.append, "tail");
     for (const p of parts.slice(0, i).reverse()) await grow(p, S.prepend, "head");
-  } finally { if (my === seq) { mine = false; coming = false; hooks.settled(); } }
+  } finally { if (my === seq) { mine = false; coming = false; hear(); hooks.settled(); } }
 }
-/* Next and Previous: the Shabad after this one, or its own beginning and then the one before, each by itself too */
+/* Next and Previous: the Shabad after this one; its own beginning, then the one before */
 export async function step(dir) {
   if (!view || coming) return; const a = view.parts[0], z = view.parts[view.parts.length - 1], h = getHead();
   if (dir < 0 && h && !(headKey(h) === a.key && h.idx <= a.from + 2)) return open(a.key, a.from);
@@ -116,13 +119,14 @@ function putBack(s) { setHead(s.ctx, s.head || start(s.ctx)); if (s.view) setVie
 function finish(back) {
   const s = snap; seq++; view = snap = null; mine = coming = false; ls.set("rg-shabad", null); document.body.classList.remove("popup-open"); Rounds.stand(false);
   if (back) putBack(s);
+  text(null); late = setTimeout(hear, 4000);      // at the landing that follows, or without one
   S.stream.ended.head = S.stream.ended.tail = false; S.relayout(); return s;
 }
 /* the page is left: the reading that was on it comes back behind */
 export function leave() {
   results = false; if (!view) { found = null; ink(); if (coming) { seq++; coming = false; } return; }
   if (!player.paused) player.pause();
-  if (activeCtx() === snap.ctx) { E.app.landingUntil = 0; E.takeReadingNow(); }      // a scroll made here is not left over for the page behind; its place is put back below
+  if (activeCtx() === snap.ctx) { E.app.landingUntil = 0; E.takeReadingNow(); }      // a scroll made here is not left over for the page behind
   const s = finish(true); found = null; ink(); E.app.landingUntil = Infinity;
   viewOf(s.active); leaving = E.enterCtx(s.active).catch(() => {}).then(() => { leaving = null; });
 }
@@ -136,15 +140,13 @@ export function recover() { const s = ls.get("rg-shabad", null); if (!s) return;
 
 /* anything that goes elsewhere (another Ang, the next Shabad, Undo) goes there in the whole */
 bus.on("ctx:entered", ctx => { if (view && !mine) finish(ctx !== snap.ctx); });
-/* the title's sheet goes on to another Bani without entering it anew: that one is read, not looked up (since r1.22 it stayed "looked up", and out of History) */
-bus.on("landed", key => { if (view && !mine && !view.parts.some(p => p.key === key)) finish(activeCtx() !== snap.ctx); });
-/* Follow me's light runs a pankti on when the reader stops: only what was heard goes on out of the Shabad */
-let heard = null; bus.on("fm:at", p => { heard = p; });
+/* the title's sheet goes on to another Bani without entering it anew: that one is read, not looked up */
+bus.on("landed", key => { if (view && !mine && !view.parts.some(p => p.key === key)) finish(activeCtx() !== snap.ctx); if (!coming) hear(); });
+/* nothing goes out of it by itself (SPEC 9.1): only what he does (another Ang, Undo) */
 bus.on("head", (id, h, o) => {
   if (!snap || id !== snap.ctx) return;
   if (o && o.remote && !o.reset) { snap.head = { ...h }; ls.set("rg-shabad", snap); return; }      // newer, from another device
-  if (heard && view && has(heard.key, heard.idx)) return;
-  if (view && !mine && !(o && (o.follow || o.remote)) && !has(headKey(h), h.idx)) finish(false);
+  if (view && !mine && !document.body.classList.contains("fm-on") && !(o && (o.follow || o.remote)) && !has(headKey(h), h.idx)) finish(false);
 });
 
 /* its end */
@@ -152,6 +154,10 @@ bus.on("audio:time", () => {
   if (!view || mine || player.paused) return;
   const a = view.parts[0], z = view.parts[view.parts.length - 1], it = peekItem(z.key), next = it && it.lines[z.to + 1];
   const over = !view.parts.some(p => p.key === player.key) || player.key === z.key && it && player.currentTime >= (next ? next.start : it.duration) - (next ? 0.05 : 0.2);
-  if (!over) return;
-  const first = peekItem(a.key); if (!first) return; mine = true; player.pause(); player.park(a.key, first.segs, first.lines[a.from].start); mine = false;
+  if (over) rest();
 });
+bus.on("audio:stopped", () => { if (view && !mine) rest(); });
+function rest() {
+  const a = view.parts[0], first = peekItem(a.key), t = first && first.lines[a.from].start; if (!first) return; mine = true; player.pause(); player.park(a.key, first.segs, t);
+  setHead(snap.ctx, { ...start(snap.ctx), ...(a.key[0] === "a" ? { item: +a.key.slice(2) } : {}), idx: a.from, start: t, t, ts: Date.now() }); mine = false;
+}

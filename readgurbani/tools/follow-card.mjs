@@ -12,7 +12,7 @@ export const CASES = [
 ];
 /* one reading spoken to an app that is open; the place lit on the page, ten times a second */
 export async function speak(a, near, plan, read, { acts = [], ...hears }, seed = 7) {      // acts: [[s, what the reader does then]]
-  const words = readAloud(plan, items, { ...read, r: rng(seed) }), { ev, end } = listen(words, { r: rng(seed + 1), ...hears });
+  const words = readAloud(plan, read.items || items, { ...read, r: rng(seed) }), { ev, end } = listen(words, { r: rng(seed + 1), ...hears });
   a.d.querySelector("#followBtn").click(); await a.pass(1200); const t0 = a.T, shown = []; let last = null, on = [];
   const look = () => { const l = a.d.querySelector("#stream .fm-line"), w = l && l.querySelector(".fm-now,.fm-next"), s = l && l.closest("[data-k]"), li = l ? [...a.S.sectionOf(s.dataset.k).lineEls || []].indexOf(l) : -1, i = l && l.dataset.i != null ? +l.dataset.i : li, tok = w ? [...l.querySelectorAll(":scope > .w, :scope > .p")].indexOf(w) : 0, k = l ? s.dataset.k + ":" + i + "." + tok : ""; if (k !== last) { last = k; shown.push(l ? { t: (a.T - t0) / 1000, key: s.dataset.k, li: i, tok } : { t: (a.T - t0) / 1000, key: null }); } on.push(a.y); };
   const todo = acts.slice(), till = async t => { while ((a.T - t0) / 1000 < t - 1e-6) { await a.pass(Math.min(100, t * 1000 - (a.T - t0))); while (todo.length && (a.T - t0) / 1000 >= todo[0][0]) await todo.shift()[1](); look(); } };

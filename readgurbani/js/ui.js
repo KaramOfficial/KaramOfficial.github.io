@@ -459,7 +459,7 @@ function setTitles(sec) {
   sec.dressed = sec.el.firstChild;
   sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });   // ] and [ are the dandis of the hand-written fonts
   if (it.kind === "fav") { dressFolder(sec.el, it); return; }
-  /* each line by its own number: on the page of one Shabad the Ang's other lines are gone (Karam, 27 December: ਜਪ ਤਪ ਕਾ ਬੰਧੁ) */
+  /* each line by its own number: on the page of one Shabad the Ang's other lines are gone */
   sec.el.querySelectorAll("p.line").forEach((el, n) => { const i = +el.dataset.i, l = it.lines[i], is = !!(l && l.hdr && !l.mool); el.classList.toggle("title", is); el.classList.toggle("opens", is && n > 0 && !it.lines[i - 1].hdr); });
 }
 const dress = () => { const todo = stream.sections.filter(s => s.dressed !== s.el.firstChild); if (!todo.length) return; const go = () => todo.forEach(setTitles); if (laying || stream.sections.length === todo.length) go(); else keepAnchor(go); };
@@ -486,7 +486,7 @@ export function pickFont(id) {
   if (theme() === "legacy") { setOwn("inLegacy", id); return switchFont(); }
   const to = id === "anek" || id === "legacy" ? "noto" : id, same = settings.gurFont === to; setOwn("anek", id === "anek"); setOwn("akhar", id === "legacy"); setSetting("gurFont", to); if (same) switchFont();
 }
-/* the Legacy letter's rows: as in the old app, or as far apart as the other letters' (Karam, 28 December: "I want that as a setting, because I want to be able to see the difference") */
+/* the Legacy letter's rows: as in the old app, or as far apart as the other letters' */
 root.classList.toggle("even", own.rows === "even");
 export function setRows(v) { const ref = settleRef(); setOwn("rows", v); root.classList.toggle("even", v === "even"); relayout(ref.line); settle(ref); }
 /* Larivaar: only how it is drawn (DESIGN 5p). The words, their spaces and all that goes by them stay as they are */
