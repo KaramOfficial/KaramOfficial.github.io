@@ -47,7 +47,7 @@ export function showFloat(text, acts = [], ms = 8000, key = "") {
   const f = n.el, s = document.createElement("span"), card = Array.isArray(text); f.innerHTML = "";
   if (card) text.forEach(([c, t]) => { const d = document.createElement("span"); d.className = c; d.textContent = t; s.appendChild(d); }); else s.textContent = text;
   f.classList.toggle("place", card); f.appendChild(s);
-  acts.forEach(([l, run]) => { const b = document.createElement("button"); b.className = "note-act"; b.textContent = l; b.onclick = () => { if (!notes.includes(n)) return; closeNote(n); l === "Go there" ? goes(run) : run(); }; f.appendChild(b); });      // once: pressed twice fast, Undo took back two
+  acts.forEach(([l, run]) => { const b = document.createElement("button"); b.className = "note-act"; b.textContent = l; b.onclick = () => { if (!notes.includes(n)) return; closeNote(n); l === "Go there" ? goes(run) : run(); }; f.appendChild(b); });  // once: pressed twice fast, Undo took back two
   const x = document.createElement("button"); x.className = "note-x"; x.setAttribute("aria-label", "Dismiss"); x.innerHTML = ico("close"); x.onclick = () => closeNote(n); f.appendChild(x);
   if (fresh) {
     $("float").prepend(f); notes.unshift(n);
@@ -110,7 +110,7 @@ bus.on("round:cross", () => {
 });
 /* paused, the place is where the voice stopped, until a hand moves the page: just
    over a Bani's end the page still shows the last lines of the one before */
-let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (player.el.paused && !player.switching) player.wantPlay = false; });      // stopped by a call or a pulled plug too: it waits for Play, and does not begin by itself when the place moves on
+let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (player.el.paused && !player.switching) player.wantPlay = false; });  // stopped by a call or a pulled plug too: it waits for Play, and does not begin by itself when the place moves on
 const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
 /* The pankti being read, lit: the saved place itself, wherever it is on the page. A scroll by hand puts the light out and any
@@ -130,7 +130,7 @@ function seen(n = 0) {
   el.classList.add("lit"); el.classList.toggle("out", n > 18); seenT = setTimeout(seen, 110, n + 1);
 }
 function lightPlace() { if (!scrolling()) takeReading(); E.revealReading(); unlit = false; paintLit(); }
-bus.on("fm:at", at => { if (!at || Rounds.posOf(at) === Rounds.pos()) handOn(at); });      // the last of the round before, heard as the light is in the next one: the place is there already
+bus.on("fm:at", at => { if (!at || Rounds.posOf(at) === Rounds.pos()) handOn(at); });  // the last of the round before, heard as the light is in the next one: the place is there already
 /* a place saved before this was so: the page opens in the next Bani, under the last one's name */
 bus.on("landed", (key, idx) => { if (key.startsWith("b:") && BANI_CHAIN.indexOf(key.slice(2)) > BANI_CHAIN.indexOf(activeCtx().slice(5))) handOn({ key, idx }); });
 
@@ -181,16 +181,16 @@ export function lastJump() {
   return from.key !== to.key || Math.abs(from.idx - to.idx) > NEAR ? from : null;
 }
 bus.on("recenter", r => { if (r.show && !rec.show) call(); rec = r; paintWay(); paintFocus(); });
-bus.on("ctx:entered", () => { wayBack = wayOn = null; jumped = false; });            // another reading has ways of its own
+bus.on("ctx:entered", () => { wayBack = wayOn = null; jumped = false; });  // another reading has ways of its own
 bus.on("hand:jump", () => { byScroll = Date.now(); flung(); });
 bus.on("hist", () => {
   if (!ownJump) wayBack = wayOn = null;
   if (E.walking()) { jumped = true; setOffer(true); return; }
-  jumped = false; if (!["read", "search"].includes(body.dataset.screen)) return;        // opened from Home or the Library: nothing was lost
+  jumped = false; if (!["read", "search"].includes(body.dataset.screen)) return;  // opened from Home or the Library: nothing was lost
   const t = Date.now(); setTimeout(() => { if (byScroll < t && lastJump()) { jumped = true; setOffer(true); } }, 900);
 });
 function paintWay() {
-  const on = !covered(), fm = fmOn(), far = fm && fmTakes && player.paused ? taken : rec.show && (!hidden || called || fm);      // Follow me: the page is with the light until a hand takes it, however long the pankti
+  const on = !covered(), fm = fmOn(), far = fm && fmTakes && player.paused ? taken : rec.show && (!hidden || called || fm);  // Follow me: the page is with the light until a hand takes it, however long the pankti
   const open = offer || !hidden && jumped, u = on && !fm && open && (E.canUndo() || !!wayBack), r = on && !fm && open && (E.canRedo() || !!wayOn), c = on && far;
   if ($("undoBtn").hidden === u) $("undoBtn").hidden = !u;
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
@@ -213,8 +213,8 @@ async function offerThere(o) {
   const b = $("thereBtn"), w = cleanText(l.text).replace(/[;,.॥।੦-੯]+/g, " ").trim().split(/\s+/).slice(0, 3).join(" "); b.lastElementChild.textContent = w + "…"; b.classList.toggle("on", !at || headKey(at) !== o.key || at.idx < o.li);
   if (fresh) flog("offer.shown", { at: o.key + ":" + o.li }); paintWay();
 }
-$("thereBtn").onclick = () => { const o = there; there = null; paintWay(); if (o) { o.take(); E.fmHead(o.key, o.li); } };      // his own press: the place goes along at once
-/* a far move of the light, by that press or because he read on there: the pankti left is on Undo, as after any far jump */
+$("thereBtn").onclick = () => { const o = there; there = null; paintWay(); if (o) { o.take(); E.fmHead(o.key, o.li); } };  // his own press: the place goes along at once
+/* a far move of the light, by that press or his reading there: the pankti left is on Undo */
 { let was = null; bus.on("fm:at", at => { const p = was; was = at; if (p && at && !p.held && !at.held && p.key === at.key && Math.abs(p.idx - at.idx) > NEAR) E.noteJumpFrom({ key: p.key, idx: p.idx }); }); }
 /* one press, one move: the engine's own Undo and Redo, one after the other when
    pressed fast, and a step that would land where the reader already stands is
@@ -267,7 +267,7 @@ let handHeld = 0;
 export function holdHand() { const t = handHeld = performance.now() + 6000; return () => { if (handHeld === t) handHeld = 0; }; }
 function gesture() {
   if (performance.now() < handHeld) return; lastGesture = performance.now(); Rounds.free(); E.userGesture(); if (E.handReading()) putOut();
-  if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }   // still the old page: it saves nothing
+  if (switching()) { const hd = getHead(); if (hd && lineEl(headKey(hd), hd.idx)) arrived(); else E.app.landingUntil = Infinity; }  // still the old page: it saves nothing
 }
 const away = e => e.target.closest && e.target.closest("#screens, #sheet, #scrim, .fav-grip, #island, #fdList, #way, #count");
 const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
@@ -275,9 +275,9 @@ addEventListener("touchstart", e => { touchY = e.touches[0] ? e.touches[0].clien
 ["touchend", "touchcancel"].forEach(ev => addEventListener(ev, e => { if (e.touches.length < 2) pinch = 0; if (!e.touches.length) E.setHandDown(false); }, { passive: true }));
 addEventListener("touchmove", e => {
   if (away(e)) return;
-  if (Sw && Sw.moving()) return;                                  // a row under the finger, not the page
-  if (pinch && e.touches.length === 2) {                          // two fingers: the text itself grows or shrinks
-    if (activeCtx() === "fav:" + REVIEW) return;                  // Review is a list: its size is its own (DESIGN 5k)
+  if (Sw && Sw.moving()) return;  // a row under the finger, not the page
+  if (pinch && e.touches.length === 2) {  // two fingers: the text itself grows or shrinks
+    if (activeCtx() === "fav:" + REVIEW) return;  // Review is a list: its size is its own (DESIGN 5k)
     const r = gap(e) / pinch; if (r > 1.16 || r < 0.86) { stepFont(r > 1 ? 1 : -1, true); pinch = gap(e); }
     return;
   }
@@ -290,12 +290,12 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); }
-  trackView(); if (dy) { E.handMoved(); if (E.handReading()) E.scheduleViewSave(); } E.evaluate();      // one flick after another: the place is taken where the page comes to rest, not on the way there
+  trackView(); if (dy) { E.handMoved(); if (E.handReading()) E.scheduleViewSave(); } E.evaluate();  // one flick after another: the place is taken where the page comes to rest, not on the way there
   clearTimeout(idle); idle = setTimeout(() => { if (!covered()) { handOn(atEye(), true); Rounds.rest(); } if (!E.following()) E.scheduleViewSave(); }, 250);
 }); }, { passive: true });
 
 /* taps (README, "Longer notes") */
-let braked = false;                                                 // the finger came down on a page still running from a flick: it stops the page, and is no tap on a word
+let braked = false;  // the finger came down on a page still running from a flick: it stops the page, and is no tap on a word
 addEventListener("pointerdown", () => { braked = !E.following() && performance.now() - ranAt < 90; }, { capture: true, passive: true });
 const live = () => !player.paused && settings.autoScroll && !fmOn();
 function playHere(key, idx, wi) {
@@ -304,7 +304,7 @@ function playHere(key, idx, wi) {
   wayBack = at; setOffer(true, OFFER_TAP); fullForReading(); setBars(false);
   return at;
 }
-/* a word the audio has already sung: going back to it means it is worth another look, so it goes into Review too */
+/* a word already sung: going back to it, it is worth another look, so into Review too */
 function passed(key, idx, wi) {
   if (key !== player.key) { const L = stream.sections.map(s => s.key), a = L.indexOf(key), b = L.indexOf(player.key); return a >= 0 && b >= 0 && a < b; }
   const it = peekItem(key), l = it && it.lines[idx], w = l && l.words[wi]; return !!w && w.end <= player.currentTime;
@@ -323,7 +323,7 @@ document.addEventListener("click", e => {
   if (body.dataset.screen !== "read" || e.composedPath().some(n => n.matches && n.matches(UI_SEL))) return;
   const bl = e.target.closest("#stream .bani-link"); if (bl) { import("rg/screens.js").then(m => m.openBani(bl.dataset.b)); return; }
   if (fmTakes) seen();
-  if (E.handReading()) lightPlace();                              // whatever else this tap does: say a word, bring the controls or put them away
+  if (E.handReading()) lightPlace();  // whatever else this tap does: say a word, bring the controls or put them away
   const lineE = e.target.closest("#stream p.line"), hit = lineE && (e.target.closest(".w,.p") || beside(lineE, e, live() || fmOn() ? 9 : 22));
   if (!hit) { tap.n = 0; E.clearMark(); empty(e); return; }
   Rounds.touch(lineE); const key = lineE.closest("section.item").dataset.k, idx = +lineE.dataset.i, wEl = hit.closest(".w"), wi = wEl ? +wEl.dataset.w : 0;
@@ -333,7 +333,7 @@ document.addEventListener("click", e => {
   if (tap.n >= 2) { try { getSelection().removeAllRanges(); } catch {} }
   clearTimeout(markT);
   if (fmOn() || E.handReading()) {
-    if (tap.n === 1 && wEl && wEl.dataset.w != null) {            // one word, alone, and into Review once no second tap comes
+    if (tap.n === 1 && wEl && wEl.dataset.w != null) {  // one word, alone, and into Review once no second tap comes
       byHand = player.paused || !settings.autoScroll; lite(wEl); if (!player.paused) player.pause();
       sayWord(key, idx, wi, wEl, { free: true });
       markT = setTimeout(() => toReview(key, idx, wi), TAP_GAP);
@@ -408,7 +408,7 @@ function paintSeek(t) {
 seek.addEventListener("input", () => { seeking = true; $("tCur").textContent = fmtTime(seek.value / 1000 * dur()); seek.style.setProperty("--p", seek.value / 10 + "%"); });
 seek.addEventListener("change", () => { const d = dur(); seeking = false; if (d) E.seekTo(seek.value / 1000 * d); });
 const paintSpeed = () => { $("speedBtn").textContent = $("speedMini").textContent = settings.speed + "×"; $("speedMini").setAttribute("aria-label", "Speed " + settings.speed + "×. Change it"); };
-/* the pill's speed goes straight to the next one and round again, as in the reader; the full bar's opens the panel */
+/* the pill's speed goes to the next one and round again; the full bar's opens the panel */
 $("speedMini").onclick = () => { setSetting("speed", nextSpeed()); setBars(true); };
 /* a folder needs no saving: its loop takes the bookmark's place (§12.6) */
 export const folderOfCtx = () => activeCtx().startsWith("fav:") ? activeCtx().slice(4) : null;
@@ -426,7 +426,7 @@ $("followBtn").classList.toggle("none", !fmAvailable);
     if (card && card.key === o.key) { card.take = o.take; if (notes.includes(card.n)) say(card); return; } if (no.has(o.key)) return;
     const c = card = { key: o.key, take: o.take }; c.n = showFloat([["pl-top", "You seem to be here"], ["pl-sec", placeName(o.key)], ["pl-line", ""]], [["Go there", () => { c.took = true; c.take(); }]], 0, "fm-offer"); say(c);
   }); }
-bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) { setBars(true); flog("app", { readgurbani: window.RG.version, followme: FOLLOW_ME }); }      // told at each change of state too: put away, the bars stay away
+bus.on("fm", f => { const was = body.classList.contains("fm-dock"); body.classList.toggle("fm-dock", !!f.on); if (f.on && !was) { setBars(true); flog("app", { readgurbani: window.RG.version, followme: FOLLOW_ME }); }  // told at each change of state too: put away, the bars stay away
   paintThemeColor(); paintWay(); paintFocus(); });
 
 bus.on("audio:play", () => { paintPlay(); if (!hidden) setBars(true); paintMedia(); paintFocus(); });
@@ -449,7 +449,7 @@ function dressFolder(el, it) {
     t.insertAdjacentHTML("beforeend", `<button class="sw-dots" aria-label="Download or remove" aria-expanded="false">${ico("dots")}</button>`); c.querySelector(".fav-meta").after(a);
     c.classList.add("sw"); if (backNow.has(c.dataset.e)) c.classList.add("back");
   });
-  if (!isReview(it.id)) {      // the folder itself: its name, and away with it (DESIGN 5m)
+  if (!isReview(it.id)) {  // the folder itself: its name, and away with it (DESIGN 5m)
     const hd = el.querySelector(".book-head"); let a = hd && hd.querySelector(".fav-acts"); if (!hd) return; if (!a) { a = document.createElement("div"); a.className = "fav-acts"; hd.querySelector(".rule").before(a); }
     [["edit", "Rename", "nameIt"], ["trash", "Delete", "deleteIt"]].forEach(([i, w, f]) => { const b = document.createElement("button"); b.innerHTML = ico(i) + w; b.onclick = () => import("rg/goalsheet.js").then(m => m[f](it.id)); a.appendChild(b); }); return;
   }
@@ -458,7 +458,7 @@ function dressFolder(el, it) {
 function setTitles(sec) {
   const it = sec.item; if (sec.dressed === sec.el.firstChild) return;
   sec.dressed = sec.el.firstChild;
-  sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });   // ] and [ are the dandis of the hand-written fonts
+  sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });  // ] and [ are the dandis of the hand-written fonts
   if (it.kind === "fav") { dressFolder(sec.el, it); return; }
   /* each line by its own number: on the page of one Shabad the Ang's other lines are gone */
   sec.el.querySelectorAll("p.line").forEach((el, n) => { const i = +el.dataset.i, l = it.lines[i], is = !!(l && l.hdr && !l.mool); el.classList.toggle("title", is); el.classList.toggle("opens", is && n > 0 && !it.lines[i - 1].hdr); });
@@ -470,7 +470,7 @@ function relayout(line) { laying = true; try { streamRelayout(line); dress(); if
 /* text size, font, appearance */
 export function applyFont() { root.style.setProperty("--reader-fs", FONT_SIZES[settings.fontIdx] + "px"); }
 const num = n => parseFloat(getComputedStyle(root).getPropertyValue(n)) || 1;
-const shown = i => Math.min(FONT_SIZES[i] * num("--gs"), (innerWidth - 64) / 6 / num("--gw"));   // §3.4 the longest word always fits
+const shown = i => Math.min(FONT_SIZES[i] * num("--gs"), (innerWidth - 64) / 6 / num("--gw"));  // §3.4 the longest word always fits
 export function stepFont(d, quiet) {
   const cur = shown(settings.fontIdx); let i = settings.fontIdx;
   do i += d; while (i >= 0 && i < FONT_SIZES.length && Math.abs(shown(i) - cur) < 0.5);
@@ -482,7 +482,7 @@ export const FONTS = [["noto", "Noto Sans"], ["anek", "Anek"], ["legacy", "Legac
 const FACE = { noto: "Noto Sans Gurmukhi", anek: "Anek Gurmukhi", santlipi: "Sant Lipi", mukta: "Mukta Mahee", riyasti: "Riyasti Hastlikhat", utara: "Utara", legacy: "AnmolUniBani" };
 /* the letter of the page */
 export const fontNow = () => theme() === "legacy" ? FACE[own.inLegacy] ? own.inLegacy : "legacy" : settings.gurFont !== "noto" && FACE[settings.gurFont] ? settings.gurFont : own.akhar ? "legacy" : own.anek ? "anek" : "noto";
-const face = () => `"${FACE[fontNow()]}"`; let worn = "noto", wanted = worn;      // the letter on the page now, and the one on its way
+const face = () => `"${FACE[fontNow()]}"`; let worn = "noto", wanted = worn;  // the letter on the page now, and the one on its way
 export function pickFont(id) {
   if (theme() === "legacy") { setOwn("inLegacy", id); return switchFont(); }
   const to = id === "anek" || id === "legacy" ? "noto" : id, same = settings.gurFont === to; setOwn("anek", id === "anek"); setOwn("akhar", id === "legacy"); setSetting("gurFont", to); if (same) switchFont();
@@ -490,11 +490,11 @@ export function pickFont(id) {
 /* the Legacy letter's rows */
 root.classList.toggle("even", own.rows === "even");
 export function setRows(v) { const ref = settleRef(); setOwn("rows", v); root.classList.toggle("even", v === "even"); relayout(ref.line); settle(ref); }
-/* Larivaar: only how it is drawn (DESIGN 5p). The words, their spaces and all that goes by them stay as they are */
+/* Larivaar: only how it is drawn (DESIGN 5p); the words and their spaces stay */
 root.classList.toggle("run", !!own.run);
 export function setRun(v) { const ref = settleRef(); setOwn("run", v); root.classList.toggle("run", v); settle(ref); }
 let ik = null, fontSeq = 0;
-function fitIk() {                                                 // §1.5 ੴ fitted to each font's own drawing
+function fitIk() {  // §1.5 ੴ fitted to each font's own drawing
   const fam = getComputedStyle(root).getPropertyValue("--gur-font").trim(), gs = num("--gs"), ascii = GUR_ASCII.has(fontNow());
   ik = ik || document.createElement("canvas").getContext("2d"); ik.font = "600 100px " + fam;
   const all = ik.measureText(ascii ? "<>" : "ੴ"), b = ik.measureText(ascii ? "<" : "ੴ"), ref = ik.measureText(ascii ? "k" : "ਕ");
@@ -605,7 +605,7 @@ document.addEventListener("click", e => {
   if ((t = at(".fav-del"))) {
     const c = t.closest(".fav-card"), id = folderAt(t); if (!c || !id || c.classList.contains("gone")) return;
     const eid = c.dataset.e, near = (x, to) => { do x = x[to]; while (x && x.matches(".gone")); return x; }, hd = near(c, "previousElementSibling"), nx = near(c, "nextElementSibling");
-    const go = () => { const u = removeFav(id, eid); if (u) takenOut(id, u); }; if (Sw) Sw.leave(c, go, hd && hd.matches(".rv-group") && !(nx && nx.matches(".fav-card")) ? [hd] : []); else go();      // the last of its day takes the day's name along
+    const go = () => { const u = removeFav(id, eid); if (u) takenOut(id, u); }; if (Sw) Sw.leave(c, go, hd && hd.matches(".rv-group") && !(nx && nx.matches(".fav-card")) ? [hd] : []); else go();  // the last of its day takes the day's name along
   } else if ((t = at(".fav-fold, .fav-fold-all, .fav-pv"))) {
     const on = t.classList.contains("fav-pv") ? false : !settings.favCompact;
     if (on !== settings.favCompact) { setSetting("favCompact", on); setFavCompact(on, t.closest(".fav-card")); }
@@ -619,7 +619,7 @@ document.addEventListener("click", e => {
     import("gr/download.js").then(m => m.downloadFav(id, c ? c.dataset.e : null, u)).catch(() => u.fail("The download couldn't start. Check your connection."));
   }
 });
-/* the last one taken out, here or on another device: the reader's engine draws no empty list, and its row stayed (until r1.62) */
+/* the last one taken out, here or elsewhere: the reader's engine draws no empty list, and its row stayed */
 bus.on("favs", async () => {
   const c = activeCtx(), id = c.startsWith("fav:") && c.slice(4), key = "f:" + id, f = id && favById(id); if (!f || f.items.length || !sectionOf(key)) return;
   const it = await getItem(key).catch(() => null); if (it && !it.lines.length && sectionOf(key)) replaceItem(key, it, null);
@@ -661,7 +661,7 @@ document.addEventListener("pointermove", e => { if (drag && e.pointerId === drag
 /* full screen (§7.9), screen kept on (§4.7) */
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 export const canFull = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
-try { localStorage.removeItem("gurbani-reader:rg-strip"); } catch {}         // measures that r1.26 to r1.29 kept
+try { localStorage.removeItem("gurbani-reader:rg-strip"); } catch {}  // measures that r1.26 to r1.29 kept
 let left = false, ours = false;
 function goFull() { try { const p = (root.requestFullscreen || root.webkitRequestFullscreen).call(root); p && p.catch && p.catch(() => {}); } catch {} }
 export function toggleFull() { if (isFull()) { left = true; try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {} } else { left = false; goFull(); } }

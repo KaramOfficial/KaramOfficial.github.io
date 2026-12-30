@@ -2,7 +2,7 @@
    what went by today and each Bani's length */
 import { bus, ls, previewText } from "gr/util.js";
 import { peekItem, getItem, baniKey } from "gr/data.js";
-import { after, pos as round, posOf, sent, standing } from "rg/rounds.js";              // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
+import { after, pos as round, posOf, sent, standing } from "rg/rounds.js";  // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page
 import { BANIS } from "gr/config.js";
 import { sessions, addRange, rangeCount } from "gr/history.js";
 import { getHead, setHead, getView, clearView, activeCtx } from "gr/store.js";
@@ -47,7 +47,7 @@ export function tick(ids, on = true, day = dayOf()) {
 /* what History lets go (README) */
 let went_ = 0, eye = null, spare = 40;
 function went(key, x, y, n, pos = round()) {
-  const b = book(), W = b.went || (b.went = {}), id = key.slice(2), m = markOf(dayOf(), id); if (W[id] && m && m[0] === -1 && !(W[id].t > m[1])) delete W[id];      // taken back since, here or on another device: it begins again
+  const b = book(), W = b.went || (b.went = {}), id = key.slice(2), m = markOf(dayOf(), id); if (W[id] && m && m[0] === -1 && !(W[id].t > m[1])) delete W[id];  // taken back since, here or on another device: it begins again
   const g = W[id] || (W[id] = { n, r: [], t: Date.now() }); g.n = n || g.n; g.r = addRange(g.r, x, y);
   bus.emit("went", id, x, y, g.n, pos, near(key, y));
   clearTimeout(went_); went_ = setTimeout(() => { ls.set("rg-nitnem-day", hand); keepDone(); }, 1500);
@@ -57,7 +57,7 @@ function went(key, x, y, n, pos = round()) {
 const ends = ls.get("rg-ends", {}) || {}, saveEnds = () => ls.set("rg-ends", ends), low = () => innerHeight - Math.max(110, innerHeight / 7);
 export const ended = id => ends[id] != null;
 export function setEnd(id, idx) { if (idx == null) delete ends[id]; else ends[id] = idx; saveEnds(); bus.emit("end", id); }
-let armed = "", from = null, leap = "", stillT = 0;      // armed: the Bani at the reading line, its last pankti still below; from: where the page was sent to; leap: a fling went through it
+let armed = "", from = null, leap = "", stillT = 0;  // armed: the Bani at the reading line, its last pankti still below; from: where the page was sent to; leap: a fling went through it
 const near = (key, idx) => !!from && from.key === key && idx - from.idx < 3;
 export const leapt = id => leap === id, noLeap = () => { leap = ""; };
 function sees(rest) {
@@ -68,9 +68,9 @@ function sees(rest) {
 }
 function still() { follow(); if (!sent() && handReading() && !document.body.classList.contains("sheet-open")) sees(true); bus.emit("still"); }
 function follow() {
-  if (!stream.sections.length || !stream.sections[0].key.startsWith("b:")) { eye = null; return; }      // an Ang: nothing to do while it scrolls
+  if (!stream.sections.length || !stream.sections[0].key.startsWith("b:")) { eye = null; return; }  // an Ang: nothing to do while it scrolls
   if (document.body.classList.contains("sheet-open") || !handReading()) { eye = null; return; }
-  clearTimeout(stillT); if (!sent()) stillT = setTimeout(still, 400);           // and once more where it came to rest
+  clearTimeout(stillT); if (!sent()) stillT = setTimeout(still, 400);  // and once more where it came to rest
   if (eye && Date.now() - eye.t < 250) return;
   if (sent()) eye = null; else { sees(); passed(lineAtY(readingY())); }
 }
@@ -110,7 +110,7 @@ setInterval(listen, 5000); document.addEventListener("visibilitychange", listen)
 /* how far, and what is complete where the end was not seen here (DESIGN 5a): in the reader on the same phone, or before r1.113. A sitting belongs to
    the day that holds most of it. Gaps up to a tenth of the Bani (40 panktis at most) are closed */
 export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
-/* the reader's History is long: it is read once, and again when the reader has written to it or the app is come back to */
+/* the reader's History is long: read once, and again when written to or the app is come back to */
 let theirs = null; const reader = () => { if (!theirs) { const h = window.readerHistory && window.readerHistory(); theirs = h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []).filter(s => s && s.id && s.items) : []; } return theirs; };
 addEventListener("storage", e => { if (!e.key || e.key === "gurbani-reader:history-v1") theirs = null; }); document.addEventListener("visibilitychange", () => { theirs = null; });
 /* a round of the goal read or counted is that Bani read (goal.js says how many) */
@@ -152,7 +152,7 @@ let doneT = 0; bus.on("history", () => { clearTimeout(doneT); doneT = setTimeout
 /* what comes first, and why (README, "Longer notes") */
 const partAt = p => PARTS.indexOf(p === "afternoon" ? "morning" : p), begun = s => !!s && s.pct >= 3;
 export const waits = (id, t = today(), p = part()) => PARTS.indexOf(partOfBani(id)) > partAt(p) && !begun(t[id]);
-const placeAt = id => { const h = getHead("bani:" + id); return h && h.ts || 0; };       // of two half read, the one read last
+const placeAt = id => { const h = getHead("bani:" + id); return h && h.ts || 0; };  // of two half read, the one read last
 export function plan(t = today(), p = part()) {
   const set = mySet(), at = partAt(p);
   const g = PARTS.map((id, i) => { const ids = set.filter(b => partOfBani(b) === id); return { part: id, ids, open: ids.filter(b => !(t[b] && t[b].done)), past: i < at || i === at && p === "afternoon", ahead: i > at }; }).filter(x => x.ids.length);
@@ -182,7 +182,7 @@ export function lenOf(id) {
 /* true, false, or null while the length is still being fetched */
 export function atEnd(id, hd = getHead("bani:" + id)) {
   if (!hd || !(hd.ts > 1)) return false;
-  const n = lenOf(id); return n ? hd.idx >= Math.min(n * 0.96, n - 3, ends[id] ?? n) : null;      // where he stood when the end was in view, or in the last three
+  const n = lenOf(id); return n ? hd.idx >= Math.min(n * 0.96, n - 3, ends[id] ?? n) : null;  // where he stood when the end was in view, or in the last three
 }
 /* a Bani read on another device (README) */
 const mark3 = ls.get("history-dev", null);
@@ -195,7 +195,7 @@ export async function bringPlaces() {
   for (const k in best) {
     const id = "bani:" + k.slice(2), b = best[k], later = () => { const h = getHead(id); return !h || !(h.ts > 1) || b.at > h.ts + 60e3 && h.idx !== b.idx && (!b.own || Math.abs(h.idx - b.idx) > 25); };
     if (!later()) continue;
-    const it = await getItem(k).catch(() => null), l = it && it.lines[b.idx], end = !!l && fromStart(k.slice(2), today(), { idx: b.idx, ts: b.at }); if (end && (b.own || id === activeCtx() && document.body.dataset.screen === "read")) continue;      // completed: nothing to go back to
+    const it = await getItem(k).catch(() => null), l = it && it.lines[b.idx], end = !!l && fromStart(k.slice(2), today(), { idx: b.idx, ts: b.at }); if (end && (b.own || id === activeCtx() && document.body.dataset.screen === "read")) continue;  // completed: nothing to go back to
     if (!l || !later() || id === activeCtx() && !player.paused) continue;
     setHead(id, { mode: "bani", item: k.slice(2), idx: b.idx, start: l.start, t: l.start, ts: b.at, pv: previewText(l.text) }, { remote: true }); any = true;
     if (id === activeCtx() && document.body.dataset.screen === "read") import("gr/sync.js").then(m => m.offerPlace());

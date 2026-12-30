@@ -19,7 +19,7 @@ export const viewing = () => !!view || coming;
 export const parts = () => view && !coming ? view.parts : null;
 /* the page was reached from Search: Back goes there */
 export const fromResults = () => results;
-export let last = null;                                           // the search as it was: { q, y }
+export let last = null;  // the search as it was: { q, y }
 
 /* read on over a page's edge: an Ang, and a page of the Dasam Granth */
 const paged = key => /^(a|t:dg):/.test(key), text_ = key => key[0] === "t" && parseTextId(key.slice(2)).w;
@@ -92,12 +92,12 @@ async function open(key, idx, tab) {
   try {
     if (leaving) await leaving;
     const parts = await partsOf(key, idx).catch(() => null); if (my !== seq) return;
-    if (!parts) { if (view) return; found = null; results = coming = false; return E.openTarget(key, idx); }      // no connection: the engine says so
+    if (!parts) { if (view) return; found = null; results = coming = false; return E.openTarget(key, idx); }  // no connection: the engine says so
     if (!player.paused) player.pause();
     const ctx = key[0] === "a" ? "free" : E.ctxOfKey(key);
     if (!snap) { snap = { active: activeCtx(), ctx, head: getHead(ctx), view: getView(ctx) }; ls.set("rg-shabad", snap); }
     if (tab) found = { key: tab.key, idx: tab.idx }; view = { parts, at: { key, idx } }; mine = true; text(parts);
-    Rounds.stand(true); E.app.landingUntil = Infinity;             // the reading before this one saves nothing from this page
+    Rounds.stand(true); E.app.landingUntil = Infinity;  // the reading before this one saves nothing from this page
     await S.open(key); if (my !== seq) return;
     await E.enterCtx(ctx, { target: { key, idx } }); if (my !== seq) return;
     document.body.classList.toggle("popup-open", ctx !== "free");  // looked up, so it is no sitting of that Bani
@@ -128,14 +128,14 @@ function putBack(s) { setHead(s.ctx, s.head || start(s.ctx)); if (s.view) setVie
 function finish(back) {
   const s = snap; seq++; view = snap = null; mine = coming = false; ls.set("rg-shabad", null); document.body.classList.remove("popup-open"); Rounds.stand(false);
   if (back) putBack(s);
-  text(null); late = setTimeout(hear, 4000);      // at the landing that follows, or without one
+  text(null); late = setTimeout(hear, 4000);  // at the landing that follows, or without one
   S.stream.ended.head = S.stream.ended.tail = false; S.relayout(); return s;
 }
 /* the page is left: the reading that was on it comes back behind */
 export function leave() {
   results = false; if (!view) { found = null; ink(); if (coming) { seq++; coming = false; } return; }
   if (!player.paused) player.pause();
-  if (activeCtx() === snap.ctx) { E.app.landingUntil = 0; E.takeReadingNow(); }      // a scroll made here is not left over for the page behind
+  if (activeCtx() === snap.ctx) { E.app.landingUntil = 0; E.takeReadingNow(); }  // a scroll made here is not left over for the page behind
   const s = finish(true); found = null; ink(); E.app.landingUntil = Infinity;
   viewOf(s.active); leaving = E.enterCtx(s.active).catch(() => {}).then(() => { leaving = null; });
 }
@@ -154,7 +154,7 @@ bus.on("landed", key => { if (view && !mine && !view.parts.some(p => p.key === k
 /* nothing goes out of it by itself (SPEC 9.1): only what he does (another Ang, Undo) */
 bus.on("head", (id, h, o) => {
   if (!snap || id !== snap.ctx) return;
-  if (o && o.remote && !o.reset) { snap.head = { ...h }; ls.set("rg-shabad", snap); return; }      // newer, from another device
+  if (o && o.remote && !o.reset) { snap.head = { ...h }; ls.set("rg-shabad", snap); return; }  // newer, from another device
   if (view && !mine && !document.body.classList.contains("fm-on") && !(o && (o.follow || o.remote)) && !has(headKey(h), h.idx)) finish(false);
 });
 

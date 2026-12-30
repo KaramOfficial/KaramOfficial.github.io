@@ -25,7 +25,7 @@ export const dayName = day => { const d = new Date(noonOf(day)), now = dayOf(); 
 /* every sitting under its day, once for a whole list of days */
 export function byDay(list = sessions()) { const m = new Map(); list.forEach(s => { const d = dayOf(s.start + (s.act || 0) / 2); m.has(d) ? m.get(d).push(s) : m.set(d, [s]); }); return m; }
 export const timeOf = list => (list || []).reduce((a, s) => a + (s.act || 0), 0);
-/* its Nitnem: the Banis that are this reader's, and any other that was read then, in its part of the day */
+/* its Nitnem: this reader's Banis, and any other read then in its part of the day */
 export function nitnemOf(day, all = sessions()) {
   const t = dayState(day, all), mine = mySet(), ids = ORDER.filter(id => mine.includes(id) || t[id] && t[id].done), done = id => !!(t[id] && t[id].done);
   return { t, groups: PARTS.map(([part, name]) => ({ part, name, ids: ids.filter(id => partOfBani(id) === part) })).filter(g => g.ids.length), done: mine.filter(done).length, all: mine.length, any: ids.some(done), isDone: done };
@@ -66,11 +66,11 @@ function fit(els) {
     if (i === W.length) return [e, t]; n = Math.max(1, n); while (n > 1 && !/[\u0a05-\u0a39\u0a72\u0a73]/.test(W[n - 1])) n--; return [e, W.slice(0, n).join(" ") + " …"];
   }).forEach(([e, t]) => { if (e.textContent !== t) e.textContent = t; });
 }
-const eye = window.ResizeObserver && new ResizeObserver(seen => fit(seen.map(s => s.target)));      // before it is painted, and again when its width changes
+const eye = window.ResizeObserver && new ResizeObserver(seen => fit(seen.map(s => s.target)));  // before it is painted, and again when its width changes
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", () => { wide.clear(); fit([...document.querySelectorAll(".d2 .pk")]); });
 function words(el, t) { el.textContent = t; if (el.closest("button.pk")) el.setAttribute("aria-label", "Open at " + (t || "that place")); if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
 /* first: at a beginning it is the first pankti there, no title (ੴ where the Bani opens with it) */
-const known = new Map();      // a row's pankti once its text was read: the next opening needs no text at all (a folder's can change)
+const known = new Map();  // a row's pankti once its text was read: the next opening needs no text at all (a folder's can change)
 export function pankti(el, key, idx, pv, first) { const k = key + "/" + idx + (first ? "*" : "") + (el.closest(".d2") ? "" : "+"), had = known.get(k); if (had) { words(el, had); return; } const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; const n = noted(key, i, it); const t = cleanText(asOne(n, !!el.closest(".d2"))); words(el, t); if (!n.need && !key.startsWith("f:")) known.set(k, t); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put]); requestAnimationFrame(next); } }
 const line = (el, p) => pankti(el, p.key, p.idx, pvOf(p));
 function nameOf(g, list) {
@@ -120,7 +120,7 @@ function readingRow(box, day, g, list) {
     () => details(day, g, name, list, P), { "data-k": k, "aria-label": `${name}, ${long(timeOf(list))}${m ? ", " + where(m) : ""}. Details` }, m && (() => there(g, m)));
   if (m) line(p, m);
 }
-/* a reading's details: on from where he stood, the other places of that day, and out of the day with it */
+/* a reading's details: on from there, that day's other places, and out of the day with it */
 function details(day, g, name, list, P) {
   import("rg/sheets.js").then(S => S.open("reading", name, b => {
     b.appendChild(h("p", { class: "sh-sub" }, `${esc(dayName(day))} · ${long(timeOf(list))}`)); if (P.main) b.appendChild(btn("cta", "Open where you left off", () => { S.shut(); there(g, P.main); }));

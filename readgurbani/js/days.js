@@ -5,11 +5,11 @@ export const DAY_FROM = 2, KEEP_DAYS = 800;
 export function dayStart(now = Date.now()) { const d = new Date(now); if (d.getHours() < DAY_FROM) d.setDate(d.getDate() - 1); d.setHours(DAY_FROM, 0, 0, 0); return d.getTime(); }
 const two = x => String(x).padStart(2, "0"), name = d => d.getFullYear() + "-" + two(d.getMonth() + 1) + "-" + two(d.getDate());
 export const dayOf = (now = Date.now()) => name(new Date(dayStart(now)));
-/* the day's own noon, and its first moment; the day n days on. By the calendar, so a clock changed in spring or autumn loses no day */
+/* the day's own noon, and its first moment; the day n days on. By the calendar: a changed clock loses no day */
 export const noonOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, 12).getTime(); };
 export const startOf = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d, DAY_FROM).getTime(); };
 export const dayOn = (k, n) => { const [y, m, d] = k.split("-").map(Number); return name(new Date(y, m - 1, d + n, 12)); };
-/* a date or an hour in the phone's own words. Making the words' maker is slow, and Home says fourteen dates: each kind is made once */
+/* a date or an hour in the phone's own words. Their maker is slow to make: each kind once */
 const makers = new Map(); document.addEventListener("visibilitychange", () => makers.clear());      // the phone may have gone to another time zone
 export const said = (t, o) => { const k = JSON.stringify(o); if (!makers.has(k)) makers.set(k, new Intl.DateTimeFormat([], o)); return makers.get(k).format(new Date(t)); };
 export const isDay = k => /^\d{4}-\d\d-\d\d$/.test(k || "") && name(new Date(noonOf(k))) === k;

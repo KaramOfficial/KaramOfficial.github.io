@@ -10,9 +10,9 @@ let from = () => null, all = () => [], away = false; export const init = (f, ids
 export const standing = () => away;
 /* one Shabad of the Bani is on the page (shabad.js): no rounds meanwhile */
 export function stand(on) { away = on; sync(); }
-let laps = [], at = 0, sec = null, id = "", eye = null;            // laps: {el, pos, no, read} from the top down; at: the real one
+let laps = [], at = 0, sec = null, id = "", eye = null;  // laps: {el, pos, no, read} from the top down; at: the real one
 const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
-/* the goal whose rounds are on the page; and the one they should be of: the Bani's being read; else the one there is */
+/* the goal whose rounds are on the page; and whose they should be: the Bani's being read; else the one there is */
 const mine = () => away || !sec ? null : from(id);
 function ask() {
   if (away) return null; const here = k => { const G = k && from(k); return G && S.sectionOf("b:" + k) ? G : null; }, live = G => !!G && !(G.reached && !G.tail);
@@ -71,7 +71,7 @@ function number(G = mine()) {
   if (go) { S.stream.mode = "chain"; S.stream.ended.tail = true; } else if (S.stream.ended.tail && after(key()) && S.stream.sections[S.stream.sections.length - 1] === sec) S.stream.ended.tail = false;
   laps.forEach((l, i) => paint(l, G)); others(); bus.emit("round");
 }
-/* another goal's Bani on the page, before or after this one: its heading says which round it is, as it will when it is reached */
+/* another goal's Bani on the page: its heading says which round it is, as it will when reached */
 function others() {
   S.stream.sections.forEach(s => {
     if (s === sec || !s.key.startsWith("b:")) return; const G = away ? null : from(s.key.slice(2)); if (!G || G.reached) { plain(s); return; }
@@ -91,7 +91,7 @@ function paint(l, G) {
   if (want && !end) { end = document.createElement("div"); end.innerHTML = S.sepHTML(sec.item); end = end.firstChild; end.removeAttribute("id"); end.classList.add("reached"); round(end, b, G.n, G, G.n - 1); l.el.appendChild(end); void end.offsetWidth; }
   if (end) want ? round(end, b, G.n, G, G.n) : end.remove();
 }
-export const saysDone = n => n > 1 ? n + " complete" : "Complete";      // how many times a Bani without a goal was read
+export const saysDone = n => n > 1 ? n + " complete" : "Complete";  // how many times a Bani without a goal was read
 function round(el, b, no, G, done) {
   const ok = no > 0 && no <= G.n; el.classList.toggle("round", ok); el.style.setProperty("--day", Math.min(1, done / G.n).toFixed(4));
   const t = `<b>${b.pa}</b>` + (ok ? sign(no, G.n, G.bani) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
@@ -142,14 +142,14 @@ function watch(el) {
 /* a word pressed in a copy: that round is the real one from here */
 export function touch(el) { const i = sec ? laps.findIndex(l => l.el.contains(el)) : -1; if (i >= 0) { if (i !== at) said = -1; take(i); } }
 /* which round the saved place is in: the engine knows one Bani only */
-let headPos = 0; bus.on("head", (c, h, o) => { if (!sec || c !== "bani:" + id) return; if (h && !(o && o.remote) && document.body.classList.contains("fm-on")) lit(key(), h.idx); headPos = pos(); });      // Follow me sets the place before it lights it: over the end that is the next round's already
+let headPos = 0; bus.on("head", (c, h, o) => { if (!sec || c !== "bani:" + id) return; if (h && !(o && o.remote) && document.body.classList.contains("fm-on")) lit(key(), h.idx); headPos = pos(); });  // Follow me sets the place before it lights it: over the end that is the next round's already
 export const place = () => { const l = sec && laps.find(x => x.pos === headPos), h = getHead("bani:" + id); return l && l !== real() && h ? { pos: headPos, idx: h.idx, el: l.el.querySelectorAll("p.line")[h.idx] } : null; };
 /* the round before or after, from its beginning */
 export function near(dir) { const l = sec && (dir > 0 ? below() : above()); return l ? { pos: l.pos, no: l.no } : null; }
 let t0 = null, jumped = true, ending = false;
 bus.on("tracker:reset", () => { jumped = true; });
 bus.on("audio:time", t => {
-  if (!sec || player.key !== key() || player.paused && !player.wantPlay) { if (sec && ending && player.key === after(key())) bus.emit("past", id, pos()); ending = false; t0 = null; return; }        // paused, the audio is only put where the reader is
+  if (!sec || player.key !== key() || player.paused && !player.wantPlay) { if (sec && ending && player.key === after(key())) bus.emit("past", id, pos()); ending = false; t0 = null; return; }  // paused, the audio is only put where the reader is
   if (!jumped && t0 > player.duration * 0.9 && t < player.duration * 0.1 && below()) { take(at + 1); tidy(); bus.emit("round:ear"); }
   t0 = t; jumped = false; ending = t > player.duration * 0.9;
 });
@@ -167,7 +167,7 @@ export const heardEl = p => { const l = sec && p.key === key() ? holds(p.idx) : 
 /* Next at a round's end, Previous at its beginning: where to, or null when it is inside the round */
 export function step(dir) {
   const h = getHead(), ss = sec && sec.item.sectionStarts; if (!sec || activeCtx() !== "bani:" + id || !h || h.item !== id) return null;
-  if (dir > 0) { if (ss.some(i => i > h.idx)) return null; if (below()) return { pos: laps[at + 1].pos, idx: 0 }; bus.emit("went", id, h.idx, len() - 1, len(), pos()); return null; }       // the day's last: this is its end
+  if (dir > 0) { if (ss.some(i => i > h.idx)) return null; if (below()) return { pos: laps[at + 1].pos, idx: 0 }; bus.emit("went", id, h.idx, len() - 1, len(), pos()); return null; }  // the day's last: this is its end
   return h.idx > 0 || !above() ? null : { pos: laps[at - 1].pos, idx: ss[ss.length - 1] };
 }
 /* sent to a round: that one is it, whatever passes on the way there, until a hand moves the page */

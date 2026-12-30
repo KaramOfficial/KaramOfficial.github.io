@@ -15,7 +15,7 @@ const sheets = f => () => import("rg/goalsheet.js").then(f);
 function part(pg, name, act, run) {
   const s = h("section", { class: "blk" }, `<h2><span>${name}</span></h2>`), c = h("div", { class: "day-c" }); if (act) s.firstChild.appendChild(btn("textbtn", ico("plus") + act, run)); s.appendChild(c); pg.appendChild(s); return c;
 }
-/* the day as so many parts: read, being read, still to read. More than thirty would be dots: then it is one line */
+/* the day in parts: read, being read, still to read. More than thirty: one line */
 const parts = G => `<span class="prts" data-goal="${G.bani}" style="--n:${G.n > 30 ? G.n : 1};--d:${G.done + G.part / 100}">${[...Array(G.n > 30 ? 1 : G.n)].map((_, i) => `<i style="--i:${i}"></i>`).join("")}</span>`;
 function goalRow(c, G, t) {
   const id = G.bani, b = baniById(id), at = placeOf(id, t), sign = `<span class="cnt" data-bani="${id}"><b>${G.reached ? Math.max(G.done, G.n) : G.round}</b>/${G.n}</span>`;

@@ -35,7 +35,7 @@ export function open(k, title, paint, { clear = false } = {}) {
   sheet.dataset.kind = k; sheet.style.translate = "";
   body.classList.add("sheet-on"); body.classList.toggle("see-through", clear); cover();
   openSurface("sheet", shut);
-  setTimeout(() => { if (kind === k && !sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true }); }, 60);      // the keys go to the sheet once it can be seen, and back to what opened it (shut)
+  setTimeout(() => { if (kind === k && !sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true }); }, 60);  // the keys go to the sheet once it can be seen, and back to what opened it (shut)
 }
 const redo = () => { if (!kind) return; const b = $("shBody"); redraw(b, () => { b.innerHTML = ""; fill(b); }); };
 export const again = k => { if (kind === k) redo(); };
@@ -43,7 +43,7 @@ export function shut() {
   if (!kind) return;
   if (document.activeElement && sheet.contains(document.activeElement)) { document.activeElement.blur(); if (opener && opener.isConnected && opener.matches("button")) opener.focus({ preventScroll: true }); } opener = null;
   kind = null; closeSurface("sheet"); body.classList.remove("sheet-on"); cover();
-  leaving = setTimeout(() => body.classList.remove("see-through"), 400);   // its height and its clear ground stay until it is down, or it grows and the page dims on the way out
+  leaving = setTimeout(() => body.classList.remove("see-through"), 400);  // its height and its clear ground stay until it is down, or it grows and the page dims on the way out
  
   if (screen() === "read") setBars(true);
 }
@@ -57,8 +57,8 @@ let y0 = null, dy = 0, t0 = 0;
 const grab = [$("shGrab"), sheet.querySelector("header")];
 grab.forEach(g => {
   g.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; y0 = e.clientY; dy = 0; t0 = e.timeStamp; sheet.classList.add("held"); g.setPointerCapture(e.pointerId); });
-  g.addEventListener("pointermove", e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sheet.style.translate = `0 ${dy}px`; });      // beside its transform, which on a wide screen holds it in the middle
-  ["pointerup", "pointercancel"].forEach(ev => g.addEventListener(ev, e => { if (y0 == null) return; y0 = null; sheet.classList.remove("held"); sheet.style.translate = ""; if (ev === "pointerup" && (dy > 90 || dy > 24 && dy / (e.timeStamp - t0) > .5)) shut(); }));      // far enough, or a quick flick
+  g.addEventListener("pointermove", e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); sheet.style.translate = `0 ${dy}px`; });  // beside its transform, which on a wide screen holds it in the middle
+  ["pointerup", "pointercancel"].forEach(ev => g.addEventListener(ev, e => { if (y0 == null) return; y0 = null; sheet.classList.remove("held"); sheet.style.translate = ""; if (ev === "pointerup" && (dy > 90 || dy > 24 && dy / (e.timeStamp - t0) > .5)) shut(); }));  // far enough, or a quick flick
 });
 
 const seg = (opts, val, pick, label) => { const s = h("div", { class: "seg", role: "group", "aria-label": label }); opts.forEach(([v, t]) => s.appendChild(btn(v === val ? "on" : "", esc(t), () => { pick(v); redo(); }, { "aria-pressed": v === val ? "true" : "false" }))); return s; };
@@ -90,9 +90,9 @@ export function openJump() {
     b.appendChild(h("h3", {}, k.kind === "ang" ? "On this Ang" : "In this Bani"));
     const hd = getHead(), at = hd && headKey(hd) === key ? hd.idx : -1, cur = [...starts].reverse().find(i => i <= at), rows = h("div", { class: "rows" });
     starts.forEach(i => {
-      let j = i; while (it.lines[j + 1] && it.lines[j].hdr) j++;                 // its title, then its first pankti
-      const l = it.lines[i], t = l.groupTitle || (l.hdr ? cleanText(l.text) : "");
-      rows.appendChild(btn("row pk" + (i === cur ? " here" : ""), `<span class="r-t"><b class="gb">${esc(cleanText(it.lines[j].text))}</b>${t && j !== i || l.groupTitle ? `<span class="pa">${esc(t)}</span>` : ""}</span>`, () => { shut(); E.arriveIn(activeCtx(), key, i); }));
+      let j = i; while (it.lines[j + 1] && it.lines[j].hdr) j++;  // its titles, then its first pankti
+      const l = it.lines[i], t = l.groupTitle, over = t ? [] : it.lines.slice(i, j);  // every title, as it stands there (SPEC 7.6)
+      rows.appendChild(btn("row pk" + (i === cur ? " here" : ""), `<span class="r-t">${over.map(x => `<span class="pa">${esc(cleanText(x.text))}</span>`).join("")}<b class="gb">${esc(cleanText(it.lines[j].text))}</b>${t ? `<span class="pa">${esc(t)}</span>` : ""}</span>`, () => { shut(); E.arriveIn(activeCtx(), key, i); }));
     });
     b.appendChild(rows);
   });
@@ -232,7 +232,7 @@ export function openName(value, label, save) {
 }
 
 /* settings */
-const named = () => `ReadGurbani ${window.RG.version}, Follow me ${FOLLOW_ME}, on the reader named below\n`;      // Follow me's log names the reader it runs on in its own first line
+const named = () => `ReadGurbani ${window.RG.version}, Follow me ${FOLLOW_ME}, on the reader named below\n`;  // Follow me's log names the reader it runs on in its own first line
 const voiceOf = () => { const s = soundMeta(); return s && s.pieces ? s : null; };
 function followMe(b) {
   fmLit(b); bus.emit("ears", b, line, seg); const snd = soundMeta();
@@ -242,7 +242,7 @@ function followMe(b) {
 const AGO = [[5, "5 min"], [15, "15 min"], [30, "30 min"], [0, "All"]];
 const OF = [["fm", "Follow me"], ["app", "The app"], ["", "Both"]];
 function logs(b) {
-  const of = own.logOf || "", app_ = of !== "fm", fm_ = of !== "app", from = () => own.logFor ? Date.now() - own.logFor * 60e3 : 0, all = voiceOf(), snd = fm_ && all && all.t0 + all.secs * 1000 >= from() ? all : null, mins = snd ? Math.max(1, Math.round(snd.secs / 60)) : 0, voice = snd ? soundFile() : null, p = h("div", { class: "pair" }), L = () => import("rg/log.js");      // the voice is read before the press: a share has to follow it at once
+  const of = own.logOf || "", app_ = of !== "fm", fm_ = of !== "app", from = () => own.logFor ? Date.now() - own.logFor * 60e3 : 0, all = voiceOf(), snd = fm_ && all && all.t0 + all.secs * 1000 >= from() ? all : null, mins = snd ? Math.max(1, Math.round(snd.secs / 60)) : 0, voice = snd ? soundFile() : null, p = h("div", { class: "pair" }), L = () => import("rg/log.js");  // the voice is read before the press: a share has to follow it at once
   const heard = m => own.logFor && m ? m.since(fmLogText(), from(), true) : fmLogText();
   b.appendChild(h("h3", {}, "If something goes wrong"));
   b.appendChild(h("p", { class: "sh-sub" }, `What Follow me and the app did lately${mins ? `, with ${mins} min of your voice` : ""}. It stays on this device until you send it, and has no sign-in or email in it.`));

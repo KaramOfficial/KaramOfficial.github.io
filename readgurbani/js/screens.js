@@ -41,14 +41,14 @@ const TABS = ["home", "library", "search", "yours"], EL = { home: "scrHome", lib
 let now = "boot";
 export const screen = () => now;
 export function cover() {
-  const on = now !== "read" || body.classList.contains("sheet-on"); body.classList.toggle("sheet-open", on); bus.emit("fm:hold", on);      // the engine's word for "the page is covered"
-  document.documentElement.classList.toggle("still", on);                                                        // and a finger on what covers it doesn't move it
+  const on = now !== "read" || body.classList.contains("sheet-on"); body.classList.toggle("sheet-open", on); bus.emit("fm:hold", on);  // the engine's word for "the page is covered"
+  document.documentElement.classList.toggle("still", on);  // and a finger on what covers it doesn't move it
 }
 export function show(name, { keep = false } = {}) {
   const was = now; if (was === name) { if (name !== "read") $(EL[name]).scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); return; }
   if (was === "search") { closeSearchPanel(); bus.emit("search:left"); } if (was === "read" && Find) Find.close();
   const back = was === "read" && name === "search" && One.fromResults(), one = was === "read" && One.viewing();
-  if (one) One.leave(); else if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); One.leave(); }                             // the pankti being read, before anything shows it
+  if (one) One.leave(); else if (was === "read") { takeReading(); E.saveViewNow(); viewOf(); One.leave(); }  // the pankti being read, before anything shows it
   if (name === "read") Rounds.fresh(); now = name; body.dataset.screen = name; cover();
   TABS.forEach(t => { $(EL[t]).classList.toggle("on", t === name); document.querySelector(`#tabs [data-tab="${t}"]`).setAttribute("aria-current", t === name ? "page" : "false"); });
   try { sessionStorage.setItem("gurbani-reader:screen", name); } catch {}
@@ -59,7 +59,7 @@ export function show(name, { keep = false } = {}) {
   } else {
     if (was === "read" && name !== "home" && !one && !back) openSurface("tab", () => show("read", { keep: true }));
     else resetTo(name === "home" ? null : "tab", () => show("home"));
-    if (name === "home") { at = ""; lucky = null; slid = 0; }   // the last place first, a new hukam, the Banis in order
+    if (name === "home") { at = ""; lucky = null; slid = 0; }  // the last place first, a new hukam, the Banis in order
     letSleep(); if (was === "read") Rounds.fresh(); $(EL[name]).scrollTop = 0; render(name); if (back) sameSearch();
   }
   paintMini(); paintThemeColor();
@@ -124,11 +124,11 @@ function tools(box) {
 }
 const header = title => { const r = h("div", { class: "ttl-row" }, `<h1 class="ttl">${title}</h1>`); r.appendChild(tools(h("div", { class: "tools" }))); return r; };
 /* a new day starts at 2 in the morning (today.js), with the app open or not */
-let dayWas = dayId() + part();      // and what Home puts forward changes with the part of the day
+let dayWas = dayId() + part();  // and what Home puts forward changes with the part of the day
 const newDay = () => { const d = dayId() + part(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
-bus.on("goal", () => { again("home"); again("library"); again("yours"); });   // counted, or changed: the page says it itself (rounds.js)
+bus.on("goal", () => { again("home"); again("library"); again("yours"); });  // counted, or changed: the page says it itself (rounds.js)
 /* the round under way has come further, every few seconds while it is heard: only the figure and the circle change. Home
    drawn again each time took a press that was under way with it, and its slides never got to turn (r1.40) */
 bus.on("goal:part", id => {
@@ -143,8 +143,8 @@ bus.on("history", () => { if (now === "home" && drawn !== homeSays(nitnem(today(
 
 /* a Bani for today: one that was read starts from its beginning */
 export async function openBani(id) {
-  await getItem(baniKey(id)).catch(() => null);                  // its length says whether its place is its end
-  if (fromStart(id) && !(!player.paused && player.key === baniKey(id))) begin(id);      // its last panktis are being played: to them
+  await getItem(baniKey(id)).catch(() => null);  // its length says whether its place is its end
+  if (fromStart(id) && !(!player.paused && player.key === baniKey(id))) begin(id);  // its last panktis are being played: to them
   return E.openBani(id);
 }
 /* a Bani and its day: the circle says how far it has been read today and, pressed,
@@ -161,7 +161,7 @@ const goalOf = (id, day) => {
   if (day && day !== dayOf()) { const G = goal(id), done = countOf(day, id), n = goalTimes(day, id); return aimed(day, id) && (done || G && day >= goalSince(id)) ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
   const G = goal(id); return G ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
 };
-export const howFar = (p, id) => p ? `<span class="pt" data-g="${id}"><i> · </i>${p}%</span>` : "";      // how far that round is, wherever its number stands
+export const howFar = (p, id) => p ? `<span class="pt" data-g="${id}"><i> · </i>${p}%</span>` : "";  // how far that round is, wherever its number stands
 function roundBtn(b, G, day) {
   return btn("tickbox", G.reached ? ico("check") : G.pct ? `<i class="ring" data-goal="${b.id}" style="--p:${G.pct}"></i>` : "<i></i>", () => {
     const by = G.reached ? -1 : 1, t = dayState(day || dayOf())[b.id], un = by > 0 && !(t && t.done) ? tick([b.id], true, day) : null; changeDone(by, day, b.id); const x = countOf(day || dayOf(), b.id), of = goalTimes(day || dayOf(), b.id); showFloat(b.en + ", " + x + (of ? " of " + of + " done" : " done"), [["Undo", () => { changeDone(-by, day, b.id); if (un) un(); }]], 6000, "goal");
@@ -179,7 +179,7 @@ const NOW = { morning: "This morning", evening: "This evening", night: "Before s
 let slid = 0;
 function nitnem(t) {
   const P = plan(t), first = P.first, box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : NOW[part()] || "Today"}</small></h2>`), chips = h("div", { class: "chips" });
-  if (first) { const w = baniRow(baniById(first), t); w.classList.add("lead"); w.append(w.firstChild); box.appendChild(w); }     // its circle at the right hand
+  if (first) { const w = baniRow(baniById(first), t); w.classList.add("lead"); w.append(w.firstChild); box.appendChild(w); }  // its circle at the right hand
   const all = goals(), done = id => { const G = all.find(x => x.bani === id); return G ? G.reached : t[id] && t[id].done; };
   [...new Set([...all.map(G => G.bani).filter(id => !waits(id, t)), ...P.now, ...P.more, ...P.later, ...BANIS.map(b => b.id).filter(id => !mySet().includes(id) && !done(id)), ...mySet(), ...BANIS.map(b => b.id)])].filter(id => id !== first).forEach(id => {
     const b = baniById(id), g = goalOf(id), pct = g ? g.pct : !done(id) && t[id] ? t[id].pct : 0, n = g ? g.sign : pct ? pct + "%" : "", x = !g && done(id) ? timesOf(id, undefined, t[id]) : "";
@@ -207,7 +207,7 @@ export function toDay(day) { if (now !== "yours") show("yours"); const el = $(EL
 /* the phone's own calendar behind a word: a day up to today */
 export function dayField(label, value, done, more = {}) {
   const w = h("label", { class: "textbtn pick-day", ...more }, label), inp = h("input", { type: "date", max: dayOf(), "aria-label": more.title || label }); if (value) inp.value = value;
-  inp.addEventListener("click", () => { try { inp.showPicker(); } catch {} }); inp.addEventListener("change", () => { const d = inp.value; if (!isDay(d) || d < "2020" || d > dayOf()) return;      // a year half typed
+  inp.addEventListener("click", () => { try { inp.showPicker(); } catch {} }); inp.addEventListener("change", () => { const d = inp.value; if (!isDay(d) || d < "2020" || d > dayOf()) return;  // a year half typed
     inp.blur(); done(d); }); w.appendChild(inp); return w;
 }
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
@@ -291,7 +291,7 @@ function renderHome(el) {
     const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (!l) return; const n = d.first ? { by: "" } : noted(d.key, j, x); put(s, l.text, marked(l), n);
       if (n.need) later(s.box, () => getItem(n.need).then(() => { if (s.d === d) show_(x); })); else keepLine(k, l.text, j, n.by, n.up); };
     if (d.text) put(s, d.text, [], d); else if (it) show_(it);
-    else { if (had) { s.j = had[1]; put(s, had[0], [], { by: had[2], up: had[3] }); if (had.length > 2) return; }                    // the whole pankti, from the last time
+    else { if (had) { s.j = had[1]; put(s, had[0], [], { by: had[2], up: had[3] === 3 }); if (had.length > 2) return; }  // the whole pankti, from the last time
       else if (d.pv) put(s, d.pv); const get = () => getItem(d.key).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
   }
   /* in Review, the words marked there: each as its text and which of the same words it is */
@@ -302,11 +302,17 @@ function renderHome(el) {
   /* what is noted with it (note.js) stands over or under it, quieter: his own is the large one */
   function put(s, text, marks = [], n = {}) {
     const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), seen = {}, html = ws.map(w => { const t = w.split("\u00a0")[0], n = seen[t] = (seen[t] ?? -1) + 1, on = marks.includes(t + "/" + n); return `<span>${(on ? `<mark>${esc(t)}</mark>` + esc(w.slice(t.length)) : esc(w)).replace(/\u00a0(\S+)$/, '\u00a0<i class="dn">$1</i>')}</span>`; }).join(" ");
-    const by = n.by ? `<small>${esc(cleanText(n.by))}</small>` : "", all = by ? (n.up ? by : "") + `<span class="own">${html}</span>` + (n.up ? "" : by) : html, len = ws.length + (by ? Math.round(n.by.split(" ").length / 2) : 0);
+    const by = n.by ? n.by.split("\n").map(x => `<small>${esc(cleanText(x))}</small>`).join("") : "", all = by ? (n.up ? by : "") + `<span class="own">${html}</span>` + (n.up ? "" : by) : html, len = ws.length + (by ? Math.round(n.by.split(/\s/).length / 2) : 0);
     if (s.html === all) return; s.html = all; s.words = len;
     s.line.style.setProperty("--n", len > 22 ? 0.72 : len > 13 ? 0.84 : 1);
-    s.line.innerHTML = all; s.line.style.opacity = greeted.has(s.d.key + ":" + s.d.idx) || calm() ? "" : 0;   // not seen yet: hidden until it arrives, so a swipe doesn't show it twice
+    s.line.innerHTML = all; s.line.style.opacity = greeted.has(s.d.key + ":" + s.d.idx) || calm() ? "" : 0;  // not seen yet: hidden until it arrives, so a swipe doesn't show it twice
+    if (by) requestAnimationFrame(() => trim(s));
     if (slides[i] === s) { arrive(s); wait(); }
+  }
+  /* no room for all: under his line it is cut at its end, over it left off whole (SPEC 7.6) */
+  function trim(s) {
+    const e = s.line, full = () => e.clientHeight && e.scrollHeight > e.clientHeight + 2, up = e.firstChild.tagName === "SMALL"; let x;
+    while (full() && (x = e.querySelector("small:last-of-type"))) { const w = x.textContent.replace(/ …$/, "").split(" "); w.pop(); if (up) e.querySelectorAll("small").forEach(y => y.remove()); else if (w.length) x.textContent = w.join(" ") + " …"; else { x.remove(); const l = e.querySelector("small:last-of-type"); if (l) l.textContent += " …"; } }
   }
   /* a pankti comes a word at a time, once */
   function arrive(s) {
@@ -409,7 +415,7 @@ async function paathLine(el, key, idx, pv) {
   const put = text => { const rv = favById(REVIEW), e = rv && rv.items.find(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), it = peekItem(key), l = it && it.lines[idx], ws = e && l && e.parts[0].from === idx ? entryWords(e).map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")) : [];
     el.innerHTML = cleanText(text).split(" ").map(w => ws.includes(w) ? `<mark>${esc(w)}</mark>` : `<span>${esc(w)}</span>`).join(" "); requestAnimationFrame(fit); };
   const k = key + "/" + idx, had = textOf(k), rv = favById(REVIEW), marked = rv && rv.items.some(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), all = it => { const n = noted(key, idx, it); if (!n.text) return; put(asOne(n)); if (n.need) later(el, () => load(n.need).then(x => x && all(it))); else keepLine(k, n.text, idx, n.by, n.up); };
-  if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(asOne({ text: had[0], by: had[2], up: had[3] })); else if (pv) put(pv); if (!had || had.length < 3 || marked) later(el, () => load(key).then(all));
+  if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(asOne({ text: had[0], by: had[2], up: had[3] === 3 })); else if (pv) put(pv); if (!had || had.length < 3 || marked) later(el, () => load(key).then(all));
 }
 /* a saved pankti with the words marked in it lit, here and in a folder's list */
 export function fillEntry(el, e, when = (x, f) => f()) {
@@ -424,7 +430,7 @@ export function angPicker(start, go, { word = "Read" } = {}) {
   let a = clamp(start || 1, 1, ANG_MAX);
   const box = h("div", { class: "picker" });
   const num = h("input", { class: "pick-num", inputmode: "numeric", enterkeyhint: "go", autocomplete: "off", "aria-label": "Ang number" }), nb = h("span", { class: "pick-n" });
-  const fit = v => { num.value = v; nb.dataset.v = v || num.placeholder; };      // it is as wide as what is in it
+  const fit = v => { num.value = v; nb.dataset.v = v || num.placeholder; };  // it is as wide as what is in it
   const name = h("p", { class: "pick-part" }), ticks = RAAGS.map(r => `<i style="left:${((r[2] - 1) / (ANG_MAX - 1) * 100).toFixed(2)}%"></i>`).join("");
   const rail = h("div", { class: "pick-rail" }, `<div class="ticks">${ticks}</div>`), range = h("input", { type: "range", min: "1", max: String(ANG_MAX), step: "1", "aria-label": "Ang" }); rail.appendChild(range);
   const cta = btn("cta", "", () => go(a));
@@ -452,7 +458,7 @@ function fold(id, pa, en, fill) {
   const w = h("div", { class: "fold" }), on = openPart === id;
   const b = btn("row big", `<span class="r-t"><b class="${/[\u0A00-\u0A7F]/.test(pa) ? "pa" : "lat"}">${esc(pa)}</b><span>${esc(en)}</span></span>${ico("chev-r")}`, () => {
     const el = $(EL.library), top = b.getBoundingClientRect().top; openPart = openPart === id ? "" : id; turned = id; redraw(el, () => render(now)); turned = "";
-    const n = el.querySelector(`[data-k="fold:${id}"]`); if (n) el.scrollTop += n.getBoundingClientRect().top - top;      // the name that was pressed stays under the finger
+    const n = el.querySelector(`[data-k="fold:${id}"]`); if (n) el.scrollTop += n.getBoundingClientRect().top - top;  // the name that was pressed stays under the finger
   }, { "data-k": "fold:" + id, "aria-expanded": on ? "true" : "false" });
   w.appendChild(b); if (turned === id) w.classList.add("just");
   if (on) { w.classList.add("open"); const c = h("div", { class: "fold-in" }); fill(c); w.appendChild(c); }
@@ -487,14 +493,14 @@ function renderLibrary(el) {
 /* Search: the reader's own, in this app's clothes (DESIGN 5n) */
 function renderSearch(el) {
   el.innerHTML = `<div class="page"><div id="searchBox"></div></div>`; const pg = el.firstChild; pg.prepend(header("Search"));
-  const all = el.querySelector("#searchBox"); openSearchPanel(all); all.querySelector(".search-modes").remove();      // by words and by voice; not by meaning (Karam, 28 December)
+  const all = el.querySelector("#searchBox"); openSearchPanel(all); all.querySelector(".search-modes").remove();  // by words and by voice; not by meaning (Karam, 28 December)
   const inp = el.querySelector("#searchInput"), mic = el.querySelector("#searchMic"), st = all.querySelector("#searchStatus"), nums = h("div", { id: "numBox" }), put = q => { inp.value = q; inp.dispatchEvent(new Event("input", { bubbles: true })); };
   inp.placeholder = "A line, or an Ang number"; inp.enterKeyHint = "search"; mic.innerHTML = ico("mic"); const x = btn("ic sx", ico("close"), () => { put(""); inp.focus(); }, { "aria-label": "Clear" }); mic.before(x); mic.parentNode.insertAdjacentHTML("afterbegin", ico("search"));
   st.before(nums); const count = () => import("rg/numbers.js").then(m => { all.classList.toggle("by-n", m.show(nums, inp.value, small)); }).catch(() => {}); inp.addEventListener("input", count); count();
   /* before anything is typed: a personal hukam, and what was searched for lately */
   const first = h("div"), c = h("div", { class: "day-c hukam" }), late = h("section", { class: "blk" }); c.appendChild(btn("row", `<span class="r-t"><b>Personal hukam</b><span>A shabad from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam)); first.append(c, late); pg.appendChild(first);
   import("rg/recent.js").then(m => m.recent(late, put)).catch(() => {});
-  import("rg/listen.js").then(m => m.attach(all, el)).catch(() => {});      // until it is there the mic is the reader's own
+  import("rg/listen.js").then(m => m.attach(all, el)).catch(() => {});  // until it is there the mic is the reader's own
   const see = () => { const v = inp.dataset.heard; first.hidden = !!(inp.value.trim() || v || mic.classList.contains("listening")); x.hidden = !(inp.value || v); st.hidden = !st.textContent || !inp.value.trim() && /^(Type a few|Loading)/.test(st.textContent); }; inp.addEventListener("input", see); inp.addEventListener("heard", see); see(); if (window.MutationObserver) new MutationObserver(see).observe(st, { childList: true });
   all.addEventListener("click", e => { const b = e.target.closest(".search-hit,#numBox .row"), l = b && b.querySelector(".sh-text"); if (b) bus.emit("sought", inp.value || l && l.textContent.replace(/[॥।;,.\d੦-੯]+/g, " ")); }, true); inp.addEventListener("keydown", e => { if (e.key === "Enter") bus.emit("sought", inp.value); });
   if (matchMedia("(hover:hover)").matches) inp.focus();

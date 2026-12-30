@@ -691,14 +691,18 @@ A field, a second round button beside it and a line of instructions stood there.
 A title alone says little: there are hundreds of ਸਲੋਕੁ ਮਃ ੩ ॥. A first pankti alone leaves out what it begins. A reader's own notebook has the two
 together, and so do the places here, when the place is a title or the first pankti under one.
 
-- **Home's large pankti:** both, one over the other as on the page. The one he is on is Home's pankti as it always was, in size, weight and white. The
-  other is two thirds of it, lighter, in the second ink of that ground (`--hero-2`), so the eye lands on his own line first. No mark, no label, no gold: gold is
+**Nothing between them is ever left out** (r1.126; Karam, 30 December: "You can never do that"). A preview of Gurbani is a piece of the page: whole lines in
+their order, his own at one end, cut only at the far end with " …". If there is no room for that, his own line stands alone.
+
+- **Home's large pankti:** all of them, one over the other as on the page, ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ and ਡਖਣਾ ॥ too. The one he is on is Home's pankti as it always was, in size, weight and white. The
+  others are two thirds of it, lighter, in the second ink of that ground (`--hero-2`), so the eye lands on his own line first. No mark, no label, no gold: gold is
   the place's name under it and the words marked in Review.
 - **Everywhere else** (Karam: "just keep it there as text. No need for two styles for where the preview is a small text already in a crowded space"): one
   run of text in the style that stands there, title first. A Sehaj Paath's card, a day's reading opened in History, Review on Home, a folder's sheet.
-- **One short row** (History's rows, Yours, the bar of what is playing): on a title, the title and as much of its pankti as fits. On the pankti, the
+- **One short row** (History's rows, Yours, the bar of what is playing): on a title, the title and as much of what follows it as fits. On the pankti, the
   pankti alone: a title before it would push out the words he knows the place by. A title of more than seven words is left off above a pankti for the same reason.
-- Of several titles in a row the pankti goes by the last, the nearest to it, and by ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ only where there is no other. On a title, that one.
+- Under several titles the pankti goes from the last that is not ੴ ਸਤਿਗੁਰ ਪ੍ਰਸਾਦਿ, with the ੴ between where there is one. On a title: from that one down, every line.
+- **The list "On this Ang":** each row has its titles over its pankti, small, in their order (until r1.126 the first title stood under the pankti, the others were left out).
 - 27 Angs end in a title. There the pankti is the first of the next Ang, and on that Ang the title is the last of the one before.
 - As they were: a Bani not begun (its first pankti, its name under it), a pankti with words marked in Review, Search's results, the sheet of one pankti
   with Copy and Share, and notices. What opens is his own line; what is saved is his own line.
