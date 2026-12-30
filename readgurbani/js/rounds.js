@@ -1,5 +1,4 @@
-/* The rounds of a daily goal on the page (DESIGN 5e; README, "Longer notes"). Loaded before the engine: when the voice or Follow me goes from the
-   end to the beginning, the next round has to be the real one before the engine moves the page. */
+/* The rounds of a daily goal on the page (DESIGN 5e; README, "Longer notes"). Loaded before the engine: the next round has to be the real one before it moves the page. */
 import { bus } from "gr/util.js";
 import { BANI_CHAIN, baniById } from "gr/config.js";
 import { activeCtx, getHead } from "gr/store.js";

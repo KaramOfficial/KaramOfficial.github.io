@@ -1,5 +1,4 @@
-/* History by day (DESIGN 5i, SPEC 13): what was read on each day, how long, and where. All of it from the
-   reader's own sittings, which are only read here, and from the ticks and counts of days.js and goal.js. */
+/* History by day (DESIGN 5i, SPEC 13): from the reader's sittings, only read here, and the counts of days.js and goal.js */
 import { bus, esc, paNum, cleanText } from "gr/util.js";
 import { BANIS, baniById } from "gr/config.js";
 import { getItem, peekItem, itemPlace } from "gr/data.js";
@@ -12,7 +11,7 @@ import { h, dayField, nitnemList, refold, toDay, read, openBani, timesOf } from 
 import { dayState, partOfBani, mySet, keepDone } from "rg/today.js";
 import { dayOf, dayOn, noonOf, daysState, said } from "rg/days.js";
 import { gone } from "rg/paaths.js";
-import { goal, goals, countOf, countedOn, goalTimes, goalSince, goalDays } from "rg/goal.js";
+import { goal, goals, countOf, countedOn, goalTimes, goalSince, goalDays, aimed } from "rg/goal.js";
 import { noted, run as asOne } from "rg/note.js";
 
 const btn = (cls, html, run, more = {}) => h("button", { class: cls, on: { click: run }, ...more }, html);
@@ -24,7 +23,12 @@ export const dayName = day => { const d = new Date(noonOf(day)), now = dayOf(); 
 /* a day */
 /* every sitting under its day, once for a whole list of days */
 export function byDay(list = sessions()) { const m = new Map(); list.forEach(s => { const d = dayOf(s.start + (s.act || 0) / 2); m.has(d) ? m.get(d).push(s) : m.set(d, [s]); }); return m; }
-export const timeOf = list => (list || []).reduce((a, s) => a + (s.act || 0), 0);
+/* the time of sittings; with their day, 13 minutes for each Japji Sahib counted for its goal, in place of what was measured of it (SPEC 13.12) */
+export function timeOf(list, day) {
+  const L = list || [], id = "japji", key = "b:" + id, sum = l => l.reduce((a, s) => a + (s.act || 0), 0), all = sum(L), n = day && aimed(day, id) ? countOf(day, id) : 0; if (!n) return all;
+  const own = L.filter(s => s.items && s.items[key]), T = sum(own) || 1, G = day === dayOf() && goal(id), read = own.some(s => (s.items[key].r || []).some(r => r[1] > s.items[key].n - 6));
+  return all + n * 13 * 60e3 - (read ? own.reduce((a, s) => { const l = k => rangeCount(s.items[k].r || []), m = Math.max(1, l(key)) * Math.max(1, n * s.act / T); return a + s.act * m / Object.keys(s.items).reduce((c, k) => k === key ? c : c + l(k), m); }, 0) * n / (n + (G ? G.part / 100 : 0)) : 0);
+}
 /* its Nitnem: this reader's Banis, and any other read then in its part of the day */
 export function nitnemOf(day, all = sessions()) {
   const t = dayState(day, all), mine = mySet(), ids = ORDER.filter(id => mine.includes(id) || t[id] && t[id].done), done = id => !!(t[id] && t[id].done);
@@ -36,9 +40,7 @@ function days(map) {
   if (first) for (let i = 0; i < 7; i++) { const d = dayOn(now, -i); if (d >= first) set.add(d); } if (set.size) set.add(now); picked.forEach(d => set.add(d)); return [...set].sort().reverse();
 }
 
-/* a reading that day: where it was
-   A place is a run of Angs next to each other (or a folder, a text) with five panktis of it read at least; fewer went by. The
-   newest sitting's last one is where he stood. */
+/* where a reading was that day: runs of Angs (or a folder, a text) with five panktis read at least; the newest sitting's last is where he stood */
 const ENOUGH = 5;
 export function placesOf(list) {
   const out = [];
@@ -99,10 +101,10 @@ function remove(list, day, said) {
   keepDone(day); const gone = list.map(s => removeSession(s.id)).filter(Boolean); if (gone.length) showFloat(said, [["Undo", () => [...gone].reverse().forEach(restoreSession)]], 8000, "hist");
 }
 function nitnemRow(box, day, list, N) {
-  const k = "nit:" + day, on = open.has(k), ms = timeOf(list), now = dayOf(), empty = day !== now && !ms && !N.any && !box.dataset.some;
+  const k = "nit:" + day, on = open.has(k), ms = timeOf(list, day), now = dayOf(), empty = day !== now && !ms && !N.any && !box.dataset.some;
   const b = btn("row day-n" + (on ? " on" : ""), empty && !on ? `<span class="r-t quiet">Nothing here yet</span>${ico("chev-r")}` : `<span class="dt"><b class="pa">ਨਿਤਨੇਮ</b><small>${N.done} of ${N.all}</small>${ms ? `<span class="tm">${long(ms)}</span>` : ""}${ico("chev-r")}</span>${on ? "" : `<span class="${day >= dayOn(now, -1) ? "np-near" : "np-far"}">${glance(N, day >= dayOn(now, -1), day)}</span>`}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" });
   const w = h("div", { class: "day-f" + (on ? " open" : "") + (turned === k ? " just" : "") }); w.appendChild(b); box.appendChild(w); if (!on) return;
-  const c = h("div", { class: "fold-in" }); nitnemList(c, day, N.groups, N.t); if (ms) c.appendChild(btn("textbtn", ico("trash") + "Remove the reading time", () => remove(list, day, "Nitnem\u2019s time is out of " + (day === now ? "today" : dayName(day))), { "data-k": "rm:" + day })); w.appendChild(c);
+  const c = h("div", { class: "fold-in" }); nitnemList(c, day, N.groups, N.t); if (timeOf(list)) c.appendChild(btn("textbtn", ico("trash") + "Remove the reading time", () => remove(list, day, "Nitnem\u2019s time is out of " + (day === now ? "today" : dayName(day))), { "data-k": "rm:" + day })); w.appendChild(c);
 }
 /* a row has two presses: its pankti's, and the rest's */
 export function entry(box, top, info, act, more, go, under = "") {
@@ -150,7 +152,7 @@ function goalRows(ds) {
     return { id, name: baniById(id), note: mine ? times + " a day" : times ? "was " + times + " a day" : "", days: ds.map((d, i) => { const n = countOf(d, id), of = goalTimes(d, id), on = n > 0 || mine && d >= since, live = mine && i === ds.length - 1 && id; return { on, n, of, live, pct: of ? (n + (live && !G.reached ? G.part / 100 : 0)) / of * 100 : 0 }; }) }; });
 }
 function lastDays(map, most = 99) {
-  const now = dayOf(), LAST = lastN(), WORD = WORDS[LAST], ds = [...Array(LAST)].map((_, i) => dayOn(now, i + 1 - LAST)), T = ds.map(d => timeOf(map.get(d))), N = ds.map(d => nitnemOf(d, map.get(d) || [])), all = goalRows(ds), rows = all.slice(0, most), max = Math.max(...T), sum = Math.round(T.reduce((a, x) => a + x, 0) / 60e3), hr = Math.floor(sum / 60);
+  const now = dayOf(), LAST = lastN(), WORD = WORDS[LAST], ds = [...Array(LAST)].map((_, i) => dayOn(now, i + 1 - LAST)), T = ds.map(d => timeOf(map.get(d), d)), N = ds.map(d => nitnemOf(d, map.get(d) || [])), all = goalRows(ds), rows = all.slice(0, most), max = Math.max(...T), sum = Math.round(T.reduce((a, x) => a + x, 0) / 60e3), hr = Math.floor(sum / 60);
   const w = h("div", { class: "lastd" + (max ? "" : " no-time"), role: "group", "aria-label": `The last ${WORD} days` }), g = h("div", { class: "s-g" }), row = (k, x) => `<span class="s-o${k < 2 ? " s-1" : ""}">${x}</span>`;
   ds.forEach((d, i) => { const t = new Date(noonOf(d)), of = N[i].all, n = N[i].done;
     g.appendChild(btn("s-d" + (d === now ? " now" : ""), `<span class="s-t"><b>${brief(T[i])}</b><i style="--h:${max ? (T[i] / max).toFixed(3) : 0}"></i></span><small>${said(t, { weekday: "short" })}</small><small class="dd">${t.getDate()}</small>${row(0, mark(n, of, of ? n / of * 100 : 0, true))}${rows.map((r, k) => { const x = r.days[i]; return row(k + 1, x.on ? mark(x.n, x.of, x.pct, false, x.live) : ""); }).join("")}`, () => goDay(d), { "data-k": "wk:" + d,
@@ -161,7 +163,7 @@ function lastDays(map, most = 99) {
 }
 /* the same on Home, once there is something in it; three goals at most there */
 export function weekBlock() {
-  const map = byDay(), LAST = lastN(), ds = [...Array(LAST)].map((_, i) => dayOn(dayOf(), -i)), ms = ds.reduce((a, d) => a + timeOf(map.get(d)), 0);
+  const map = byDay(), LAST = lastN(), ds = [...Array(LAST)].map((_, i) => dayOn(dayOf(), -i)), ms = ds.reduce((a, d) => a + timeOf(map.get(d), d), 0);
   if (ms < 60e3 && !ds.some(d => countedOn(d).length || nitnemOf(d, map.get(d) || []).any)) return null;
   const s = h("section", { class: "blk" }, `<h2><span>Last ${WORDS[LAST]} days</span></h2>`); s.appendChild(lastDays(map, 3)); return s;
 }
@@ -173,12 +175,12 @@ export function renderDays(el) {
   if (!ds.length) { el.appendChild(h("p", { class: "hist-empty" }, "What you read, listen to or follow gathers here, day by day.")); return; }
   el.appendChild(lastDays(map));
   ds.slice(0, many).forEach(day => {
-    const list = map.get(day) || [], ms = timeOf(list), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), c = h("div", { class: "day-c" }), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
+    const list = map.get(day) || [], ms = timeOf(list, day), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), c = h("div", { class: "day-c" }), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
     const counted = countedOn(day), aims = [...all_.map(G => G.bani).filter(id => !counted.includes(id) && (day === dayOf() || open.has("nit:" + day) && day >= goalSince(id))), ...counted], reads = [...groups].filter(([g]) => g !== "nitnem"), small = reads.filter(([, l]) => timeOf(l) < 12e4 && l.reduce((a, x) => a + Object.values(x.items || {}).reduce((c, it) => c + rangeCount(it.r), 0), 0) < 8), big = reads.filter(x => !small.includes(x));
     if (counted.length || reads.length) c.dataset.some = "1"; nitnemRow(c, day, groups.get("nitnem") || [], nitnemOf(day, list)); aims.forEach(id => goalRow(c, day, id)); big.forEach(([g, l]) => readingRow(c, day, g, l));
     if (small.length) { const k = "small:" + day, on = open.has(k); c.appendChild(btn("row day-q", `<span class="r-t quiet">${small.length} short ${small.length === 1 ? "stop" : "stops"}</span>${ico("chev-r")}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" })); if (on) small.forEach(([g, l]) => readingRow(c, day, g, l)); }
     s.appendChild(c); el.appendChild(s);
   });
   if (ds.length > many) el.appendChild(btn("row add", `<span class="r-t">Earlier days</span>`, () => refold("earlier", () => { many += 14; }), { "data-k": "earlier" }));
-  if (all.length) { el.appendChild(btn("textbtn hist-clear", "Clear the reading times", () => { map.forEach((l, d) => keepDone(d)); const u = clearHistory(); showFloat("History is cleared", [["Undo", () => restoreHistory(u)]], 9000, "hist"); }, { "data-k": "clear" })); el.appendChild(h("p", { class: "foot" }, "Time counts only while you read, listen or follow. Ticks and counts add none, and stay when the times are cleared.")); }
+  if (all.length) { el.appendChild(btn("textbtn hist-clear", "Clear the reading times", () => { map.forEach((l, d) => keepDone(d)); const u = clearHistory(); showFloat("History is cleared", [["Undo", () => restoreHistory(u)]], 9000, "hist"); }, { "data-k": "clear" })); el.appendChild(h("p", { class: "foot" }, "Time counts only while you read, listen or follow; each Japji Sahib counted for your goal is 13 minutes. Ticks and counts stay when the times are cleared.")); }
 }

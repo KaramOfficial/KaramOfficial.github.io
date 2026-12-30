@@ -1,7 +1,4 @@
-/* The reading page's own controls: taps, the title bar, the dock, the way
-   back, notices, appearance, text size, rotation. Stands in for the reader's
-   ui.js; what a tap means, how a line keeps its place and how a font is
-   fitted are the reader's rules (its SPEC, cited as §), drawn anew. */
+/* The reading page's controls, in place of the reader's ui.js: its rules (its SPEC, cited as §), drawn anew */
 
 import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_SLOP, ls, previewText } from "gr/util.js";
 import { player } from "gr/audio.js";
@@ -25,7 +22,7 @@ const UI_SEL = "#top, #island, #way, #screens, #sheet, #scrim, #float, #toast, .
 export const ico = id => `<svg aria-hidden="true"><use href="#i-${id}"/></svg>`;
 
 /* this app's own choices, beside the reader's settings */
-/* what a new reader begins with; kept is only what was chosen, so a later beginning reaches who chose nothing */
+/* what a new reader begins with; kept is only what was chosen */
 const chosen = ls.get("rg-own", {}) || {}; export const own = Object.assign({ focus: true, align: "left", openTo: "home", fmLight: "none", fmDim: "read" }, chosen);
 export function setOwn(k, v) { own[k] = chosen[k] = v; ls.set("rg-own", chosen); if (k === "align") { const r = settleRef(); root.classList.toggle("centred", v === "centre"); settle(r); } paintFocus(); }
 root.classList.toggle("centred", own.align === "centre");

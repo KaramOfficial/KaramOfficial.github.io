@@ -1,6 +1,4 @@
-/* Sheets over the page: where to go, how it looks, listening, one pankti,
-   a folder's contents, a name, settings. One at a time; Back, a pull down or
-   a press outside puts it away. */
+/* Sheets over the page, one at a time; Back, a pull down or a press outside puts one away */
 
 import { getLatest } from "rg/latest.js";
 import { volumeRow } from "rg/volume.js";

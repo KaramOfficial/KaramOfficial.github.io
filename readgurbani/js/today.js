@@ -1,5 +1,4 @@
-/* Today's Nitnem: which Banis are this reader's, how much of each has been read today, which are complete, and which comes first now. Kept here: the set,
-   what went by today and each Bani's length */
+/* Today's Nitnem: which Banis, how much of each today, which are complete, which comes first now */
 import { bus, ls, previewText } from "gr/util.js";
 import { peekItem, getItem, baniKey } from "gr/data.js";
 import { after, pos as round, posOf, sent, standing } from "rg/rounds.js";  // sent: the page went there by itself, and no hand has moved it since; after: the next Bani; round: which of the goal's rounds is on the page

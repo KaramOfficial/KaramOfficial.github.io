@@ -1,6 +1,6 @@
 /* A place as a reader notes it: the title and the pankti under it (DESIGN 5o, SPEC 7.6) */
 import { peekItem } from "gr/data.js";
-/* the Angs that end in a title: only there do they reach over an Ang's end (tools/test-note.mjs counts them again) */
+/* the Angs that end in a title: only there do they reach over an Ang's end */
 export const ENDS = [87, 179, 181, 190, 306, 321, 372, 373, 390, 482, 551, 593, 628, 645, 668, 748, 827, 865, 898, 961, 985, 1002, 1090, 1121, 1313, 1319, 1347];
 const title = l => !!l && !!l.hdr && !l.mool, ang = k => k.startsWith("a:") ? +k.slice(2) : 0;
 /* always a run of lines as they stand there, none left out between two (SPEC 7.6). above: from the last title that is no ੴ, to `end` */
