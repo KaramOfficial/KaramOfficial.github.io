@@ -55,7 +55,7 @@ const where = p => p.lo != null ? "ਅੰਗ " + paNum(p.lo) + (p.hi > p.lo ? " 
 const pvOf = p => [p.s.to, p.s.from].map(x => x && x.key === p.key && x.idx === p.idx && x.pv).find(Boolean) || "";
 /* its whole text: four at a time, and none any more once the list is gone from sight */
 const waits = []; let busy = 0;
-function next() { while (busy < 4 && waits.length) { const [el, key, put] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; getItem(key).then(put, () => {}).then(() => { busy--; next(); }); } }
+function next() { while (busy < 4 && waits.length) { const [el, key, put, idx, pv] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; (key[0] === "f" ? import("rg/folders.js").then(m => m.at(key, idx, pv)) : getItem(key)).then(put, () => {}).then(() => { busy--; next(); }); } }
 /* in a day's row a pankti only says where: its first words, whole ones */
 const cut = new WeakMap(), wide = new Map(); let pen = null, face = "";
 /* how much of a pankti goes in a row (README) */
@@ -71,7 +71,7 @@ document.fonts && document.fonts.addEventListener && document.fonts.addEventList
 function words(el, t) { el.textContent = t; if (el.closest("button.pk")) el.setAttribute("aria-label", "Open at " + (t || "that place")); if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
 /* first: at a beginning it is the first pankti there, no title (ੴ where the Bani opens with it) */
 const known = new Map();  // a row's pankti once its text was read: the next opening needs no text at all (a folder's can change)
-export function pankti(el, key, idx, pv, first) { const k = key + "/" + idx + (first ? "*" : "") + (el.closest(".d2") ? "" : "+"), had = known.get(k); if (had) { words(el, had); return; } const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; const n = noted(key, i, it); const t = cleanText(asOne(n, !!el.closest(".d2"))); words(el, t); if (!n.need && !key.startsWith("f:")) known.set(k, t); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put]); requestAnimationFrame(next); } }
+export function pankti(el, key, idx, pv, first) { const k = key + "/" + idx + (first ? "*" : "") + (el.closest(".d2") ? "" : "+"), had = known.get(k); if (had) { words(el, had); return; } const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; const n = noted(key, i, it); const t = cleanText(asOne(n, !!el.closest(".d2"))); words(el, t); if (!n.need && !key.startsWith("f:")) known.set(k, t); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put, idx, pv]); requestAnimationFrame(next); } }
 const line = (el, p) => pankti(el, p.key, p.idx, pvOf(p));
 function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;

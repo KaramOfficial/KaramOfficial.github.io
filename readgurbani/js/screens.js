@@ -99,7 +99,7 @@ function sameSearch() {
 }
 $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
 /* the small search found nothing here: the whole one, with the same words */
-/* the reading page's small search: no first screen shows it, so it comes once the page stands, or with the first press on it */
+/* the page's small search comes once the page stands, or with the first press on it */
 let Find = null, coming = null; const everywhere = q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } };
 const finder = () => coming || (coming = import("rg/find.js").then(m => { Find = m; m.init(everywhere); return m; }, () => { coming = null; })), openFind = () => { if (Find) Find.open(); else finder().then(m => { if (m && now === "read") m.open(); }); };
 $("topSearch").onclick = openFind; bus.on("booted", () => { finder(); import("rg/recent.js").catch(() => {}); import("rg/listen.js").catch(() => {}); });
@@ -197,7 +197,7 @@ export function nitnemList(c, day, groups, t) {
   });
   if (now) c.appendChild(btn("row add", `${ico("edit")}<span class="r-t">Choose your Banis</span>`, editNitnem));
 }
-/* a part that folds in History: what is pressed stays under the finger (data-k names it) */
+/* a part that folds: what is pressed stays under the finger (data-k names it) */
 export function refold(k, change) {
   const el = $(EL.yours), of = () => el.querySelector(`[data-k="${k}"]`), a = of(), y = a ? a.getBoundingClientRect().top : 0; redraw(el, () => { change(); render("yours"); }); const b = of(); if (b && a) el.scrollTop += b.getBoundingClientRect().top - y;
 }
@@ -211,7 +211,7 @@ export function dayField(label, value, done, more = {}) {
 function editNitnem() { import("rg/sheets.js").then(m => m.openNitnem()); }
 export { mySet, setMine };
 
-/* Home's preview: where each reading was left, the latest first, then a personal hukam, a new one each time */
+/* Home's preview: where each reading was left, latest first */
 const MAX_PLACES = 6, HOLD = 12000;
 const greeted = new Set();
 let slideBy = () => {};
@@ -236,7 +236,7 @@ function places() {
   });
   const nx = plan(t).first, bx = nx && "bani:" + nx;
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
-  /* each daily goal has its place here until the day's number is reached; the one under way comes first */
+  /* each daily goal, till the day's number is reached; the one under way first */
   aims.filter(g => !waits(g.bani, t)).reverse().forEach(g => { if (!out.some(x => x.id === "bani:" + g.bani)) out.splice(1, 0, at_(g.bani)); });
   out.forEach(x => { const g = aim(x.id); if (g) Object.assign(x, at_(g.bani), { count: [g.round, g.n, g.part] }); else if (x.id.startsWith("bani:")) x.times = timesOf(x.id.slice(5), undefined, t[x.id.slice(5)]); });
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
@@ -279,21 +279,21 @@ function renderHome(el) {
     return s;
   }
   function fill(s) {
-    const { d } = s, it = peekItem(d.key), k = d.key + "/" + d.idx + (d.first ? "*" : ""), had = !it && textOf(k);
+    const { d } = s, it = peekItem(d.key), k = d.key + "/" + d.idx + (d.first ? "*" : ""), fav = d.key[0] === "f", had = !it && textOf(k, d.pv);
     s.place.innerHTML = d.names.filter(Boolean).slice(0, d.count || d.times ? 1 : 9).map(n => `<span>${esc(n)}</span>`).join("") + (d.count ? `<span><span class="cnt" data-bani="${d.bani}"><b>${d.count[0]}</b>/${d.count[1]}</span>${howFar(d.count[2], d.bani)}</span>` : d.times ? `<span>${d.times}</span>` : "");
-        /* a reading not begun shows its first pankti: ੴ where it opens with it (Japji Sahib), never a raag's title */
+        /* not begun: its first pankti, ੴ where it opens with it, never a raag's title */
     const show_ = x => { let j = d.idx; if (d.first) while (x.lines[j + 1] && x.lines[j].hdr && !/^ੴ/.test(x.lines[j].text)) j++; s.j = j; const l = x.lines[j]; if (!l) return; const n = d.first ? { by: "" } : noted(d.key, j, x); put(s, l.text, marked(l), n);
       if (n.need) later(s.box, () => getItem(n.need).then(() => { if (s.d === d) show_(x); })); else keepLine(k, l.text, j, n.by, n.up); };
     if (d.text) put(s, d.text, [], d); else if (it) show_(it);
-    else { if (had) { s.j = had[1]; put(s, had[0], [], { by: had[2], up: had[3] === 3 }); if (had.length > 2) return; }  // the whole pankti, from the last time
-      else if (d.pv) put(s, d.pv); const get = () => (d.key[0] === "f" ? Fo().then(m => m.ready()) : Promise.resolve()).then(() => getItem(d.key)).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
+    else { if (had) { s.j = had[1]; put(s, had[0], [], { by: had[2], up: had[3] === 3 }); if (had.length > 2 && !fav) return; }
+      else if (d.pv) put(s, d.pv); const get = () => (fav ? Fo().then(async m => await m.at(d.key, d.idx, d.pv) || m.ready()) : Promise.resolve()).then(x => x || getItem(d.key)).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
   }
   /* in Review, the words marked there: each as its text and which of the same words it is */
   function marked(l) {
     const W = l.mw && l.mw.length ? (l.words || []).map(w => cleanText(w.word)) : [];
     return W.length ? l.mw.filter(n => W[n]).map(n => W[n] + "/" + W.slice(0, n).filter(x => x === W[n]).length) : [];
   }
-  /* what is noted with it (note.js) stands over or under it, quieter: his own is the large one */
+  /* what is noted with it (note.js) stands over or under it, quieter */
   function put(s, text, marks = [], n = {}) {
     const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), seen = {}, html = ws.map(w => { const t = w.split("\u00a0")[0], n = seen[t] = (seen[t] ?? -1) + 1, on = marks.includes(t + "/" + n); return `<span>${(on ? `<mark>${esc(t)}</mark>` + esc(w.slice(t.length)) : esc(w)).replace(/\u00a0(\S+)$/, '\u00a0<i class="dn">$1</i>')}</span>`; }).join(" ");
     const by = n.by ? n.by.split("\n").map(x => `<small>${esc(cleanText(x))}</small>`).join("") : "", all = by ? (n.up ? by : "") + `<span class="own">${html}</span>` + (n.up ? "" : by) : html, len = ws.length + (by ? Math.round(n.by.split(/\s/).length / 2) : 0);
@@ -312,7 +312,7 @@ function renderHome(el) {
   function arrive(s) {
     s.line.style.opacity = "";
     const id = s.d.key + ":" + s.d.idx; if (greeted.has(id) || calm() || !s.words) return; greeted.add(id);
-    /* the first one, as the app opens, waits for nobody: all of it is there within a third of a second */
+    /* the first, as the app opens, is all there within a third of a second */
     const all = [...s.line.querySelectorAll(":scope>:not(.own),.own>*")], first = greeted.size === 1; if (first) s.line.classList.add("at-once"); all.forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = (first ? n * Math.min(12, 120 / all.length) : 120 + n * 90) + "ms"; });
   }
   /* the button carries the pankti to its own place on the page, every time: the
@@ -370,7 +370,7 @@ function renderHome(el) {
   const page = h("div", { class: "page" }); el.appendChild(page);
   const nit = nitnem(today()); page.appendChild(nit);
 
-  /* the app opens: what is under the first screen is made right after that is seen */
+  /* what is under the first screen is made right after that is seen */
   const rest = () => { if (page.isConnected) below(page, nit); }; if (opening) { opening = false; requestAnimationFrame(() => setTimeout(rest, 0)); } else rest();
 }
 let opening = true; bus.on("booted", () => { opening = false; });

@@ -2,7 +2,7 @@
 <html lang="pa">
 <head>
 <meta charset="utf-8" />
-<!-- readgurbani:r1.129 -->
+<!-- readgurbani:r1.130 -->
 <!-- every relative address below belongs to the reader next door, whose engine, fonts and texts this app uses -->
 <base href="/gurbani-reader/" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -75,7 +75,7 @@ try {
   /* some fonts are gone (Noto Serif, Puratan, Baloo Paaji, Anek's other widths): whoever had one reads in Anek, kept as this app's own choice */
   if (me.serif && (!gf || gf === "noto") || gf === "puratan" || L("advanced-v1") === "1" && /^(anek|baloo)/.test(gf)) me.anek = true;
   if ("serif" in me || /^(puratan|anek|baloo)/.test(gf)) { delete me.serif; if (gf && !/^(santlipi|mukta|riyasti|utara|likhit)$/.test(gf)) localStorage.setItem("gurbani-reader:gurfont-v1", gf = "noto"); localStorage.setItem("gurbani-reader:rg-own", JSON.stringify(me)); }
-  /* no Auto since r1.129: whoever was on it, or is new, keeps the look the phone gives it now */
+  /* no Auto since r1.130: whoever was on it, or is new, keeps the look the phone gives it now */
   if (ap !== "night" && ap !== "day" && !me.dark && !me.sepia) { if (matchMedia("(prefers-color-scheme: dark)").matches) { me.dark = true; localStorage.setItem("gurbani-reader:rg-own", JSON.stringify(me)); } else localStorage.setItem("gurbani-reader:appearance-v1", ap = "day"); }
   var old = me.legacy && ap !== "night" && (ap === "day" || !me.sepia || me.dark);       // the Legacy theme, beside the light or the dark look, with a letter of its own
   var face = old ? me.inLegacy || "legacy" : gf && gf !== "noto" ? gf === "likhit" ? "utara" : gf : me.akhar ? "legacy" : me.anek ? "anek" : "noto";
@@ -208,10 +208,10 @@ try {
    the moment they go live there. Only the reader's screens are replaced: its
    ui, sheets and nav resolve to this app's own. */
 (function () {
-  var V = "r1.129", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
+  var V = "r1.130", E = "/gurbani-reader/js/", M = "/readgurbani/js/", K = "gurbani-reader:engine";
   /* Every file of this app and what is in it (tools/stamp.mjs writes it): the same file keeps its address from version to
      version, and the worker (sw.js) keeps it. A page that comes from there names its engine too, and asks nobody. */
-  var F = {"css":"9cb52fe3ec","js":{"note":"e8017e5564","iphone":"1b897dd652","hindi":"e4ae589aed","ear":"bb14ccab28","pin":"1468e1fca4","tiny":"559c335441","tinyworker":"d89c03fbb2","listen":"7cab9115c0","folders":"deab809fd1","finds":"8a12128f89","recent":"1b5ed30ca8","yours":"5ff697d955","goalsheet":"c634ba338e","log":"b6adddc68c","ends":"587280f58b","paathsheet":"6ba172d085","paaths":"10180f5b7c","swipe":"25fd3c518b","main":"6a3b5077c6","ui":"95bba27b59","sheets":"dbe0b09677","screens":"c4ebff8cec","nav":"1ac3165426","raags":"59ba41356a","meanings":"35957fa535","install":"05db90b914","today":"d250d6b62f","days":"176ddd3f08","volume":"c3a7d6fa1b","arrive":"a530dd1426","goal":"f0cb76eebe","goalsync":"f37f3fc3bf","rounds":"4501e78a06","switch":"a25ea6c3ae","keep":"bb7dd54a4f","shabad":"f0660121e6","shabad-range":"1792a6c924","search-engine":"0a3d2991ec","sync-store":"976283fd59","find":"c00f922f26","find-lines":"4034b91086","count":"89889499dc","histday":"a801e1fa52","data-keep":"a65acc9076","follow-config":"e886514c63","follow-stream":"1099a9c0ab","front":"66a41fb5dc","latest":"f863e7ab6a","words":"bfc662b518","searcher":"387579b859","numbers":"a30029830d","works":"255716ad78","worksworker":"ccba2e0a3c"},"reader":["util","config","data","stream","store","engine","camera","audio","followme","history","historyview","search","sync","texts","sources","fmlog","ascii","download","followcore","follower","keeper","fmsearch","fmsound","meaning"],"swap":["ui","sheets","nav","install"]};
+  var F = {"css":"9cb52fe3ec","js":{"note":"e8017e5564","iphone":"1b897dd652","hindi":"e4ae589aed","ear":"bb14ccab28","pin":"1468e1fca4","tiny":"559c335441","tinyworker":"d89c03fbb2","listen":"7cab9115c0","folders":"cfd731bd70","finds":"8a12128f89","recent":"1b5ed30ca8","yours":"5ff697d955","goalsheet":"c634ba338e","log":"b6adddc68c","ends":"587280f58b","paathsheet":"6ba172d085","paaths":"10180f5b7c","swipe":"25fd3c518b","main":"6a3b5077c6","ui":"95bba27b59","sheets":"dbe0b09677","screens":"bd5865764e","nav":"1ac3165426","raags":"59ba41356a","meanings":"35957fa535","install":"05db90b914","today":"d250d6b62f","days":"176ddd3f08","volume":"c3a7d6fa1b","arrive":"a530dd1426","goal":"f0cb76eebe","goalsync":"f37f3fc3bf","rounds":"4501e78a06","switch":"a25ea6c3ae","keep":"bb7dd54a4f","shabad":"f0660121e6","shabad-range":"1792a6c924","search-engine":"0a3d2991ec","sync-store":"976283fd59","find":"c00f922f26","find-lines":"4034b91086","count":"89889499dc","histday":"fd0f33f01e","data-keep":"a65acc9076","follow-config":"e886514c63","follow-stream":"1099a9c0ab","front":"793b3d175e","latest":"f863e7ab6a","words":"bfc662b518","searcher":"387579b859","numbers":"a30029830d","works":"255716ad78","worksworker":"ccba2e0a3c"},"reader":["util","config","data","stream","store","engine","camera","audio","followme","history","historyview","search","sync","texts","sources","fmlog","ascii","download","followcore","follower","keeper","fmsearch","fmsound","meaning"],"swap":["ui","sheets","nav","install"]};
   function own(n) { return M + n + ".js?v=" + F.js[n]; }
   /* A start that is slow says so, and one that fails is mended once by itself: every file is fetched anew, past
      whatever the phone had kept, and the page opened again. Nothing that is saved is touched. (SPEC 10.3) */

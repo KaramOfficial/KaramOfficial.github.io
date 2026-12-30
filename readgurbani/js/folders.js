@@ -2,8 +2,8 @@
    them had to come in first: with 500 panktis some 400 files, for some 500 lines. Here the lines themselves are kept on the phone, with their word times and where their sound lies: what buildFav asks of an
    Ang, and nothing else of it. What is built is the same to the last number; only where it is read from is new. What isn't kept yet comes from its Ang as before, and is kept from then on. */
 import * as data from "gr/data-own.js";
-import { bus, previewText } from "gr/util.js";
-import { getFavs, favById } from "gr/store.js";
+import { bus, previewText, cleanText } from "gr/util.js";
+import { getFavs, favById, folderOrder, entryWords } from "gr/store.js";
 
 /* one record for an Ang or Bani: { n: its lines, d: its length, segs, L: { idx: line }, at }. Of the line after a saved one only its start is there: a clip runs up to it */
 let M = null, dbP = null, readP = null;
@@ -36,6 +36,19 @@ async function load(id) {
 }
 /* one saved pankti with words marked in it, for a preview: a stand-in for its Ang with that line alone; null if it isn't kept */
 export async function line(e) { await read(); const p = e.parts[0], r = M.get(p.key), l = r && whole(r, [{ from: p.from, to: p.from, rv: true, pv: e.pv }]) && r.L[p.from]; if (!l) return null; const lines = new Array(r.n); lines[p.from] = l; lines.findIndex = () => p.from; return { lines }; }
+
+/* the pankti a folder is left at, for a preview: its line n, as the folder would have it (with the lines saved together with it), from what is kept or from that one Ang. Nothing else is waited for, whatever is kept by then and whatever the phone saves on
+   (Karam, 30 December: "This was showing as full multiline before"). pv: how it began when it was left; should the order have changed since, it is the pankti that begins so. null: only the folder itself can tell */
+export async function at(k, n, pv) {
+  const f = favById(k.slice(2)); if (!f) return null; await read(); const own = (pv || "").replace(/ …$/, ""), E = folderOrder(f), near = []; let z = n;
+  for (const e of E) for (const p of e.parts) { const c = Math.max(p.to, p.from) - p.from + 1; if (z >= 0 && z < c) near.push([e, p, z]); z -= c; }
+  if (own) for (const e of E) if (e.pv && (e.pv.startsWith(own) || own.startsWith(e.pv.replace(/ …$/, "")))) near.push([e, e.parts[0], 0]);
+  for (const [e, p, i] of near.slice(0, 4)) {
+    const one = e.parts.length === 1 && p.from === p.to, P = [{ from: p.from, to: p.to, rv: one, pv: e.pv }]; if (!whole(M.get(p.key), P)) await fetchAll([p.key], wanted(), 1); const r = M.get(p.key), l = r && r.L[Math.min(p.from + i, r.n - 1)];
+    if (l && l.text != null && cleanText(l.text).startsWith(own)) { const lines = [], to = Math.min(p.to, r.n - 1); for (let j = Math.min(p.from, r.n - 1); j <= to; j++) if (n - i + j - p.from >= 0 && r.L[j]) lines[n - i + j - p.from] = { ...r.L[j], eid: e.id, mw: one ? entryWords(e) : [] }; return { lines }; }
+  }
+  return null;
+}
 
 /* quietly, some seconds after the app has opened and after each pankti saved: what isn't kept yet, a few at a time; then the few looked at longest ago, once a week, should a word's time have been put right since; and
    what is saved nowhere any more goes. Not while Follow me listens, nor where the phone asks to save data */
