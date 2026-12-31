@@ -75,15 +75,16 @@ bus.on("stream:changed", () => {
 });
 
 /* in */
+export const pick = { f: null };
 export function fromSearch(key, idx) {
+  if (pick.f && pick.f(key, idx)) return;
   const box = document.getElementById("searchInput"), scr = document.getElementById("scrSearch");
   results = true; last = { q: box ? box.value || box.dataset.heard : "", heard: !!box && !box.value, y: scr ? scr.scrollTop : 0 }; return open(key, idx, { key, idx });
 }
-/* a personal hukam: from its beginning, the tab on the pankti it is known by */
 export function hukam(x) {
   results = document.body.dataset.screen === "search"; last = null; return open(x.key, x.open, x.at);
 }
-/* another pankti looked for from here (find.js): its own Shabad again */
+/* another pankti looked for from here (find.js) */
 export const look = (key, idx) => open(key, idx, { key, idx });
 /* the tab, on a pankti of a page that is whole */
 export function mark(key, idx) { found = { key, idx }; ink(); }

@@ -814,7 +814,9 @@ One idea: **a hukam is a row of its day**, like a Sehaj Paath's, and nothing els
   turned on near its end. A Shabad only opened or read in part is none. It is a small note of its own (the Shabad,
   when, the place's name) and adds no time and moves no place.
 
-- **After a Bhog (5l):** the first one within three hours of a Sehaj Paath's Sampooran is that Paath's hukam. The Paath's name stands
+- **After a Bhog (5l):** the first one within half an hour of a Sehaj Paath's Bhog (and its Japji Sahib) is that Paath's hukam. None noticed: he is asked once, first by
+  the phone (a quiet notification as he leaves, "Add it" and "No hukam"), else by the card every notice is: the Paath's name small, the question bold, and, if one came later, that one's pankti with "This one"; "Find it" (or "Another") and
+  "No hukam". Finding it is the sheet "Add a hukam" has: recite its first pankti, or the Ang. The Paath's name stands
   small beside ਹੁਕਮ, and the hukam stands on the Paath's own sheet. Its details can change or take away the Paath; no new list.
 
 **Where it was**

@@ -4,14 +4,15 @@
 import { bus, ls, esc, paNum, latinNum } from "gr/util.js";
 import { getItem, peekItem, itemPlace } from "gr/data.js";
 import { ANG_MAX } from "gr/config.js";
-import { getPaaths } from "gr/store.js";
+import { getPaaths, getHead, activeCtx } from "gr/store.js";
 import { fmOn } from "gr/followme.js";
+import { player } from "gr/audio.js";
 import * as One from "rg/shabad.js";
 import { dayOf, noonOf, said } from "rg/days.js";
-import { showFloat, toast, ico } from "rg/ui.js";
-import { h, read, dayField, refold } from "rg/screens.js";
+import { showFloat, hideFloat, toast, ico } from "rg/ui.js";
+import { h, read, dayField, refold, show } from "rg/screens.js";
 import { entry, pankti, dayName, withHukams } from "rg/histday.js";
-import { done, completed, nameOf, btn } from "rg/paaths.js";
+import { done, gone, completed, nameOf, btn } from "rg/paaths.js";
 
 const MOST = 500, H = 36e5, ok = e => !!e && typeof e.k === "string" && e.i >= 0 && e.t > 0 && e.u > 0, tidy = e => ({ k: e.k, i: +e.i, t: +e.t, ...(e.h ? { h: 1 } : {}), ...(e.p ? { p: String(e.p).slice(0, 60) } : {}), ...(e.b ? { b: String(e.b) } : {}), ...(e.x ? { x: 1 } : {}), u: +e.u });
 export function merge(a, b) {
@@ -26,8 +27,15 @@ function put(id, x) { const w = S[id]; S = merge(S, { [id]: { ...w, ...x, u: Mat
 const all = () => Object.entries(S).filter(([, e]) => !e.x).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.t - a.t), day = e => dayOf(e.t);
 export const of = d => all().filter(e => day(e) === d), ofPaath = id => all().find(e => e.b === id);
 
-/* the first hukam after a Bhog, in the hours that Japji Sahib, Ardaas and Kirtan take, is that Sehaj Paath's */
-const bhogOf = t => { const p = completed().find(p => done(p.id) <= t && t - done(p.id) < 3 * H && !ofPaath(p.id)); return p ? p.id : ""; };
+/* the first hukam after a Bhog is that Sehaj Paath's: within half an hour (Karam, 30 December: "a hukum is usually within the next 30 minutes") of the Japji Sahib read after it, or of the Bhog itself.
+   {Paath: {t: its Bhog, heard here; j: the last of that Japji Sahib so far; e: 1 once that was whole; n: 1 the notification was shown; a: 1 he has answered}} */
+const HALF = 18e5; let B = ls.get("rg-bhogs", null) || {}; const putB = (id, x) => { B = { ...B, [id]: { ...B[id], ...x } }; for (const k of Object.keys(B).sort((a, b) => B[b].t - B[a].t).slice(8)) delete B[k]; ls.set("rg-bhogs", B); };
+const from = id => Math.max(done(id) || 0, B[id] && B[id].j || 0), bhogOf = t => { const p = completed().find(p => done(p.id) <= t && t - from(p.id) <= HALF && !ofPaath(p.id)); return p ? p.id : ""; };
+bus.on("sampooran", id => { B[id] = {}; putB(id, { t: Date.now() }); });
+bus.on("head", c => {
+  const x = c === "bani:japji" && c === activeCtx() && getHead(c), it = x && peekItem("b:japji"); if (!x) return;
+  for (const id in B) if (!B[id].e && done(id) && Date.now() - from(id) <= HALF) putB(id, { j: Date.now(), ...(it && x.idx >= it.lines.length - 1 ? { e: 1 } : {}) });
+});
 /* one Shabad at one time is one hukam, also one that was taken away */
 const same = (k, i, t) => Object.entries(S).find(([, e]) => e.k === k && e.i === i && Math.abs(e.t - t) < 2 * H);
 function add(k, i, t, more = {}) { const w = same(k, i, t); if (w) { if (!w[1].x) return w[0]; if (!more.said) return ""; } const { said: _, ...x } = more, id = w ? w[0] : t.toString(36) + Math.random().toString(36).slice(2, 5), b = x.h ? "" : bhogOf(t); put(id, { k, i, t, ...(b ? { b } : {}), ...x, x: 0 }); return id; }
@@ -51,7 +59,7 @@ bus.on("fm", f => { if (f && f.on) return; seen = null; sung = false; if (fresh)
 
 /* where: asked once, by its own card; then only looked up when the phone says it may be. The spots never leave this phone */
 let fresh = "", W = ls.get("rg-hukam-where", null) || {};  // on: "", "yes" or "no"; at: [{n, a, o}] places with a name; new: {id: [a, o]} not named yet
-W = { on: W.on || "", at: Array.isArray(W.at) ? W.at : [], new: W.new || {} }; const keep = () => ls.set("rg-hukam-where", W), geo = () => navigator.geolocation;
+W = { on: W.on || "", at: Array.isArray(W.at) ? W.at : [], new: W.new || {}, note: W.note || 0 }; const keep = () => ls.set("rg-hukam-where", W), geo = () => navigator.geolocation;
 const may = async () => { try { return (await navigator.permissions.query({ name: "geolocation" })).state === "granted"; } catch { return false; } };
 const far = (a, o, b, q) => Math.hypot((b - a) * 111e3, (q - o) * 111e3 * Math.cos(a * Math.PI / 180));  // metres
 const spot = () => new Promise(r => geo().getCurrentPosition(p => r([p.coords.latitude, p.coords.longitude, p.coords.accuracy || 0]), () => r(null), { maximumAge: 12e4, timeout: 2e4 }));
@@ -61,7 +69,7 @@ async function where(id, asked) {
 }
 function ask() {
   const id = fresh; if (!id || fmOn() || W.on || !geo() || document.body.dataset.screen !== "read" || document.body.classList.contains("sheet-open")) return; fresh = ""; W.on = "no"; keep();
-  showFloat([["pl-top", "Note where your hukams are?"], ["pl-sec", "Your phone asks for your location once. The spot stays on this phone, only the name you give it goes with your account."]], [["Allow location", () => allow(id)], ["Not now", () => {}]], 30000, "where");
+  showFloat([["pl-sec", "Note where your hukams are?"], ["pl-top", "Your phone asks for your location once. The spot stays on this phone, only the name you give it goes with your account."]], [["Allow location", () => allow(id)], ["Not now", () => {}]], 30000, "where");
 }
 async function allow(id) { W.on = "yes"; keep(); if (id) { if (!await where(id, true)) no(); } else if (!await spot()) no(); }
 const no = () => { W.on = "no"; keep(); showFloat("Location isn't allowed here. A hukam's place can be typed in History.", [], 7000, "where"); };
@@ -72,7 +80,7 @@ function name(id, n) {
 }
 bus.on("ears", (b, line, seg) => {
   if (!geo()) return; b.appendChild(line("Note where hukams are", seg([["yes", "Yes"], ["no", "No"]], W.on === "yes" ? "yes" : "no", v => { if (v === "yes") allow(""); else { W.on = "no"; keep(); } }, "Note where hukams are"), "Only when your phone allows its location. The spots stay on this phone."));
-  if (W.at.length || Object.keys(W.new).length) b.appendChild(btn("textbtn", "Forget the places", () => { const was = W; W = { on: W.on, at: [], new: {} }; keep(); drawn(); showFloat("The places are forgotten. The names stay with the hukams", [["Undo", () => { W = { ...was, on: W.on }; keep(); drawn(); }]], 8000, "where"); }));
+  if (W.at.length || Object.keys(W.new).length) b.appendChild(btn("textbtn", "Forget the places", () => { const was = W; W = { ...W, at: [], new: {} }; keep(); drawn(); showFloat("The places are forgotten. The names stay with the hukams", [["Undo", () => { W = { ...was, on: W.on }; keep(); drawn(); }]], 8000, "where"); }));
 });
 
 /* its rows (histday.js) */
@@ -99,15 +107,50 @@ function names(id) {
 function bhog(id) { sheet(M => M.open("hukam", "The hukam after the Bhog of", b => { b.appendChild(chips([...completed().map(p => [p.id, p.name]), ["", "None"]], S[id].b || "", v => { M.shut(); put(id, { b: v }); })); })); }
 /* on its Sehaj Paath's own sheet */
 export function paathRow(e, shut) { const r = btn("row pk", `<span class="r-t"><b class="gb"></b><span>Hukam · ${place(e, e.p || said(e.t, { month: "short", day: "numeric" }))}</span></span>`, () => { shut(); open(e); }); pankti(r.querySelector("b"), e.k, e.i, "", true); return r; }
-/* one it did not notice: from a gutka, or another day */
-function fresh_() {
-  let ang = 0, d = dayOf(); sheet(M => M.open("hukam", "Add a hukam", b => {
-    const f = h("form", { class: "nameform" }, `<input inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ਅੰਗ" aria-label="Ang">`), i = f.firstChild, L = h("div", { class: "rows" }), when = h("div", { class: "set" }, `<div><b>${esc(dayName(d))}</b></div>`); i.value = ang ? paNum(ang) : ""; when.appendChild(dayField("Another day", d, v => { d = v; M.again("hukam"); }));
+/* one it did not notice: from a gutka, or another day; or the one after a Bhog (of). By its Ang, or recited: then Search is as ever, and the pankti pressed there is it */
+function took(P, d, of) {
+  const now = !of && d === dayOf(), t = of ? from(of) + 6e4 : now ? Date.now() : noonOf(d), id = add(P[0].key, P[0].from, t, { said: 1, ...(now ? {} : { h: 1 }), ...(of ? { b: of } : {}) }), was = S[id].b; if (of && was !== of) put(id, { b: of }); if (of) end(of);
+  showFloat("Hukam added", [["Undo", () => put(id, was || !of ? { x: 1 } : { b: "" })]], 8000, "hist");
+}
+function recite(d, of) {
+  const back = document.body.dataset.screen; show("search"); const i = document.getElementById("searchInput"), m = document.getElementById("searchMic"); if (i) { i.value = ""; i.dispatchEvent(new Event("input", { bubbles: true })); } showFloat("Recite the hukam's first pankti, then press it", [["Cancel", stop]], 0, "pick");
+  One.pick.f = (key, idx) => { if (!/^a:/.test(key)) return false; stop(); show(back === "search" ? "yours" : back); One.partsOf(key, idx).then(P => P && P.length && took(P, d, of), () => toast("Couldn't open that Shabad. Check your connection.")); return true; }; if (m && !m.classList.contains("listening")) m.click();
+}
+function stop() { One.pick.f = null; hideFloat("pick"); }
+function fresh_(of) {
+  let ang = 0, d = of ? dayOf(from(of)) : dayOf(); sheet(M => M.open("hukam", of ? "Which hukam was it?" : "Add a hukam", b => {
+    const f = h("form", { class: "nameform" }, `<input inputmode="numeric" maxlength="4" autocomplete="off" placeholder="ਅੰਗ" aria-label="Ang">`), i = f.firstChild, L = h("div", { class: "rows" }), when = of ? h("p", { class: "sh-sub" }, `After the Bhog of ${esc(nameOf(of))}, ${esc(dayName(d))}`) : h("div", { class: "set" }, `<div><b>${esc(dayName(d))}</b></div>`); i.value = ang ? paNum(ang) : ""; if (!of) when.appendChild(dayField("Another day", d, v => { d = v; M.again("hukam"); }));
     const list = async () => { const n = ang; L.innerHTML = ""; if (!n) return; const it = await getItem("a:" + n).catch(() => null); if (!it) { toast("Couldn't open that Ang. Check your connection."); return; } if (n !== ang || !L.isConnected) return; const had = new Set();
-      for (let x = 0; x < it.lines.length; x++) { if (it.lines[x].hdr) continue; const P = await One.partsOf("a:" + n, x), k = P[0].key + ":" + P[0].from; if (n !== ang) return; if (!had.has(k)) { had.add(k); const r = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(itemPlace(P[0].key))}</span></span>`, () => { M.shut(); const now = d === dayOf(); const id = add(P[0].key, P[0].from, now ? Date.now() : noonOf(d), { said: 1, ...(now ? {} : { h: 1 }) }); showFloat("Hukam added", [["Undo", () => put(id, { x: 1 })]], 8000, "hist"); }); pankti(r.querySelector("b"), P[0].key, P[0].from, "", true); L.appendChild(r); } const z = P[P.length - 1]; if (z.key !== "a:" + n) break; x = Math.max(x, z.to); } };
-    i.addEventListener("input", () => { const n = +latinNum(i.value).replace(/\D/g, ""); ang = n >= 1 && n <= ANG_MAX ? n : 0; i.value = n ? paNum(n) : ""; list(); }); f.addEventListener("submit", x => { x.preventDefault(); i.blur(); }); b.append(when, f, L); list(); setTimeout(() => { if (!ang) i.focus(); }, 280);
+      for (let x = 0; x < it.lines.length; x++) { if (it.lines[x].hdr) continue; const P = await One.partsOf("a:" + n, x), k = P[0].key + ":" + P[0].from; if (n !== ang) return; if (!had.has(k)) { had.add(k); const r = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(itemPlace(P[0].key))}</span></span>`, () => { M.shut(); took(P, d, of); }); pankti(r.querySelector("b"), P[0].key, P[0].from, "", true); L.appendChild(r); } const z = P[P.length - 1]; if (z.key !== "a:" + n) break; x = Math.max(x, z.to); } };
+    const say = btn("row do", `${ico("mic")}<span class="r-t"><b>Recite its first pankti</b></span>`, () => { M.shut(); setTimeout(() => recite(d, of), 60); });
+    i.addEventListener("input", () => { const n = +latinNum(i.value).replace(/\D/g, ""); ang = n >= 1 && n <= ANG_MAX ? n : 0; i.value = n ? paNum(n) : ""; list(); }); f.addEventListener("submit", x => { x.preventDefault(); i.blur(); }); const top = h("div", { class: "rows" }); top.appendChild(say); b.append(when, top, f, L); list(); if (!of) setTimeout(() => { if (!ang) i.focus(); }, 280);
   }));
 }
+export const addFor = id => fresh_(id);
+
+/* after a Bhog with no hukam noticed he is asked once which it was (SPEC 17.9): in a notification that stays, put up as he leaves the app; else by a card here once the half hour is over, never on the page he reads */
+const TAG = "rg-hukam", open1 = () => Object.keys(B).filter(id => !B[id].a && done(id) && !gone(id) && !ofPaath(id) && Date.now() - from(id) < 48 * H).sort((a, b) => B[b].t - B[a].t)[0] || "";
+const allowed = () => "Notification" in window && "serviceWorker" in navigator ? Notification.permission : "denied", up = async () => { try { return allowed() === "granted" ? await (await navigator.serviceWorker.ready).getNotifications({ tag: TAG }) : []; } catch { return []; } };
+function end(id) { if (B[id]) putB(id, { a: 1 }); hideFloat("bhog"); up().then(L => L.forEach(n => n.close())); }
+function left() {
+  const id = open1(); if (!id || B[id].n || !player.paused || allowed() !== "granted") return; putB(id, { n: 1 }); const x = { rgAsk: { id, name: nameOf(id) } }, c = navigator.serviceWorker.controller; if (c) c.postMessage(x); else navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage(x), () => {});
+}
+/* what he pressed on it, left by the worker (sw.js) */
+async function pressed() { try { const c = await caches.open("rg-kept"), u = "/readgurbani/@hukam", r = await c.match(u), x = r && await r.json(); if (!x) return; await c.delete(u); if (!B[x.id] || B[x.id].a || ofPaath(x.id)) return; if (x.do === "add") fresh_(x.id); else end(x.id); } catch {} }
+let due = 0;
+async function asks() {
+  clearTimeout(due); const D = document, on = D.body.dataset.screen; if (One.pick.f && on !== "search") stop(); const id = open1(), wait = id && from(id) + HALF - Date.now(); if (!id) { hideFloat("bhog"); return; } if (wait > 0) { due = setTimeout(asks, Math.min(wait + 50, 2e9)); return; }
+  if (on === "read") { hideFloat("bhog"); return; } const free = () => D.visibilityState !== "hidden" && D.body.dataset.screen !== "read" && !D.body.classList.contains("sheet-on") && player.paused && !fmOn() && !One.pick.f && !D.querySelector("#float .note.place:not(.out)"); if (!free() || (await up()).length || !free() || open1() !== id) return;
+  const o = all().reverse().find(e => !e.b && e.t > from(id) && e.t - from(id) < 12 * H), no_ = ["No hukam", () => end(id)], n = showFloat([["pl-top", nameOf(id)], ["pl-sec", "Which hukam came after your Sehaj Paath's Bhog?"], ...(o ? [["pl-line", ""]] : [])], o ? [["This one", () => { put(o.id, { b: id }); end(id); }], ["Another", () => fresh_(id)], no_] : [["Find it", () => fresh_(id)], no_], 0, "bhog");
+  n.el.querySelector(".note-x").addEventListener("click", () => end(id)); if (o) pankti(n.el.querySelector(".pl-line"), o.k, o.i, "", true);
+}
+bus.on("sampooran:said", id => {
+  if (allowed() !== "default" || W.note) return; W.note = 1; keep(); showFloat([["pl-sec", "Ask you for its hukam?"], ["pl-top", "If none is noticed by the time you leave, one quiet notification asks which it was."]], [["Allow notifications", () => { Notification.requestPermission().catch(() => {}); }], ["Not now", () => {}]], 30000, "note");
+});
+bus.on("hukams", () => { for (const id in B) if (!B[id].a && ofPaath(id)) end(id); });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") left(); else pressed().then(asks); }); if ("serviceWorker" in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.rgHukam) pressed(); });
+new MutationObserver(() => { clearTimeout(due); due = setTimeout(asks, 700); }).observe(document.body, { attributes: true, attributeFilter: ["data-screen", "class"] }); pressed().then(asks);
+
 /* only the hukams, a month to a tile */
 let only = false; const turn = v => refold("hukams", () => { only = v; });
 withHukams({
@@ -116,7 +159,7 @@ withHukams({
   all(el) {
     const L = all(), M = new Map(); L.forEach(e => { const m = day(e).slice(0, 7); M.has(m) ? M.get(m).push(e) : M.set(m, [e]); }); el.appendChild(h("p", { class: "sh-sub" }, L.length ? `${L.length} hukam${L.length === 1 ? "" : "s"}` : "None yet"));
     M.forEach((x, m) => { const t = noonOf(m + "-15"), s = h("section", { class: "day" }, `<h3>${esc(said(t, { month: "long", ...(m.slice(0, 4) === dayOf().slice(0, 4) ? {} : { year: "numeric" }) }))}<small>${x.length}</small></h3>`), c = h("div", { class: "day-c" }); x.forEach(e => row(c, e, day(e) === dayOf() ? "Today" : said(noonOf(day(e)), { weekday: "short", day: "numeric" }))); s.appendChild(c); el.appendChild(s); });
-    el.appendChild(btn("row add", `${ico("plus")}<span class="r-t">Add a hukam</span>`, fresh_, { "data-k": "hk:add" }));
+    el.appendChild(btn("row add", `${ico("plus")}<span class="r-t">Add a hukam</span>`, () => fresh_(), { "data-k": "hk:add" }));
   },
   /* a reading's details: this one was a hukam */
   was(b, p, shut) { if (!p || !/^a:/.test(p.key)) return; b.appendChild(btn("textbtn", ico("check") + "This was a hukam", async () => { shut(); const P = await One.partsOf(p.key, p.idx).catch(() => null), t = p.s && p.s.start || Date.now(); if (!P) return; const id = add(P[0].key, P[0].from, t, { said: 1 }); showFloat("Hukam added", [["Undo", () => put(id, { x: 1 })]], 8000, "hist"); })); }
