@@ -12,6 +12,7 @@ import { fmOn } from "gr/followme.js";
 import { getHead, activeCtx } from "gr/store.js";
 import * as E from "gr/engine.js";
 import { timesRead } from "rg/goal.js";
+import "rg/bhog.js";
 
 let t = 0;
 function draw() {

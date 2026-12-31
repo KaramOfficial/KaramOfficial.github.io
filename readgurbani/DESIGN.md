@@ -641,6 +641,8 @@ One place for them: the first part of the Library, folded as its other parts are
 - **To the left:** Sampooran and Delete; for one that is, Reopen and Delete. **The dots** list all that can be done: open, mark as Sampooran, start
   again, rename, delete. On Home the same dots stand on its card, where the pencil was: the same sheet.
 - **Sampooran** needs no last Ang: his word is enough. It leaves Home and keeps its place, so reopening goes on from there.
+- **Its end is as a Bani's** (Karam, 30 December, how a Bhog goes): read to its last pankti it is Sampooran by itself, one line with Undo, and the page goes on into Japji Sahib under that
+  Bani's own title, as one Bani goes on into the next. Nothing asks, nothing opens, and nothing is shown while Follow me listens.
 - **Start again** puts it at Ang 1. **Delete** is asked once, by its name and its place. Every one of them has Undo.
 - Nothing is praised and nothing is said to be left unfinished. (A page for a Paath completed is in 8b, not built.)
 

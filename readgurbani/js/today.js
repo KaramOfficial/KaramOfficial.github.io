@@ -63,7 +63,7 @@ function sees(rest) {
 }
 function still() { follow(); if (!sent() && handReading() && !document.body.classList.contains("sheet-open")) sees(true); bus.emit("still"); }
 function follow() {
-  if (!stream.sections.length || !stream.sections[0].key.startsWith("b:")) { eye = null; return; }  // an Ang: nothing to do while it scrolls
+  if (!stream.sections.some(s => s.key.startsWith("b:"))) { eye = null; return; }  // an Ang: nothing to do while it scrolls
   if (document.body.classList.contains("sheet-open") || !handReading()) { eye = null; return; }
   clearTimeout(stillT); if (!sent()) stillT = setTimeout(still, 400);  // and once more where it came to rest
   if (eye && Date.now() - eye.t < 250) return;

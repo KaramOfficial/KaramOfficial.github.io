@@ -80,7 +80,7 @@ $("moreBtn").onclick = () => setBars(true, { full: true });
 /* one Bani runs on into the next (README, "Longer notes") */
 const headOf = (key, idx) => { const it = peekItem(key), l = it && it.lines[idx]; return l && { mode: "bani", item: key.slice(2), idx, start: l.start, t: l.start, ts: Date.now(), pv: previewText(l.text) }; };
 function handOn(at, hand) {
-  const from = activeCtx(); if (!at || !at.key.startsWith("b:") || !from.startsWith("bani:") || One.viewing()) return;
+  const from = activeCtx(); if (!at || !at.key.startsWith("b:") || One.viewing()) return; if (from.startsWith("paath:")) bus.emit("bhog", at); if (!from.startsWith("bani:")) return;
   const p = Rounds.on(at.key) && Rounds.place(); if (p) { nextRound(p, at); return; }
   const to = at.key.slice(2), was = from.slice(5), here = headOf(at.key, at.idx); if (to === was || !here) return;
   const it = peekItem("b:" + was), h0 = getHead(from), el0 = h0 && lineEl("b:" + was, h0.idx);

@@ -127,8 +127,7 @@ const newDay = () => { const d = dayId() + part(); if (d !== dayWas) { dayWas = 
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
 bus.on("goal", () => { again("home"); again("library"); again("yours"); });  // counted, or changed: the page says it itself (rounds.js)
-/* the round under way has come further, every few seconds while it is heard: only the figure and the circle change, so a press
-   under way is not taken with it */
+/* the round under way has come further: only the figure and the circle change, so a press under way is not taken with it */
 bus.on("goal:part", id => {
   const G = goal(id), x = G && goalOf(id), el = EL[now] && $(EL[now]), f = el ? el.querySelectorAll(`.pt[data-g="${id}"]`) : []; if (!x || !el) return;
   if (!f.length || !G.part) { again("home"); again("yours"); return; }
@@ -152,8 +151,7 @@ export const timesOf = (id, day, s, from = 1) => { const n = timesRead(id, day, 
 const numOf = (id, day, t) => `<span class="cnt"${day ? ` data-day="${day}"` : ""} data-bani="${id}">${t}</span>`;
 function oneBack(b, day) { const n = timesRead(b.id, day), un = setRead(n - 1, day, b.id); showFloat(`${b.en}, ${n - 1} complete`, [["Undo", un]], 6000, "nitnem"); }
 const tickBtn = (b, done, pct = 0, day) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? timesRead(b.id, day) > 1 ? oneBack(b, day) : mark([b.id], false, b.en + " is open again", day) : mark([b.id], true, b.en + (day ? " ticked" : " ticked for today"), day), { "data-k": "tick:" + (day || "") + b.id, "aria-pressed": done ? "true" : "false", "aria-label": (done ? day ? "Read: " : "Read today: " : day ? "Tick as read: " : "Tick as read today: ") + b.en });
-/* the goal's Bani: its circle is the day, the round under way with it, and pressed it counts one read elsewhere.
-   Beside 5/15 stands how far that round is, as beside any Bani: 5/15 · 40% */
+/* the goal's Bani: its circle is the day, and pressed it counts one read elsewhere. Beside 5/15, how far that round is */
 const goalOf = (id, day) => {
   if (day && day !== dayOf()) { const G = goal(id), done = countOf(day, id), n = goalTimes(day, id); return aimed(day, id) && (done || G && day >= goalSince(id)) ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
   const G = goal(id); return G ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
@@ -216,13 +214,11 @@ let slideBy = () => {};
 let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") + JSON.stringify(places().map(x => [x.id, x.key, x.idx, x.first, x.cta, x.count, x.times]));
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
 function places() {
-  const now_ = activeCtx(), t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
+  const c_ = activeCtx(), now_ = c_.startsWith("paath:") && !under().some(p => "paath:" + p.id === c_) ? "free" : c_, t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
   const later = (id, hd) => id.startsWith("bani:") && waits(id.slice(5), t) && !(hd && hd.ts >= dayStart());
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1 && (!x.id.startsWith("paath:") || begun(x.hd))).sort((a, b) => b.hd.ts - a.hd.ts);
   const out = [], seen = new Set(), G = goal(), aims = goals().filter(x => !x.reached).sort((a, b) => (b.bani === G.bani) - (a.bani === G.bani)), aim = id => aims.find(x => "bani:" + x.bani === id), done = id => id.startsWith("bani:") && !aim(id) && over(id.slice(5), t);
-  /* a Bani opens as its name in the list does, where the reader has it: its place, or the
-     screen it was left on where the place did not come along. It begins only when it was
-     never opened or was read to its end */
+  /* a Bani opens as its name in the list does: at its place, or the screen it was left on */
   const at_ = id => { const { idx, pv } = placeOf(id, t), on = idx > 0; return { id: "bani:" + id, bani: id, key: "b:" + id, idx, first: !on, pv, names: [placeName("b:" + id), ctxName("bani:" + id)], cta: on ? "Continue" : "Begin" }; };
   if (done(now_)) { const n = nextBani(now_.slice(5), t); if (n) { const x = at_(n); seen.add(x.key + ":" + x.idx); out.push(x); } }
   [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
