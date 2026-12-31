@@ -34,8 +34,7 @@ const left = () => { const G = mine(); return !!G && G.bani === id && real().no 
 export const label = () => { const G = on() && mine(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
 export const sign = (no, n, k = id) => `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>`;
 
-/* which rounds, and their numbers (DESIGN 5e, SPEC 8.1, 8.2): the real one is the count and one more, or, once counted, the count.
-   A count changed elsewhere reaches the page once none of its numbers can be seen. */
+/* which rounds, and their numbers (DESIGN 5e, SPEC 8.1; README) */
 const seen = () => !document.body.classList.contains("bars-hidden") || laps.some(l => { const t = l.el.getBoundingClientRect().top; return t < innerHeight && t > -160; });
 export function settle(k) {
   const G = k === id && mine(); if (!G) return; const by = G.done + (real().read ? 0 : 1) - real().no; if (by && !(real().read && !G.done) && !seen()) shift(by);

@@ -47,8 +47,7 @@ function went(key, x, y, n, pos = round()) {
   bus.emit("went", id, x, y, g.n, pos, near(key, y));
   clearTimeout(went_); went_ = setTimeout(() => { ls.set("rg-nitnem-day", hand); keepDone(); }, 1500);
 }
-/* a Bani's end (SPEC 13.3): the page rests with the whole last pankti well above the lower edge, having come there by reading on. ends: {bani: the
-   pankti at the reading line then}, until it is begun again: once for each time */
+/* a Bani's end (SPEC 13.3; README). ends: {bani: the pankti at the reading line then} */
 const ends = ls.get("rg-ends", {}) || {}, saveEnds = () => ls.set("rg-ends", ends), low = () => innerHeight - Math.max(110, innerHeight / 7);
 export const ended = id => ends[id] != null;
 export function setEnd(id, idx) { if (idx == null) delete ends[id]; else ends[id] = idx; saveEnds(); bus.emit("end", id); }
@@ -61,7 +60,7 @@ function sees(rest) {
   if (el.getBoundingClientRect().bottom > low()) { armed = at.key; return; }
   if (rest && (armed === at.key || from && from.key === at.key && !near(at.key, at.idx))) { armed = ""; bus.emit("ended", at.key.slice(2), round(), at.idx); }
 }
-function still() { follow(); if (!sent() && handReading() && !document.body.classList.contains("sheet-open")) sees(true); bus.emit("still"); }
+export function still() { follow(); if (!sent() && handReading() && !document.body.classList.contains("sheet-open")) sees(true); bus.emit("still"); }
 function follow() {
   if (!stream.sections.some(s => s.key.startsWith("b:"))) { eye = null; return; }  // an Ang: nothing to do while it scrolls
   if (document.body.classList.contains("sheet-open") || !handReading()) { eye = null; return; }
@@ -102,8 +101,7 @@ function listen() {
 }
 setInterval(listen, 5000); document.addEventListener("visibilitychange", listen); bus.on("audio:pause", () => { listen(); ear = null; }); bus.on("round:ear", listen);
 
-/* how far, and what is complete where the end was not seen here (DESIGN 5a): in the reader on the same phone, or before r1.113. A sitting belongs to
-   the day that holds most of it. Gaps up to a tenth of the Bani (40 panktis at most) are closed */
+/* how far, and what is complete where the end was not seen here (DESIGN 5a; README) */
 export const closed = (r, gap) => r.reduce((a, [x, y]) => { const l = a[a.length - 1]; if (l && x - l[1] - 1 <= gap) l[1] = Math.max(l[1], y); else a.push([x, y]); return a; }, []);
 /* the reader's History is long: read once, and again when written to or the app is come back to */
 let theirs = null; const reader = () => { if (!theirs) { const h = window.readerHistory && window.readerHistory(); theirs = h && Array.isArray(h.list) ? h.list.concat(h.cur && h.cur.items ? [h.cur] : []).filter(s => s && s.id && s.items) : []; } return theirs; };

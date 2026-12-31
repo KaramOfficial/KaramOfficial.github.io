@@ -115,8 +115,8 @@ let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (p
 bus.on("head", (c, h, o) => { if (c === activeCtx() && !(o && o.follow)) restAt = performance.now(); });
 const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
-/* The pankti being read, lit: the saved place itself, wherever it is on the page. A scroll by hand puts the light out and any
-   touch brings it back. It is this app's own: the reader's hangs on a choice about the voice. */
+export function rolled() { gesture(); takeReading(); Rounds.rest(); }  // the page goes on by itself (roll.js)
+/* the pankti being read, lit (README) */
 let litEl = null, unlit = false;
 function paintLit() {
   const h = !unlit && E.handReading() ? getHead() : null, el = h ? lineEl(headKey(h), h.idx) : null;
@@ -219,9 +219,7 @@ async function offerThere(o) {
 $("thereBtn").onclick = () => { const o = there; there = null; paintWay(); if (o) { o.take(); E.fmHead(o.key, o.li); } };  // his own press: the place goes along at once
 /* a far move of the light, by that press or his reading there: the pankti left is on Undo */
 { let was = null; bus.on("fm:at", at => { const p = was; was = at; if (p && at && !p.held && !at.held && p.key === at.key && Math.abs(p.idx - at.idx) > NEAR) E.noteJumpFrom({ key: p.key, idx: p.idx }); }); }
-/* one press, one move: the engine's own Undo and Redo, one after the other when
-   pressed fast, and a step that would land where the reader already stands is
-   passed over, so a press is never spent on the same line */
+/* one press, one move (README) */
 let stepping = Promise.resolve();
 export function step(back) {
   stepping = stepping.then(() => {
@@ -318,8 +316,7 @@ document.addEventListener("dblclick", e => { if (inStream(e)) e.preventDefault()
 let liteEl = null, liteT = 0;
 function lite(el) { liteEl && liteEl.classList.remove("lite"); liteEl = el; if (!el) return; el.classList.add("lite"); clearTimeout(liteT); liteT = setTimeout(() => el.classList.remove("lite"), 900); }
 document.addEventListener("click", e => {
-  /* asked of the way the press came, not of where its target is now: a button that draws itself again as it is
-     pressed (the theme) has thrown the pressed icon away by then, and that was taken for a tap on the page */
+  /* asked of the way the press came (README) */
   if (body.dataset.screen !== "read" || e.composedPath().some(n => n.matches && n.matches(UI_SEL))) return;
   const bl = e.target.closest("#stream .bani-link"); if (bl) { import("rg/screens.js").then(m => m.openBani(bl.dataset.b)); return; }
   if (fmTakes) seen();
@@ -509,9 +506,7 @@ async function switchFont() {
   if (seq !== fontSeq) return;
   const ref = settleRef(); worn = wanted; textMode.ascii = GUR_ASCII.has(worn); applyAppearance(); fitIk(); relayout(ref.line); settle(ref);
 }
-/* the theme: one for the whole app (DESIGN 2)
-   Gursevak, Legacy, Sepia, each light and dark, and Night in three levels. The reader next door knows day, night and neither:
-   Dark and Sepia (1 light, 2 dark) are kept beside them, and Legacy beside Light or Dark. */
+/* the theme (DESIGN 2; README, "Longer notes") */
 export const THEMES = [["gursevak", "Gursevak"], ["legacy", "Legacy"], ["sepia", "Sepia"], ["night", "Night"]], SHADES = ["Light", "Dark"], LEVELS = ["Dim", "Medium", "Bright"];
 export const theme = () => settings.appearance === "night" ? "night" : settings.appearance !== "day" && !own.dark && own.sepia ? "sepia" : own.legacy ? "legacy" : "gursevak";
 export const shade = () => { const t = theme(); return t === "night" ? settings.nightLift : t === "sepia" ? own.sepia - 1 : settings.appearance !== "day" && own.dark ? 1 : 0; };
@@ -522,8 +517,7 @@ export function setTheme(t, n = 0) {
 const stepsOf = t => t === "night" ? LEVELS : SHADES, themeName = () => THEMES.find(([t]) => t === theme())[1];
 export const themeIcon = () => ({ gursevak: shade() ? "moon" : "sun", legacy: "pothi", sepia: "flame", night: "night" })[theme()];
 
-/* one button, wherever it stands, and nothing else comes up (Karam, r1.7): each press is the next look, a theme's light, its
-   dark, then the next theme, and round again. The sign says which theme is on, the dots under it which step. */
+/* one button for the theme (README) */
 const NEXT = THEMES.flatMap(([t]) => stepsOf(t).map((_, n) => [t, n]));
 const dots = (names, at) => `<span class="lv-dots" aria-hidden="true">${names.map((_, i) => `<i class="${i === at ? "on" : ""}"></i>`).join("")}</span>`;
 export function nextTheme() {

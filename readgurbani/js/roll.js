@@ -1,0 +1,104 @@
+/* The page goes on at his own speed (SPEC 3.13, DESIGN 5w; Karam, 30 December). Read by hand at a settled speed for over a minute, a round button offers it once; pressed, the page scrolls at that speed, in words.
+   A drag moves the page and it goes on from there; a tap brings the controls and holds it, "Scrolling ×" ends it. Fetched after the first screen. Everything it knows of a pankti is asked of the reader's own page. */
+import { bus, ls, rlog } from "gr/util.js";
+import { stream, lineEl, lineAtY, lineTop, vh, nextIn } from "gr/stream.js";
+import { peekItem } from "gr/data.js";
+import { player } from "gr/audio.js";
+import * as E from "gr/engine.js";
+import { fmOn } from "gr/followme.js";
+import { setBars, rolled, toast, own, setOwn } from "rg/ui.js";
+import { still } from "rg/today.js";
+import * as One from "rg/shabad.js";
+
+const body = document.body, DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path style="fill:none;stroke:currentColor" d="M6 6.500l6 5 6-5M6 12.500l6 5 6-5"/></svg>';
+const css = document.createElement("style"); css.textContent = `
+#roll{position:fixed;z-index:38;right:16px;bottom:calc(132px + var(--safe-b));width:52px;height:52px;border-radius:50%;background:var(--bar,var(--tile));color:#fff;box-shadow:var(--float);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+:is(.sepia,.night) #roll{color:var(--act)}
+#roll svg{width:26px;height:26px;animation:roll 2.4s ease-in-out infinite}
+#roll.on{opacity:1;visibility:visible;transition:opacity .4s}
+body:not([data-screen=read]) #roll{display:none}
+@keyframes roll{0%,60%,100%{transform:none}30%{transform:translateY(3px)}}
+#rollX,#rollBtn{display:none}
+.rolling .dk-row #rollX{display:flex;align-items:center;gap:4px;flex:1;min-width:0;height:48px;border-radius:99px;padding:0 9px 0 16px;font-size:15px;font-weight:600;background:var(--act);color:var(--on-act)}
+:root:not(.night,.sepia) #rollX{--act:var(--gold)}.night .rolling #rollX{background:var(--wash);color:var(--mark)}
+#rollX span{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}#rollX svg{width:14px;height:14px;flex:none}
+.rolling :is(#followBtn,#prevSecBtn),.rolling:not(.dock-full) #nextSecBtn{display:none}
+body.rolling:not(.dock-full) .dk-row{display:flex}body.rolling:not(.dock-full) .dk-row :is(.ic,#speedMini){width:46px;flex:none}body.rolling:not(.dock-full) #playBtn{margin:0 4px}
+.dock-full:not(.rolling,.playing,.fm-dock) #rollBtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:46px;border-top:1px solid var(--rule);margin-top:6px;font-size:15px;font-weight:600;color:var(--act)}#rollBtn svg{width:20px;height:20px}
+#roll:active,#rollX:active{transform:scale(.96)}#rollBtn:active{opacity:.6}
+@media (max-width:350px){body.rolling:not(.dock-full) .dk-row :is(.ic,#speedMini){width:44px}.rolling .dk-row #rollX{font-size:14px;padding:0 7px}}
+@media (prefers-reduced-motion:reduce){#roll svg{animation:none}}`;
+document.head.appendChild(css);
+const make = (id, label, html) => { const b = document.createElement("button"); b.id = id; b.type = "button"; b.setAttribute("aria-label", label); b.innerHTML = html; return b; };
+const offer = make("roll", "Go on scrolling at my speed", DOWN), cross = make("rollX", "Stop scrolling", '<span>Scrolling</span><svg aria-hidden="true"><use href="#i-close"/></svg>'), more = make("rollBtn", "Scroll at my speed", DOWN + "Scroll at my speed");
+offer.tabIndex = -1; body.appendChild(offer); document.querySelector("#island .dk-row").prepend(cross); document.getElementById("island").appendChild(more);
+
+/* ---------- his speed ---------- */
+/* SPAN: read so long, in s, at one speed: each third of it within NEAR of the whole; GAP: a longer rest is a pause; SHOW: the offer stays, ms; REST: the page still for so long after the hand, ms; IDLE: with no touch, ms */
+export const T = { SPAN: 75, NEAR: 0.25, GAP: 22, SHOW: 8000, REST: 600, IDLE: 15 * 60e3, SITTING: 30 * 60e3 };
+const KEY = "rg-roll", FIRST = 2.4, SLOW = 0.6, FAST = 8, kept = () => ({ v: 0, no: 0, ...(ls.get(KEY, null) || {}) });
+const count = l => { let n = 0; for (const w of l.text.split(/\s+/)) if (/[\u0a05-\u0a39\u0a59-\u0a5e\u0a72-\u0a74]/.test(w)) n++; return n || 1; };
+const between = (key, a, b) => { const it = peekItem(key); let n = 0; if (it) for (let i = Math.max(0, a); i < Math.min(b, it.lines.length); i++) n += count(it.lines[i]); return n; };
+/* words from one place on to another, over an end too; back: less than none; elsewhere: NaN */
+function words(a, b) { if (a.key === b.key) return b.idx >= a.idx ? between(a.key, a.idx, b.idx) : -between(a.key, b.idx, a.idx); if (nextIn(a.key) === b.key) return between(a.key, a.idx, Infinity) + between(b.key, 0, b.idx); return nextIn(b.key) === a.key ? -words(b, a) : NaN; }
+let rests = [], offered = -Infinity, shownT = 0;
+/* rests: [{ t, w }], where the page came to rest and the words gone by till then. Words a second, or 0 while it isn't settled */
+export function settled(R, span = T.SPAN) {
+  const now = R.length && R[R.length - 1].t, Q = R.filter(r => now - r.t <= span + 12), n = Q.length; if (n < 5 || now - Q[0].t < span - 5) return 0;
+  for (let i = 1; i < n; i++) if (Q[i].t - Q[i - 1].t > T.GAP || Q[i].w < Q[i - 1].w) return 0;
+  const a = Q[0].t, len = now - a, v = (Q[n - 1].w - Q[0].w) / len, at = t => { const i = Math.max(1, Q.findIndex(q => q.t >= t - 1e-6)), p = Q[i - 1], q = Q[i]; return p.w + (q.w - p.w) * (t - p.t) / (q.t - p.t); };
+  for (let i = 0; i < 3; i++) if (Math.abs((at(a + len * (i + 1) / 3) - at(a + len * i / 3)) / (len / 3) / v - 1) > T.NEAR) return 0;
+  return v >= SLOW && v <= FAST ? v : 0;
+}
+const forget = () => { rests = []; hide(); };
+bus.on("head", (c, h, o) => {
+  if (on || !h) return; if (!(o && o.follow) || !E.handReading() || body.dataset.screen !== "read") { rests = []; return; }
+  const at = E.headRef(), t = performance.now() / 1000, l = rests[rests.length - 1], w = l ? words(l.at, at) : 0; if (!at) return;
+  if (!l || !(w > -40 && w < 160)) { rests = [{ t, w: 0, at }]; return; } rests.push({ t, w: l.w + w, at }); if (rests.length > 60) rests.shift();
+  const v = settled(rests); if (v) propose(v);
+});
+["fm", "audio:play", "ctx:entered", "landed", "hand:jump"].forEach(e => bus.on(e, () => { if (e === "fm" && !fmOn()) return; if (on && e !== "hand:jump") stop(e); if (!on) forget(); }));
+
+/* ---------- the offer: once a sitting, and no more once it was left alone three times ---------- */
+function hide() { clearTimeout(shownT); offer.classList.remove("on"); offer.tabIndex = -1; }
+function propose(v) {
+  const k = kept(); if (k.no >= 3 || performance.now() - offered < T.SITTING || One.viewing() || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || /^fav:/.test(stream.sections[0] && stream.sections[0].key)) return;
+  offered = performance.now(); ls.set(KEY, { ...k, v, no: k.no + 1 }); offer.classList.add("on"); offer.tabIndex = 0; rlog("info", "roll.offer", { v: +v.toFixed(2) }); shownT = setTimeout(hide, T.SHOW);
+}
+offer.addEventListener("click", e => { e.stopPropagation(); start(kept().v); }); more.addEventListener("click", () => start(settled(rests, 45) || kept().v || FIRST)); cross.addEventListener("click", () => { stop("x"); setBars(true); });
+
+/* ---------- the page goes on ---------- */
+let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0;
+export const rolling = () => on;
+function start(speed) {
+  if (on || !E.handReading()) return; hide(); rests = []; v = Math.max(SLOW, Math.min(FAST, speed || FIRST)); on = true; y = null; px = per = ran = full = 0; hand = null; finger = 0; wordT = 0; handT = -Infinity; touched = last = performance.now(); body.classList.add("rolling"); setBars(false);
+  ls.set(KEY, { ...kept(), v, no: 0 }); rlog("info", "roll", { v: +v.toFixed(2) }); if (!own.toldRoll) { setOwn("toldRoll", 1); toast("Tap the page to pause.", 3500); } cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+}
+function stop(why) { if (!on) return; on = false; cancelAnimationFrame(raf); body.classList.remove("rolling"); ls.set(KEY, { ...kept(), v }); rlog("info", "roll.end", { why, v: +v.toFixed(2) }); if (/^(x|end|esc)$/.test(why)) { rolled(); still(); } }
+const place = () => lineAtY(E.readingY());
+/* how high a word is about here: the rows of the panktis at the reading line and after it, by their words */
+function height() {
+  const at = place(), it = at && peekItem(at.key); if (!it) return per; const a = Math.max(0, at.idx - 1), A = lineEl(at.key, a); let b = Math.min(it.lines.length - 1, at.idx + 5); const B = lineEl(at.key, b); if (!A || !B || b <= a) return per;
+  const h = (lineTop(B) - lineTop(A)) / between(at.key, a, b); return h > 0 ? h : per;
+}
+const held = now => finger || now - handT < T.REST || now < wordT || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || document.visibilityState === "hidden" || Date.now() < E.app.landingUntil;
+function frame(now) {
+  if (!on) return; raf = requestAnimationFrame(frame); if (body.dataset.screen !== "read") { stop("left"); return; } const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
+  if (held(now)) { y = null; px = 0; return; } if (now - touched > T.IDLE) { setBars(true); touched = now; return; }
+  if (y == null) { y = window.scrollY; learn(now); per = height(); asked = taken = now; } if (Math.abs(window.scrollY - y) > 2) y = window.scrollY;      // Angs put in above it: the page was held still
+  if (now - asked > 250) { asked = now; const h = height(); if (h) per = h; } const want = v * per; px += (want - px) * Math.min(1, dt * 2.5); y += px * dt; ran += dt;
+  const max = document.documentElement.scrollHeight - vh(); if (y >= max - 0.5) { y = max; full = full || now; if (now - full > 1500) { stop("end"); setBars(true); return; } } else full = 0;
+  stream.programmatic = now; window.scrollTo(0, y); if (now - taken > 1000) { taken = now; rolled(); still(); }
+}
+/* his hand says faster or slower: a little on or back while it runs, against the words gone by since; a fifth at most */
+function learn(now) {
+  const h = hand, at = place(); hand = null; if (h && h.moved && at && ran > 6) { const w = words(h.at, at), held = Math.min(1.5, (now - h.t) / 1000), go = Math.min(60, ran) * v; if (Math.abs(window.scrollY - h.y) < vh() * 0.6 && Math.abs(w) > 0) { v = Math.max(SLOW, Math.min(FAST, v * Math.max(0.8, Math.min(1.2, 1 + (w - v * held) / go)))); rlog("info", "roll.hand", { w, v: +v.toFixed(2) }); } ran = 0; } else if (h && h.moved) ran = 0;
+}
+const page = e => on && !(e.target.closest && e.target.closest("#island,#top,#way,#sheet,#scrim,#roll,.note")), down = e => { if (!page(e)) return; touched = performance.now(); if (!hand) hand = { t: touched, y: window.scrollY, at: place(), moved: false }; };
+addEventListener("touchstart", e => { if (page(e)) { down(e); finger = e.touches.length || 1; } }, { passive: true });
+["touchend", "touchcancel"].forEach(t => addEventListener(t, e => { if (finger) { finger = e.touches ? e.touches.length : 0; if (hand && hand.moved) handT = performance.now(); } }, { passive: true }));
+addEventListener("wheel", e => { if (page(e)) { down(e); if (hand) hand.moved = true; handT = performance.now(); } }, { passive: true });
+addEventListener("scroll", () => { if (on && hand && y == null && Math.abs(window.scrollY - hand.y) > 6) { hand.moved = true; handT = performance.now(); } }, { passive: true });
+/* a word pressed is said, and he looks at it */
+addEventListener("click", e => { if (on) { touched = performance.now(); if (e.target.closest && e.target.closest("#stream .w")) wordT = performance.now() + 2500; } }, true);
+["keydown"].forEach(k => addEventListener(k, e => { if (on && e.key === "Escape") stop("esc"); }));

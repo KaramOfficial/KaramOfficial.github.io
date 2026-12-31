@@ -395,12 +395,13 @@ function below(page, nit) {
   const wk = weekBlock(); drawn = homeSays(nit, wk); if (wk) page.appendChild(wk);
   page.appendChild(h("p", { class: "foot" }, "ReadGurbani, on the Gurbani Reader’s texts, audio and word timings."));
 }
+const TIE = [/ (?=(<\w+>)?[॥।])/g, "\u00a0"];      // a dandi never begins a row (tie.js, for all the rest)
 /* the pankti a Sehaj Paath stands at: two rows at most, cut after a whole word,
    with the words Review has marked in it */
 async function paathLine(el, key, idx, pv) {
   const fit = () => { if (!el.clientHeight || el.scrollHeight <= el.clientHeight + 2) return; const all = [...el.childNodes]; el.append("…"); while (all.length && el.scrollHeight > el.clientHeight + 2) all.pop().remove(); const l = el.childNodes[el.childNodes.length - 2]; if (l && l.nodeType === 3 && !l.data.trim()) l.remove(); };
   const put = text => { const rv = favById(REVIEW), e = rv && rv.items.find(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), it = peekItem(key), l = it && it.lines[idx], ws = e && l && e.parts[0].from === idx ? entryWords(e).map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")) : [];
-    el.innerHTML = cleanText(text).split(" ").map(w => ws.includes(w) ? `<mark>${esc(w)}</mark>` : `<span>${esc(w)}</span>`).join(" "); requestAnimationFrame(fit); };
+    el.innerHTML = cleanText(text).split(" ").map(w => ws.includes(w) ? `<mark>${esc(w)}</mark>` : `<span>${esc(w)}</span>`).join(" ").replace(...TIE); requestAnimationFrame(fit); };
   const k = key + "/" + idx, had = textOf(k), rv = favById(REVIEW), marked = rv && rv.items.some(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), all = it => { const n = noted(key, idx, it); if (!n.text) return; put(asOne(n)); if (n.need) later(el, () => load(n.need).then(x => x && all(it))); else keepLine(k, n.text, idx, n.by, n.up); };
   if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(asOne({ text: had[0], by: had[2], up: had[3] === 3 })); else if (pv) put(pv); if (!had || had.length < 3 || marked) later(el, () => load(key).then(all));
 }
@@ -408,7 +409,7 @@ const Fo = () => import("rg/folders.js");
 /* a saved pankti with the words marked in it lit, here and in a folder's list */
 export function fillEntry(el, e, when = (x, f) => f()) {
   const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];
-  const put = it => { const at = it.lines.findIndex((x, i) => i >= p.from && i <= p.to && !x.hdr), i = at < 0 ? p.from : at, l = it.lines[i]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(w.length ? l.text : asOne(noted(p.key, i, it))).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" "); };
+  const put = it => { const at = it.lines.findIndex((x, i) => i >= p.from && i <= p.to && !x.hdr), i = at < 0 ? p.from : at, l = it.lines[i]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(w.length ? l.text : asOne(noted(p.key, i, it))).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" ").replace(...TIE); };
   el.textContent = e.pv; const it = peekItem(p.key); if (it) put(it); else when(el, () => (marks.length ? Fo().then(m => m.line(e)) : Promise.resolve()).then(l => l || getItem(p.key)).then(put).catch(() => {}));
 }
 export function rename(value, label, save) { import("rg/sheets.js").then(m => m.openName(value, label, save)); }

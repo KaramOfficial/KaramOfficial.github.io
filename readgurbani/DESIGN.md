@@ -250,6 +250,7 @@ swipe-to-dismiss pattern of Android's own lists, and the design files of 4b.
 | **A row** | 64 high at least, a hairline under it, no box. First line what it is, second line where or how much, `ink-2`, never cut in a word. One press opens it. What else can be done with it is behind three dots, `ink-3`, at the lower right, and behind a swipe to the left. Where that is two things, the dots open the row on the same two; where it is more, they open a sheet that lists all of them. |
 | **Beside text** | A button, a time or a cross beside text keeps its own width and place, the same in every row; the text gives way, with … at its end. So every part around a line that stays on one line may be narrower than it (`min-width:0`): one that may not pushes what follows out of the card (31 December, his picture of Recent). |
 | **A notice** | One button stands beside its words. When the buttons leave the words too little room (three of them; two that would break one line; a card with two) the words go over the whole width with the cross at their right, and the buttons in a row under them, on to a second row when the letters are large. |
+| **A dandi** | ॥ and ॥੧॥ stay with the word before them; none begins a row (js/tie.js, SPEC 7.7) |
 | **Looked at** | Whatever is new or changed is looked at in a picture before it goes live, 360 and 412 wide, in the phone's usual letters and in large ones, with the longest pankti and name (README, "A look at a piece"). |
 | **A swipe** | Starts after 10 px sideways and never within 24 px of the screen's edges: those are Android's Back. Up and down is always the page's. The row goes with the finger, one to one. Let go early, it stays open on its buttons or goes home; past half its width, with a tick of the phone, it does the last of them, unless that is asked about first (deleting a Paath): then it only opens. |
 | **What goes** | The row leaves to the side (.18 s), then its room closes (.2 s). A line at the top says so, with Undo for 6 s; several one after another are one line and one Undo. What comes back fades in where it was. |
@@ -850,7 +851,7 @@ One idea: **a hukam is a row of its day**, like a Sehaj Paath's, and nothing els
 
 Loaded once the page stands (js/hukams.js); what opens first doesn't grow.
 
-### 5w. The page goes on at his own speed (30 December; drawn, not in the app)
+### 5w. The page goes on at his own speed (30 December; in the app since r1.151, js/roll.js)
 
 Karam: "once like we have seen like a settled word speed for some time ... a smaller and easy animated something that ... lets the
 person click on it, and then ... it kind of automatically scrolls at the same word speed"; "a person can scroll wherever and
@@ -859,12 +860,11 @@ it just continues ... And then some way of tap the screen and actually like cros
 One idea: **the hand can let go.** While it runs there is only the page. No mic; not Follow me, and not the audio.
 
 - **His speed is in words,** not in pixels: the panktis that pass the reading line, and the words in each. A long pankti gets
-  its time, a title a moment. It is the middle one of the last stretches of some 15 s, so a pause or a look back changes nothing.
-- **The offer:** a round button, 52, the pill's blue, at the right edge a hand's width over the pill: two chevrons down, that sink 3 px and
+  its time, a title a moment. A pause or a look back starts the measuring anew.
+- **The offer:** a round button, 52, the pill's blue, 16 from the right edge and 132 from the lower one: two chevrons down, that sink 3 px and
   come back, once in 2.4 s (still, with reduced motion). It fades in over .4 s and is gone after 8 s. Nothing on the page moves for it.
-- **When:** after a minute and a half of reading by hand, four stretches in a row within a quarter of each other, once a
-  sitting. Not while looking for a place, after a jump, with the controls up, or in Search's Shabads. Left alone in three sittings it stays
-  away; it is always behind the pill's arrow, "Scroll at my speed", beside the audio's own.
+- **When:** after some 75 s of reading by hand, each third of it within a quarter of the whole, once a sitting. Not while looking for a place, after a jump, with the controls up, or in Search's Shabads. Left alone three
+  times it stays away; it is always behind the pill's arrow, "Scroll at my speed", in a row of its own under a hairline.
 - **Pressed:** the button is gone, the page goes on from where it stands, up to speed within a second. It glides evenly: the
   speed changes from pankti to pankti over a second, never in steps.
 - **The hand comes first, and one rule covers it: a drag moves the page, a tap holds it.**
@@ -872,7 +872,7 @@ One idea: **the hand can let go.** While it runs there is only the page. No mic;
     says "faster" or "slower": his speed is measured on, hand and all, a fifth at most each time. A far flick changes only the place.
   - *A tap on the empty page:* it holds still and the controls come, as ever; on the pill's left, where "Following ×" stands, it says
     "Scrolling ×". The × ends it. Another tap puts the controls away and it goes on. So a tap is also a pause, as long as he likes.
-  - *A tap on a word* does what it does today, and holds the page the same way. *Two taps* are full screen as ever; it goes on.
+  - *A tap on a word* does what it does today, and holds the page 2.5 s. *Two taps* are full screen as ever; it goes on.
 - **Ends:** on through Angs, a goal's rounds and into the next Bani, as reading by hand goes on. One Shabad, a folder, the last
   page: it slows down, stops, and the pill is there.
 - **Never two:** Play or the mic ends it. It isn't offered while either is on.
