@@ -437,7 +437,7 @@ bus.on("audio:blocked", n => { paintPlay(); if (n === "NotAllowedError") toast("
 /* shabads stand apart
    In Lines a title looks like any line. Here a title is set as one, with air
    before it; done as each Ang arrives, the line being read held still (§3.2). */
-let laying = false; export const folder = { sw: null, dress: null, back: new Set() };      // a folder's rows: review.js
+let laying = false; export const folder = { sw: null, dress: null, back: new Set(), out: takenOut };      // a folder's rows: review.js
 function setTitles(sec) {
   const it = sec.item; if (sec.dressed === sec.el.firstChild) return;
   sec.dressed = sec.el.firstChild;

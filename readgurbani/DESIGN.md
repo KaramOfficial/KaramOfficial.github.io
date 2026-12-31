@@ -635,6 +635,8 @@ said, Play goes from pankti to pankti, Follow me and the lit pankti work as anyw
   need no chips to jump by. A group's name is 19 with its count at the right, as a day in History.
 - **Under the last row** (30 December: "long and scary"): "That's all 20" at 22, one quiet line about Play, and one wide button, "Next 20". Below it a row, a tick, "Learned", how many. Learned is the
   same page under its own name, without the order. The end of a set is a place to stop, so nothing loads by itself.
+- **Several at once** (r1.154): the title bar becomes the bar for them, in its own colors: ×, "3 chosen" at 19, "All 20" as a quiet pill, and under it Learned, Hard, Download, Remove, each a sign of 24 over its name,
+  a quarter of the width. A ring of 26 at the left of every row, filled with a tick where chosen, and that row's ground tinted from edge to edge. The pill and the dots are away meanwhile.
 - **A flag** of 20 on gold before the place: one he called hard. It is the only sign on a row.
 - **Folders** have the same rows' manners: dots, swipe, Undo. Their panktis stay at the reading size, since a folder is for reading.
 - Empty: "Tap a word while reading and its pankti lands here."

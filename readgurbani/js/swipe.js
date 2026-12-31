@@ -33,7 +33,7 @@ addEventListener("pointerdown", e => {
   if (open && t && t.closest(".sw-acts")) return;
   if (open && open !== r) { shut(); ate = performance.now(); return; }
   if (open && t.closest(".sw-dots")) return;
-  if (!r || !e.isPrimary || r.classList.contains("gone") || t.closest(".fav-grip,.sw-dots,input")) return;
+  if (!r || !e.isPrimary || document.body.classList.contains("ticking") || r.classList.contains("gone") || t.closest(".fav-grip,.sw-dots,input")) return;
   if (e.pointerType === "mouse") { if (open) { shut(); ate = performance.now(); } return; }
   const edge = e.clientX < EDGE || e.clientX > innerWidth - EDGE; if (edge && !open) return;
   d = { r, id: e.pointerId, x: e.clientX, y: e.clientY, base: open ? -wide(r) : 0, on: false, edge, now: 0, v: 0, lx: e.clientX, lt: e.timeStamp };

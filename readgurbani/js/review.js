@@ -2,7 +2,7 @@
    every folder. The page is the reader's own: it is given a folder of twenty instead of all of them (folders.js asks `now`), so Play, loop, Follow me and the place work as in any folder. A set is held as it was begun: what is
    learned or removed leaves it, and nothing moves up from the next. What is learned, hard or asked for again stands on the saved pankti itself (the reader's noteFavs, §12.13), and so goes to the account with it. */
 import { bus, ls, esc } from "gr/util.js";
-import { favById, folderOrder, folderLoops, entryWords, markWord, noteFavs, isReview, REVIEW, settings, activeCtx, getHead, setHead } from "gr/store.js";
+import { favById, removeFav, folderOrder, folderLoops, entryWords, markWord, noteFavs, isReview, REVIEW, settings, activeCtx, getHead, setHead } from "gr/store.js";
 import { peekItem, getItem, forgetItem, itemPlace } from "gr/data.js";
 import { sectionOf, replaceItem, scrollToY } from "gr/stream.js";
 import { player } from "gr/audio.js";
@@ -24,6 +24,12 @@ const css = document.createElement("style"); css.textContent = `
 .rv-card .fav-place{display:flex;align-items:center;gap:7px}.rv-card .flag{width:20px;height:20px;padding:3px;border-radius:6px;background:var(--gold);color:#12306b;flex:none}.rv-card .flag path{fill:currentColor}.sepia .rv-card .flag{color:var(--on-act)}.night .rv-card .flag{background:var(--wash);color:var(--mark)}
 .rv-menu{position:absolute;z-index:6;right:0;top:44px;min-width:200px;padding:6px 0;border-radius:18px;background:var(--tile);box-shadow:var(--float);animation:fade .14s}.rv-menu.up{top:auto;bottom:44px}
 .fav-tools .rv-menu button{display:flex;align-items:center;justify-content:flex-start;gap:16px;width:100%;height:52px;padding:0 20px;font:600 16px/1.3 var(--ui);color:var(--ink);text-align:left}.fav-tools .rv-menu button+button{border-top:1px solid var(--rule)}.rv-menu svg{width:22px;height:22px}
+#tick{display:none}.ticking #top{transform:none!important;visibility:visible!important}.ticking #top>:not(#tick){display:none}.ticking #tick{display:flex;flex-wrap:wrap;align-items:center;flex:1;min-width:0}.ticking #island{visibility:hidden}
+#tick b{flex:1;min-width:0;font-size:19px;font-weight:700;color:var(--act);padding-left:6px;white-space:nowrap}#tick .tk-all{height:40px;padding:0 18px;margin-right:8px;border-radius:99px;background:var(--wash);color:var(--act);font-weight:600;font-size:15.5px}
+.tk-do{flex:0 0 100%;display:flex}.tk-do button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:14px;font:600 13px/1.3 var(--ui);color:var(--act)}.tk-do svg{width:24px;height:24px}.tk-do [aria-pressed=true] path{fill:currentColor}.tk-do button[hidden]{display:none}
+#tick button:active{background:var(--wash)}#tick .tk-all:active{opacity:.6}
+.ticking .rv-card{padding-left:44px}.ticking .rv-card.on{background:var(--wash);box-shadow:-20px 0 var(--wash),20px 0 var(--wash)}.ticking .rv-card .fav-tools{visibility:hidden}
+.tk{display:none}.ticking .tk{display:flex;align-items:center;justify-content:center;position:absolute;left:0;top:19px;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--ink-3);color:#0000}.tk svg{width:18px;height:18px}.ticking .on>.tk{box-shadow:none;background:var(--act);color:var(--on-act)}.night.ticking .on>.tk,.night .ticking .on>.tk{background:var(--mark);color:var(--ground)}
 .rv-end{padding:30px 0 8px}.rv-end h3{font-size:22px;font-weight:700;line-height:1.3;color:var(--act)}.rv-end p{margin-top:2px;font-size:15px;line-height:22px;color:var(--ink-2)}.rv-end .cta{margin:16px 0 0}.rv-end .row{margin-top:14px;border:0;font-weight:600;font-size:17px}.rv-end .row>svg{width:22px;height:22px;color:var(--act)}.rv-end .row small{margin-left:auto;font-size:15.5px;font-weight:450;color:var(--ink-2)}.rv-end .row>svg:last-child{width:20px;height:20px;color:var(--ink-3)}`;
 document.head.appendChild(css);
 
@@ -97,7 +103,7 @@ folder.dress = (el, it) => {
     t.insertAdjacentHTML("beforeend", `<button class="sw-dots" aria-label="Download or remove"${rv ? ' aria-haspopup="menu"' : ""} aria-expanded="false">${ico("dots")}</button>`); c.querySelector(".fav-meta").after(a);
     c.classList.add("sw"); if (folder.back.has(c.dataset.e)) c.classList.add("back");
   });
-  if (rv) { head(el, it); return; }
+  if (rv) { head(el, it); if (ticks) { const I = new Set(it.lines.map(l => l.eid)); ticks.forEach(i => I.has(i) || ticks.delete(i)); ticks.size ? paint() : untick(); } return; }
   const hd = el.querySelector(".book-head"); let a = hd && hd.querySelector(".fav-acts"); if (!hd) return; if (!a) { a = h("div", "fav-acts"); hd.querySelector(".rule").before(a); }      // the folder itself: its name, and away with it (DESIGN 5m)
   [["edit", "Rename", "nameIt"], ["trash", "Delete", "deleteIt"]].forEach(([i, w, f]) => { const b = h("button", "", ico(i) + w); b.onclick = () => import("rg/goalsheet.js").then(m => m[f](it.id)); a.appendChild(b); });
 };
@@ -123,6 +129,47 @@ addEventListener("click", e => {
   const m = b.parentElement.querySelector(".rv-menu"), was = menu; shut(); if (was === m) return; menu = m; m.hidden = false; b.setAttribute("aria-expanded", "true"); y0 = scrollY; m.classList.toggle("up", b.getBoundingClientRect().bottom + 200 > innerHeight); if (!e.detail) m.firstElementChild.focus({ preventScroll: true });
 }, true);
 addEventListener("scroll", () => { if (menu && Math.abs(scrollY - y0) > 20) shut(); }, { passive: true }); addEventListener("keydown", e => { if (menu && e.key === "Escape") { const d = menu.parentElement.querySelector(".sw-dots"); shut(); d.focus({ preventScroll: true }); e.stopPropagation(); } }, true);
+
+/* ---------- several at once ---------- */
+/* a pankti held for half a second is ticked, and a press ticks more; the title bar has what can be done with them (Karam, 30 December: hold to choose several, "like Gmail"). With Follow me on a hold is the voice's, as everywhere (pin.js) */
+let ticks = null, bar = null, wait = 0, from = null, eaten = -Infinity, ran = -Infinity, finger = false; const HOLD = 480, SLIP = 9, cardsOn = () => [...document.querySelectorAll("#stream .rv-card:not(.gone)")], still = () => { clearTimeout(wait); wait = 0; };
+/* the rows grow narrower, so taller, and back: the one under the finger, or the first in sight, stays where it is */
+function steady(c, f) { c = c || cardsOn().find(x => x.getBoundingClientRect().bottom > 120); const t = c && c.getBoundingClientRect().top; f(); if (c && c.isConnected) { const d = c.getBoundingClientRect().top - t; if (Math.abs(d) > 1) scrollToY(scrollY + d); } }
+function tick(c) {
+  if (!ticks) { if (!c) return; ticks = new Set(); shut(); Sw.shut(); if (!bar) build(); steady(c, () => body.classList.add("ticking")); openSurface("ticks", untick); setBars(true); }
+  if (c) { const id = c.dataset.e; ticks.has(id) ? ticks.delete(id) : ticks.add(id); } if (!ticks.size) return untick(); paint();
+}
+export function untick() { if (!ticks) return; ticks = null; closeSurface("ticks"); steady(null, () => body.classList.remove("ticking")); cardsOn().forEach(c => { c.classList.remove("on"); c.removeAttribute("role"); c.removeAttribute("aria-checked"); c.removeAttribute("tabindex"); }); }
+const chosen = () => all().filter(e => ticks && ticks.has(e.id));
+function paint() {
+  const C = cardsOn(), n = ticks.size, whole = C.every(c => ticks.has(c.dataset.e)); C.forEach(c => { const on = ticks.has(c.dataset.e); c.classList.toggle("on", on); c.setAttribute("role", "checkbox"); c.setAttribute("aria-checked", String(on)); c.tabIndex = 0; if (!c.querySelector(":scope>.tk")) c.insertAdjacentHTML("afterbegin", `<i class="tk">${ico("check")}</i>`); });
+  bar.querySelector("b").textContent = n + " chosen"; const w = bar.querySelector(".tk-all"); w.textContent = whole ? "None" : "All " + C.length; const h_ = bar.querySelector("[data-t=hard]"), L = bar.querySelector("[data-t=learned]"); h_.hidden = !!st.learned; h_.setAttribute("aria-pressed", String(chosen().every(e => e.hard))); L.innerHTML = st.learned ? ico("undo") + "Review" : ico("check") + "Learned";
+}
+function build() {
+  bar = h("div", "", `<button class="ic tk-x" aria-label="Done choosing">${ico("close")}</button><b role="status"></b><button class="tk-all"></button><div class="tk-do" role="toolbar" aria-label="With the chosen ones"><button data-t="learned"></button><button data-t="hard">${FLAG}Hard</button><button data-t="dl">${ico("download")}Download</button><button data-t="del">${ico("trash")}Remove</button></div>`); bar.id = "tick"; document.getElementById("top").appendChild(bar);
+  bar.addEventListener("click", e => { e.stopPropagation(); const b = e.target.closest("button"); if (!b || !ticks) return; if (b.matches(".tk-x")) return untick(); if (b.matches(".tk-all")) { const C = cardsOn(); if (C.every(c => ticks.has(c.dataset.e))) return untick(); C.forEach(c => ticks.add(c.dataset.e)); return paint(); } all_[b.dataset.t](); });
+}
+const all_ = {
+  learned() { const on = !st.learned, t = Date.now(), I = chosen(), was = I.map(e => [e.id, { done: e.done || 0 }]), n = I.length; untick(); if (!noteFavs(REVIEW, was.map(([i], k) => [i, { done: on ? t - k : 0 }]))) return; showFloat(on ? n > 1 ? n + " learned" : "Learned" : n > 1 ? n + " back in Review" : "Back in Review", [["Undo", () => noteFavs(REVIEW, was)]], 6000, "learned"); },
+  hard() { const I = chosen(), off = I.every(e => e.hard), t = Date.now(), was = I.map(e => [e.id, { hard: e.hard || 0 }]), n = I.length; untick(); if (noteFavs(REVIEW, I.map((e, k) => [e.id, { hard: off ? 0 : e.hard || t - k }]))) showFloat(off ? n > 1 ? n + " not hard any more" : "Not hard any more" : n > 1 ? n + " called hard" : "Called hard", [["Undo", () => noteFavs(REVIEW, was)]], 6000, "learned"); },
+  del() { const I = chosen().map(e => e.id); untick(); I.forEach(i => { const u = removeFav(REVIEW, i); if (u) folder.out(REVIEW, u); }); },
+  dl() { const I = chosen().map(e => e.id); untick(); const u = { progress: m => showFloat(m, [], 0, "download"), done: m => showFloat(m, [], 3500, "download"), fail: m => showFloat(m, [], 4500, "download") }; import("gr/download.js").then(m => m.downloadFav(REVIEW, I, u)).catch(() => u.fail("The download couldn't start. Check your connection.")); }
+};
+addEventListener("scroll", () => { ran = performance.now(); }, { passive: true });
+addEventListener("pointerdown", e => {
+  still(); eaten = -Infinity; finger = e.pointerType !== "mouse"; const c = e.target.closest && e.target.closest("#stream .rv-card"); if (!c || ticks || !e.isPrimary || e.button > 0 || body.matches(".fm-on,.finding,.sheet-open") || e.target.closest("button,.sw-acts") || c.matches(".open,.gone") || performance.now() - ran < 90) return;
+  from = { x: e.clientX, y: e.clientY }; wait = setTimeout(() => { wait = 0; eaten = Infinity; try { navigator.vibrate && navigator.vibrate(10); } catch {} if (c.isConnected) tick(c); }, HOLD);
+}, { capture: true, passive: true });
+addEventListener("pointermove", e => { if (wait && e.isPrimary && Math.hypot(e.clientX - from.x, e.clientY - from.y) > SLIP) still(); }, { capture: true, passive: true });
+addEventListener("pointerup", () => { still(); if (eaten === Infinity) eaten = performance.now() + 400; }, { capture: true, passive: true });
+addEventListener("pointercancel", () => { still(); eaten = -Infinity; }, { capture: true, passive: true });
+addEventListener("contextmenu", e => { if (finger && (wait || eaten > -Infinity) && e.target.closest && e.target.closest("#stream .rv-card")) e.preventDefault(); }, { capture: true });
+/* while choosing, a press on the page ticks or unticks and does nothing else */
+addEventListener("click", e => {
+  if (performance.now() < eaten) { eaten = -Infinity; e.stopPropagation(); e.preventDefault(); return; } if (!ticks || !e.target.closest || !e.target.closest("#stream")) return; const c = e.target.closest(".rv-card"); e.stopPropagation(); e.preventDefault(); if (c) tick(c);
+}, true);
+addEventListener("keydown", e => { if (!ticks) return; if (e.key === "Escape") { untick(); e.stopPropagation(); return; } const c = (e.key === " " || e.key === "Enter") && e.target.matches && e.target.matches(".rv-card") && e.target; if (c) { e.preventDefault(); e.stopPropagation(); tick(c); } }, true);
+bus.on("fm", f => { if (f && f.on) untick(); }); bus.on("ctx:entered", untick);
 
 /* a word pressed on this page is marked, or its mark goes (Karam: "let me click a highlighted word in review to remove it's highlight also let's me highlight a non highlighted one") */
 export function word(idx, wi) {
