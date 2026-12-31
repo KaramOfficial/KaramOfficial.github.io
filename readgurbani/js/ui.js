@@ -194,7 +194,7 @@ let due = 0; const spot = () => activeCtx() + JSON.stringify(E.headRef()), ask =
 bus.on("landed", () => { const n = Date.now() - due; if (n > 890) { if (n < 3e4) ask(); due = 0; } });
 function paintWay() {
   const on = !covered(), fm = fmOn(), far = fm && fmTakes && player.paused ? taken : rec.show && (!hidden || called || fm);  // Follow me: the page is with the light until a hand takes it, however long the pankti
-  const open = offer || !hidden && jumped, u = on && !fm && open && (E.canUndo() || !!wayBack), r = on && !fm && open && (E.canRedo() || !!wayOn), c = on && far;
+  const open = offer || !hidden && jumped, u = on && open && (fm ? !!wayBack && wayBack.fm : E.canUndo() || !!wayBack), r = on && !fm && open && (E.canRedo() || !!wayOn), c = on && far;
   if ($("undoBtn").hidden === u) $("undoBtn").hidden = !u;
   if ($("redoBtn").hidden === r) $("redoBtn").hidden = !r;
   if ($("recenterBtn").hidden === c) $("recenterBtn").hidden = !c;

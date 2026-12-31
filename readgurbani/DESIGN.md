@@ -752,6 +752,7 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
   30 December: "The window should say Pramaan somewhere coz I was saying Mangal but it's actually Pramaan. Mangal is something else";
   "Pramaan can switch quickly from one shabad to another but always will be one line". His first words above say mangals for it.) Two looks were turned down:
   one line on white over the pill, and a white window of three panktis ("I don't like the new window design. Try something else maybe similar to that pill").
+  *As built it is the part under "The pill: Fateh, Jaap, Pramaans" below; where that differs from the next lines, that holds.*
   - **The pill grows one part taller.** The same blue, the same 300 px, 30 round: over its row "Pramaan" in gold, 14, its Ang at the right, and the pankti
     in white at 20, on two rows when it is long. With the controls away that part stands alone where the pill does. No second thing floats over the page.
   - *Several panktis of it* (Karam, 30 December: "Can this be built for multiple panktis?" "Pramaan"). One is sung: one is shown. When he goes on in that
@@ -762,9 +763,10 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
     A press opens that Shabad as the page, still following, with Undo. A swipe to the side puts it away, as the row over the pill.
   - *It goes* once a pankti of the page's own Shabad is sung again. Through music it stays. The page behind never moves for it.
 
-- **The pill: Fateh, Jaap, Pramaans** (since r1.148 for Fateh and Jaap, js/over.js; Pramaans drawn). Karam, 30 December: "Pramaan" on it is limiting, "maybe nothing just a an arrow when there's more. Not sure", it "can have Jaap,
+- **The pill: Fateh, Jaap, Pramaans** (Fateh and Jaap since r1.148, Pramaans found by ear since r1.149; js/over.js). Karam, 30 December: "Pramaan" on it is limiting, "maybe nothing just a an arrow when there's more. Not sure", it "can have Jaap,
   Pramaans, Fateh"; and of Fateh: "In case of Hukum the Fateh can show up in the bottom pill? Right", "as soon as it's said". So there is one part over the pill's row for all that is sung or said and isn't on the page, and no word for what it is.
-  - *The words, centered,* white at 21, 28 under the top, over a hairline and the row; the pill is 28 round while it is there. Fateh on its two lines, Jaap on one, or two when long. A Pramaan stands at the left, with its name and Ang under it.
+  - *The words, centered,* white at 21, 28 under the top, over a hairline and the row; the pill is 28 round while it is there. Fateh on its two lines, Jaap on one, or two when long. A Pramaan stands at the left, white,
+    those beside it in its Shabad at half, and under them "Pramaan" and its Ang at 14 in `--ink-2`.
   - *One arrow at its top,* down: it folds. Folded there is a tab 56 by 19 on the pill with the arrow up, and no word; it stays folded for whatever comes next, until it is opened or Follow me is closed.
   - *With the controls away* it stands where the pill does, alone. Folded then, only the page. Not in the full bar, nor while the app's audio plays.
   - *It goes* once the Shabad is gone on with (after 4 s at least, so that it can be read), else 15 s after Fateh and 20 s after Jaap's last word. The page behind doesn't move, and Recenter stands over it.
@@ -785,7 +787,7 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
     No fifth button in the pill: "Following" would have no room, and Save stays. One is taken off where it was added, by its check in the search, which shows the chosen first.
   - **They stay with the Shabad** on this phone: opened again, its pins are there and its Pramaans stand folded. One that is heard shows while it is sung, then the chosen come back.
 
-**How a Pramaan is found** (thought through and tried on his Kirtan log and on made-up singing; not built)
+**How a Pramaan is found** (tried on his Kirtan logs and on made-up singing; built in r1.149, the reader's `js/pramaan.js`)
 
 1. Follow me stays as it is. On this page its text is the one Shabad, so it already says of each word whether it is that Shabad's. That is
    the question a Pramaan needs answered first, and it costs nothing.

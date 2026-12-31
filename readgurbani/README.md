@@ -237,6 +237,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.25 | r1.141, t136 | Kirtan's matching anew (FOLLOW.md): which part of the Shabad is sung, by its first word when only one part has it, by the next one or two when several do; a word they share moves nothing. The held pankti's part that is sung is bright. After Fateh or Jaap the light doesn't make up for the time. Of titles that begin alike, the closest. Paath and hukams as in 1.24 |
 | 1.26 | r1.143, t137 | It says that it is sung also when that is known from the start, from the singing just before, or ended by Fateh. How it follows is as in 1.25 |
 | 1.27 | r1.148, t140 | It says which Jaap is sung, and that and Fateh show over the pill. How it follows is as in 1.26: every log replays the same |
+| 1.28 | r1.149, t141 | A Pramaan is found by ear and shows over the pill, while a Shabad alone on the page is sung. How it follows is as in 1.27: every log replays the same |
 
 ## Longer notes
 
@@ -256,7 +257,7 @@ What some files say at length, kept here so that the app itself stays light (SPE
 - `js/hukams.js`, fetched with ends.js: hukams in History (SPEC 17). It hears of one from Follow me's `fm:at`, `fm:aside` and `fm:sings`, keeps it in
   `rg-hukams` (on the account `rg_hukams`), and hands its rows to histday.js. Where a hukam was stays in `rg-hukam-where`, on the phone alone, as a Bhog heard here in `rg-bhogs`
   and when a question was shown in `rg-asked`. The answer to it is `q` on the Paath (`rg-paaths`). `rg-looked` is what bhog.js has looked back over. The notification is shown by `sw.js`, which leaves what was pressed on it in the cache `rg-kept`.
-- `js/over.js`, fetched when Follow me first runs: Fateh and Jaap over the pill (SPEC 3.12, DESIGN 5q). It hears `fm:aside` and, from the reader's t140, `fm:jaap {t: its words, end: heard to its end}`; the words are put together in the reader's `js/jaap.js` (`say`; how often it is right: `tools/followme/says.mjs` there). It writes `pill` in Follow me's log.
+- `js/over.js`, fetched when Follow me first runs: Fateh, Jaap and a Pramaan over the pill (SPEC 3.12, DESIGN 5q). It hears `fm:aside`, from the reader's t141 `fm:pramaan {key, idx, more}` (its `js/pramaan.js`; measured with `tools/followme/pramaan.mjs`), and, from the reader's t140, `fm:jaap {t: its words, end: heard to its end}`; the words are put together in the reader's `js/jaap.js` (`say`; how often it is right: `tools/followme/says.mjs` there). It writes `pill` in Follow me's log.
 - `js/kirtans.js`, fetched after it: Kirtan in History (SPEC 18). It hears `fm:sings`, `fm:at` and `fm:refrain`, keeps what it noted in `rg-kirtans` and what is being sorted out in `rg-sung`, so a page
   put away in the middle of it loses nothing. `js/around.js` decides what a hukam, a Kirtan or a sung part of a reading is, for all of History; how: HISTORY.md. `histday.js` takes both kinds of notes the same way (`withNotes`); a reading's details are `js/reading.js`, fetched when one is opened
 - `js/ends.js`: The end of a Bani without a goal, once it is complete: the goal's own line under its last pankti (DESIGN 5a). When a Bani is complete is today.js (`sees`, by hand) and goal.js (`complete`, by hand, by ear and with Follow me).
