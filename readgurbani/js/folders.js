@@ -3,7 +3,8 @@
    Ang, and nothing else of it. What is built is the same to the last number; only where it is read from is new. What isn't kept yet comes from its Ang as before, and is kept from then on. */
 import * as data from "gr/data-own.js";
 import { bus, previewText, cleanText } from "gr/util.js";
-import { getFavs, favById, folderOrder, entryWords } from "gr/store.js";
+import { getFavs, favById, folderOrder, entryWords, isReview } from "gr/store.js";
+import * as Rv from "rg/review.js";
 
 /* one record for an Ang or Bani: { n: its lines, d: its length, segs, L: { idx: line }, at }. Of the line after a saved one only its start is there: a clip runs up to it */
 let M = null, dbP = null, readP = null;
@@ -30,9 +31,9 @@ const made = new Map(); export const peek = k => (made.get(k) || {}).it || null,
 export function item(k) { let h = made.get(k); if (!h) { h = {}; made.set(k, h); h.p = load(k.slice(2)).catch(() => null).then(it => it || data.getItem(k)).then(it => h.it = it).catch(e => { if (made.get(k) === h) made.delete(k); throw e; }); } return h.p; }
 /* the folder, ready to be read. null: the reader's own way */
 async function load(id) {
-  const f = favById(id); if (!f) return null; await read(); const W = wanted(), mine = new Set(f.items.flatMap(e => e.parts.map(p => p.key)));
+  const f = favById(id); if (!f) return null; await read(); const W = wanted(), set = isReview(id) ? Rv.now() : { items: f.items }, mine = new Set(set.items.flatMap(e => e.parts.map(p => p.key)));
   await fetchAll([...mine].filter(k => !whole(M.get(k), W.get(k))), W, 12);
-  const items = {}; for (const k of mine) { const r = M.get(k); if (!r) continue; const lines = new Array(r.n); for (const i in r.L) lines[i] = r.L[i]; items[k] = { lines, duration: r.d, segs: r.segs }; } return data.buildFav(f, items);
+  const items = {}; for (const k of mine) { const r = M.get(k); if (!r) continue; const lines = new Array(r.n); for (const i in r.L) lines[i] = r.L[i]; items[k] = { lines, duration: r.d, segs: r.segs }; } return data.buildFav({ ...f, items: set.sort === "new" ? [...set.items].reverse() : set.items }, items, set.sort)      /* it puts them in order again: those of one moment, or of none, by which was saved last */;
 }
 /* one saved pankti with words marked in it, for a preview: a stand-in for its Ang with that line alone; null if it isn't kept */
 export async function line(e) { await read(); const p = e.parts[0], r = M.get(p.key), l = r && whole(r, [{ from: p.from, to: p.from, rv: true, pv: e.pv }]) && r.L[p.from]; if (!l) return null; const lines = new Array(r.n); lines[p.from] = l; lines.findIndex = () => p.from; return { lines }; }
@@ -40,7 +41,7 @@ export async function line(e) { await read(); const p = e.parts[0], r = M.get(p.
 /* the pankti a folder is left at, for a preview: its line n, as the folder would have it (with the lines saved together with it), from what is kept or from that one Ang. Nothing else is waited for, whatever is kept by then and whatever the phone saves on
    (Karam, 30 December: "This was showing as full multiline before"). pv: how it began when it was left; should the order have changed since, it is the pankti that begins so. null: only the folder itself can tell */
 export async function at(k, n, pv) {
-  const f = favById(k.slice(2)); if (!f) return null; await read(); const own = (pv || "").replace(/ …$/, ""), E = folderOrder(f), near = []; let z = n;
+  const f = favById(k.slice(2)); if (!f) return null; await read(); const own = (pv || "").replace(/ …$/, ""), E = isReview(f.id) ? Rv.now().items : folderOrder(f), near = []; let z = n;
   for (const e of E) for (const p of e.parts) { const c = Math.max(p.to, p.from) - p.from + 1; if (z >= 0 && z < c) near.push([e, p, z]); z -= c; }
   if (own) for (const e of E) if (e.pv && (e.pv.startsWith(own) || own.startsWith(e.pv.replace(/ …$/, "")))) near.push([e, e.parts[0], 0]);
   for (const [e, p, i] of near.slice(0, 4)) {
@@ -61,3 +62,4 @@ export const fill = () => busy = busy || (async () => {
 let full = false; const waits = []; export const ready = () => full ? Promise.resolve() : new Promise(ok => waits.push(ok));
 const soon = (ms = 1500) => { clearTimeout(timer); timer = setTimeout(async () => { if (!await fill() && !document.hidden) soon(30000); }, ms); };
 bus.on("favs", () => soon()); bus.on("fm", f => { if (!f.on) soon(5000); }); document.addEventListener("visibilitychange", () => { if (!document.hidden && !full) soon(3000); }); soon(2500);
+export const turn = Rv.turn;

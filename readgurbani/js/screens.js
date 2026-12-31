@@ -382,11 +382,11 @@ function below(page, nit) {
   car.appendChild(btn("paath add", ico("plus") + "<span>Another Sehaj Paath</span>", another));
   sp.appendChild(car); page.appendChild(sp);
 
-  const rv = favById(REVIEW), n = rv ? rv.items.length : 0;
+  const rv = (favById(REVIEW) || { items: [] }).items.filter(e => !e.done), n = rv.length;
   if (n) {
     const b = h("section", { class: "blk" }, `<h2><span>Review</span><small>${n} ${n === 1 ? "pankti" : "panktis"}</small></h2>`), r = h("div", { class: "rows" });
-    [...rv.items].sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3).forEach(e => {
-      const w = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(placeName(e.parts[0].key))}</span></span>${ico("chev-r")}`, () => read(() => E.openFavAt(REVIEW, e.id), { from: w.querySelector("b"), key: "f:" + REVIEW, idx: () => getHead().idx }));
+    rv.sort((a, c) => (c.ts || 0) - (a.ts || 0)).slice(0, 3).forEach(e => {
+      const w = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(placeName(e.parts[0].key))}</span></span>${ico("chev-r")}`, () => read(() => openAt(REVIEW, e.id), { from: w.querySelector("b"), key: "f:" + REVIEW, idx: () => getHead().idx }));
       r.appendChild(w); fillEntry(w.querySelector("b"), e, later);
     });
     if (n > 3) r.appendChild(btn("row more", `<span class="r-t">All of Review</span>${ico("chev-r")}`, () => read(() => E.openFav(REVIEW))));
@@ -406,6 +406,8 @@ async function paathLine(el, key, idx, pv) {
   if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(asOne({ text: had[0], by: had[2], up: had[3] === 3 })); else if (pv) put(pv); if (!had || had.length < 3 || marked) later(el, () => load(key).then(all));
 }
 const Fo = () => import("rg/folders.js");
+/* a saved pankti in its folder; in Review the set that has it */
+export const openAt = (id, eid) => Fo().then(m => id === REVIEW && m.turn(eid)).catch(() => {}).then(() => E.openFavAt(id, eid));
 /* a saved pankti with the words marked in it lit, here and in a folder's list */
 export function fillEntry(el, e, when = (x, f) => f()) {
   const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];

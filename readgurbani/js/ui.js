@@ -273,7 +273,7 @@ addEventListener("touchstart", e => { finger = true; touchY = e.touches[0] ? e.t
 ["touchend", "touchcancel"].forEach(ev => addEventListener(ev, e => { if (e.touches.length < 2) pinch = 0; if (!e.touches.length) { E.setHandDown(false); if (ev === "touchend") finger = false; } }, { passive: true }));
 addEventListener("touchmove", e => {
   if (away(e)) return;
-  if (Sw && Sw.moving()) return;  // a row under the finger, not the page
+  if (folder.sw && folder.sw.moving()) return;  // a row under the finger, not the page
   if (pinch && e.touches.length === 2) {  // two fingers: the text itself grows or shrinks
     if (activeCtx() === "fav:" + REVIEW) return;  // Review is a list: its size is its own (DESIGN 5k)
     const r = gap(e) / pinch; if (r > 1.16 || r < 0.86) { stepFont(r > 1 ? 1 : -1, true); pinch = gap(e); }
@@ -333,7 +333,7 @@ document.addEventListener("click", e => {
     if (tap.n === 1 && wEl && wEl.dataset.w != null) {  // one word, alone, and into Review once no second tap comes
       byHand = player.paused || !settings.autoScroll; lite(wEl); if (!player.paused) player.pause();
       sayWord(key, idx, wi, wEl, { free: true });
-      markT = setTimeout(() => toReview(key, idx, wi), TAP_GAP);
+      markT = setTimeout(() => key === "f:" + REVIEW ? inReview(m => m.word(idx, wi)) : toReview(key, idx, wi), TAP_GAP);
       return;
     }
     stopWord();
@@ -367,8 +367,9 @@ function empty(e) {
   if (two && canFull) { const on = !isFull(); toggleFull(); setBars(!on); } else toggle();
 }
 const peek = eid => import("rg/sheets.js").then(m => m.openPeek(REVIEW, eid));
+const inReview = f => import("rg/review.js").then(f).catch(() => {});
 async function toReview(key, idx, wi) {
-  const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return null;
+  const r = await E.addReview(key, idx, wi).catch(() => null); if (!r) return null; if (r.dup || r.e.done) inReview(m => m.again(r.e));
   const el = lineEl(key, idx); if (el) { el.classList.remove("marked"); void el.offsetWidth; el.classList.add("marked"); setTimeout(() => el.classList.remove("marked"), 1200); }
   const open = ["Open", () => peek(r.e.id)];
   if (r.word != null) showFloat("Marked in Review", [open, ["Undo", () => markWord(REVIEW, r.e.id, r.word, false)]], 5000, "review");
@@ -436,27 +437,12 @@ bus.on("audio:blocked", n => { paintPlay(); if (n === "NotAllowedError") toast("
 /* shabads stand apart
    In Lines a title looks like any line. Here a title is set as one, with air
    before it; done as each Ang arrives, the line being read held still (§3.2). */
-let laying = false, Sw = null; const backNow = new Set();
-/* a folder's rows (DESIGN 5k): the reader's own buttons, moved behind a swipe and three dots */
-function dressFolder(el, it) {
-  if (!Sw) import("rg/swipe.js").then(m => { Sw = m; }, () => {});
-  el.querySelectorAll(".fav-card").forEach(c => {
-    const t = c.querySelector(".fav-tools"), a = document.createElement("div"); a.className = "sw-acts";
-    [["dl", "download", "Download"], ["del", "trash", "Remove"]].forEach(([k, i, w]) => { const b = t.querySelector(".fav-" + k); b.removeAttribute("aria-label"); b.innerHTML = ico(i) + `<span>${w}</span>`; a.appendChild(b); });
-    t.insertAdjacentHTML("beforeend", `<button class="sw-dots" aria-label="Download or remove" aria-expanded="false">${ico("dots")}</button>`); c.querySelector(".fav-meta").after(a);
-    c.classList.add("sw"); if (backNow.has(c.dataset.e)) c.classList.add("back");
-  });
-  if (!isReview(it.id)) {  // the folder itself: its name, and away with it (DESIGN 5m)
-    const hd = el.querySelector(".book-head"); let a = hd && hd.querySelector(".fav-acts"); if (!hd) return; if (!a) { a = document.createElement("div"); a.className = "fav-acts"; hd.querySelector(".rule").before(a); }
-    [["edit", "Rename", "nameIt"], ["trash", "Delete", "deleteIt"]].forEach(([i, w, f]) => { const b = document.createElement("button"); b.innerHTML = ico(i) + w; b.onclick = () => import("rg/goalsheet.js").then(m => m[f](it.id)); a.appendChild(b); }); return;
-  }
-  const n = it.lines.length, en = el.querySelector(".en-title"), no = el.querySelector(".fav-empty"); if (en) en.textContent = n ? n + (n === 1 ? " pankti" : " panktis") : ""; if (no) no.textContent = "Tap a word while reading and its pankti lands here.";
-}
+let laying = false; export const folder = { sw: null, dress: null, back: new Set() };      // a folder's rows: review.js
 function setTitles(sec) {
   const it = sec.item; if (sec.dressed === sec.el.firstChild) return;
   sec.dressed = sec.el.firstChild;
   sec.el.querySelectorAll(".p,.w").forEach(w => { const t = w.textContent.trim(); if (t.length <= 12 && /[॥।\]\[]/.test(t) && /^[॥।\]\[0-9੦-੯]+$/.test(t)) { w.classList.add("dn"); if (t.length <= 5) w.classList.add("whole"); } });  // ] and [ are the dandis of the hand-written fonts
-  if (it.kind === "fav") { dressFolder(sec.el, it); return; }
+  if (it.kind === "fav") { if (folder.dress) folder.dress(sec.el, it); return; }
   /* each line by its own number: on the page of one Shabad the Ang's other lines are gone */
   sec.el.querySelectorAll("p.line").forEach((el, n) => { const i = +el.dataset.i, l = it.lines[i], is = !!(l && l.hdr && !l.mool); el.classList.toggle("title", is); el.classList.toggle("opens", is && n > 0 && !it.lines[i - 1].hdr); });
 }
@@ -599,7 +585,7 @@ document.addEventListener("click", e => {
   if ((t = at(".fav-del"))) {
     const c = t.closest(".fav-card"), id = folderAt(t); if (!c || !id || c.classList.contains("gone")) return;
     const eid = c.dataset.e, near = (x, to) => { do x = x[to]; while (x && x.matches(".gone")); return x; }, hd = near(c, "previousElementSibling"), nx = near(c, "nextElementSibling");
-    const go = () => { const u = removeFav(id, eid); if (u) takenOut(id, u); }; if (Sw) Sw.leave(c, go, hd && hd.matches(".rv-group") && !(nx && nx.matches(".fav-card")) ? [hd] : []); else go();  // the last of its day takes the day's name along
+    const go = () => { const u = removeFav(id, eid); if (u) takenOut(id, u); }; if (folder.sw) folder.sw.leave(c, go, hd && hd.matches(".rv-group") && !(nx && nx.matches(".fav-card")) ? [hd] : []); else go();  // the last of its day takes the day's name along
   } else if ((t = at(".fav-fold, .fav-fold-all, .fav-pv"))) {
     const on = t.classList.contains("fav-pv") ? false : !settings.favCompact;
     if (on !== settings.favCompact) { setSetting("favCompact", on); setFavCompact(on, t.closest(".fav-card")); }
@@ -613,16 +599,11 @@ document.addEventListener("click", e => {
     import("gr/download.js").then(m => m.downloadFav(id, c ? c.dataset.e : null, u)).catch(() => u.fail("The download couldn't start. Check your connection."));
   }
 });
-/* the last one taken out, here or elsewhere: the reader's engine draws no empty list, and its row stayed */
-bus.on("favs", async () => {
-  const c = activeCtx(), id = c.startsWith("fav:") && c.slice(4), key = "f:" + id, f = id && favById(id); if (!f || f.items.length || !sectionOf(key)) return;
-  const it = await getItem(key).catch(() => null); if (it && !it.lines.length && sectionOf(key)) replaceItem(key, it, null);
-});
 /* several taken out one after another: one line, and one Undo for all of them */
 let bin = null;
 function takenOut(id, u) {
   if (!bin || bin.id !== id || !notes.includes(bin.n)) bin = { id, all: [] }; const b = bin, k = b.all.push(u);
-  b.n = showFloat((k > 1 ? k + " removed from " : "Removed from ") + (favById(id) || {}).name, [["Undo", () => { b.all.forEach(x => backNow.add(x.e.id)); setTimeout(() => backNow.clear(), 900); [...b.all].reverse().forEach(x => restoreFav(id, x)); }]], 6000, "taken-out");
+  b.n = showFloat((k > 1 ? k + " removed from " : "Removed from ") + (favById(id) || {}).name, [["Undo", () => { b.all.forEach(x => folder.back.add(x.e.id)); setTimeout(() => folder.back.clear(), 900); [...b.all].reverse().forEach(x => restoreFav(id, x)); }]], 6000, "taken-out");
 }
 let drag = null;
 document.addEventListener("pointerdown", e => {

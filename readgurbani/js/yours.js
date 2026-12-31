@@ -5,7 +5,7 @@ import { itemPlace } from "gr/data.js";
 import { getFavs, favById, addFolder, renameFolder, isReview, REVIEW } from "gr/store.js";
 import * as E from "gr/engine.js";
 import { ico } from "rg/ui.js";
-import { h, read, openBani, rename, howFar } from "rg/screens.js";
+import { h, read, openAt, openBani, rename, howFar } from "rg/screens.js";
 import { entry, pankti } from "rg/histday.js";
 import { placeOf, today } from "rg/today.js";
 import { goals } from "rg/goal.js";
@@ -24,9 +24,9 @@ function goalRow(c, G, t) {
   if (p) pankti(p, "b:" + id, at.idx, at.pv || (at.idx ? "" : b.pa), !at.idx);
 }
 function favRow(c, f) {
-  const rv = isReview(f.id), n = f.items.length, e = f.items[n - 1], name = rv ? "Review" : f.name, open = () => read(() => E.openFav(f.id));
+  const rv = isReview(f.id), I = f.items.filter(e => !e.done), n = I.length, e = I[n - 1], name = rv ? "Review" : f.name, open = () => read(() => E.openFav(f.id));
   const p = entry(c, `<b class="${/[\u0A00-\u0A7F]/.test(name) ? "pa" : ""}">${esc(name)}</b>${n ? `<span class="tm">${n}</span>` : ""}`, e ? esc(itemPlace(e.parts[0].key)) : `<span class="full">${rv ? "Tap a word while reading and its pankti lands here" : "Nothing saved yet"}</span>`,
-    open, { "data-k": "fv:" + f.id, "aria-label": `${name}, ${n || "nothing"} saved` }, e && (() => read(() => E.openFavAt(f.id, e.id))));
+    open, { "data-k": "fv:" + f.id, "aria-label": `${name}, ${n || "nothing"} saved` }, e && (() => read(() => openAt(f.id, e.id))));
   if (p) pankti(p, e.parts[0].key, e.parts[0].from, e.pv, true);
 }
 export function drawYours(pg) {

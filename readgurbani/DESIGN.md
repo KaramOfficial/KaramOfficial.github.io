@@ -626,12 +626,16 @@ said, Play goes from pankti to pankti, Follow me and the lit pankti work as anyw
 
 - **A row** is the pankti at 22, whole, with its marked word, and under it where it is from. Nothing else but the three dots.
   The size is the list's own; the text size, and two fingers, belong to the reading pages. The letter is the one chosen there. Always from the left, Centered or not.
-- **To the left** under a finger: Download, then Remove, each 84 wide, as tall as the row. Past half the row Remove fills
-  all of it, and letting go removes. The three dots open the same two, for whoever doesn't swipe, for a mouse and for the keys.
+- **To the left** under a finger (r1.153): round buttons of 48 on the page itself, their names in 13 under them, 88 wide each: Hard (a flag on the tile's color, gold and
+  filled once it is) and Learned (a tick on the action's color). No panels: the row slides and the page stays quiet. Past half the row Learned is one long button of 52 with its
+  name, and letting go does it. In a folder the same shapes are Download and Remove.
+- **The three dots** in Review open a small menu, Download and Remove, on the tile with 18 px corners, under the dots or above them where there is no room. In a folder they open the row.
 - One row stands open at a time. A press anywhere else, a scroll or Escape closes it and does nothing more.
-- **The head:** Review at 34, how many, and Download all as a sign at the right. Then By day, By source, Your order; and,
-  with two groups or more, a chip to each. A group's name is 19 with its count at the right, as a day in History.
-- **Your order** keeps its handle, left of the dots.
+- **The head:** Review at 34, how many ("20 of 497"), and Download all as a sign at the right. Then By day, By source, Hard. Twenty rows
+  need no chips to jump by. A group's name is 19 with its count at the right, as a day in History.
+- **Under the last row** (30 December: "long and scary"): "That's all 20" at 22, one quiet line about Play, and one wide button, "Next 20". Below it a row, a tick, "Learned", how many. Learned is the
+  same page under its own name, without the order. The end of a set is a place to stop, so nothing loads by itself.
+- **A flag** of 20 on gold before the place: one he called hard. It is the only sign on a row.
 - **Folders** have the same rows' manners: dots, swipe, Undo. Their panktis stay at the reading size, since a folder is for reading.
 - Empty: "Tap a word while reading and its pankti lands here."
 

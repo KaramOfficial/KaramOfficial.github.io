@@ -66,7 +66,7 @@ addEventListener("click", e => {
   const t = e.target, b = t.closest && t.closest(".sw-dots"), inside = t.closest && t.closest(".sw-acts");
   if (performance.now() - ate < 600 && !inside) { ate = -1e9; e.stopPropagation(); e.preventDefault(); return; }
   if (inside && t.closest("button") && t.closest("button") !== inside.lastElementChild) setTimeout(shut);      // done, and the row goes home
-  if (b) { const r = b.closest(".sw"); if (open === r) shut(); else { level(r, 0); show(r); if (!e.detail) soon(() => acts(r).firstElementChild.focus({ preventScroll: true })); } }
+  if (b && !b.closest("[data-menu]")) { const r = b.closest(".sw"); if (open === r) shut(); else { level(r, 0); show(r); if (!e.detail) soon(() => acts(r).firstElementChild.focus({ preventScroll: true })); } }
 }, true);
 addEventListener("scroll", () => { if (open && !d && (!open.isConnected || Math.abs(open.getBoundingClientRect().top - top0) > 20)) shut(); }, { capture: true, passive: true });
 addEventListener("keydown", e => { if (e.key === "Escape" && open) { const b = dots(open); shut(); if (b) b.focus({ preventScroll: true }); e.stopPropagation(); } }, true);

@@ -18,7 +18,7 @@ import { openSurface, closeSurface } from "rg/nav.js";
 import { under } from "rg/paaths.js";
 import { ico, toast, showFloat, onGo, own, setOwn, sungDim, stepFont, fontNow, pickFont, setRows, setRun, FONTS, currentLayout, setLayoutChoice, placeName, ctxName, toggleFull, canFull, folderOfCtx, setBars, toRound, theme, setTheme, shade, THEMES, LEVELS, SHADES, lastJump } from "rg/ui.js";
 import * as Rounds from "rg/rounds.js";
-import { h, angPicker, show, read, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
+import { h, angPicker, show, read, openAt, screen, cover, redraw, fillEntry, mySet, setMine } from "rg/screens.js";
 import { installKind, promptInstall } from "rg/install.js";
 
 const body = document.body, sheet = $("sheet");
@@ -201,9 +201,9 @@ export function openPeek(id, eid) {
     if (!f.items.length) { b.appendChild(h("p", { class: "sh-sub" }, "Nothing here yet.")); return; }
     b.appendChild(btn("cta", "Read and play all", () => { shut(); read(() => E.openFav(id)); }));
     const rows = h("div", { class: "rows" });
-    [...f.items].reverse().forEach(e => {
+    f.items.filter(e => !e.done).reverse().forEach(e => {
       const p = e.parts[0], cnt = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0);
-      const r = btn("row pk" + (e.id === eid ? " here" : ""), `<span class="r-t"><b class="gb"></b><span>${esc(itemPlace(p.key))}${cnt > 1 ? " · " + cnt + " panktis" : ""}</span></span>`, () => { shut(); read(() => E.openFavAt(id, e.id)); });
+      const r = btn("row pk" + (e.id === eid ? " here" : ""), `<span class="r-t"><b class="gb"></b><span>${esc(itemPlace(p.key))}${cnt > 1 ? " · " + cnt + " panktis" : ""}</span></span>`, () => { shut(); read(() => openAt(id, e.id)); });
       fillEntry(r.querySelector("b"), e);
       rows.appendChild(r);
     });
