@@ -203,8 +203,8 @@ export async function bringPlaces() {
 }
 let bringT = 0; const bring = () => { clearTimeout(bringT); bringT = setTimeout(bringPlaces, 400); };
 bus.on("history", bring); bus.on("booted", bring);
-/* pressed, a Bani opens where it was left; a completed one (SPEC 7.1c), or one ticked since that place was left, from the beginning. The place stays,
-   so a tick taken back gives it again */
+/* pressed, a Bani opens where it was left; completed (SPEC 7.1c), or ticked since, from the beginning. The place stays, so a tick
+   taken back gives it again */
 const ticked = (id, h) => !aimed(id) && [dayOf(), dayOf(h.ts)].some(d => { const m = markOf(d, id); return !!m && m[0] === 1 && m[1] > h.ts; });
 const farthest = (x, h) => !!x && x.done && !x.counted && !!(x.r && x.r.length) && h.ts >= dayStart() && h.idx >= x.r[x.r.length - 1][1] - 1;
 export function fromStart(id, t = today(), h = getHead("bani:" + id)) { return !!h && h.ts > 1 && (farthest(t[id], h) || atEnd(id, h) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()) || ticked(id, h)); }

@@ -86,6 +86,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 6.4 Flick after flick, the place is where the page comes to rest, not where it was on the way. Flicks in a row are one jump. Read on slowly, the place goes along whenever the page has paused for a quarter of a second, as in the original reader (Karam, 30 December: "Build it like original reader"): from r1.47 to r1.132 it waited for the page to be quite still, so a minute of steady reading was taken for one far jump, with Undo to where it began. [test-pause*]
 6.5 Stopped by anything (a tap, a call, a pulled plug), the voice begins again only when it is asked to. [test-pause*]
 6.6 A scroll begun on the title bar or on a notice is a scroll by hand like any other. [test-pause*]
+6.7 Read on over a Bani's end into one read partway today, its place goes along with him, and one card says where it was: "Already read up to here today", the Bani, that pankti's first words, Go there (Karam, 30 December: "already read until this pankti today, go there?", "Yes but not for completed ones"). It comes once, stays 12 s, moves nothing by itself; Go there is a far jump, with Undo. None for a completed Bani, a place within twelve panktis, one from an earlier day, or the next round of the same Bani. With Follow me on it waits until that is off, and doesn't come if he has read on to there. [test-partway]
 
 ## 7. Home, and going between screens
 

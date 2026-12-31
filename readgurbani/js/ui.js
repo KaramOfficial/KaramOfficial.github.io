@@ -87,7 +87,7 @@ function handOn(at, hand) {
   /* flung over the end of a Bani from far inside it: the way back is into that Bani */
   if (hand && h0 && h0.ts > 1 && (!el0 || Math.abs(lineTop(el0) - E.readingY()) > 2 * vh())) flung({ go: () => E.arriveIn(from, "b:" + was, h0.idx), on: () => E.arriveIn("bani:" + to, at.key, at.idx) });
   if (it && BANI_CHAIN.indexOf(to) > BANI_CHAIN.indexOf(was)) setHead(from, headOf("b:" + was, it.lines.length - 1), { follow: true });
-  clearView(from); setActiveCtx("bani:" + to); setHead("bani:" + to, here, { follow: true });
+  if (hand || fmOn()) bus.emit("into", to, at); clearView(from); setActiveCtx("bani:" + to); setHead("bani:" + to, here, { follow: true });
 }
 /* read on into the next round of the goal: the place goes along. Flicked there from far
    off it is a jump like any other */

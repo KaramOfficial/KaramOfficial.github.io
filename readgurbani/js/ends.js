@@ -5,7 +5,11 @@ import { baniById } from "gr/config.js";
 import { player } from "gr/audio.js";
 import * as S from "gr/stream.js";
 import * as Rounds from "rg/rounds.js";
-import { ended } from "rg/today.js";
+import { ended, over, dayStart } from "rg/today.js";
+import { showFloat, hideFloat, placeName } from "rg/ui.js";
+import { fmOn } from "gr/followme.js";
+import { getHead, activeCtx } from "gr/store.js";
+import * as E from "gr/engine.js";
 import { timesRead } from "rg/goal.js";
 
 let t = 0;
@@ -21,3 +25,11 @@ function draw() {
 const soon = (ms = 700) => { clearTimeout(t); t = setTimeout(draw, ms); };
 addEventListener("scroll", () => { if (t) soon(); }, { passive: true });
 bus.on("complete", () => soon(player.paused ? 60 : 0)); ["goal", "end", "stream:changed"].forEach(ev => bus.on(ev, () => soon(200))); soon(200);
+
+/* On over a Bani's end into one read partway today (SPEC 6.7; Karam, 30 December: "already read until this pankti today, go there?"): its place goes along with him,
+   so where it was is said once, on the card a place has. Follow me on, it waits until that is off */
+const NEAR = 12; let left = null;
+const say = () => { const x = left; if (!x || fmOn()) return; left = null; const at = E.headRef(); if (activeCtx() !== "bani:" + x.id || !at || Math.abs(at.idx - x.idx) <= NEAR) return;
+  showFloat([["pl-top", "Already read up to here today"], ["pl-sec", placeName("b:" + x.id)], ["pl-line", x.pv]], [["Go there", () => E.arriveIn("bani:" + x.id, "b:" + x.id, x.idx)]], 12000, "partway"); };
+bus.on("into", (id, at) => { const h = getHead("bani:" + id); hideFloat("partway"); left = h && h.ts >= dayStart() && h.pv && Math.abs(h.idx - at.idx) > NEAR && !ended(id) && !over(id) ? { id, idx: h.idx, pv: h.pv } : null; if (left) setTimeout(say, 200); });
+bus.on("fm", f => { if (!f.on) setTimeout(say, 400); }); bus.on("ctx:entered", () => { left = null; hideFloat("partway"); });
