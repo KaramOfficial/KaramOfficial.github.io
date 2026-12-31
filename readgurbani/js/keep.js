@@ -17,8 +17,8 @@ bus.on("favs", id => {
   const f = id && player.key === "f:" + id && favById(id), at = f && player.segs[player.seg]; if (!at || f.items.some(e => e.id === at.eid)) return;
   if (f.items.length && !player.paused) return; if (!player.paused) player.pause(); player.seg = -1; player.pendingAt = 0;
 });
-/* The screen a reading was left on is older than its place after a jump nobody scrolled after: Home and back would open the old screen over the new
-   place. Nor is one kept whose top was still the end of the Bani before */
+/* After a jump nobody scrolled after, the kept screen is older than the place: Home and back would open the old one. Nor is one kept
+   whose top was still the end of the Bani before */
 export function viewOf(ctx = activeCtx()) { const v = getView(ctx), h = getHead(ctx); if (v && h && (h.ts > v.at + 1000 || ctx.startsWith("bani:") && v.key !== headKey(h))) clearView(ctx); }
 ["landed", "stream:changed", "audio:play"].forEach(ev => bus.on(ev, keep));
 document.addEventListener("visibilitychange", keep);

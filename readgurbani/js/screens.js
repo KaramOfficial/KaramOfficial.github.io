@@ -64,10 +64,8 @@ export function show(name, { keep = false } = {}) {
   }
   paintMini(); paintThemeColor();
 }
-/* go somewhere, then the page: the run starts first, so the page never shows the
-   old place. There is one way in, whatever was pressed: Home fades and, when a
-   pankti was pressed (from), it travels to its own line on the page, which is
-   there by then: the page always opens on what was pressed. */
+/* go somewhere, then the page, one way in for all: it opens on what was pressed, never on the old place first. A pankti pressed
+   (from) travels to its own line there */
 let going = false;
 export async function read(run, { from, key, idx } = {}) {
   if (going) return; going = true; const free = holdHand();
@@ -105,8 +103,8 @@ const finder = () => coming || (coming = import("rg/find.js").then(m => { Find =
 $("topSearch").onclick = openFind; bus.on("booted", () => { finder(); import("rg/recent.js").catch(() => {}); import("rg/listen.js").catch(() => {}); });
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) redraw($(EL[n]), () => render(n)); };
-/* A list drawn again keeps what the eye and the hand were on: its place, each row's own, and the key's. What changed
-   goes over to its new state instead of standing there at once: a switch slides, a choice fades, a tick lands (DESIGN 7) */
+/* A list drawn again keeps its place, each row's own and the key's. What changed goes over to its new state: a switch
+   slides, a choice fades, a tick lands (DESIGN 7) */
 const keyOf = b => b.dataset.k || ((b.closest("[role=group]") || b).getAttribute("aria-label") || "") + "|" + (b.getAttribute("aria-label") || b.textContent);
 export function redraw(el, draw) {
   const ROWS = ".carousel,.chips,.fonts", y = el.scrollTop, side = [...el.querySelectorAll(ROWS)].map(r => r.scrollLeft), was = new Map(), foc = el.contains(document.activeElement) && document.activeElement !== el ? keyOf(document.activeElement) : null, all = () => el.querySelectorAll(".switch,.seg button,.tickbox");
@@ -129,8 +127,8 @@ const newDay = () => { const d = dayId() + part(); if (d !== dayWas) { dayWas = 
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
 bus.on("goal", () => { again("home"); again("library"); again("yours"); });  // counted, or changed: the page says it itself (rounds.js)
-/* the round under way has come further, every few seconds while it is heard: only the figure and the circle change. Home
-   drawn again each time took a press that was under way with it, and its slides never got to turn (r1.40) */
+/* the round under way has come further, every few seconds while it is heard: only the figure and the circle change, so a press
+   under way is not taken with it */
 bus.on("goal:part", id => {
   const G = goal(id), x = G && goalOf(id), el = EL[now] && $(EL[now]), f = el ? el.querySelectorAll(`.pt[data-g="${id}"]`) : []; if (!x || !el) return;
   if (!f.length || !G.part) { again("home"); again("yours"); return; }

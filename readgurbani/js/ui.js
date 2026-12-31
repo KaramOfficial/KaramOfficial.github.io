@@ -34,7 +34,7 @@ bus.on("toast", m => toast(m));
 bus.on("preview", l => { const p = $("pvPill"); if (l) p.textContent = l; p.classList.toggle("on", !!l); });
 const notes = [];
 function closeNote(n) { const i = notes.indexOf(n); if (i < 0) return; notes.splice(i, 1); clearTimeout(n.t); n.el.classList.add("out"); setTimeout(() => n.el.remove(), 260); }
-/* "Go there" opens the page there, whatever lies over it (SPEC 7.1b): sheets.js knows how */
+/* "Go there", whatever lies over the page (SPEC 7.1b) */
 let goes = run => run(); export const onGo = f => { goes = f; };
 export function showFloat(text, acts = [], ms = 8000, key = "") {
   let n = key ? notes.find(x => x.key === key) : null;
@@ -105,9 +105,10 @@ bus.on("round:cross", () => {
   if (E.handReading() && !covered()) { const p = Rounds.place(), at = lineAtY(E.readingY()); if (p && at && !tooFar(p.el)) nextRound(p, at); }
   const r = Rounds.label(); if (r && hidden && !covered()) whisper(placeName(headKey(getHead())) + " " + r.no + "/" + r.n);
 });
-/* paused, the place is where the voice stopped, until a hand moves the page: just
+/* the place is where the voice stopped, or a jump landed, until a hand moves the page: just
    over a Bani's end the page still shows the last lines of the one before */
 let restAt = -1; bus.on("audio:pause", () => { restAt = performance.now(); if (player.el.paused && !player.switching) player.wantPlay = false; });  // stopped by a call or a pulled plug too: it waits for Play, and does not begin by itself when the place moves on
+bus.on("head", (c, h, o) => { if (c === activeCtx() && !(o && o.follow)) restAt = performance.now(); });
 const atEye = () => (Rounds.look(), E.handReading()) && stream.sections.length && lastGesture > restAt ? lineAtY(E.readingY()) : null;
 export function takeReading() { handOn(atEye(), true); E.takeReadingNow(); }
 /* The pankti being read, lit: the saved place itself, wherever it is on the page. A scroll by hand puts the light out and any
@@ -258,7 +259,7 @@ const sungTo = (it, t, D) => { const i = lineAt(it, t), l = it.lines[i], w = l &
 
 /* the reader's hand */
 let lastGesture = -Infinity, touchY = null, pinch = 0;
-let handHeld = 0;
+let handHeld = 0, finger = false;
 /* a page on its way to a pankti is not being read yet: a wheel still turning, or a
    finger still down, neither stops it there nor moves the place (arrive.js) */
 export function holdHand() { const t = handHeld = performance.now() + 6000; return () => { if (handHeld === t) handHeld = 0; }; }
@@ -268,8 +269,8 @@ function gesture() {
 }
 const away = e => e.target.closest && e.target.closest("#screens, #sheet, #scrim, .fav-grip, #island, #fdList, #way, #count");
 const gap = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-addEventListener("touchstart", e => { touchY = e.touches[0] ? e.touches[0].clientY : null; pinch = e.touches.length === 2 && !away(e) ? gap(e) : 0; E.setHandDown(true); }, { passive: true });
-["touchend", "touchcancel"].forEach(ev => addEventListener(ev, e => { if (e.touches.length < 2) pinch = 0; if (!e.touches.length) E.setHandDown(false); }, { passive: true }));
+addEventListener("touchstart", e => { finger = true; touchY = e.touches[0] ? e.touches[0].clientY : null; pinch = e.touches.length === 2 && !away(e) ? gap(e) : 0; E.setHandDown(true); }, { passive: true });
+["touchend", "touchcancel"].forEach(ev => addEventListener(ev, e => { if (e.touches.length < 2) pinch = 0; if (!e.touches.length) { E.setHandDown(false); if (ev === "touchend") finger = false; } }, { passive: true }));
 addEventListener("touchmove", e => {
   if (away(e)) return;
   if (Sw && Sw.moving()) return;  // a row under the finger, not the page
@@ -287,8 +288,8 @@ addEventListener("scroll", () => { ranAt = performance.now(); if (!raf) raf = re
   raf = 0;
   const dy = scrollY - lastY; lastY = scrollY;
   if (Math.abs(dy) > 2 && !covered() && performance.now() - lastGesture < 450) { if (!hidden) setBars(false); }
-  trackView(); if (dy) { E.handMoved(); if (E.handReading()) E.scheduleViewSave(); } E.evaluate();  // one flick after another: the place is taken where the page comes to rest, not on the way there
-  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) { handOn(atEye(), true); Rounds.rest(); } if (!E.following()) E.scheduleViewSave(); }, 250);
+  trackView(); if (dy) { E.handMoved(); if (!finger && performance.now() - lastGesture > 60 && E.handReading()) E.scheduleViewSave(); } E.evaluate();  // running by itself: flick after flick is one jump
+  clearTimeout(idle); idle = setTimeout(() => { if (!covered()) { const at = atEye(); if (at && E.app.landingUntil < Date.now()) E.userGesture(); handOn(at, true); Rounds.rest(); } if (!E.following()) E.scheduleViewSave(); }, 250);  // taken on the way, it is taken again at rest
 }); }, { passive: true });
 
 /* taps (README, "Longer notes") */

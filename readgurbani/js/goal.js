@@ -93,8 +93,7 @@ export function setRead(n, day = dayOf(), id) {
   const m = markOf(day, id), by = Math.max(0, n) - countOf(day, id); if (n < 0) return null;
   const un = n < 1 ? tick([id], false, day) : null; if (un && day === dayOf()) setEnd(id); if (n > 0 && m && m[0] === -1) setMark(day, id, 1); if (by) addRound(by, day, id); else news(); return () => { if (un) un(); if (by) addRound(-by, day, id); };
 }
-/* the number done, changed by hand (count.js): at the end of a round not yet counted, one
-   more is that round, and one fewer takes it back; anywhere else the numbers move along */
+/* the number done, changed by hand (count.js): at the end of a round not yet counted, that round; else the numbers move along */
 export function changeDone(by, day = dayOf(), id = now_()) {
   if (!aimed(day, id)) { setRead(timesRead(id, day) + by, day, id); return; }
   if (day !== dayOf() || !isOn(id)) { addRound(by, day, id); return; }  // another day, or a goal that is over: the open page and the round under way have nothing to do with it
