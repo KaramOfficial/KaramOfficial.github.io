@@ -73,4 +73,10 @@ await part("beside", async () => {
   const b = await app(N, ls); b.scr.show("yours"); await b.pass(3000); const pk = () => [...b.d.querySelectorAll("#scrYours .d2 .pk")].map(e => [e.textContent, e.style.display]); ok("History's row of Review keeps the pankti that was read", pk().some(x => /^ਕਿਰਤਿ ਕਰਮ/.test(x[0])), J(pk())); clean(b);
   ls["gurbani-reader:history-v1"] = JSON.stringify({ v: 1, list: [sit(1, "")] }); const c2 = await app(N, ls); c2.scr.show("yours"); await c2.pass(3000); const p2 = [...c2.d.querySelectorAll("#scrYours .hist .d2 .pk")]; ok("one of which nothing was noted shows none", p2.length === 1 && p2.every(e => !e.textContent.trim() || e.style.display === "none"), J(p2.map(e => e.textContent))); clean(c2);
 });
+/* a sitting of several sets: every pankti read, once */
+await part("count", async () => {
+  const a = await app(), H = await a.imp("gr/history"), D = await a.imp("rg/histday"), read = async (n = 1e9) => { for (let y = a.y, i = 0; i < n; i++) { await a.scroll(130, 300, 3300); if (a.y === y) break; y = a.y; } }, it = () => { const s = H.sessions().find(s => s.g === "fav:" + a.R); return s && s.items["f:" + a.R]; }, n = () => it() ? H.rangeCount(it().r) : 0;
+  await a.open(); await read(); const n1 = n(); ok("the first set: its twenty", n1 >= 18 && n1 <= 20, n1 + " " + J(it())); await a.tap(a.q(".rv-end .cta"), 3000); await read(); const n2 = n(); ok("the next: twice as many", n2 >= 37 && n2 <= 40, n2 + " " + J(it())); await a.tap([...a.d.querySelectorAll("#stream [data-rv]")].find(x => x.dataset.rv === "new"), 500); await a.go(() => a.scr.read(() => a.scr.openAt(a.R, a.by()[0]))); await read(6); ok("the first again: none counted twice", n() <= n2 + 2 && n() <= 40, n() + " " + n2);
+  a.scr.show("yours"); await a.pass(3000); const s = a.$("#scrYours .hist").textContent; ok("History says so", new RegExp(n() + " panktis").test(s), n() + " | " + s.slice(0, 300)); clean(a);
+});
 ok.end();

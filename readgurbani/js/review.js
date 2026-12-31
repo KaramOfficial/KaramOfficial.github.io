@@ -36,7 +36,7 @@ document.head.appendChild(css);
 /* ---------- the set ---------- */
 /* st: { sort, ids: the set as it was begun, t: when, learned: that list is shown instead, was: the place to come back to from it } */
 let st = { sort: ["new", "ang"].includes(settings.reviewSort) ? settings.reviewSort : "new", ids: [], t: 0, ...(ls.get("rg-review", null) || {}), learned: null };
-const keep = () => ls.set("rg-review", { sort: st.sort, ids: st.ids, t: st.t, seen: st.seen }), all = () => (favById(REVIEW) || { items: [] }).items, marks = e => entryWords(e).length + (e.n || 0);
+const keep = () => ls.set("rg-review", { sort: st.sort, ids: st.ids, t: st.t, seen: st.seen, nums: st.nums }), all = () => (favById(REVIEW) || { items: [] }).items, marks = e => entryWords(e).length + (e.n || 0);
 export const left = f => ((f || favById(REVIEW) || {}).items || []).filter(e => !e.done);
 /* hard: those he called so, the last first; then those marked and asked for most, two at least, up to fifty in all */
 const hardest = L => { const own = L.filter(e => e.hard).sort((a, b) => b.hard - a.hard), rest = L.filter(e => !e.hard && marks(e) > 1).sort((a, b) => marks(b) - marks(a) || (b.ts || 0) - (a.ts || 0)); return [...own, ...rest.slice(0, Math.max(0, TOP - own.length))]; };
@@ -57,6 +57,11 @@ function place(S, anew) {
   const hd = getHead(CTX), was = st.seen || [], ids = S.map(e => e.id); if (was.join() === ids.join()) return; st.seen = ids; keep(); if (!hd || !S.length || !anew && (!was.length || sectionOf(KEY))) return;
   const by = new Map(all().map(e => [e.id, e])), up = (I, k) => I.slice(0, k).reduce((n, i) => n + lines(by.get(i)), 0); let n = hd.idx, k = 0; if (anew) n = 0; else { while (k < was.length && n >= lines(by.get(was[k]))) n -= lines(by.get(was[k++])); let to = ids.indexOf(was[k]); while (to < 0 && ++k < was.length) { to = ids.indexOf(was[k]); n = 0; } n = to < 0 ? 0 : up(ids, to) + n; }
   if (n !== hd.idx) setHead(CTX, { ...hd, idx: n, start: 0, t: 0, ...(n && !anew ? null : { pv: S[0].pv || "" }) }, { rebuilt: true });
+}
+/* for History every pankti laid out has a number of its own, over all the sets, orders and Learned, so that a sitting of several sets counts them all, each once (the reader's lineInfo, R 14.3). They begin again
+   once nothing was laid out for six hours: that sitting is over */
+export function numbers(L) {
+  let N = st.nums; const t = Date.now(); if (!N || t - N.t > 216e5 || N.ids.length > 2000) N = st.nums = { ids: [], t }; N.t = t; const of = new Map(N.ids.map((x, i) => [x, i])), per = {}; const at = L.map(l => { const k = per[l.eid] = (per[l.eid] || 0) + 1, id = k > 1 ? l.eid + "+" + k : l.eid; if (!of.has(id)) { of.set(id, N.ids.length); N.ids.push(id); } return of.get(id); }); keep(); return { at, n: N.ids.length };
 }
 /* another set on the page: from its top */
 async function laid() { forgetItem(KEY); const it = await getItem(KEY); if (sectionOf(KEY)) replaceItem(KEY, it, null); if (player.key === KEY) player.segs = it.segs; }

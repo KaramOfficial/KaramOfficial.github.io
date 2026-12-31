@@ -33,7 +33,7 @@ export function item(k) { let h = made.get(k); if (!h) { h = {}; made.set(k, h);
 async function load(id) {
   const f = favById(id); if (!f) return null; await read(); const W = wanted(), set = isReview(id) ? Rv.now() : { items: f.items }, mine = new Set(set.items.flatMap(e => e.parts.map(p => p.key)));
   await fetchAll([...mine].filter(k => !whole(M.get(k), W.get(k))), W, 12);
-  const items = {}; for (const k of mine) { const r = M.get(k); if (!r) continue; const lines = new Array(r.n); for (const i in r.L) lines[i] = r.L[i]; items[k] = { lines, duration: r.d, segs: r.segs }; } return data.buildFav({ ...f, items: set.sort === "new" ? [...set.items].reverse() : set.items }, items, set.sort)      /* it puts them in order again: those of one moment, or of none, by which was saved last */;
+  const items = {}; for (const k of mine) { const r = M.get(k); if (!r) continue; const lines = new Array(r.n); for (const i in r.L) lines[i] = r.L[i]; items[k] = { lines, duration: r.d, segs: r.segs }; } const it = data.buildFav({ ...f, items: set.sort === "new" ? [...set.items].reverse() : set.items }, items, set.sort)      /* it puts them in order again: those of one moment, or of none, by which was saved last */; if (isReview(id)) Object.defineProperty(it, "hist", { value: Rv.numbers(it.lines) }); return it;
 }
 /* one saved pankti with words marked in it, for a preview: a stand-in for its Ang with that line alone; null if it isn't kept */
 export async function line(e) { await read(); const p = e.parts[0], r = M.get(p.key), l = r && whole(r, [{ from: p.from, to: p.from, rv: true, pv: e.pv }]) && r.L[p.from]; if (!l) return null; const lines = new Array(r.n); lines[p.from] = l; lines.findIndex = () => p.from; return { lines }; }
