@@ -2,7 +2,7 @@
 import { bus, esc, paNum, cleanText } from "gr/util.js";
 import { BANIS, baniById } from "gr/config.js";
 import { getItem, peekItem, itemPlace } from "gr/data.js";
-import { getHead, headKey, favById, isReview, paathById, activeCtx } from "gr/store.js";
+import { getHead, headKey, favById, isReview, REVIEW, paathById, activeCtx } from "gr/store.js";
 import { workById } from "gr/texts.js";
 import { sessions, kindOf, rangeCount, removeSession, restoreSession, clearHistory, restoreHistory } from "gr/history.js";
 import * as E from "gr/engine.js";
@@ -78,7 +78,7 @@ document.fonts && document.fonts.addEventListener && document.fonts.addEventList
 function words(el, t) { el.textContent = t; if (el.closest("button.pk")) el.setAttribute("aria-label", "Open at " + (t || "that place")); if (!eye || !el.closest(".d2")) return; cut.set(el, t); eye.unobserve(el); eye.observe(el); }
 /* first: at a beginning it is the first pankti there, no title (ੴ where the Bani opens with it) */
 const known = new Map();  // a row's pankti once its text was read: the next opening needs no text at all (a folder's can change)
-export function pankti(el, key, idx, pv, first) { const k = key + "/" + idx + (first ? "*" : "") + (el.closest(".d2") ? "" : "+"), had = known.get(k); if (had) { words(el, had); return; } const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; const n = noted(key, i, it); const t = cleanText(asOne(n, !!el.closest(".d2"))); words(el, t); if (!n.need && !key.startsWith("f:")) known.set(k, t); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put, idx, pv]); requestAnimationFrame(next); } }
+export function pankti(el, key, idx, pv, first) { const k = key + "/" + idx + (first ? "*" : "") + (el.closest(".d2") ? "" : "+"), had = known.get(k); if (had) { words(el, had); return; } const put = it => { const L = it && it.lines; let i = idx; if (first && L) while (L[i + 1] && L[i].hdr && !/^ੴ/.test(L[i].text)) i++; if (!L || !L[i]) return; if (key.startsWith("f:")) { const own = (pv || "").replace(/ …$/, ""); if (!own && key === "f:" + REVIEW) { el.style.display = "none"; return; } if (own && !cleanText(L[i].text).startsWith(own)) return; }      /* a folder's panktis have moved since, Review's with every set: what was read is what was noted then */ const n = noted(key, i, it); const t = cleanText(asOne(n, !!el.closest(".d2"))); words(el, t); if (!n.need && !key.startsWith("f:")) known.set(k, t); if (n.need) getItem(n.need).then(() => { if (el.isConnected) put(it); }, () => {}); }; words(el, pv); const it = peekItem(key); if (it) put(it); else { waits.push([el, key, put, idx, pv]); requestAnimationFrame(next); } }
 export const line = (el, p) => pankti(el, p.key, p.idx, pvOf(p));
 export function nameOf(g, list) {
   const k = kindOf(g), was = (list.find(s => s.name) || {}).name;

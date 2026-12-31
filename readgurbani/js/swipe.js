@@ -11,14 +11,18 @@ const say = (r, on) => { const b = dots(r); if (b) b.setAttribute("aria-expanded
 function level(r, y) { const b = r.getBoundingClientRect(), s = acts(r).style; if (b.height <= 240) { s.top = s.bottom = ""; return; } const t = Math.max(0, Math.min(b.height - 160, y - b.top - 80)); s.top = t + "px"; s.bottom = b.height - t - 160 + "px"; }
 export const moving = () => !!(d && d.on);
 export function shut() {
-  const r = open; open = null; if (!r) return; say(r, false); r.classList.remove("held", "open"); acts(r).classList.remove("full"); put(r, 0);
+  const r = open; open = null; if (!r) return; stands(false); say(r, false); r.classList.remove("held", "open"); acts(r).classList.remove("full"); put(r, 0);
   setTimeout(() => { if (open !== r && !(d && d.r === r) && !r.classList.contains("gone")) r.classList.remove("sw-on"); }, 260);
 }
-function show(r) { if (open && open !== r) shut(); open = r; r.classList.remove("held"); r.classList.add("sw-on", "open"); acts(r).classList.remove("full"); put(r, -wide(r)); say(r, true); top0 = r.getBoundingClientRect().top; }
+/* a row stands open: the page scrolls by itself no further (roll.js) */
+const stands = on => document.body.classList.toggle("row-open", on);
+/* the finger is taken for something else (a hold): the row stays where it is */
+export const drop = () => stop();
+function show(r) { if (open && open !== r) shut(); open = r; stands(true); r.classList.remove("held"); r.classList.add("sw-on", "open"); acts(r).classList.remove("full"); put(r, -wide(r)); say(r, true); top0 = r.getBoundingClientRect().top; }
 /* the row goes, its room closes, and only then is it taken away; while another is under the finger, or going, that waits,
    so that the list is not drawn again beneath either */
 export function leave(r, done, also = []) {
-  if (open === r) { open = null; say(r, false); } leaving++; r.classList.remove("held"); r.classList.add("sw-on", "gone"); acts(r).classList.add("full"); put(r, -(r.offsetWidth + 40));
+  if (open === r) { open = null; stands(false); say(r, false); } leaving++; r.classList.remove("held"); r.classList.add("sw-on", "gone"); acts(r).classList.add("full"); put(r, -(r.offsetWidth + 40));
   setTimeout(() => {
     const all = [r, ...also]; all.forEach(x => { x.style.height = x.offsetHeight + "px"; }); void r.offsetHeight; all.forEach(x => { x.classList.add("closing"); x.style.height = "0px"; });
     setTimeout(() => { leaving--; todo.push(done); flush(); }, 210);
@@ -28,7 +32,7 @@ function flush(now) { if (!now && (leaving || d)) return; const q = todo; todo =
 addEventListener("pagehide", () => flush(true));
 
 addEventListener("pointerdown", e => {
-  if (open && !open.isConnected) open = null; if (d) { if (!e.isPrimary) stop(); return; }
+  if (open && !open.isConnected) { open = null; stands(false); } if (d) { if (!e.isPrimary) stop(); return; }
   const t = e.target.closest ? e.target : null, r = t && t.closest(".sw");
   if (open && t && t.closest(".sw-acts")) return;
   if (open && open !== r) { shut(); ate = performance.now(); return; }

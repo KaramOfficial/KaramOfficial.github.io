@@ -69,6 +69,8 @@ async function show(eid, y) {
 bus.on("landed", (k, i) => { if (k === KEY && !i && player.paused) { E.cancelLanding(); scrollToY(0); } });
 const next = () => { const n = after(); begin(n.length ? n : st.learned ? learned() : inOrder(left())); return show(); };
 const order = s => { if (s === st.sort) return; st.sort = s; begin(inOrder(left())); return show(); };
+/* the small search looks through all that is left, not this set alone (SPEC 14.18): the set's own first */
+export const rest = () => { const S = now().items; return st.learned ? S : [...S, ...inOrder(left(), st.sort === "hard" ? "new" : st.sort).filter(e => !S.includes(e))]; };
 /* the set that has this one, before it is opened there (Home, Yours, a notice's list) */
 export async function turn(eid) {
   const L = left(), was = st.learned, own = L.some(e => e.id === eid); if (was) close(false); if (!own) { if (was) await laid(); return; } let I = inOrder(L), i = I.findIndex(e => e.id === eid); if (i < 0) { st.sort = "new"; I = inOrder(L); i = I.findIndex(e => e.id === eid); st.ids = []; }
@@ -122,11 +124,11 @@ function head(el, it) {
   if (end.childNodes.length) el.appendChild(end);
 }
 /* the three dots: Download and Remove */
-let menu = null, y0 = 0; const shut = () => { if (!menu) return; menu.hidden = true; menu.parentElement.querySelector(".sw-dots").setAttribute("aria-expanded", "false"); menu = null; };
+let menu = null, y0 = 0; const shut = () => { if (!menu) return; menu.hidden = true; body.classList.remove("row-open"); menu.parentElement.querySelector(".sw-dots").setAttribute("aria-expanded", "false"); menu = null; };
 document.addEventListener("pointerdown", e => { if (menu && !(e.target.closest && e.target.closest(".rv-menu,.sw-dots"))) { shut(); ate = performance.now(); } }, true); let ate = -1e9;
 addEventListener("click", e => {
   if (performance.now() - ate < 600) { ate = -1e9; e.stopPropagation(); e.preventDefault(); return; } const b = e.target.closest && e.target.closest(".sw[data-menu] .sw-dots"); if (!b) { if (menu) setTimeout(shut); return; } e.stopPropagation();
-  const m = b.parentElement.querySelector(".rv-menu"), was = menu; shut(); if (was === m) return; menu = m; m.hidden = false; b.setAttribute("aria-expanded", "true"); y0 = scrollY; m.classList.toggle("up", b.getBoundingClientRect().bottom + 200 > innerHeight); if (!e.detail) m.firstElementChild.focus({ preventScroll: true });
+  const m = b.parentElement.querySelector(".rv-menu"), was = menu; shut(); if (was === m) return; menu = m; m.hidden = false; body.classList.add("row-open"); b.setAttribute("aria-expanded", "true"); y0 = scrollY; m.classList.toggle("up", b.getBoundingClientRect().bottom + 200 > innerHeight); if (!e.detail) m.firstElementChild.focus({ preventScroll: true });
 }, true);
 addEventListener("scroll", () => { if (menu && Math.abs(scrollY - y0) > 20) shut(); }, { passive: true }); addEventListener("keydown", e => { if (menu && e.key === "Escape") { const d = menu.parentElement.querySelector(".sw-dots"); shut(); d.focus({ preventScroll: true }); e.stopPropagation(); } }, true);
 
@@ -158,7 +160,7 @@ const all_ = {
 addEventListener("scroll", () => { ran = performance.now(); }, { passive: true });
 addEventListener("pointerdown", e => {
   still(); eaten = -Infinity; finger = e.pointerType !== "mouse"; const c = e.target.closest && e.target.closest("#stream .rv-card"); if (!c || ticks || !e.isPrimary || e.button > 0 || body.matches(".fm-on,.finding,.sheet-open") || e.target.closest("button,.sw-acts") || c.matches(".open,.gone") || performance.now() - ran < 90) return;
-  from = { x: e.clientX, y: e.clientY }; wait = setTimeout(() => { wait = 0; eaten = Infinity; try { navigator.vibrate && navigator.vibrate(10); } catch {} if (c.isConnected) tick(c); }, HOLD);
+  from = { x: e.clientX, y: e.clientY }; wait = setTimeout(() => { wait = 0; eaten = Infinity; try { navigator.vibrate && navigator.vibrate(10); } catch {} if (c.isConnected) { Sw.drop(); tick(c); } }, HOLD);
 }, { capture: true, passive: true });
 addEventListener("pointermove", e => { if (wait && e.isPrimary && Math.hypot(e.clientX - from.x, e.clientY - from.y) > SLIP) still(); }, { capture: true, passive: true });
 addEventListener("pointerup", () => { still(); if (eaten === Infinity) eaten = performance.now() + 400; }, { capture: true, passive: true });

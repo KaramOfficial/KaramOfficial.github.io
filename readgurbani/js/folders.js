@@ -63,3 +63,5 @@ let full = false; const waits = []; export const ready = () => full ? Promise.re
 const soon = (ms = 1500) => { clearTimeout(timer); timer = setTimeout(async () => { if (!await fill() && !document.hidden) soon(30000); }, ms); };
 bus.on("favs", () => soon()); bus.on("fm", f => { if (!f.on) soon(5000); }); document.addEventListener("visibilitychange", () => { if (!document.hidden && !full) soon(3000); }); soon(2500);
 export const turn = Rv.turn;
+/* the words of all that is left in Review, for the small search: of each its own line where it is kept, else how it begins */
+export async function words() { await read(); return Rv.rest().map(e => { const p = e.parts[0], r = M.get(p.key), l = r && r.L[Math.min(p.from, r.n - 1)], own = (e.pv || "").replace(/ …$/, ""); return { eid: e.id, text: l && l.text != null && cleanText(l.text).startsWith(own) ? l.text : own }; }); }

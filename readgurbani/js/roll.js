@@ -81,7 +81,7 @@ function height() {
   const at = place(), it = at && peekItem(at.key); if (!it) return per; const a = Math.max(0, at.idx - 1), A = lineEl(at.key, a); let b = Math.min(it.lines.length - 1, at.idx + 5); const B = lineEl(at.key, b); if (!A || !B || b <= a) return per;
   const h = (lineTop(B) - lineTop(A)) / between(at.key, a, b); return h > 0 ? h : per;
 }
-const held = now => finger || now - handT < T.REST || now < wordT || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || document.visibilityState === "hidden" || Date.now() < E.app.landingUntil;
+const held = now => finger || now - handT < T.REST || now < wordT || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || body.classList.contains("row-open") || document.visibilityState === "hidden" || Date.now() < E.app.landingUntil;
 function frame(now) {
   if (!on) return; raf = requestAnimationFrame(frame); if (body.dataset.screen !== "read") { stop("left"); return; } const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   if (held(now)) { y = null; px = 0; return; } if (now - touched > T.IDLE) { setBars(true); touched = now; return; }

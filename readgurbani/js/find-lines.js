@@ -12,7 +12,7 @@ export function indexOf(PM, lines) {
     new Set(r).forEach(w => add(words, w, i)); for (let k = 0; k + 3 <= j.length; k++) g.add(j.substr(k, 3)); g.forEach(x => add(grams, x, i));
   });
   const N = Math.log(lines.length + 1) || 1, vocab = {}; for (const w in words) vocab[w] = [Math.log((lines.length + 1) / words[w].length) * 11 / N, words[w]];
-  const m = new PM.Matcher(vocab, rows, grams); return text => m.search(text, 300).map(x => ({ key: lines[x.id].key, idx: lines[x.id].idx, text: x.text, score: x.score, at: x.id }));
+  const m = new PM.Matcher(vocab, rows, grams); return text => m.search(text, 300).map(x => ({ key: lines[x.id].key, idx: lines[x.id].idx, eid: lines[x.id].eid, text: x.text, score: x.score, at: x.id }));
 }
 /* enough typed to look for: three English letters, or two sounds of Gurmukhi */
 export const enough = text => /[a-z]/i.test(text) ? text.replace(/[^a-z]/gi, "").length > 2 : (text.match(/[\u0A05-\u0A39\u0A59-\u0A5E\u0A72-\u0A74]/g) || []).length > 1;

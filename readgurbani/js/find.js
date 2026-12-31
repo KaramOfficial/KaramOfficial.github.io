@@ -3,7 +3,7 @@
 import { $, bus, esc, paNum, cleanText, debounce } from "gr/util.js";
 import { BUILD } from "gr/config.js";
 import { getItem, nextKey, prevKey, parseKey } from "gr/data.js";
-import { activeCtx, getHead, headKey } from "gr/store.js";
+import { activeCtx, getHead, headKey, REVIEW } from "gr/store.js";
 import { player } from "gr/audio.js";
 import { searchPlaces } from "gr/search.js";
 import * as E from "gr/engine.js";
@@ -29,6 +29,7 @@ function vendor() {
 async function linesOf(ctx) {
   let k = ctx.startsWith("bani:") ? "b:" + ctx.slice(5) : ctx.startsWith("fav:") ? "f:" + ctx.slice(4) : headKey(getHead(ctx)); const ks = [k];
   if (parseKey(k).kind === "text") { for (let p = k; (p = prevKey(p));) ks.unshift(p); while ((k = nextKey(k))) ks.push(k); }
+  if (ctx === "fav:" + REVIEW) { const F = await import("rg/folders.js").catch(() => null), W = F && await F.words(); if (W && W.length) return W.map((w, i) => ({ key: k, idx: i, eid: w.eid, text: w.text })); }
   return (await Promise.all(ks.map(x => getItem(x)))).flatMap(it => it.lines.map((l, i) => ({ key: it.key, idx: i, text: l.text })));
 }
 async function look(text) {
@@ -78,6 +79,10 @@ async function land(i) {
   const h = hits[i]; if (!h || !on) return; at = i; paint(); fold();
   if (One.viewing()) { const was = getHead(), k = headKey(was); start = start || { one: true, key: k, idx: was.idx }; const s = start; await One.look(h.key, h.idx); flung({ go: () => { start = null; return One.look(s.key, s.idx); }, on: () => One.look(h.key, h.idx) }); return; }
   /* any reading, a Sehaj Paath too: the place goes along, and the first match is one jump, however many follow it */
+  if (h.eid) {      // in Review: the set that has it, and Undo to the one he was in
+    takeReading(); const F = await import("rg/folders.js"), to = async e => { await F.turn(e); await E.openFavAt(REVIEW, e); }, hd = getHead(), it = await getItem(h.key), l = hd && it.lines[hd.idx]; start = start && start.eid ? start : { ctx: activeCtx(), eid: l && l.eid }; const s = start;
+    await to(h.eid); const n = (await getItem(h.key)).lines.findIndex(x => x.eid === h.eid); if (n >= 0) One.mark(h.key, n); flung(s.eid ? { go: () => { start = null; return to(s.eid); }, on: () => to(h.eid) } : undefined); return;
+  }
   takeReading(); const ctx = activeCtx(), first = !start || start.ctx !== ctx; start = { ctx }; One.mark(h.key, h.idx);
   if (first) await E.arriveIn(ctx, h.key, h.idx);
   else { if (!player.paused) player.pause(); await E.enterCtx(ctx, { target: { key: h.key, idx: h.idx } }); }
