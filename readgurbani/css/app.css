@@ -2,7 +2,7 @@
 
 /* faces: the reader's own files, and two of ours */
 @font-face{font-family:"Anek Gurmukhi";src:url("/gurbani-reader/vendor/fonts/AnekGurmukhi-VF.woff2") format("woff2");font-weight:100 800;font-stretch:75% 125%;ascent-override:95%;descent-override:33%;line-gap-override:0%;font-display:swap}
-/* Noto Sans; "Shudh UI" is the same file for labels */
+/* "Shudh UI": the same file */
 @font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/NotoSansGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap}
 @font-face{font-family:"Noto Sans Gurmukhi";src:url("/readgurbani/fonts/NotoSans-marks-VF.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+21-2F,U+3A-40,U+2010-2027}
 @font-face{font-family:"Shudh UI";src:url("/readgurbani/fonts/NotoSansGurmukhi-VF.woff2") format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0A00-0A7F,U+0964-0965,U+200C-200D,U+25CC}
@@ -94,7 +94,7 @@ html.still{overflow:hidden}
 body{margin:0;background:var(--paper);color:var(--ink);overflow-x:clip;overflow-anchor:none;touch-action:pan-y;
   font:450 16px/1.4 var(--ui);-webkit-font-smoothing:antialiased}
 button,input{font:inherit;color:inherit;background:none;border:0;margin:0;padding:0;border-radius:0;text-align:inherit}
-button{cursor:pointer;user-select:none;-webkit-user-select:none}button:disabled{pointer-events:none}
+button{cursor:pointer}button,#stream{user-select:none;-webkit-user-select:none}button:disabled{pointer-events:none}
 a{color:var(--act)}
 h1,h2,h3,p{margin:0}
 svg{width:24px;height:24px;display:block;flex:none}
@@ -107,7 +107,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 .ic:not(.live):active{background:radial-gradient(closest-side,var(--wash) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
 .ic:not(.live):focus-visible{outline:0;background:radial-gradient(closest-side,#0000 calc(100% - 4px),color-mix(in srgb,var(--act) 60%,transparent) calc(100% - 3px) calc(100% - 1px),#0000) center/min(100%,44px) min(100%,44px) no-repeat}
 .ic:active{transform:scale(.94)}
-/* everything else that is pressed: DESIGN 4b */
+/* all else pressed: DESIGN 4b */
 :is(.chip,.cta,.s-d,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.paath,.tickbox>*,.switch i,:is(.theme,.font) i){transition:scale .15s}
 :is(.chip,.s-d,.btn,.speeds button,.fav-acts button,.rv-jump button,.search-mic,#way button,#syncBtn,#signOut,#bootMsg button,.sw-acts button):active,:is(.switch,.theme,.font):active i{scale:.96}
 .cta:active,.row.here:active,.paath.add:active,.paath:has(>.paath-go:active){scale:.98}

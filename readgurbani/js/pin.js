@@ -8,6 +8,10 @@ import * as S from "gr/stream.js";
 import { peekItem } from "gr/data.js";
 import * as One from "rg/shabad.js";
 import { zone } from "gr/camera.js";
+import { player } from "gr/audio.js";
+import { fmPut } from "gr/followme.js";
+import { playFrom } from "gr/engine.js";
+import { beside } from "rg/ui.js";
 
 const css = document.createElement("style"); css.textContent = `
 #pin{position:fixed;z-index:21;inset:0 0 auto;padding:calc(14px + var(--safe-t,0px)) 0 14px;background:var(--paper);border-bottom:1px solid var(--rule);overflow:hidden;box-sizing:border-box;visibility:hidden}
@@ -19,9 +23,9 @@ body:not(.bars-hidden) #pin{padding-top:calc(var(--top-h,60px) + 6px)}
 body:not(.fd-none) #pin .line.off{opacity:var(--rest)}
 body.fm-held:not(.fm-playing,.fd-none) #stream .fm-here{opacity:var(--rest)}
 body.fm-held:not(.fm-playing) #stream .fm-line{opacity:1!important}
-.lines[data-cut],#pin{-webkit-touch-callout:none}
+#stream,#pin{-webkit-touch-callout:none}
 .lines[data-cut]{position:relative}
-@media (pointer:coarse){.lines[data-cut],#pin{-webkit-user-select:none;user-select:none}}
+#pin{-webkit-user-select:none;user-select:none}
 .unpin{position:absolute;z-index:1;height:44px;margin-top:-22px;padding:0;border:0;background:none;min-width:0;color:var(--act);display:flex;align-items:center;justify-content:center;opacity:1}
 .unpin svg{width:14px;height:18px;fill:currentColor}
 .unpin.new svg{animation:pinned .22s ease-out}
@@ -113,16 +117,23 @@ function set(b, line, base) {
   const room = Math.max(20, Math.min(44, innerWidth - edge)), left = Math.min(edge, innerWidth - room) - o.left, top = f.top + f.height / 2 - o.top; b.style.width = room + "px"; b.style.left = left + "px"; b.style.top = top + "px";
 }
 
+/* with Follow me on, a word held is heard: the triple tap's preview (SPEC 3.10; Karam, 30 December: "quickly run preview from a few words before somehow in follow mode", "Use hold maybe"). At its end the
+   app's voice stops, and Follow me goes on from that word */
+let heard = null, back = null;
+function hear(x) { heard = back = null; fmPut(x.key, x.idx, x.wi); playFrom(x.key, x.idx, x.wi, { preview: true }).then(() => { heard = x; }, () => {}); }
+bus.on("preview", on => { if (on) return; const x = heard; heard = null; if (x && fm() && !player.paused) { back = x; player.pause(); } });
+bus.on("audio:pause", () => { const x = back; back = null; if (x && fm()) fmPut(x.key, x.idx, x.wi); });  // last of all that hear of the pause
 /* held for half a second. A finger that moves, a second one, a page still running or a row being swiped is no hold; and the press that was one is not a tap as well */
 const HOLD = 480, SLIP = 9; let wait = 0, from = null, eaten = -Infinity, ran = -Infinity, touch = false;
 const stop = () => { clearTimeout(wait); wait = 0; };
 addEventListener("scroll", () => { ran = performance.now(); }, { passive: true });
 addEventListener("pointerdown", e => {
-  stop(); from = null; eaten = -Infinity; touch = e.pointerType !== "mouse"; if (!e.isPrimary || e.button > 0 || !One.parts() || body.dataset.screen !== "read" || body.classList.contains("sheet-open") || !e.target.closest) return;
+  stop(); from = null; eaten = -Infinity; touch = e.pointerType !== "mouse"; const one = One.parts(); if (!e.isPrimary || e.button > 0 || !one && !fm() || body.dataset.screen !== "read" || body.classList.contains("sheet-open") || !e.target.closest) return;
   if (performance.now() - ran < 90 && !fm() && !body.classList.contains("playing")) return;
   const c = e.target.closest("#pin .line"), p = c ? held.find(p => p.copy === c) : null, el = c ? p && p.real : e.target.closest("#stream p.line"), sec = el && el.closest("section.item"); if (!sec || e.target.closest("button,a")) return;
-  const key = sec.dataset.k, idx = +el.dataset.i, it = peekItem(key), l = it && it.lines[idx]; if (!l || l.hdr) return;
-  from = { x: e.clientX, y: e.clientY }; wait = setTimeout(() => { wait = 0; eaten = Infinity; try { getSelection().removeAllRanges(); } catch {} pin(key, idx); }, HOLD);
+  const key = sec.dataset.k, idx = +el.dataset.i, it = peekItem(key), l = it && it.lines[idx]; if (!l || one && l.hdr) return;
+  const w = !one && (e.target.closest(".w") || beside(el, e)), wi = w ? +w.dataset.w : NaN; if (!one && !(wi >= 0)) return;
+  from = { x: e.clientX, y: e.clientY }; wait = setTimeout(() => { wait = 0; eaten = Infinity; one ? pin(key, idx) : hear({ key, idx, wi }); }, HOLD);
 }, { capture: true, passive: true });
 addEventListener("pointermove", e => { if (wait && e.isPrimary && Math.hypot(e.clientX - from.x, e.clientY - from.y) > SLIP) stop(); }, { capture: true, passive: true });
 addEventListener("pointerup", () => { stop(); if (eaten === Infinity) eaten = performance.now() + 400; }, { capture: true, passive: true });

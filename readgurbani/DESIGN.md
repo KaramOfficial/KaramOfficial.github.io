@@ -869,6 +869,7 @@ an offer, and the speed has to go on listening to his hand afterwards. The logs 
 | three times, by hand | the same words again, slower |
 | **once on a word while listening** | play from there at once. Undo stands for 6 s and goes back to the very moment. A word the audio has already sung goes into Review too, and that Undo takes the mark back with it |
 | **twice on a word while listening** | those words slower, and into Review |
+| **held, with Follow me on** | from a few words before it, slower, and quiet again; Follow me goes on from that word. On one Shabad a hold pins (5q) |
 | once anywhere else | show or hide the controls |
 | twice on an empty spot | full screen, and out of it |
 | pinch | larger or smaller text |

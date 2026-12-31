@@ -358,7 +358,7 @@ document.addEventListener("click", e => {
 });
 function toggle() { if (!covered()) setBars(hidden); }
 /* a finger that lands between two words, or just off the end of one, means that word */
-function beside(p, e, reach = 22) {
+export function beside(p, e, reach = 22) {
   const lh = parseFloat(getComputedStyle(p).lineHeight) || 40; let best = null, d = reach;
   p.querySelectorAll(".w,.p").forEach(w => { for (const r of w.getClientRects()) { if (Math.abs(e.clientY - (r.top + r.bottom) / 2) > lh / 2) continue; const x = Math.max(r.left - e.clientX, e.clientX - r.right, 0); if (x < d) { d = x; best = w; } } });
   return best;

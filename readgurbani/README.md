@@ -224,6 +224,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.21 | r1.128, t131 | The page rests by what was heard, as the dims do: the pankti not dimmed yet keeps its height, and a stop is a stop. The place, the light and the dims are as in 1.20, but for text that was taken in twice and could lose the place |
 | 1.22 | r1.137, t132 | A hukam isn't taken for Kirtan: what it says again by its own pattern (its first panktis and its last ones twice at the most, its beginning once more after its end) says nothing of singing, one pankti again and again does, and Fateh speaks for a hukam. Fateh or Jaap said on one Shabad no longer takes the light on by itself. Paath, and Kirtan inside a longer text, as in 1.21 |
 | 1.23 | r1.138, t133 | In a Sehaj Paath it follows on from Ang 1430 into Japji Sahib, as from one Bani into the next (SPEC 15.9). Everywhere else as in 1.22 |
+| 1.24 | r1.139, t134 | A word held is heard from a few words before it, and it follows on from that word (SPEC 3.10). How it follows is as in 1.23 |
 
 ## Longer notes
 
