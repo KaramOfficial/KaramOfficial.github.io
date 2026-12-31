@@ -37,6 +37,8 @@ export function nitnemOf(day, all = sessions()) {
 /* the days there is something of, newest first; the last seven also when empty, from the first of all on */
 /* a day's notes beside its readings: hukams.js, then kirtans.js. only: the one kind shown */
 let Of = [], only = ""; export const withNotes = x => { Of = [...Of.filter(y => y.id !== x.id), x].sort((a, b) => a.id < b.id ? -1 : 1); };
+/* older History (fold.js), once that is here */
+let Old = null; export const withOlder = x => { Old = x; }; const older = (L, to) => Old ? Old.more(L, l => days(byDay(l)), many, to) : L;
 const turn = v => refold("hukams", () => { only = v; });
 function days(map) {
   const now = dayOf(), T = daysState().t, set = new Set([...map.keys(), ...Of.flatMap(x => x.days()), ...Object.keys(T).filter(d => Object.values(T[d]).some(e => e[0] > 0)), ...goalDays()].filter(d => d <= now)); const first = [...set].sort()[0];
@@ -101,7 +103,7 @@ function glance(N, near, day) {
     const L = g.ids.map(id => { const x = N.t[id], on = N.isDone(id), pct = !on && x ? x.pct : 0, more = on ? timesOf(id, day, x, 2) : ""; return `<span class="${on ? "on" : pct ? "half" : ""}">${on ? TICK : pct ? `<i class="ring" style="--p:${pct}"></i>` : NONE}${esc(baniById(id).pa)}${pct ? `<small>${pct}%</small>` : more && `<small>${more}</small>`}</span>`; }).join(""); return `<span class="np-l">${g.name}</span><span class="np-b${/class="cnt"/.test(L) ? " wide-n" : ""}">${L}</span>`; }).join("");
 }
 export function remove(list, day, said) {
-  keepDone(day); const gone = list.map(s => removeSession(s.id)).filter(Boolean); if (gone.length) showFloat(said, [["Undo", () => [...gone].reverse().forEach(restoreSession)]], 8000, "hist");
+  keepDone(day); const gone = list.map(s => { if (Old) Old.out(s); return s.old ? s : removeSession(s.id); }).filter(Boolean); if (gone.length) showFloat(said, [["Undo", () => [...gone].reverse().forEach(u => { if (Old) Old.out(u.s || u, true); if (u.s) restoreSession(u); })]], 8000, "hist");
 }
 function nitnemRow(box, day, list, N) {
   const k = "nit:" + day, on = open.has(k), ms = timeOf(list, day), now = dayOf(), empty = day !== now && !ms && !N.any && !box.dataset.some;
@@ -127,7 +129,7 @@ function readingRow(box, day, g, list) {
 }
 /* to a day, listed though nothing is there, to tick or count */
 export function goDay(d) {
-  const go = () => { const map = byDay(); picked.add(d); const i = days(map).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d) && !nitnemOf(d, []).any && !countedOn(d).length) open.add("nit:" + d); };
+  const go = () => { const map = byDay(older(sessions(), d)); picked.add(d); const i = days(map).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d) && !nitnemOf(d, []).any && !countedOn(d).length) open.add("nit:" + d); };
   if (document.body.dataset.screen === "yours") refold("pick", go); else go(); toDay(d);
 }
 /* the last days at a look: time, then Nitnem, then the goals (DESIGN 5j) */
@@ -162,7 +164,7 @@ export function weekBlock() {
 
 /* all of it */
 export function renderDays(el) {
-  const all = sessions(), map = byDay(all), ds = days(map), all_ = goals(), head = h("h2", {}, "<span>History</span>");
+  const all = older(sessions()), map = byDay(all), ds = days(map), all_ = goals(), head = h("h2", {}, "<span>History</span>");
   const one = Of[0] && Of[0].top(head, Of, only, turn); if (!one) head.appendChild(dayField("Pick a day", "", goDay)); el.appendChild(head); if (one) { one(el); return; }
   if (!ds.length) { el.appendChild(h("p", { class: "hist-empty" }, "What you read, listen to or follow gathers here, day by day.")); return; }
   el.appendChild(lastDays(map));
@@ -174,5 +176,5 @@ export function renderDays(el) {
     s.appendChild(c); el.appendChild(s);
   });
   if (ds.length > many) el.appendChild(btn("row add", `<span class="r-t">Earlier days</span>`, () => refold("earlier", () => { many += 14; }), { "data-k": "earlier" }));
-  if (all.length) { el.appendChild(btn("textbtn hist-clear", "Clear the reading times", () => { map.forEach((l, d) => keepDone(d)); const u = clearHistory(); showFloat("History is cleared", [["Undo", () => restoreHistory(u)]], 9000, "hist"); }, { "data-k": "clear" })); el.appendChild(h("p", { class: "foot" }, "Time counts only while you read, listen or follow; each Japji Sahib counted for your goal is 13 minutes. Ticks and counts stay when the times are cleared.")); }
+  if (all.length) { el.appendChild(btn("textbtn hist-clear", "Clear the reading times", () => { map.forEach((l, d) => keepDone(d)); const u = clearHistory(), o = Old && Old.clear(); showFloat("History is cleared", [["Undo", () => { if (o) o(); restoreHistory(u); }]], 9000, "hist"); }, { "data-k": "clear" })); el.appendChild(h("p", { class: "foot" }, "Time counts only while you read, listen or follow; each Japji Sahib counted for your goal is 13 minutes. Ticks and counts stay when the times are cleared.")); }
 }

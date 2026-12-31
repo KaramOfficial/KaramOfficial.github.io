@@ -172,9 +172,7 @@ function call() { called = true; clearTimeout(calledT); calledT = setTimeout(() 
 /* a tap that moved the audio: Undo goes back to the very moment it was at, on the same line too */
 let wayBack = null, ownJump = false;
 function setOffer(on, ms = OFFER) { clearTimeout(offerT); offer = on; if (!on && !(wayBack && wayBack.go)) wayBack = null; if (on) offerT = setTimeout(() => setOffer(false), ms); paintWay(); }
-/* a far move by hand is a jump (the reader's SPEC 5.5): the place goes along at once,
-   the pankti left behind is on Undo, and Undo and Redo are called up. Out of one Bani
-   into another the two are walked here, since each Bani has a place of its own */
+/* a far move by hand is a jump (README, "Longer notes") */
 let wayOn = null, jumped = false;
 export function flung(b) { if (b) { wayBack = b; wayOn = null; } jumped = true; setOffer(true); }
 /* how far the last jump went, once the place has settled */
@@ -248,17 +246,14 @@ $("redoBtn").onclick = async () => { const f = wayOn; wayOn = null; if (!f) retu
   ["pointerup", "pointercancel"].forEach(ev => addEventListener(ev, end));
   w.addEventListener("click", e => { if (Math.abs(dx) > 10) { e.stopPropagation(); e.preventDefault(); } }, true); }
 
-/* the voice moves the ink
-   While the page follows the audio, the panktis around the one being sung step back (CSS, body.sung), or those
-   before it (.sung-read); a hand on the page brings them all forward. Until it is chosen: what has been sung */
+/* the voice moves the ink (README, "Longer notes") */
 export const sungDim = () => own.sungDim || (own.focus && settings.hlMode !== "off" ? "read" : "none");
 export function paintFocus() {
   const D = E.following() && sungDim(); putHere();
   /* and Follow me: what is lit and what steps back, as chosen in Settings */
   for (const [c, v] of [["sung", D === "rest"], ["sung-read", D === "read"], ["fl-line", own.fmLight === "line"], ["fl-none", own.fmLight === "none"], ["fd-rest", own.fmDim === "rest"], ["fd-none", own.fmDim === "none"]]) if (body.classList.contains(c) !== v) body.classList.toggle(c, v);
 }
-/* .fm-here: the pankti the voice is at while the page follows it, the one before still until the first word of it is sung; in Follow me the one a word was last heard in: the panktis before it have been read
-   (R 13.5). The light can be on in the next one by then */
+/* .fm-here: the pankti the voice is at (README, "Longer notes") */
 let putHere = () => {};
 const sungTo = (it, t, D) => { const i = lineAt(it, t), l = it.lines[i], w = l && l.words[0]; return D === "read" && i > 0 && w && t < Math.min(w.end, l.start + 1.5) && lineEl(player.key, i - 1) ? i - 1 : i; };
 { let at = null, el = null; const put = putHere = () => { const D = sungDim(), it = E.following() && (D === "read" || D === "rest" && settings.hlMode === "off") && peekItem(player.key), e = it ? lineEl(player.key, sungTo(it, player.currentTime, D)) : at && Rounds.heardEl(at) || null; if (e === el && (!e || e.classList.contains("fm-here"))) return; el && el.classList.remove("fm-here"); el = e; e && e.classList.add("fm-here"); };

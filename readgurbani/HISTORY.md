@@ -32,4 +32,6 @@ moves into that Paath. It is looked at again for two days, only this way round, 
 **The numbers** are in `RULE` with their reasons. They come from few real evenings and from made-up ones [I]; a log that they
 get wrong is the thing to change them by.
 
-Tests: `tools/test-kirtans.mjs`, `tools/test-hukams.mjs`, `tools/test-asks.mjs`, `tools/test-bhog.mjs`.
+**Older than the newest 400 sittings**: folded, kept for years, the same day when looked at (`js/fold.js`, SPEC 13.13). Kirtan and hukams are kept on their own and aren't touched by it.
+
+Tests: `tools/test-fold.mjs`, `tools/test-kirtans.mjs`, `tools/test-hukams.mjs`, `tools/test-asks.mjs`, `tools/test-bhog.mjs`.

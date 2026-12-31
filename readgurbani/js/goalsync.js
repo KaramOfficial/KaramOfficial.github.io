@@ -6,6 +6,7 @@ import { daysState, takeDays, merge } from "rg/days.js";
 import { paathState, takePaaths, merge as both } from "rg/paaths.js";
 import { findsState, takeFinds, merge as sought } from "rg/finds.js";
 import { hukamsState, takeHukams, merge as noted } from "rg/hukams.js";
+import { account } from "rg/fold.js";
 import { kirtansState, takeKirtans, merge as sung } from "rg/kirtans.js";
 
 const OWN = "rg_goal_d_" + ((ls.get("sync-v2", null) || {}).cid || "none");
@@ -39,10 +40,10 @@ function push() {
   ref.set(up, { merge: true }).catch(() => { clearTimeout(t); t = setTimeout(push, 20000); });
 }
 function listen(r) {
-  stop = r.onSnapshot(s => { if (s.metadata.fromCache && !doc) return; doc = s.data() || {}; const x = fromDoc(doc); takeDays(x.days); takePaaths(x.paaths); takeFinds(x.finds); takeHukams(x.hukams); takeKirtans(x.kirtans); takeGoal(x.goal, x.others, x.part, x.goals, x.parts); clearTimeout(t); t = setTimeout(push, 500); },
+  stop = r.onSnapshot(s => { if (s.metadata.fromCache && !doc) return; const had = doc; doc = s.data() || {}; if (!had) account(r, read(doc.rg_hist || "null")); const x = fromDoc(doc); takeDays(x.days); takePaaths(x.paaths); takeFinds(x.finds); takeHukams(x.hukams); takeKirtans(x.kirtans); takeGoal(x.goal, x.others, x.part, x.goals, x.parts); clearTimeout(t); t = setTimeout(push, 500); },
     () => { setTimeout(() => { if (ref === r) listen(r); }, 20000); });
 }
-function user(u) { if (stop) stop(); stop = null; doc = null; ref = u ? firebase.firestore().collection("progress").doc(u.uid) : null; if (ref) listen(ref); }
+function user(u) { if (stop) stop(); stop = null; doc = null; ref = u ? firebase.firestore().collection("progress").doc(u.uid) : null; if (!ref) account(null); if (ref) listen(ref); }
 /* the reader's sync loads the account's code only for a device that signed in */
 (function look() { const F = window.firebase; if (F && F.apps && F.apps.length && F.auth && F.firestore) F.auth().onAuthStateChanged(user); else setTimeout(look, 2000); })();
 ["goal", "days", "paath-said", "finds", "hukams", "kirtans"].forEach(ev => bus.on(ev, () => { clearTimeout(t); t = setTimeout(push, 1200); }));

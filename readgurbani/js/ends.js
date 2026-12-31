@@ -13,7 +13,7 @@ import { getHead, activeCtx } from "gr/store.js";
 import * as E from "gr/engine.js";
 import { timesRead } from "rg/goal.js";
 import "rg/bhog.js";
-import("rg/hukams.js").then(() => import("rg/kirtans.js")).catch(() => {});
+import("rg/hukams.js").then(() => import("rg/kirtans.js")).then(() => import("rg/fold.js")).catch(() => {});
 
 let t = 0;
 function draw() {
