@@ -32,6 +32,9 @@ slow reader and "not heard" of a fast one. Panktis come again: the nearest one, 
 - **Its order** [K]: some mangal panktis; a small mangal, like Waheguru Sahib Ji; the hukam's Shabad, its first line or lines said again, then the whole of it; its last line or lines again, with
   Fateh at the end or before the last repeat; then sometimes the title and the first line or lines once more; then maybe Fateh. "Usually read slowly." "Hukums end with Fateh usually or sometime
   Fateh and then the first line repeated."
+- **Told from Kirtan** by how often [K]: a hukam says its first pankti or two and its last few again, never more than twice, and after its end the first few once more; Kirtan goes on long, one pankti again and
+  again. So the count tells, with one Shabad on the page, and Fateh speaks for a hukam. 6 of 180 made-up hukams were taken for Kirtan at some time, 53 before. What it costs: Kirtan begun in the middle, its
+  refrain two panktis, is known later (some 53 s, 32 before), and 7 of 40 such weren't known in the time played (1 before). [M] **Live** from Follow me 1.22
 - **Fateh** is nearly always the same words: Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh. [K] The phone spells them as they are written, in the one recording there is. [M]
 - The Shabad stays the page, whatever is said round it; its title said again brings the page back up. **Live**
 - After Fateh, the first line is likelier and nothing more is just as normal: a leaning, never a jump. **Idea**
