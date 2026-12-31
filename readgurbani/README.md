@@ -160,6 +160,13 @@ Links: `?ang=12`, `?bani=japji`, either with `&line=3`.
    Back to the line, opening again. Nothing may be red.
 5. Open it at phone size before pushing.
 
+**A look at a piece** (DESIGN 4c, "Looked at"): the tests see what is there and what it does, not where it stands. Before a
+piece goes live it is looked at: `piece(element, width, size)` of `tools/look.mjs` gives an element of the app the tests run
+(`tools/app.mjs`) with every rule of `css/app.css` written on it, `save()` keeps a few of them, and `python3 tools/look.py` makes a
+picture of them with WeasyPrint. It lays out rows, wrapping and cuts as a phone does (both faults of 31 December show in it as they did
+on the phone); it knows no `::before`, no motion, and an input's width differs. `tools/test-rows.mjs` goes over every screen for
+text on one line that would push what is beside it.
+
 The small numbers: `python3 tools/small-numbers.py <gurbani-reader checkout>` (fontTools)
 writes `fonts/sub-*.woff2` from each font's own numbers.
 

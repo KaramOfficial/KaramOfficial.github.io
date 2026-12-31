@@ -53,6 +53,8 @@ export function showFloat(text, acts = [], ms = 8000, key = "") {
     while (notes.length > 3) { let i = notes.length - 1; for (let j = i; j >= 0; j--) if (!notes[j].keep) { i = j; break; } closeNote(notes[i]); }
     requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove("in")));
   }
+  /* its buttons under it, when they leave the words too little room (DESIGN 4) */
+  const k = acts.length, two = on => f.classList.toggle("two", on); two(k > 2 || card && k > 1); if (k && !(k > 2 || card && k > 1)) requestAnimationFrame(() => { const w = s.offsetWidth; if (w) two(k > 1 ? s.offsetHeight > 44 : w < 150); });
   clearTimeout(n.t); if (ms) n.t = setTimeout(() => closeNote(n), ms);
   return n;
 }

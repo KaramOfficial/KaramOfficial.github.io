@@ -1,0 +1,13 @@
+/* what app.css says of an element, without a browser: for test-rows.mjs, and for a picture of one piece (README, "A look at a piece") */
+import fs from "fs";
+const css = fs.readFileSync(new URL("../css/app.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+export const cut = s => { const out = []; let d = 0, x = ""; for (const c of s) { if (c === "(") d++; if (c === ")") d--; if (c === "," && !d) { out.push(x); x = ""; } else x += c; } return [...out, x].map(t => t.trim()).filter(Boolean); };
+/* [selector, how strong, what it says, for which width] */
+export const rules = [];
+/* :is(a,b) and :not(a,b) weigh as the strongest in them */
+const plain = s => (s.match(/#[\w-]+/g) || []).length * 1e4 + (s.match(/\.[\w-]+|\[[^\]]+\]|:[\w-]+/g) || []).length * 100 + (s.match(/(^|[\s>+~])[a-z][\w-]*/g) || []).length;
+export function weigh(s) { let n = 0, m; s = s.replace(/:where\([^()]*(\([^()]*\))?[^()]*\)/g, ""); while ((m = /:(?:is|not|has)\(/.exec(s))) { let d = 1, e = m.index + m[0].length; const a = e; while (d && e < s.length) { if (s[e] === "(") d++; if (s[e] === ")") d--; e++; } n += Math.max(0, ...cut(s.slice(a, e - 1)).map(weigh)); s = s.slice(0, m.index) + s.slice(e); } return n + plain(s); }
+(function read(t, media) { let i = 0; while (i < t.length) { const o = t.indexOf("{", i); if (o < 0) break; let d = 1, e = o + 1; while (d && e < t.length) { if (t[e] === "{") d++; if (t[e] === "}") d--; e++; } const h = t.slice(i, o).trim(), b = t.slice(o + 1, e - 1); i = e; if (/^@media/.test(h)) read(b, h); else if (h[0] !== "@" && !/::|:(hover|active|focus)/.test(h.replace(/:not\([^)]*\)/g, ""))) for (const s of cut(h)) rules.push([s, weigh(s), b.split(/;(?![^(]*\))/).map(x => { const c = x.indexOf(":"); return [x.slice(0, c).trim(), x.slice(c + 1).trim()]; }).filter(x => x[0]), media]); } })(css, "");
+const fits = (m, w) => !m || !(/print|prefers|hover|orientation|height|display-mode|forced/.test(m)) && [...m.matchAll(/(min|max)-width:\s*(\d+)px/g)].every(([, k, n]) => k === "min" ? w >= +n : w <= +n);
+/* in the order they win: [property, value] */
+export function said(e, W = 360) { const L = rules.filter(r => fits(r[3], W) && (() => { try { return e.matches(r[0]); } catch { return false; } })()).map((r, i) => [r, i]).sort((x, y) => x[0][1] - y[0][1] || x[1] - y[1]).flatMap(([r]) => r[2]); return [...L.filter(x => !/!important/.test(x[1])), ...(e.getAttribute("style") || "").split(";").map(x => { const c = x.indexOf(":"); return [x.slice(0, c).trim(), x.slice(c + 1).trim()]; }).filter(x => x[0]), ...L.filter(x => /!important/.test(x[1]))].map(([k, x]) => [k, x.replace(/\s*!important/, "")]); }

@@ -87,8 +87,10 @@ bus.on("ears", (b, line, seg) => {
 /* its rows (histday.js) */
 const sheet = f => import("rg/sheets.js").then(f), open = e => read(async () => { const it = await getItem(e.k).catch(() => null); let i = e.i; while (it && it.lines[i + 1] && it.lines[i].hdr) i++; return One.hukam({ key: e.k, open: e.i, at: { key: e.k, idx: i } }); }), clock = e => e.h ? "" : said(e.t, { hour: "numeric", minute: "2-digit" });
 const place = (e, w) => [itemPlace(e.k), w].filter(Boolean).map(esc).join(" · ");
+/* a long name and a long place share what room there is */
+const CUT = "min-width:0;overflow:hidden;text-overflow:ellipsis";
 function row(box, e, w) {
-  const un = !e.p && W.new[e.id], p = entry(box, `<b class="pa">ਹੁਕਮ</b>${e.b && nameOf(e.b) ? `<small>${esc(nameOf(e.b))}</small>` : ""}${e.p || un ? `<span class="tm"${un ? ' data-name style="color:var(--act);font-weight:600"' : ""}>${un ? "Name this place" : esc(e.p)}</span>` : ""}`, place(e, w),
+  const un = !e.p && W.new[e.id], p = entry(box, `<b class="pa" style="flex:none">ਹੁਕਮ</b>${e.b && nameOf(e.b) ? `<small style="${CUT}">${esc(nameOf(e.b))}</small>` : ""}${e.p || un ? `<span class="tm"${un ? ' data-name style="color:var(--act);font-weight:600"' : ` style="flex:0 1 auto;${CUT}"`}>${un ? "Name this place" : esc(e.p)}</span>` : ""}`, place(e, w),
     x => x.target.closest && x.target.closest("[data-name]") ? names(e.id) : details(e.id), { "data-k": "hk:" + e.id, "aria-label": `Hukam${e.p ? ", " + e.p : ""}, ${itemPlace(e.k)}. Details` }, () => open(e)); pankti(p, e.k, e.i, "", true);
 }
 function details(id) {

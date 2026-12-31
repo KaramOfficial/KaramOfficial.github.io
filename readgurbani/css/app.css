@@ -427,7 +427,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .ring{width:22px;height:22px;border-radius:50%;background:conic-gradient(var(--act) calc(var(--p)*1%),var(--rule) 0);-webkit-mask:radial-gradient(#0000 7px,#000 7.5px);mask:radial-gradient(#0000 7px,#000 7.5px)}
 .row.add,.row.more{color:var(--act);font-weight:600}.row.add>svg,.row.more>svg{color:inherit}
 .row.here{background:var(--wash);width:calc(100% + 24px);margin-inline:-12px;padding-inline:12px;border-radius:16px;border-bottom-color:transparent}
-.row-w{display:flex;align-items:center;border-bottom:1px solid var(--line,var(--rule))}.row-w .row{border:0}
+.row-w{display:flex;align-items:center;border-bottom:1px solid var(--line,var(--rule))}.row-w .row{border:0;min-width:0}
 .chips{display:flex;gap:8px;overflow:auto hidden;margin:16px -22px 0;padding:0 22px;scrollbar-width:none}
 .chips::-webkit-scrollbar,.carousel::-webkit-scrollbar{display:none}
 .chips.wrap{flex-wrap:wrap;overflow:visible;margin-top:12px}
@@ -580,7 +580,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .note>span{flex:1;min-width:0;padding:8px 0}
 .note-act{color:var(--gold);min-height:48px;padding:0 10px;font-weight:700;flex:none}
 .note-x{width:44px;height:48px;display:grid;place-items:center;opacity:.7;flex:none}.note-x svg{width:18px;height:18px}
-.note.place{flex-wrap:wrap}.note.place>span span{display:block}.pl-top,.pl-meta{font-size:13px;opacity:.75}.pl-sec{font-weight:700}.pl-line{font:600 19px/1.55 "Noto Sans Gurmukhi",sans-serif}
+.note.two{flex-wrap:wrap;padding:0 14px 8px 18px}.two>span{flex-basis:calc(100% - 52px)}.two .note-x{margin-right:-12px;align-self:start}.two .note-act{order:1}.note.place>span span{display:block}.pl-top,.pl-meta{font-size:13px;opacity:.75}.pl-sec{font-weight:700}.pl-line{font:600 19px/1.55 "Noto Sans Gurmukhi",sans-serif}
 .pill-note{position:fixed;z-index:81;left:50%;bottom:calc(112px + var(--safe-b));transform:translate(-50%,10px);background:var(--note);color:#fff;border-radius:99px;padding:12px 20px;font-size:15px;max-width:calc(100% - 32px);text-align:center;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .dock-full .pill-note{bottom:calc(162px + var(--safe-b))}
 :is(.night,.sepia) .pill-note{background:var(--note);color:var(--ink);border:1px solid var(--rule)}
