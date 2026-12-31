@@ -5,7 +5,8 @@ import { baniById } from "gr/config.js";
 import { player } from "gr/audio.js";
 import * as S from "gr/stream.js";
 import * as Rounds from "rg/rounds.js";
-import { ended, over, dayStart } from "rg/today.js";
+import { ended, over, dayStart, dayState, lapsed, lenOf } from "rg/today.js";
+import { dayOf } from "rg/days.js";
 import { showFloat, hideFloat, placeName } from "rg/ui.js";
 import { fmOn } from "gr/followme.js";
 import { getHead, activeCtx } from "gr/store.js";
@@ -30,6 +31,8 @@ bus.on("complete", () => soon(player.paused ? 60 : 0)); ["goal", "end", "stream:
    so where it was is said once, on the card a place has. Follow me on, it waits until that is off */
 const NEAR = 12; let left = null;
 const say = () => { const x = left; if (!x || fmOn()) return; left = null; const at = E.headRef(); if (activeCtx() !== "bani:" + x.id || !at || Math.abs(at.idx - x.idx) <= NEAR) return;
-  showFloat([["pl-top", "Already read up to here today"], ["pl-sec", placeName("b:" + x.id)], ["pl-line", x.pv]], [["Go there", () => E.arriveIn("bani:" + x.id, "b:" + x.id, x.idx)]], 12000, "partway"); };
+  showFloat([["pl-top", x.top || "Already read up to here today"], ["pl-sec", placeName("b:" + x.id)], ["pl-line", x.pv]], [["Go there", () => E.arriveIn("bani:" + x.id, "b:" + x.id, x.idx)]], 12000, "partway"); };
 bus.on("into", (id, at) => { const h = getHead("bani:" + id); hideFloat("partway"); left = h && h.ts >= dayStart() && h.pv && Math.abs(h.idx - at.idx) > NEAR && !ended(id) && !over(id) ? { id, idx: h.idx, pv: h.pv } : null; if (left) setTimeout(say, 200); });
+/* a Bani of the Nitnem begun today, left partway on an earlier day (SPEC 7.1c): where, said once; never its last panktis, nor one completed that day */
+bus.on("anew", (id, h) => { const o = dayState(dayOf(h.ts))[id]; if (!lapsed(id, h) || !h.pv || h.idx <= NEAR || h.idx >= lenOf(id) - NEAR || o && o.done) return; left = { id, idx: h.idx, pv: h.pv, top: "You stopped here last time" }; setTimeout(say, 200); });
 bus.on("fm", f => { if (!f.on) setTimeout(say, 400); }); bus.on("ctx:entered", () => { left = null; hideFloat("partway"); });

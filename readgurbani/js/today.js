@@ -10,9 +10,7 @@ import { stream, lineAtY, lineEl } from "gr/stream.js";
 import { readingY, handReading, app as E_app } from "gr/engine.js";
 import { DAY_FROM, dayStart, dayOf, dayOn, startOf, markOf, setMark } from "rg/days.js";
 
-/* the day: from 2 in the morning to 2 in the morning
-   Sohila read after midnight still belongs to the evening before it, and
-   Japji Sahib at amritvela to the day it begins. */
+/* the day: from 2 in the morning, so Sohila after midnight is the evening's, Japji Sahib at amritvela the new day's */
 export { DAY_FROM, dayStart };
 export const dayId = (now = Date.now()) => new Date(dayStart(now)).toDateString();
 /* morning till noon; the afternoon has no Bani of its own, so what the morning left stands first */
@@ -26,9 +24,7 @@ let mine = ls.get("rg-nitnem-set", null); if (!Array.isArray(mine)) mine = USUAL
 export const mySet = () => ORDER.filter(id => mine.includes(id));
 export function setMine(id, on) { mine = on ? [...new Set([...mine, id])] : mine.filter(x => x !== id); ls.set("rg-nitnem-set", mine); bus.emit("nitnem"); }
 
-/* ticks by hand, for any day (days.js)
-   hand: what of today went by under the eye (below). Until r1.41 the day's ticks were kept with
-   it, and gone the next day: those of the day it says are taken over once. */
+/* ticks by hand, for any day (days.js). hand: what of today went by under the eye (below); until r1.41 the ticks too, taken over once */
 let hand = ls.get("rg-nitnem-day", null);
 if (hand && (hand.on || hand.off)) {
   const d = hand.day && !isNaN(new Date(hand.day)) ? dayOf(new Date(hand.day).setHours(12)) : null;
@@ -141,8 +137,7 @@ export function dayState(day, list = sessions()) {
   });
   return out;
 }
-/* A Bani read to its end is written down for its day. What passed under the eye is kept for today only, and
-   History keeps no more than its last four hundred sittings: without this a Bani read today could be half read tomorrow */
+/* A Bani read to its end is written down for its day: what passed under the eye is kept for today only, History its last 400 sittings */
 export function keepDone(day = dayOf()) {
   const t = dayState(day); for (const id in t) { const o = t[id], m = markOf(day, id); if (o.done && !o.hand && !o.counted && !(m && m[0] > 0)) setMark(day, id, 2); }
 }
@@ -163,7 +158,7 @@ export function plan(t = today(), p = part()) {
   const more = [...new Set([...some, ...aim])], first = half || now[0] || more[0] || null;
   return { first, half, now, more, later: open.filter(b => !now.includes(b)), done: set.filter(b => t[b] && t[b].done).length, all: set.length };
 }
-/* after one Bani, the next: the first still open after it in the set, else what comes first now */
+/* after one Bani, the next open in the set, else what comes first now */
 export function nextBani(id, t = today()) {
   const s = mySet(), open = b => !(t[b] && t[b].done), i = s.indexOf(id);
   return (t[id] && t[id].done && i >= 0 && s.slice(i + 1).find(b => partOfBani(b) === partOfBani(id) && open(b))) || plan(t).first;
@@ -206,8 +201,10 @@ bus.on("history", bring); bus.on("booted", bring);
 /* pressed, a Bani opens where it was left; completed (SPEC 7.1c), or ticked since, from the beginning. The place stays, so a tick
    taken back gives it again */
 const ticked = (id, h) => !aimed(id) && [dayOf(), dayOf(h.ts)].some(d => { const m = markOf(d, id); return !!m && m[0] === 1 && m[1] > h.ts; });
+/* the Nitnem is read anew each day (SPEC 7.1d) */
+export const lapsed = (id, h) => h.ts < dayStart() && mine.includes(id) && !aimed(id);
 const farthest = (x, h) => !!x && x.done && !x.counted && !!(x.r && x.r.length) && h.ts >= dayStart() && h.idx >= x.r[x.r.length - 1][1] - 1;
-export function fromStart(id, t = today(), h = getHead("bani:" + id)) { return !!h && h.ts > 1 && (farthest(t[id], h) || atEnd(id, h) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()) || ticked(id, h)); }
+export function fromStart(id, t = today(), h = getHead("bani:" + id)) { return !!h && h.ts > 1 && (farthest(t[id], h) || atEnd(id, h) === true && (!!(t[id] && t[id].done) || h.ts < dayStart()) || ticked(id, h) || lapsed(id, h)); }
 /* …and is not offered as one: a place in it from another sitting or device (sync.js asks) */
 E_app.placeless = (ctx, idx, at) => ctx.startsWith("bani:") && fromStart(ctx.slice(5), today(), { idx, ts: at });
 /* begun again: from its first pankti, with nothing behind it on Undo */

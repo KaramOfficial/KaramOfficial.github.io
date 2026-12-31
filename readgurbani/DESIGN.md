@@ -303,7 +303,7 @@ Vaar comes in by the same door as every Bani: begun today, a goal, or one of his
 
 - Waiting, a Bani is only not put forward: it stays in the row, after what can be read now,
   to be opened or ticked, and in History. Read early or begun early, it waits no more.
-- Its place from an evening before waits with it: last night's Rehraas Sahib is no slide in the morning.
+- An evening is an evening's own: last night's Rehraas Sahib is no slide in the morning, and at 4 it begins at its beginning, as its circle does (SPEC 7.1d).
 - Morning runs to noon, afternoon to 4, evening to 9, then night. The day starts
   at 2 in the morning, so Sohila at half past midnight belongs to the day before.
 - **Complete** (r1.113; Karam, 30 December: "make it simple", "once last pankti shows up on screen and comes in a bit"): the page
@@ -787,6 +787,76 @@ the Shabad itself was sung; the page's own pankti was right on coming back 28 ti
 
 What it can't do: a pankti sung quickly and once can be over before it shows; one that stands in several places shows one of its Angs; a pankti under four words isn't
 found; Bhai Gurdas Ji's Vaaran and Bhai Nand Lal Ji aren't in what Follow me searches, so a Pramaan from them shows nothing. By hand they can be found (js/works.js, SPEC 9.11).
+
+### 5v. Hukams in History (30 December; drawn, not in the app)
+
+Karam: "It should show up in hukum history and app should request location to figure out where the hukum was and should
+show that in history somehow", "request location permission only once so you have it forever then".
+
+One idea: **a hukam is a row of its day**, like a Sehaj Paath's, and nothing else is new to look at.
+
+- **The row:** the name ਹੁਕਮ, and at the right, where a reading says how long, its place: for a hukam where it was matters,
+  not how many minutes. Below, as in every row: its first pankti in `pv`, and the Ang and the hour. It stands after Nitnem and
+  the goals, before the readings. Without a place the right end is empty; nothing asks to be filled in.
+- **Two presses, as everywhere:** the pankti opens the Shabad by itself; the rest of the row opens its details: "Open the
+  Shabad", the place to change, "Not a hukam".
+- **Taken for one by mistake:** "Not a hukam" takes the row away, with Undo. What was read stays in the day as a reading.
+  **Not noticed:** a reading's details have "This was a hukam". One from another day or a gutka: "Add a hukam" at the foot
+  of the hukams, by its Ang, its Shabad and the day.
+- **Only the hukams:** the word "Hukams" at the right of History's heading, there from the first one on. The same tiles, a
+  month to a tile, newest first, each row with its day in place of the hour. The same word, then "All days", goes back.
+- **What makes one:** Follow me with one Shabad on the page, read and not sung (5q), and heard to its end: its last pankti,
+  then Fateh, or its beginning again. A Shabad only opened or read in part is none. It is a small note of its own (the Shabad,
+  when, the place's name) and adds no time and moves no place.
+
+**Where it was**
+
+- **Asked once.** After the first hukam, when Follow me is off and the page is still, a card stands over the pill: "Note where your
+  hukams are?". Only its button brings up the phone's own question, so nothing asks during a hukam. "Not now", or no answer:
+  the card never comes back. Settings has the same switch, "Note where hukams are".
+- **From then on nothing is asked.** The spot is taken quietly as the hukam ends. If it is near one he has named (some 150 m, wider when
+  the phone is unsure) the row has the name. A new spot: the row says "Name this place" in the accent, once pressed a sheet with one field.
+- **Given for one time only, or taken back:** the app looks whether it may, and when it may not it takes nothing and asks
+  nothing; the row stands without a place, and its details have "Add a place", by hand. (An iPhone may ask again by itself each time
+  the app is opened: there the spot is taken only on a press.)
+- **No map, no service, no address looked up.** A name is what he types.
+- **Kept where:** the hukam and the place's name go with the account, as all of History does. The spots themselves, a name with
+  two numbers, stay on the phone: another phone learns a place the first time it is named there. Settings: "Forget the places".
+
+Loaded only when a hukam ends or History has one (js/hukams.js, about 6 KB); what opens first doesn't grow.
+
+### 5w. The page goes on at his own speed (30 December; drawn, not in the app)
+
+Karam: "once like we have seen like a settled word speed for some time ... a smaller and easy animated something that ... lets the
+person click on it, and then ... it kind of automatically scrolls at the same word speed"; "a person can scroll wherever and
+it just continues ... And then some way of tap the screen and actually like cross or close the auto scroll".
+
+One idea: **the hand can let go.** While it runs there is only the page. No mic; not Follow me, and not the audio.
+
+- **His speed is in words,** not in pixels: the panktis that pass the reading line, and the words in each. A long pankti gets
+  its time, a title a moment. It is the middle one of the last stretches of some 15 s, so a pause or a look back changes nothing.
+- **The offer:** a round button, 52, the pill's blue, at the right edge a hand's width over the pill: two chevrons down, that sink 3 px and
+  come back, once in 2.4 s (still, with reduced motion). It fades in over .4 s and is gone after 8 s. Nothing on the page moves for it.
+- **When:** after a minute and a half of reading by hand, four stretches in a row within a quarter of each other, once a
+  sitting. Not while looking for a place, after a jump, with the controls up, or in Search's Shabads. Left alone in three sittings it stays
+  away; it is always behind the pill's arrow, "Scroll at my speed", beside the audio's own.
+- **Pressed:** the button is gone, the page goes on from where it stands, up to speed within a second. It glides evenly: the
+  speed changes from pankti to pankti over a second, never in steps.
+- **The hand comes first, and one rule covers it: a drag moves the page, a tap holds it.**
+  - *A drag or a flick,* anywhere: the page is his. Let go and at rest, it goes on from there after .6 s. A little ahead or back also
+    says "faster" or "slower": his speed is measured on, hand and all, a fifth at most each time. A far flick changes only the place.
+  - *A tap on the empty page:* it holds still and the controls come, as ever; on the pill's left, where "Following ×" stands, it says
+    "Scrolling ×". The × ends it. Another tap puts the controls away and it goes on. So a tap is also a pause, as long as he likes.
+  - *A tap on a word* does what it does today, and holds the page the same way. *Two taps* are full screen as ever; it goes on.
+- **Ends:** on through Angs, a goal's rounds and into the next Bani, as reading by hand goes on. One Shabad, a folder, the last
+  page: it slows down, stops, and the pill is there.
+- **Never two:** Play or the mic ends it. It isn't offered while either is on.
+- **Awake:** the screen stays on while it runs. A quarter of an hour without a touch, or the app left: it holds.
+- It counts as reading by hand: the place, History, rounds, completed Banis. It uses the page's one scroller (the camera of audio and Follow me).
+
+Measured in his logs (by hand, no audio, one evening and a morning, some 32 minutes): the four longest readings go at 3.5 to 4 words a second, and
+each keeps to it over its whole length; from one half minute to the next it swings by a tenth to a quarter, more where he paused. So a minute and a half is enough for
+an offer, and the speed has to go on listening to his hand afterwards. The logs have the place only where the page rested, so finer than that isn't known.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

@@ -141,8 +141,8 @@ bus.on("history", () => { if (now === "home" && drawn !== homeSays(nitnem(today(
 /* a Bani for today: one that was read starts from its beginning */
 export async function openBani(id) {
   await getItem(baniKey(id)).catch(() => null);  // its length says whether its place is its end
-  if (fromStart(id) && !(!player.paused && player.key === baniKey(id))) begin(id);  // its last panktis are being played: to them
-  return E.openBani(id);
+  const h = fromStart(id) && !(!player.paused && player.key === baniKey(id)) && getHead("bani:" + id); if (h) begin(id);  // its last panktis are being played: to them
+  await E.openBani(id); if (h) bus.emit("anew", id, h);
 }
 /* a Bani and its day: the circle says how far it has been read today and, pressed,
    ticks it (read from a gutka, heard elsewhere) or takes the tick back */

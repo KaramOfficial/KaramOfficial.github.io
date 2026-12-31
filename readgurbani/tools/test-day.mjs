@@ -45,7 +45,7 @@ await run("evening Banis as goals", async () => {
 });
 await run("last night's place", async () => {
   const a = await open(at(19, 0, 27)); await a.go("rehraas"); await a.read(120, 1); await a.pass(3000); await a.home(); ok("in the evening it is his place", a.first("Rehraas") && a.lead() === "Rehraas", a.slides()[0]); const kept = a.dump();
-  const b = await open(at(7), kept); ok("in the morning it is no slide", !b.has("Rehraas") && b.lead() === "Japji", b.slides().join(" | ")); await b.go("rehraas"); ok("its place is kept: opened, it is there", +b.head().split("/")[1] > 100, b.head()); const c = await open(at(17), kept); ok("and in the evening it is offered again, from there", c.first("Rehraas") && c.lead() === "Rehraas", c.slides()[0]);
+  const b = await open(at(7), kept); ok("in the morning it is no slide", !b.has("Rehraas") && b.lead() === "Japji", b.slides().join(" | ")); await b.go("rehraas"); ok("a new day: opened, it begins, and one card says where he stopped (SPEC 7.1d)", b.head() === "b:rehraas/0" && /You stopped here last time/.test(document.querySelector("#float").textContent), b.head()); const c = await open(at(17), kept); ok("and in the evening it is offered again, from its beginning", c.first("Rehraas") && c.lead() === "Rehraas", c.slides()[0]);
   const d = await open(at(19, 0, 27)); await d.go("sukhmani"); await d.read(90, 1); await d.pass(3000); const e = await open(at(7), d.dump(), AM); ok("Sukhmani Sahib left yesterday is still his place", e.has("Sukhmani"), e.slides().join(" | ")); [a, b, c, d, e].forEach(clean);
 });
 await run("the Bani after this one", async () => {
