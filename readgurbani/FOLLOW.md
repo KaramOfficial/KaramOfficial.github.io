@@ -44,6 +44,13 @@ slow reader and "not heard" of a fast one. Panktis come again: the nearest one, 
 
 - **One Shabad, sung round and round.** The refrain (often the Rahao) first, then each part with the refrain after it. [S3, S4] Most panktis are sung twice so the sangat can join. [S2, S5] So any pankti of
   the Shabad is near, and none is asked about. **Live**
+- **Which pankti is sung** [K]: "Differentiation with the first word itself and waiting for confirmation when repetitive matches between panktis so within 1-2 max 3 words it would quickly pick", and "sometimes refrain is a
+  smaller pankti usually based around main vishraams". So, once it is Kirtan, one question and one weighing, in place of the special cases there were (two words for any pankti ahead or back, one word for the next, three for
+  another Shabad's): **which part of this Shabad is it?** A part begins with a pankti or after a main vishraam, the text's own. After a part any other can come; the same again, the next, and those come back to most are likelier.
+  What was heard last is weighed over that Shabad alone, from the start each time. A word that only one part has takes the light there at once; a word that several have moves nothing, and the next word tells. Not known: it stays.
+  In 2,308 Shabads (48,043 parts) the first word tells a part from all others in 78%, two in 95%, three in 98 to 99%; with the phone's misspellings 72, 94 and 98%. [M] In two recordings of real Kirtan: moves to a pankti that
+  wasn't sung, once it was known for Kirtan, 10 before and none now; to the pankti sung in 0.6 s in the middle, 1.4 before. In 270 minutes of made-up Kirtan 77 such moves, 229 before. What it costs: a made-up hukam that
+  is taken for Kirtan is followed right 1 or 2% less of the time. How much likelier each thing is hardly matters: halved or doubled, the numbers stay. [M] `song`, `singing` and `SO` in keeper.js. **Live** from Follow me 1.25
 - **That it is Kirtan** is told by what is said again, and how slowly: no setting. **Live.** By rhythm too: see below.
 - **The refrain is pinned** at the top once it is come back to; two when they come back to both together, never three. **Live** Pinned by hand [K]: hold a pankti; his own win, in Paath too. **Live**
 - **A Pramaan** [K] is a pankti of another Shabad, quoted while this one is sung; the next can be from a third. Found by ear: 192 of 234 in made-up Kirtan, one shown that nobody sang in 654 panktis. [M] **Off**,

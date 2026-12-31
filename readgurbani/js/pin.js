@@ -20,7 +20,7 @@ body:not(.bars-hidden) #pin{padding-top:calc(var(--top-h,60px) + 6px)}
 #pin .line{margin:0!important;opacity:1}
 #pin .line + .line{margin-top:.46em!important}
 #pin .line.away{display:none!important}
-body:not(.fd-none) #pin .line.off{opacity:var(--rest)}
+body:not(.fd-none) #pin .line.off,body:not(.fd-none) #pin .ere{opacity:var(--rest)}
 body.fm-held:not(.fm-playing,.fd-none) #stream .fm-here{opacity:var(--rest)}
 body.fm-held:not(.fm-playing) #stream .fm-line{opacity:1!important}
 #stream,#pin{-webkit-touch-callout:none}
@@ -52,7 +52,8 @@ function lit() {
   for (const { real, copy, key, idx } of held) {
     const cls = [...real.classList].filter(c => c !== "found" && c !== "opens"), a = real.querySelectorAll("*"), b = copy.querySelectorAll("*"); if (a.length !== b.length) { drop(); soon(); return; }
     if (at && !is(at.at, { key, idx }) && (!at.hand || fm())) cls.push("off"); if (copy.classList.contains("away")) cls.push("away"); const c = cls.join(" "); if (copy.className !== c) copy.className = c;
-    a.forEach((x, i) => { if (b[i].getAttribute("class") !== x.getAttribute("class")) b[i].setAttribute("class", x.getAttribute("class") || ""); const t = x.style && x.style.getPropertyValue("--fm-t"); if (t) b[i].style.setProperty("--fm-t", t); });
+    const from = at && fm() && is(at.at, { key, idx }) && at.at.from || 0;      // sung from its vishraam on: the words before it are dimmed (Karam, 30 December: "sometimes refrain is a smaller pankti")
+    a.forEach((x, i) => { const w = x.dataset && x.dataset.w, k = (x.getAttribute("class") || "") + (from && w != null && +w < from ? " ere" : ""); if ((b[i].getAttribute("class") || "") !== k) b[i].setAttribute("class", k); const t = x.style && x.style.getPropertyValue("--fm-t"); if (t) b[i].style.setProperty("--fm-t", t); });
   }
 }
 if (window.MutationObserver) seen = new MutationObserver(lit);

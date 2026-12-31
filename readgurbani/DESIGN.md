@@ -741,6 +741,8 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
     nothing appears or jumps: it only stays. While the pankti is on the screen itself there is no second one, and it is lit there. Behind it the page's own color, under it 14 px and one hairline (`--rule`), across the screen.
   - *Two:* in the text's order, .46em between as on the page, one hairline under both. Each stands there only while it is off the page itself. The one sung is whole, the other at `--rest`. Neither changes size as the other comes.
   - *Its light:* at `--rest` like all that was sung, whole while he sings it; then the last pankti sung steps back too. With Dim off nothing of it dims; a highlight chosen for Follow me shows on it as on the page.
+  - *A part of it* (since r1.141; Karam, 30 December: "sometimes refrain is a smaller pankti usually based around main vishraams", and of two pictures "A"): the pankti stays whole. Sung from its main vishraam on, that part is whole in
+    brightness and the words before it at `--rest`; begun at its first word, all of it is bright and nothing changes at the vishraam. Turned down: only the part shown, for a pankti is never cut at its beginning.
   - *Room:* it never comes down to the row being sung: where it would (a long pankti, a large size, the phone on its side) it is smaller, .85, .7, then .6, and at last cut after its first rows.
   - *Not there:* while a hand has the page (Recenter brings both back), while the app's own audio plays, and once Follow me is closed. A press on a word of it is a press on that word.
 - **A Pramaan** is one pankti quoted from another Shabad while this one is sung; the next can be from a third Shabad a moment later. (Karam,
