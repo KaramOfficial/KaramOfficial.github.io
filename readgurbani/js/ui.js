@@ -1,6 +1,6 @@
 /* The reading page's controls, in place of the reader's ui.js: its rules (its SPEC, cited as §), drawn anew */
 
-import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_SLOP, ls, previewText } from "gr/util.js";
+import { $, bus, fmtTime, paNum, rlog, cleanText, clamp, nextTap, TAP_GAP, TAP_SLOP, ls, full, previewText } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { workById } from "gr/texts.js";
 import { getItem, peekItem, parseKey, textTitle, lineAt } from "gr/data.js";
@@ -14,7 +14,7 @@ import { keep } from "rg/keep.js";
 import * as Rounds from "rg/rounds.js";
 import * as One from "rg/shabad.js";
 import { fmOn, fmAvailable, sayWord, stopWord, fmBack, fmTakes } from "gr/followme.js";
-import { flog } from "gr/fmlog.js";
+import { flog, easeFmLog } from "gr/fmlog.js";
 import { FOLLOW_ME } from "rg/follow-config.js";
 
 const body = document.body, root = document.documentElement;
@@ -31,6 +31,8 @@ root.classList.toggle("centred", own.align === "centre");
 let toastT = 0;
 export function toast(msg, ms = 3200) { const t = $("toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), ms); }
 bus.on("toast", m => toast(m));
+/* the storage is full: Follow me's log makes room; only when there is none to make is he told, once (SPEC 10.8) */
+let told = false; full.make = easeFmLog; full.lost = k => { if (!told && /^(history|contexts|favs|paaths|sync|rg-(days|goals|paaths|hukams|kirtans))/.test(k)) { told = true; showFloat("There is no room left to keep what you read. Clear the log in Settings, here and in Gurbani Reader.", [], 0, "room"); } };
 bus.on("preview", l => { const p = $("pvPill"); if (l) p.textContent = l; p.classList.toggle("on", !!l); });
 const notes = [];
 function closeNote(n) { const i = notes.indexOf(n); if (i < 0) return; notes.splice(i, 1); clearTimeout(n.t); n.el.classList.add("out"); setTimeout(() => n.el.remove(), 260); }

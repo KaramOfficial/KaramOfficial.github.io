@@ -13,7 +13,7 @@ import { showFloat, hideFloat, toast, ico } from "rg/ui.js";
 import { h, read, dayField, show } from "rg/screens.js";
 import { entry, pankti, dayName, withNotes } from "rg/histday.js";
 import * as A from "rg/around.js";
-import { done, gone, completed, nameOf, btn } from "rg/paaths.js";
+import { done, gone, completed, nameOf, btn, paathState, put as putPaath } from "rg/paaths.js";
 
 const MOST = 500, H = 36e5, ok = e => !!e && typeof e.k === "string" && e.i >= 0 && e.t > 0 && e.u > 0, tidy = e => ({ k: e.k, i: +e.i, t: +e.t, ...(e.h ? { h: 1 } : {}), ...(e.p ? { p: String(e.p).slice(0, 60) } : {}), ...(e.b ? { b: String(e.b) } : {}), ...(e.x ? { x: 1 } : {}), u: +e.u });
 export function merge(a, b) {
@@ -30,7 +30,7 @@ const day = e => dayOf(e.t); let had_ = null; const list = () => { if (!had_ || 
 const all = () => list().L.slice(); export const of = d => list().M.get(d) || [], ofPaath = id => list().B.get(id);
 
 /* the first hukam after a Bhog is that Sehaj Paath's: within half an hour (Karam, 30 December: "a hukum is usually within the next 30 minutes") of the Japji Sahib read after it, or of the Bhog itself.
-   {Paath: {t: its Bhog, heard here; j: the last of that Japji Sahib so far; e: 1 once that was whole; n: 1 the notification was shown; a: 1 he has answered}} */
+   {Paath: {t: its Bhog, heard here; j: the last of that Japji Sahib so far; e: 1 once that was whole; n: 1 the notification was shown; a: 1 answered (till r1.144; now on the Paath)}} */
 const HALF = A.RULE.HALF; let B = ls.get("rg-bhogs", null) || {}; const putB = (id, x) => { B = { ...B, [id]: { ...B[id], ...x } }; for (const k of Object.keys(B).sort((a, b) => B[b].t - B[a].t).slice(8)) delete B[k]; ls.set("rg-bhogs", B); };
 const from = id => Math.max(done(id) || 0, B[id] && B[id].j || 0), bhogOf = t => A.afterBhog(t, completed().map(p => ({ id: p.id, t: done(p.id), from: from(p.id), has: !!ofPaath(p.id) })));
 bus.on("sampooran", id => { B[id] = {}; putB(id, { t: Date.now() }); });
@@ -110,7 +110,7 @@ function bhog(id) { sheet(M => M.open("hukam", "The hukam after the Bhog of", b 
 export function paathRow(e, shut) { const r = btn("row pk", `<span class="r-t"><b class="gb"></b><span>Hukam · ${place(e, e.p || said(e.t, { month: "short", day: "numeric" }))}</span></span>`, () => { shut(); open(e); }); pankti(r.querySelector("b"), e.k, e.i, "", true); return r; }
 /* one it did not notice: from a gutka, or another day; or the one after a Bhog (of). By its Ang, or recited: then Search is as ever, and the pankti pressed there is it */
 function took(P, d, of) {
-  const now = !of && d === dayOf(), t = of ? from(of) + 6e4 : now ? Date.now() : noonOf(d), id = add(P[0].key, P[0].from, t, { said: 1, ...(now ? {} : { h: 1 }), ...(of ? { b: of } : {}) }), was = S[id].b; if (of && was !== of) put(id, { b: of }); if (of) end(of);
+  const now = !of && d === dayOf(), t = of ? from(of) + 6e4 : now ? Date.now() : noonOf(d), id = add(P[0].key, P[0].from, t, { said: 1, ...(now ? {} : { h: 1 }), ...(of ? { b: of } : {}) }), was = S[id].b; if (of && was !== of) put(id, { b: of }); if (of) { shut = of; hideFloat("bhog"); }
   showFloat("Hukam added", [["Undo", () => put(id, was || !of ? { x: 1 } : { b: "" })]], 8000, "hist");
 }
 function recite(d, of) {
@@ -129,26 +129,40 @@ function fresh_(of) {
 }
 export const addFor = id => fresh_(id);
 
-/* after a Bhog with no hukam noticed he is asked once which it was (SPEC 17.9): in a notification that stays, put up as he leaves the app; else by a card here once the half hour is over, never on the page he reads */
-const TAG = "rg-hukam", open1 = () => Object.keys(B).filter(id => !B[id].a && done(id) && !gone(id) && !ofPaath(id) && Date.now() - from(id) < 48 * H).sort((a, b) => B[b].t - B[a].t)[0] || "";
+/* a Sampooran Paath without its hukam is asked about, once in all (SPEC 17.9; Karam, 30 December: "Do you remember the hukum for that Sehaj Paath", "build it resiliently"). It goes by how things stand and by
+   nothing that happened: Sampooran within MONTH, no hukam, no answer. So a card missed, swiped away or shown by an older version loses nothing. The answer is on the Paath itself, on the account (paaths.js, q: -1 the
+   end of it; else when he said Not now, which holds till another day, and once). None of it looks at the readings in History */
+const TAG = "rg-hukam", MONTH = 30 * 864e5, AGAIN = 6 * H, MOST_ = 6, SHOWN = "rg-asked", q = id => (paathState()[id] || {}).q || 0;
+const open_ = id => done(id) && !gone(id) && q(id) >= 0 && !(B[id] && B[id].a) && !ofPaath(id) && Date.now() - done(id) < MONTH && !(q(id) && dayOf(q(id)) === dayOf());
+const just = id => !!B[id] && Date.now() - from(id) < 12 * H, bhog_ = () => Object.keys(B).filter(id => just(id) && open_(id)).sort((a, b) => B[b].t - B[a].t)[0] || "";
 const allowed = () => "Notification" in window && "serviceWorker" in navigator ? Notification.permission : "denied", up = async () => { try { return allowed() === "granted" ? await (await navigator.serviceWorker.ready).getNotifications({ tag: TAG }) : []; } catch { return []; } };
-function end(id) { if (B[id]) putB(id, { a: 1 }); hideFloat("bhog"); up().then(L => L.forEach(n => n.close())); }
+function end(id) { hideFloat("bhog"); up().then(L => L.forEach(n => n.close())); if (!ofPaath(id) && q(id) >= 0) putPaath(id, { q: -1 }); }
+/* one heard here asks first by the phone: a notification that stays, put up as he leaves the app */
 function left() {
-  const id = open1(); if (!id || B[id].n || !player.paused || allowed() !== "granted") return; putB(id, { n: 1 }); const x = { rgAsk: { id, name: nameOf(id) } }, c = navigator.serviceWorker.controller; if (c) c.postMessage(x); else navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage(x), () => {});
+  const id = bhog_(); if (!id || B[id].n || !player.paused || allowed() !== "granted") return; putB(id, { n: 1 }); const x = { rgAsk: { id, name: nameOf(id) } }, c = navigator.serviceWorker.controller; if (c) c.postMessage(x); else navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage(x), () => {});
 }
 /* what he pressed on it, left by the worker (sw.js) */
-async function pressed() { try { const c = await caches.open("rg-kept"), u = "/readgurbani/@hukam", r = await c.match(u), x = r && await r.json(); if (!x) return; await c.delete(u); if (!B[x.id] || B[x.id].a || ofPaath(x.id)) return; if (x.do === "add") fresh_(x.id); else end(x.id); } catch {} }
-let due = 0;
+async function pressed() { try { const c = await caches.open("rg-kept"), u = "/readgurbani/@hukam", r = await c.match(u), x = r && await r.json(); if (!x) return; await c.delete(u); if (!open_(x.id)) return; if (x.do === "add") fresh_(x.id); else end(x.id); } catch {} }
+/* the card: one Paath at an opening, off the page he reads and under no sheet, once the half hour is over and no other notice stands */
+let due = 0, mine = "", shut = ""; const waits = id => from(id) + HALF - Date.now(), wasShown = () => ls.get(SHOWN, null) || {};
+function next_() {
+  if (mine && mine !== shut && open_(mine)) return mine; const L = completed().filter(p => p.id !== shut && open_(p.id)).map(p => p.id), W = wasShown(), first = L.find(just); if (first) return first; if (mine || shut) return "";
+  return L.find(id => !W[id] || W[id].n < MOST_ && Date.now() - W[id].t > AGAIN) || "";
+}
 async function asks() {
-  clearTimeout(due); const D = document, on = D.body.dataset.screen; if (One.pick.f && on !== "search") stop(); const id = open1(), wait = id && from(id) + HALF - Date.now(); if (!id) { hideFloat("bhog"); return; } if (wait > 0) { due = setTimeout(asks, Math.min(wait + 50, 2e9)); return; }
-  if (on === "read") { hideFloat("bhog"); return; } const free = () => D.visibilityState !== "hidden" && D.body.dataset.screen !== "read" && !D.body.classList.contains("sheet-on") && player.paused && !fmOn() && !One.pick.f && !D.querySelector("#float .note.place:not(.out)"); if (!free() || (await up()).length || !free() || open1() !== id) return;
-  const o = all().reverse().find(e => !e.b && e.t > from(id) && e.t - from(id) < 12 * H), no_ = ["No hukam", () => end(id)], n = showFloat([["pl-top", nameOf(id)], ["pl-sec", "Which hukam came after your Sehaj Paath's Bhog?"], ...(o ? [["pl-line", ""]] : [])], o ? [["This one", () => { put(o.id, { b: id }); end(id); }], ["Another", () => fresh_(id)], no_] : [["Find it", () => fresh_(id)], no_], 0, "bhog");
-  n.el.querySelector(".note-x").addEventListener("click", () => end(id)); if (o) pankti(n.el.querySelector(".pl-line"), o.k, o.i, "", true);
+  clearTimeout(due); const D = document, on = D.body.dataset.screen; if (One.pick.f && on !== "search") stop(); const id = next_(), wait = id && waits(id); if (!id) { hideFloat("bhog"); return; } if (wait > 0) { due = setTimeout(asks, Math.min(wait + 50, 2e9)); return; }
+  if (on === "read") { hideFloat("bhog"); return; } const free = () => D.visibilityState !== "hidden" && D.body.dataset.screen !== "read" && !D.body.classList.contains("sheet-on") && player.paused && !fmOn() && !One.pick.f; if (!free() || (await up()).length || !free() || next_() !== id) return;
+  const other = [...D.querySelectorAll("#float .note:not(.out)")]; if (other.some(n => n.dataset.hukam)) return; if (other.length) { due = setTimeout(asks, 2500); return; }
+  const o = all().reverse().find(e => !e.b && e.t > from(id) && e.t - from(id) < 12 * H), now = just(id), no_ = [now ? "No hukam" : "Don't remember", () => { shut = id; end(id); }], add_ = t => [t, () => { shut = id; fresh_(id); }], W = wasShown();
+  if (mine !== id) { const L = Object.entries({ ...W, [id]: { t: Date.now(), n: (W[id] ? W[id].n : 0) + 1 } }).sort(([, a], [, b]) => b.t - a.t).slice(0, 20); ls.set(SHOWN, Object.fromEntries(L)); } mine = id;
+  const n = showFloat([...(now ? [["pl-top", nameOf(id)]] : []), ["pl-sec", now ? "Which hukam came after your Sehaj Paath's Bhog?" : `Do you remember the hukam for your Sehaj Paath ${nameOf(id)}?`], ...(o ? [["pl-line", ""]] : [])], o ? [["This one", () => { put(o.id, { b: id }); end(id); }], add_("Another"), no_] : [add_("Add hukam"), ["Not now", () => { shut = id; putPaath(id, { q: q(id) ? -1 : Date.now() }); }], no_], 0, "bhog");
+  n.el.dataset.hukam = "1"; n.el.querySelector(".note-x").addEventListener("click", () => { shut = id; }); if (o) pankti(n.el.querySelector(".pl-line"), o.k, o.i, "", true);
 }
 bus.on("sampooran:said", id => {
   if (allowed() !== "default" || W.note) return; W.note = 1; keep(); showFloat([["pl-sec", "Ask you for its hukam?"], ["pl-top", "If none is noticed by the time you leave, one quiet notification asks which it was."]], [["Allow notifications", () => { Notification.requestPermission().catch(() => {}); }], ["Not now", () => {}]], 30000, "note");
 });
-bus.on("hukams", () => { for (const id in B) if (!B[id].a && ofPaath(id)) end(id); });
+/* answered here, by a hukam noticed or on another device: whatever still asks is taken down */
+const told = () => { const id = mine || Object.keys(B).filter(id => B[id].n).pop(); if (id && !open_(id)) { hideFloat("bhog"); if (B[id] && B[id].n) up().then(L => L.forEach(n => n.close())); } }; bus.on("hukams", told); bus.on("history", told); bus.on("paaths", told);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") left(); else pressed().then(asks); }); if ("serviceWorker" in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.rgHukam) pressed(); });
 new MutationObserver(() => { clearTimeout(due); due = setTimeout(asks, 700); }).observe(document.body, { attributes: true, attributeFilter: ["data-screen", "class"] }); pressed().then(asks);
 

@@ -10,14 +10,14 @@ import { ico, showFloat } from "rg/ui.js";
 import { h, read, rename } from "rg/screens.js";
 import { partOf } from "rg/raags.js";
 
-const clean = x => { const o = {}; for (const k in x && typeof x === "object" ? x : {}) { const v = x[k]; if (v && v.t > 0) o[k] = { d: +v.d || 0, g: +v.g || 0, t: +v.t }; } return o; };
+const clean = x => { const o = {}; for (const k in x && typeof x === "object" ? x : {}) { const v = x[k]; if (v && v.t > 0) o[k] = { d: +v.d || 0, g: +v.g || 0, t: +v.t, ...(+v.q ? { q: +v.q } : {}) }; } return o; };
 export function merge(a, b) { const o = clean(a), q = clean(b); for (const k in q) if (!o[k] || q[k].t > o[k].t || q[k].t === o[k].t && JSON.stringify(q[k]) > JSON.stringify(o[k])) o[k] = q[k]; return Object.fromEntries(Object.entries(o).sort(([x], [y]) => x < y ? -1 : 1)); }
 let P = clean(ls.get("rg-paaths", null));
 export const paathState = () => P, gone = id => !!(P[id] && P[id].g), done = id => P[id] && !P[id].g ? P[id].d : 0;
 export const under = () => getPaaths().list.filter(p => !gone(p.id) && !done(p.id)), completed = () => getPaaths().list.filter(p => done(p.id)).sort((a, b) => done(b.id) - done(a.id));
 /* begun: further than its first pankti (one started again stands there) */
 export const begun = hd => !!(hd && hd.ts > 1 && (hd.item > 1 || hd.idx > 0));
-export function put(id, x) { const w = P[id]; P = merge(P, { [id]: { d: w ? w.d : 0, g: w ? w.g : 0, ...x, t: Math.max(Date.now(), w ? w.t + 1 : 0) } }); ls.set("rg-paaths", P); bus.emit("paaths"); bus.emit("paath-said"); }
+export function put(id, x) { const w = P[id]; P = merge(P, { [id]: { d: w ? w.d : 0, g: w ? w.g : 0, q: w && !("d" in x) ? w.q : 0, ...x, t: Math.max(Date.now(), w ? w.t + 1 : 0) } }); ls.set("rg-paaths", P); bus.emit("paaths"); bus.emit("paath-said"); }
 /* from the account. One deleted elsewhere while it is being read here stays on the page until that is left */
 export function takePaaths(x) { const m = merge(P, x); if (JSON.stringify(m) === JSON.stringify(P)) return; P = m; ls.set("rg-paaths", P); if (document.body.dataset.screen !== "read") stray(); bus.emit("paaths"); }
 const stray = () => { const c = activeCtx(); if (c.startsWith("paath:") && gone(c.slice(6))) leave(c); };

@@ -74,4 +74,4 @@ self.addEventListener("notificationclick", e => {
   const n = e.notification; if (n.tag !== ASK) return; n.close(); const no = e.action === "none";
   e.waitUntil(said(n.data.id, no ? "none" : "add").then(here).then(L => { L.forEach(c => c.postMessage({ rgHukam: 1 })); return no ? null : L[0] ? L[0].focus() : self.clients.openWindow(HOME); }));
 });
-self.addEventListener("notificationclose", e => { const n = e.notification; if (n.tag === ASK) e.waitUntil(said(n.data.id, "none").then(here).then(L => L.forEach(c => c.postMessage({ rgHukam: 1 })))); });
+/* swiped away it is no answer: the app asks by its own card */

@@ -188,7 +188,7 @@ rg_goal_ps     {bani: {d, c, r, at}}        what went by of each goal's round un
 rg_goal_p      {bani, d, c, r, at}          the latest of those, for the same older devices
 rg_days        {t, g}                       ticks for each day, since when a goal
                                             runs (days.js): two copies make one
-rg_paaths      {id: {d, g, t}}              Sehaj Paaths completed or deleted
+rg_paaths      {id: {d, g, t, q}}           Sehaj Paaths completed or deleted; q: -1 its hukam is not asked for again, else when he said Not now
                                             (paaths.js): the later word wins
 rg_hukams      {id: {k, i, t, h, p, b, x, u}}  hukams: the Shabad, when, the place's name, the Paath it followed; no spots
 rg_kirtans     {id: {t, e, g, s: [{k, i, r, m, p}], n, h, x, u}}  Kirtan: from, to, the reading it was in, its Shabads (first line, refrain, how long, the panktis when few), n: a part of that reading
@@ -240,8 +240,8 @@ What some files say at length, kept here so that the app itself stays light (SPE
 - `js/data-keep.js`: What is open on the page is known for as long as it is open. The reader's data.js keeps the forty Angs and Banis loaded last; here Home and History load some too, and forty files later the open one was forgotten (Karam, 27 December, Jaap Sahib: "it jumped back to where I had paused"). So the engine and this app ask here (index.html's import map), and the page itself answers for what stands on it. A folder is built anew when it changes, so it is left to the reader.
 - `js/bhog.js`, fetched with ends.js: a Sehaj Paath's end (SPEC 15.8 to 15.10). It tells the reader's page what Ang 1430 goes on into (`stream.onto`, the reader's t133; asked by the page, the voice and Follow me, so "the next Ang" means what it did everywhere else), marks the Paath, and keeps its place there. `handOn` in ui.js says "bhog" when the reading crosses over.
 - `js/hukams.js`, fetched with ends.js: hukams in History (SPEC 17). It hears of one from Follow me's `fm:at`, `fm:aside` and `fm:sings`, keeps it in
-  `rg-hukams` (on the account `rg_hukams`), and hands its rows to histday.js. Where a hukam was stays in `rg-hukam-where`, on the phone alone, as what is still to be
-  asked of a Bhog in `rg-bhogs`. The notification is shown by `sw.js`, which leaves what was pressed on it in the cache `rg-kept`.
+  `rg-hukams` (on the account `rg_hukams`), and hands its rows to histday.js. Where a hukam was stays in `rg-hukam-where`, on the phone alone, as a Bhog heard here in `rg-bhogs`
+  and when a question was shown in `rg-asked`. The answer to it is `q` on the Paath (`rg-paaths`). `rg-looked` is what bhog.js has looked back over. The notification is shown by `sw.js`, which leaves what was pressed on it in the cache `rg-kept`.
 - `js/kirtans.js`, fetched after it: Kirtan in History (SPEC 18). It hears `fm:sings`, `fm:at` and `fm:refrain`, keeps what it noted in `rg-kirtans` and what is being sorted out in `rg-sung`, so a page
   put away in the middle of it loses nothing. `js/around.js` decides what a hukam, a Kirtan or a sung part of a reading is, for all of History; how: HISTORY.md. `histday.js` takes both kinds of notes the same way (`withNotes`); a reading's details are `js/reading.js`, fetched when one is opened
 - `js/ends.js`: The end of a Bani without a goal, once it is complete: the goal's own line under its last pankti (DESIGN 5a). When a Bani is complete is today.js (`sees`, by hand) and goal.js (`complete`, by hand, by ear and with Follow me).

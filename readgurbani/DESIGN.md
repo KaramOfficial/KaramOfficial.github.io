@@ -814,9 +814,10 @@ One idea: **a hukam is a row of its day**, like a Sehaj Paath's, and nothing els
   turned on near its end. A Shabad only opened or read in part is none. It is a small note of its own (the Shabad,
   when, the place's name) and adds no time and moves no place.
 
-- **After a Bhog (5l):** the first one within half an hour of a Sehaj Paath's Bhog (and its Japji Sahib) is that Paath's hukam. None noticed: he is asked once, first by
-  the phone (a quiet notification as he leaves, "Add it" and "No hukam"), else by the card every notice is: the Paath's name small, the question bold, and, if one came later, that one's pankti with "This one"; "Find it" (or "Another") and
-  "No hukam". Finding it is the sheet "Add a hukam" has: recite its first pankti, or the Ang. The Paath's name stands
+- **After a Bhog (5l):** the first one within half an hour of a Sehaj Paath's Bhog (and its Japji Sahib) is that Paath's hukam. None noticed: he is asked once in all, by the card every notice is.
+  Of a Bhog just heard: the Paath's name small, "Which hukam came after your Sehaj Paath's Bhog?" bold, after half an hour, or before that by the phone as he leaves (a quiet notification, "Add it" and
+  "No hukam"). Of any other Sampooran Paath, also one marked long after: "Do you remember the hukam for your Sehaj Paath ...?" bold, by its name. "Add hukam", "Not now", "Don't remember". One that was noticed later stands under the
+  question with its pankti and "This one". The line that says it is Sampooran keeps its own place and its Undo; the question comes when that is gone, so there are never two at once. Finding it is the sheet "Add a hukam" has: recite its first pankti, or the Ang. The Paath's name stands
   small beside ਹੁਕਮ, and the hukam stands on the Paath's own sheet. Its details can change or take away the Paath; no new list.
 
 **Where it was**

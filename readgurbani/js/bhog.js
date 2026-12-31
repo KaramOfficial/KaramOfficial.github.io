@@ -1,6 +1,6 @@
 /* The end of a Sehaj Paath (DESIGN 5l, SPEC 15.8 to 15.10; Karam, 30 December, of a Bhog: "Should know about it and not take Sehaj Paath back to Japuji Sahib should mark it
    complete"). One idea: a Paath's end is as a Bani's. It is complete by the same signs (13.3), and the page goes on from it into Japji Sahib, a reading of its own. */
-import { bus, previewText } from "gr/util.js";
+import { bus, ls, previewText } from "gr/util.js";
 import { getItem, peekItem } from "gr/data.js";
 import { activeCtx, setActiveCtx, getHead, setHead, headKey, clearView, getPaaths } from "gr/store.js";
 import { player } from "gr/audio.js";
@@ -62,12 +62,15 @@ function ends(id) {
   const L = sessions().filter(s => s.g === "paath:" + id && !("live" in s)), at = L.findIndex(s => { const x = s.items[END]; return x && x.n && x.r.some(([a, b]) => b >= x.n - 2 && b - a >= TAIL - 1); }); if (at < 0) return 0; const s = L[at];
   if (L.slice(0, at).some(s => Object.keys(s.items).some(k => k[0] === "a" && +k.slice(2) > JAPJI && +k.slice(2) < BHOG))) return 0; const said = paathState()[id]; return said && said.t > s.end ? 0 : s.end;
 }
+/* looked at once, and again only when a sitting or a Paath has come or gone: its sum says so, whatever device it came from */
+const LOOKED = "rg-looked"; let sum = ls.get(LOOKED, "");
 async function back() {
-  if (fmOn() || !player.paused || document.body.dataset.screen === "read") return;
+  if (fmOn() || !player.paused || document.body.dataset.screen === "read") return; const U = under(), now = sessions().filter(s => !("live" in s)).reduce((n, s) => (n + (s.w || s.end)) % 1e15, 0) + " " + U.map(p => p.id).join(); if (now === sum) return; let whole = true;
   for (const p of under()) {
-    const t = ends(p.id), c = "paath:" + p.id; if (!t || !await getItem(END).catch(() => null) || done(p.id)) continue; const h = getHead(c), was = h && { ...h }, open = activeCtx() === c, moved = !h || h.item < BHOG; if (open) setActiveCtx("free");
+    const t = ends(p.id), c = "paath:" + p.id; if (!t) continue; if (!await getItem(END).catch(() => null)) { whole = false; continue; } if (done(p.id)) continue; const h = getHead(c), was = h && { ...h }, open = activeCtx() === c, moved = !h || h.item < BHOG; if (open) setActiveCtx("free");
     if (moved) { setHead(c, place(END, count(END) - 1), { follow: true }); clearView(c); } kept.add(p.id); put(p.id, { d: t });
     showFloat(p.name + " is Sampooran, read to its end on " + when(t), [["Undo", () => { put(p.id, { d: 0 }); if (moved) { was ? setHead(c, was, { follow: true }) : E.unassign(p.id, null); clearView(c); } if (open) setActiveCtx(c); }]], 12000, "paath-" + p.id);
   }
+  if (whole) { sum = now; ls.set(LOOKED, sum); }
 }
 let look = 0; const later = ms => { clearTimeout(look); look = setTimeout(back, ms); }; later(2500); bus.on("history", () => later(3000)); new MutationObserver(() => later(1500)).observe(document.body, { attributes: true, attributeFilter: ["data-screen"] });
