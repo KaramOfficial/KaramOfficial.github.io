@@ -762,6 +762,15 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
     A press opens that Shabad as the page, still following, with Undo. A swipe to the side puts it away, as the row over the pill.
   - *It goes* once a pankti of the page's own Shabad is sung again. Through music it stays. The page behind never moves for it.
 
+- **The pill: Fateh, Jaap, Pramaans** (since r1.148 for Fateh and Jaap, js/over.js; Pramaans drawn). Karam, 30 December: "Pramaan" on it is limiting, "maybe nothing just a an arrow when there's more. Not sure", it "can have Jaap,
+  Pramaans, Fateh"; and of Fateh: "In case of Hukum the Fateh can show up in the bottom pill? Right", "as soon as it's said". So there is one part over the pill's row for all that is sung or said and isn't on the page, and no word for what it is.
+  - *The words, centered,* white at 21, 28 under the top, over a hairline and the row; the pill is 28 round while it is there. Fateh on its two lines, Jaap on one, or two when long. A Pramaan stands at the left, with its name and Ang under it.
+  - *One arrow at its top,* down: it folds. Folded there is a tab 56 by 19 on the pill with the arrow up, and no word; it stays folded for whatever comes next, until it is opened or Follow me is closed.
+  - *With the controls away* it stands where the pill does, alone. Folded then, only the page. Not in the full bar, nor while the app's audio plays.
+  - *It goes* once the Shabad is gone on with (after 4 s at least, so that it can be read), else 15 s after Fateh and 20 s after Jaap's last word. The page behind doesn't move, and Recenter stands over it.
+  - *Jaap is shown whole or not at all:* its name heard to the end with a Dhann before it. The phone leaves words out here and there, so the respect words (Sri, Guru, Dev, Sahib, Maharaj) are gathered over its rounds, and what is
+    shown only grows to what is sung. "Ji" always ends it.
+
 - **By hand** (30 December; the pin is in since r1.122, the Pramaans are drawn). Karam: "Instead of just audio based pramaans make it such that someone inside shabad mode can pin a pankti and can
   search for pramaans and display them manually as well." The same pin and the same pill, with Follow me on or off; nothing new floats.
   - **A pankti held for half a second is pinned.** Taps keep all they do (a word said, Review, the place, the controls). A small pin in `--act` stands at the right of its first
