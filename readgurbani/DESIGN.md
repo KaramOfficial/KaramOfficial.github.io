@@ -773,7 +773,7 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
   - *Jaap is shown whole or not at all:* its name heard to the end with a Dhann before it. The phone leaves words out here and there, so the respect words (Sri, Guru, Dev, Sahib, Maharaj) are gathered over its rounds, and what is
     shown only grows to what is sung. "Ji" always ends it.
 
-- **By hand** (30 December; the pin is in since r1.122, the Pramaans are drawn). Karam: "Instead of just audio based pramaans make it such that someone inside shabad mode can pin a pankti and can
+- **By hand** (30 December; the pin is in since r1.122, the Pramaans since r1.150, js/pramaans.js). Karam: "Instead of just audio based pramaans make it such that someone inside shabad mode can pin a pankti and can
   search for pramaans and display them manually as well." The same pin and the same pill, with Follow me on or off; nothing new floats.
   - **A pankti held for half a second is pinned.** Taps keep all they do (a word said, Review, the place, the controls). A small pin in `--act` stands at the right of its first
     row, on the page and at the top: it says who pinned it, and a press on it takes it off. One or two; a third takes the place of the older. While one stands,
@@ -781,10 +781,10 @@ and the page listens to it.** Which of the two it is, what he does tells (R 13.3
     in the margin (44 high to press), and drops in from 7 px above in .2 s: that is the answer to the hold. Without Follow me nothing dims and it stays while a hand has the page.
   - **The search is the title bar's own.** A row pressed opens that Shabad, as before. At its right a round 30 (44 to press): + on `--wash` adds it as a Pramaan, a check on gold says it is
     there and a press takes it off. The list stays open for more, the page doesn't move, and × is back where he was.
-  - **On the pill:** the heard Pramaan's own part, the Ang beside the name. Several are dots, as on Home, and a swipe goes between them. Up and down goes through that
-    Pramaan's Shabad. Folded, it is one thin row on the normal pill, 40 high: "Pramaan" and how many, with an arrow; a press opens it, another folds it. (Karam, on a small pill of
-    its own: "not sure about it, where will the normal pill show up?") The row is there only with the controls; with them away an open one stands alone, and folded there is only the page.
-    No fifth button in the pill: "Following" would have no room, and Save stays. One is taken off where it was added, by its check in the search, which shows the chosen first.
+  - **On the pill:** the heard Pramaan's own part. Several are dots under it, 6 with 9 between, the one shown in `--gold`, and a swipe goes between them; at the first and the last it gives a quarter of the way and comes
+    back. Up and down goes through that Pramaan's Shabad. Folded it is the same tab as for Fateh and Jaap, with no word and no count (Karam: "maybe nothing just a an arrow when there's more"). It unfolds by itself only
+    when one is added. No fifth button in the pill: "Following" would have no room, and Save stays. One is taken off where it was added, by its check in the search, which shows the chosen first.
+    The check: blue on gold in light, dark and Legacy, `--on-act` on `--act` in sepia, `--mark` on `--wash` at night. A text from elsewhere has its place under the pankti, for "Bhai Gurdas Ji · Vaar 1 · Pauri 27" has no room beside it.
   - **They stay with the Shabad** on this phone: opened again, its pins are there and its Pramaans stand folded. One that is heard shows while it is sung, then the chosen come back.
 
 **How a Pramaan is found** (tried on his Kirtan logs and on made-up singing; built in r1.149, the reader's `js/pramaan.js`)

@@ -88,7 +88,7 @@ box.addEventListener("click", e => {
 /* kept with the Shabad, by its first line: { "a:671/4": { p: [[key, idx], …] as they were pinned, t } } */
 const KEY = "rg-pins", MOST = 200, all = () => { const o = ls.get(KEY, null); return o && typeof o === "object" ? o : {}; };
 function mine() {
-  const P = One.parts(), now = P ? P[0].key + "/" + P[0].from : ""; if (now === id) return; id = now; const x = id && all()[id], fits = ([k, i]) => P.some(p => p.key === k && i >= p.from && i <= p.to);
+  const P = One.parts(), now = P ? P[0].key + "/" + P[0].from : ""; if (now === id) return; id = now; if (id && (ls.get("rg-pramaans", null) || {})[id]) import("rg/pramaans.js").then(m => m.look(), () => {}); const x = id && all()[id], fits = ([k, i]) => P.some(p => p.key === k && i >= p.from && i <= p.to);
   hand = x && Array.isArray(x.p) ? x.p.filter(fits).slice(-2).map(([key, idx]) => ({ key, idx })) : []; told();
 }
 function told() { S.stream.pins = hand.length ? hand : null; drop(); if (!hand.length && at && at.hand) at = null; }

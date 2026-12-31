@@ -63,7 +63,7 @@ told to the account). Check: `tools/test-shabad.mjs`, and `ONE=0.12 tools/monkey
 the reader's `data/texts`, from the Shabad OS database (MIT; `search/LICENSE-shabados.md`). `tools/works.mjs` packs them into three files, `search/vbg.json`,
 `more.json` and `dg.json` (144, 131 and 1,041 KB as they travel); `js/worksworker.js` fetches them when Search is opened, keeps them (`rg-texts`), and makes the
 matcher's index from the words itself; `js/works.js` puts what it finds among Search's own rows and opens it. The reader's search, its index
-(gurbani-voice-search) and Follow me know nothing of them. **To look for a pankti from elsewhere** (a Pramaan by hand): `import("rg/works.js")`, then
+(gurbani-voice-search) and Follow me know nothing of them; the small search asks for them only with one Shabad open. **To look for a pankti from elsewhere** (as a Pramaan by hand does): `import("rg/works.js")`, then
 `find(text)` for these texts and the reader's `searchPlaces(text)` for the Granth and the Banis. When the reader's texts change: `GR=… GS=… node tools/works.mjs`,
 then stamp. Check: `tools/test-works.mjs`.
 
@@ -258,6 +258,7 @@ What some files say at length, kept here so that the app itself stays light (SPE
   `rg-hukams` (on the account `rg_hukams`), and hands its rows to histday.js. Where a hukam was stays in `rg-hukam-where`, on the phone alone, as a Bhog heard here in `rg-bhogs`
   and when a question was shown in `rg-asked`. The answer to it is `q` on the Paath (`rg-paaths`). `rg-looked` is what bhog.js has looked back over. The notification is shown by `sw.js`, which leaves what was pressed on it in the cache `rg-kept`.
 - `js/over.js`, fetched when Follow me first runs: Fateh, Jaap and a Pramaan over the pill (SPEC 3.12, DESIGN 5q). It hears `fm:aside`, from the reader's t141 `fm:pramaan {key, idx, more}` (its `js/pramaan.js`; measured with `tools/followme/pramaan.mjs`), and, from the reader's t140, `fm:jaap {t: its words, end: heard to its end}`; the words are put together in the reader's `js/jaap.js` (`say`; how often it is right: `tools/followme/says.mjs` there). It writes `pill` in Follow me's log.
+- `js/pramaans.js`, fetched when the small search is opened on one Shabad, or for a Shabad that has some (pin.js looks): Pramaans by hand (SPEC 3.12e to 3.12g, DESIGN 5q). It gives find.js its rows' + and check, and hands over.js those of the Shabad on the page (`choose`). Check: `tools/test-pramaan-hand.mjs`.
 - `js/kirtans.js`, fetched after it: Kirtan in History (SPEC 18). It hears `fm:sings`, `fm:at` and `fm:refrain`, keeps what it noted in `rg-kirtans` and what is being sorted out in `rg-sung`, so a page
   put away in the middle of it loses nothing. `js/around.js` decides what a hukam, a Kirtan or a sung part of a reading is, for all of History; how: HISTORY.md. `histday.js` takes both kinds of notes the same way (`withNotes`); a reading's details are `js/reading.js`, fetched when one is opened
 - `js/ends.js`: The end of a Bani without a goal, once it is complete: the goal's own line under its last pankti (DESIGN 5a). When a Bani is complete is today.js (`sees`, by hand) and goal.js (`complete`, by hand, by ear and with Follow me).

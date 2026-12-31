@@ -54,7 +54,7 @@ slow reader and "not heard" of a fast one. Panktis come again: the nearest one, 
 - **That it is Kirtan** is told by what is said again, and how slowly: no setting. **Live.** By rhythm too: see below.
 - **The refrain is pinned** at the top once it is come back to; two when they come back to both together, never three. **Live** Pinned by hand [K]: hold a pankti; his own win, in Paath too. **Live**
 - **A Pramaan** [K] is a pankti of another Shabad, quoted while this one is sung; the next can be from a third. Found by ear, live since r1.149: 150 of 200 in made-up Kirtan, one shown that nobody sang in 580 panktis. [M] A second follower
-  with all of Gurbani as its text; it never moves the place. Chosen by hand: **drawn**.
+  with all of Gurbani as its text; it never moves the place. Chosen by hand, live since r1.150 (SPEC 3.12e).
 - **Jaap** [K]: Waheguru; Dhann Guru Dhann Guru Pyaare; Dhann Dhann Baba Ajit Singh Ji; Dhann Dhann Baba Fateh Singh Ji; Dhann Dhann Sri Guru Naanak Dev Ji, or Naanak Sahib Ji, or Naanak Dev Sahib Ji.
   "Dhann or Dhann Dhann and Sahib and Ji are respect words with Guru Sahib's name"; "their will mostly never be just the name"; a small list, "with some little variations here and there".
   So: names, with respect words round them. The light waits through it. **Live** The other Guru Sahibaan, the other Sahibzade, Mata Gujar Kaur Ji and Baba Deep Singh Ji are on the list too. [I]

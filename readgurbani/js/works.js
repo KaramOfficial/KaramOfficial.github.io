@@ -1,6 +1,6 @@
 /* The other texts in Search (SPEC 9.11, DESIGN 5n): Bhai Gurdas Ji's Vaaran and Kabitt Savaiye, the Dasam Granth, Bhai Nand Lal Ji, Ardas. They have a thread of
    their own (worksworker.js), started as Search opens and gone with Search's, so what Search finds in the Granth and the Banis is found as before, as soon as
-   before. Each of their panktis stands in that same list, before the first one that fits clearly less. Follow me and the small search know nothing of them.
+   before. Each of their panktis stands in that same list, before the first one that fits clearly less. Follow me knows nothing of them; the small search asks for them on one Shabad's page (pramaans.js).
    For anyone else who looks for a pankti: find(text) -> [{key, idx, text, score, where, …}], best first, and open(hit) opens it as its Shabad. */
 import { BUILD } from "gr/config.js";
 import { bus, esc, cleanText, latinNum, rlog } from "gr/util.js";

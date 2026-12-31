@@ -13,7 +13,7 @@ import * as One from "rg/shabad.js";
 import { indexOf, enough, good } from "rg/find-lines.js";
 
 const body = document.body, box = $("fdIn"), list = $("fdList"), count = $("fdN");
-let on = false, hits = [], at = -1, seq = 0, asked = "", start = null, everywhere = () => {};
+let on = false, hits = [], at = -1, seq = 0, asked = "", start = null, everywhere = () => {}, P = null;      // P: with one Shabad open, what adds a Pramaan to it (pramaans.js)
 export const init = f => { everywhere = f; };
 export const finding = () => on;
 
@@ -50,15 +50,25 @@ function paint() {
 }
 async function run() {
   const text = box.value.trim(), my = ++seq; if (text === asked && hits.length) return; asked = text; hits = []; at = -1; paint();
-  if (!enough(text)) { list.innerHTML = ""; unfold(false); return; }
+  if (!enough(text)) { list.innerHTML = ""; unfold(false); if (P && !text) chosen(); return; }
   const slow = setTimeout(() => { if (my === seq && on) say("Looking\u2026"); }, 400);
   let got; try { got = await look(text); } catch { got = null; } clearTimeout(slow); if (my !== seq || !on) return;
   if (!got) { asked = ""; say("Search couldn't load. Check your connection and try again."); return; }
   hits = got; list.innerHTML = ""; list.scrollTop = 0; paint();
+  if (P) others(text, my);
   if (!hits.length) { const b = document.createElement("button"); b.className = "fd-all"; b.textContent = "Search everywhere"; b.onclick = () => everywhere(text); say("No match in " + name() + ".", whole() ? null : b); return; }
-  hits.forEach((h, i) => { const b = document.createElement("button"); b.className = "fd"; b.innerHTML = `<span class="gb">${esc(cleanText(h.text))}</span>${h.key.startsWith("a:") ? `<small>${paNum(h.key.slice(2))}</small>` : ""}`; b.onclick = () => go(i); list.appendChild(b); });
-  unfold(true);
+  hits.forEach(h => list.appendChild(row(h))); unfold(true);
 }
+/* the other texts' panktis (pramaans.js), each before the first that fits clearly less, as in Search; not once he goes through them */
+async function others(text, my) {
+  const L = await P.more(text); if (my !== seq || !on || at >= 0 || !L.length) return; if (!hits.length) list.innerHTML = "";
+  for (const h of L) { const x = { key: h.key, idx: h.idx, text: h.text, score: h.score, where: h.where }; let i = hits.findIndex(o => o.score < h.score - 0.05); if (i < 0) i = hits.length; list.insertBefore(row(x), list.children[i] || null); hits.splice(i, 0, x); } paint();
+}
+function row(h) {
+  const b = document.createElement("button"); b.className = "fd" + (h.where ? " far" : ""); b.innerHTML = `<span class="gb">${esc(cleanText(h.text))}</span>${h.key.startsWith("a:") ? `<small>${paNum(h.key.slice(2))}</small>` : h.where ? `<small>${esc(h.where)}</small>` : ""}`; b.onclick = () => go(hits.indexOf(h)); return P ? P.row(b, h) : b;
+}
+/* nothing typed: the Pramaans this Shabad has */
+async function chosen() { const my = ++seq, L = await P.there(); if (my !== seq || !on || !L.length || box.value.trim()) return; asked = ""; hits = L; at = -1; list.innerHTML = ""; list.scrollTop = 0; paint(); count.textContent = ""; L.forEach(h => list.appendChild(row(h))); unfold(document.activeElement === box); }
 const soon = debounce(run, 220);
 
 /* to a match */
@@ -80,10 +90,10 @@ const step = d => { if (hits.length) go(at < 0 ? 0 : (at + d + hits.length) % hi
 export function open() {
   if (!on) { on = true; start = null; body.classList.add("finding"); setBars(false); openSurface("find", close); }
   const n = name(); if (box.dataset.of !== n) { box.dataset.of = n; box.placeholder = "Search in " + n; box.value = asked = ""; hits = []; at = -1; list.innerHTML = ""; paint(); }
-  box.focus(); box.select(); unfold(true);
+  box.focus(); box.select(); unfold(true); const one = One.viewing() && whole(); if (!one) P = null; else import("rg/pramaans.js").then(m => { if (!on || !One.viewing()) return; P = m; if (!box.value.trim()) chosen(); }, () => {});
 }
 export function close() {
-  if (!on) return; on = false; seq++; start = null; fold(); body.classList.remove("finding"); paintThemeColor(); closeSurface("find"); box.value = asked = ""; hits = []; at = -1; list.innerHTML = ""; delete box.dataset.of; paint();
+  if (!on) return; on = false; seq++; start = null; if (P) P.rest(); P = null; fold(); body.classList.remove("finding"); paintThemeColor(); closeSurface("find"); box.value = asked = ""; hits = []; at = -1; list.innerHTML = ""; delete box.dataset.of; paint();
 }
 box.addEventListener("input", soon); box.addEventListener("focus", () => { if (on) unfold(true); });
 box.addEventListener("keydown", e => {

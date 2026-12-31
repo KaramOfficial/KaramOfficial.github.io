@@ -21,4 +21,5 @@ for (const i of own.slice(0, 3)) await say(line(i)); ok("read on: nothing there"
 
 /* what is none: a pankti with such a word in it, a bare name; the end */
 { await say("ਨਾਨਕ ਨਾਮੁ ਜਹਾਜੁ ਹੈ"); await a.pass(2000); ok("a name alone in Gurbani is none", !on("over"), text()); await say("ਧੰਨ ਧੰਨ ਰਾਮਦਾਸ ਗੁਰੁ ਜਿਨਿ ਸਿਰਿਆ ਤਿਨੈ ਸਵਾਰਿਆ", 300); await a.pass(2500); ok("Dhann Dhann Raamdaas Gur, read on: Gurbani, none", !on("over"), text()); await say("ਵਾਹਿਗੁਰੂ ਜੀ ਕਾ ਖਾਲਸਾ"); ok("(Fateh)", on("over")); await click("#over button"); $("#followBtn").click(); await a.pass(1500); ok("Follow me closed: gone, and not folded the next time", !on("over") && !on("over-shut")); }
+{ let e = ""; await a.imp("rg/over").catch(x => { e = String(x); }); ok("its file runs to its end", !e, e); a.bus.emit("fm:aside", { is: "fateh" }); await a.pass(300); if (on("over-shut")) await click("#over button"); ok("(Fateh)", on("over")); a.bus.emit("audio:play"); await a.pass(200); ok("the app's audio plays: gone at once", !on("over")); }
 ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 500)); ok.end(); process.exit(0);
