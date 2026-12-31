@@ -11,7 +11,7 @@ import { dayOf, dayOn, sinceOf, setSince, timesOn, timesFrom, setTimes, markOf, 
 import * as Rounds from "rg/rounds.js";
 
 const MAX = 108, OLD = 6 * 3600e3;  // a round left longer than this over a day's edge is not gone on with
-/* {bani: {n, at, ts}}. n: how many a day, 0 once it is stopped; at: since when it is one, which is its place among them; ts: the last change.
+/* {bani: {n, at, ts}}. n: how many a day, 0 once stopped; at: since when, its place among them; ts: the last change;
    old: the one goal of r1.72 and before, not yet spoken of with the account */
 let changed = ls.get("rg-goal-ts", ls.get("rg-goal", null) ? 1 : 0) || 0, L = ls.get("rg-goals", null);
 if (!L || typeof L !== "object") { const g = ls.get("rg-goal", null); L = g && g.bani ? { [g.bani]: { n: g.n, at: changed, ts: changed, old: 1 } } : {}; ls.set("rg-goals", L); }
@@ -39,9 +39,8 @@ function now_() {
 }
 export const goal = (id = now_()) => state(id);
 export const goals = () => ids().map(state);
-/* any day (SPEC 13)
-   since: the first day of it, as he set it; else the first day it was counted on; else the day it was set.
-   A day's number is what the goal asked for on that day. */
+/* any day (SPEC 13). since: the first day, as he set it; else the first it was counted on; else the day it was set.
+   A day's number is what the goal asked for then. */
 export function goalSince(id = now_()) {
   const set_ = L[id] ? L[id].at : changed, first = [days, ...Object.values(others)].flatMap(x => Object.keys(x).filter(d => x[d][id] > 0)).sort()[0], set = set_ > 1 ? dayOf(set_) : dayOf();
   return sinceOf(id) || (first && first < set ? first : set);

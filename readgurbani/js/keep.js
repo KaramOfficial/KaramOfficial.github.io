@@ -10,9 +10,8 @@ export async function keep() {
   const keys = [player.key].filter(k => k && !k.startsWith("f:") && !peekItem(k) && !under.has(k));
   await Promise.all(keys.map(k => { under.add(k); forgetItem(k); return getItem(k).catch(() => {}).then(() => under.delete(k)); }));
 }
-/* The pankti its audio stands on is taken out of a folder: the player would point past
-   the folder's end, and fail at every look from then on. Before the engine hears of it,
-   the audio goes back to the folder's start */
+/* The pankti its audio stands on is taken out of a folder: before the engine hears of it, the audio goes back to the folder's start,
+   or it would point past the end and fail */
 bus.on("favs", id => {
   const f = id && player.key === "f:" + id && favById(id), at = f && player.segs[player.seg]; if (!at || f.items.some(e => e.id === at.eid)) return;
   if (f.items.length && !player.paused) return; if (!player.paused) player.pause(); player.seg = -1; player.pendingAt = 0;

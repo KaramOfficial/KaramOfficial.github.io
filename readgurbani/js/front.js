@@ -5,7 +5,8 @@ import { headKey } from "gr/store.js";
 import { noted } from "rg/note.js";
 const MOST = 40; let kept = ls.get("rg-front", null), saveT = 0; if (!kept || typeof kept !== "object" || Array.isArray(kept)) kept = {};
 const save = () => { clearTimeout(saveT); saveT = 0; ls.set("rg-front", kept); };
-/* k: the text's key and the pankti; kept: its words, their pankti, the lines noted with it (note.js), 3 where those stand above, 2 where not. 1 and 0, from before r1.126: only his own is shown. A folder's (f:) only while it begins as pv */
+/* k: the text's key and the pankti; kept: its words, their pankti, the lines noted with it (note.js), 3 where those stand above, 2 where
+   not; 1 and 0, from before r1.126: only his own. A folder's (f:) while it begins as pv */
 export const textOf = (k, pv) => { const x = kept[k]; return Array.isArray(x) && typeof x[0] === "string" && x[1] >= 0 && (k[0] !== "f" || pv && x[0].startsWith(pv.replace(/ …$/, ""))) ? x[2] && x[3] < 2 ? x.slice(0, 2) : x : null; };
 export function keepText(k, text, j, by = "", up = false) {
   const x = [text, j, by, up ? 3 : 2]; if (String(kept[k]) === String(x)) return; delete kept[k]; kept[k] = x;

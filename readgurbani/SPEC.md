@@ -80,7 +80,7 @@ the button draws itself again while it is pressed. The tap that folds the small 
 
 ## 6. The way back (R 5.5, 6.4)
 
-6.1 The place is never held back: after a far jump by any hand it follows at once, and Undo and Redo are there for 4.5 s, then whenever the bars are up, until the next jump or a swipe on them. [test-lost]
+6.1 The place is never held back: after a far jump by any hand it follows at once, and Undo and Redo are there for 4.5 s, then whenever the bars are up, until the next jump or a swipe on them. Far is, as in the original reader (Karam, 30 December: "Like the original"), more than two screens by hand; by a press, more than twelve panktis or another Ang, asked once the page is there, however slowly it comes. [test-lost, test-slow]
 6.2 One press, one move; Undo right after Undo never lands on the same line. [test-lost]
 6.3 Paused and read on by hand, the place goes along for as long as one reads, whatever loads behind the page, on a slow line or none, with the screen off in between: a tap lights the pankti being read, and Play begins there. What is open on the page is never forgotten. (Karam, 27 December, Jaap Sahib.) [test-pause*]
 6.4 Flick after flick, the place is where the page comes to rest, not where it was on the way. Flicks in a row are one jump. Read on slowly, the place goes along whenever the page has paused for a quarter of a second, as in the original reader (Karam, 30 December: "Build it like original reader"): from r1.47 to r1.132 it waited for the page to be quite still, so a minute of steady reading was taken for one far jump, with Undo to where it began. [test-pause*]

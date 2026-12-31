@@ -185,8 +185,11 @@ bus.on("hist", () => {
   if (!ownJump) wayBack = wayOn = null;
   if (E.walking()) { jumped = true; setOffer(true); return; }
   jumped = false; if (!["read", "search"].includes(body.dataset.screen)) return;  // opened from Home or the Library: nothing was lost
-  const t = Date.now(); setTimeout(() => { if (byScroll < t && lastJump()) { jumped = true; setOffer(true); } }, 900);
+  const at = spot(), t = due = Date.now(); setTimeout(() => { if (due === t) { ask(); if (spot() !== at) due = 0; } }, 900);
 });
+/* a page that takes longer to come is asked once it is there */
+let due = 0; const spot = () => activeCtx() + JSON.stringify(E.headRef()), ask = () => { if (due && byScroll < due && lastJump()) { due = 0; jumped = true; setOffer(true); } };
+bus.on("landed", () => { const n = Date.now() - due; if (n > 890) { if (n < 3e4) ask(); due = 0; } });
 function paintWay() {
   const on = !covered(), fm = fmOn(), far = fm && fmTakes && player.paused ? taken : rec.show && (!hidden || called || fm);  // Follow me: the page is with the light until a hand takes it, however long the pankti
   const open = offer || !hidden && jumped, u = on && !fm && open && (E.canUndo() || !!wayBack), r = on && !fm && open && (E.canRedo() || !!wayOn), c = on && far;

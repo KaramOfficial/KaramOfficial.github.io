@@ -34,9 +34,8 @@ const left = () => { const G = mine(); return !!G && G.bani === id && real().no 
 export const label = () => { const G = on() && mine(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
 export const sign = (no, n, k = id) => `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>`;
 
-/* which rounds, and their numbers (DESIGN 5e, SPEC 8.1, 8.2)
-   The real one is the day's count and one more, or, once it is counted, the count itself; those below go on from it. A count changed elsewhere
-   reaches the page once none of its numbers can be seen. */
+/* which rounds, and their numbers (DESIGN 5e, SPEC 8.1, 8.2): the real one is the count and one more, or, once counted, the count.
+   A count changed elsewhere reaches the page once none of its numbers can be seen. */
 const seen = () => !document.body.classList.contains("bars-hidden") || laps.some(l => { const t = l.el.getBoundingClientRect().top; return t < innerHeight && t > -160; });
 export function settle(k) {
   const G = k === id && mine(); if (!G) return; const by = G.done + (real().read ? 0 : 1) - real().no; if (by && !(real().read && !G.done) && !seen()) shift(by);
@@ -158,8 +157,8 @@ export function lit(k, i) {
   if (!sec || k !== key()) { said = -1; return; } const was = said, end = len() - 12; said = i;
   if (was > end && i < 12 && below()) { take(at + 1); tidy(); } else if (was >= 0 && was < 12 && i > end && end > 12 && above()) take(at - 1);
 }
-/* the light runs ahead of the voice, so around a round's end the pankti heard last is the round before's still: the one of its copies nearest to the
-   light. Its round's place in the order, and the pankti itself */
+/* the light runs ahead of the voice: around a round's end the pankti heard last is the copy nearest to the light. Its round's place
+   in the order, and the pankti itself */
 const holds = i => { const d = i - said, n = len() / 2, l = said < 0 ? null : d > n ? laps[at - 1] : d < -n ? laps[at + 1] : null; return l || real(); };
 export const posOf = p => sec && p.key === key() ? holds(p.idx).pos : pos();
 export const heardEl = p => { const l = sec && p.key === key() ? holds(p.idx) : null; return l && l !== real() ? l.el.querySelectorAll("p.line")[p.idx] : S.lineEl(p.key, p.idx); };
