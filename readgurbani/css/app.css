@@ -60,8 +60,7 @@
   --pv:#8ab4ff;--act:#8ab4ff;--on-act:#10244a;--wash:rgba(138,180,255,.12);--voice:rgba(248,211,64,.26);--mark:#f3d43a}
 .legacy #content{--ink:#0063f8;--wash:rgba(248,211,64,.42)}.legacy.dark #content{--ink:#fff;--wash:rgba(248,211,64,.22)}
 .legacy [aria-current=page],:root:not(.night,.sepia) #followBtn.live{--act:var(--gold)}
-/* yellow is only what is on now, and the words marked in Review (DESIGN 2d); one being sung keeps the voice's blue */
-:root:not(.dark,.legacy,.sepia,.night){--mg:rgba(248,211,64,.42);--mb:#f1dc8c;--ml:#b98900;--mc:var(--voice)}
+/* yellow is only what is on now */
 :root:not(.legacy,.sepia,.night) .wordmark{color:#fff}:root:not(.legacy,.sepia,.night) #tabs{--ink-2:var(--b3)}:root:not(.legacy,.sepia,.night) #tabs [aria-current=page]{background:linear-gradient(var(--gold),var(--gold)) 50% 0/28px 3px no-repeat}
 .legacy :is(.note,#count,.pill-note){outline:1px solid rgba(255,255,255,.24);outline-offset:-1px}html:not(.night,.sepia) :is(.note,#count){--gold:#fff}html:not(.night,.sepia) .note-act{padding:0 14px;border-block:6px solid #0000;border-radius:99px;background:rgba(255,255,255,.17) padding-box}
 /* Sepia, light and dark (DESIGN 2b) */
@@ -195,7 +194,7 @@ svg{width:24px;height:24px;display:block;flex:none}
 /* the voice moves the ink */
 .sung #stream .line{opacity:var(--rest)}
 .sung #stream .line:is(.cur,.fm-here,:has(.w.cur)){opacity:1}
-.w.cur{--mg:var(--mc);background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
+.w.cur{background:var(--voice);box-shadow:0 0 0 .1em var(--voice)}
 :is(.night,.sepia) body:not(.hand):not(.fm-on:not(.fm-playing)) .w.cur{color:var(--mark)}
 .sung .line .w.cur ~ :is(.w,.p){opacity:var(--next)}
 body.hand .w.cur{background:none;box-shadow:none}
@@ -215,7 +214,7 @@ body.hand .w.cur{background:none;box-shadow:none}
 @keyframes fade{from{opacity:0}}
 .item:is(.lay-para,.lay-print) .line:is(.mark,.lit,body:not(.hand):not(.fm-on:not(.fm-playing)) .cur,body.fl-line.fm-on:not(.fm-playing) .fm-line){background:var(--hf,var(--here));box-shadow:0 var(--hb) var(--here)}
 .w:is(.lite,.tap,.fm-tap){background:var(--wash);box-shadow:0 0 0 .1em var(--wash)}
-.w.mw{background:var(--mg,var(--wash));text-decoration:underline;text-decoration-color:var(--ml,var(--mark));text-decoration-thickness:.09em;text-underline-offset:.28em}
+.w.mw{background:var(--wash);text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:.09em;text-underline-offset:.28em}
 .line.marked{animation:got 1.1s ease-out}
 @keyframes got{30%{background:var(--wash);box-shadow:0 0 0 .3em var(--wash)}}
 /* Follow me speaks the same language, in the reader's own voice */
@@ -565,7 +564,7 @@ h2 small{font-size:15px;font-weight:450;font-stretch:100%;letter-spacing:0;color
 .mean{font-size:18px;line-height:1.5;color:var(--text)}.mean small{display:block;font-size:13px;color:var(--ink-2);margin-top:6px}
 .mean.wait{height:54px;border-radius:12px;background:var(--rule);animation:wait .8s ease-in-out infinite alternate}
 .count{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:8px}.count b{min-width:110px;text-align:center;font-size:18px}
-.gb mark{--g:var(--mb,var(--voice));background:var(--g);color:inherit;border-radius:.24em;box-shadow:0 0 0 .08em var(--g);text-decoration:underline;text-decoration-color:var(--ml,var(--mark));text-decoration-thickness:2.5px;text-underline-offset:6px}
+.gb mark{background:var(--voice);color:inherit;border-radius:.24em;box-shadow:0 0 0 .08em var(--voice);text-decoration:underline;text-decoration-color:var(--mark);text-decoration-thickness:2.5px;text-underline-offset:6px}
 .way-back{margin:0 0 14px}
 .nameform{display:grid;gap:14px;padding:10px 0}.nameform input{font-size:24px;min-height:64px}
 .textbtn{display:flex;align-items:center;gap:8px;min-height:48px;color:var(--act);font-weight:600}

@@ -227,6 +227,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.23 | r1.138, t133 | In a Sehaj Paath it follows on from Ang 1430 into Japji Sahib, as from one Bani into the next (SPEC 15.9). Everywhere else as in 1.22 |
 | 1.24 | r1.139, t134 | A word held is heard from a few words before it, and it follows on from that word (SPEC 3.10). How it follows is as in 1.23 |
 | 1.25 | r1.141, t136 | Kirtan's matching anew (FOLLOW.md): which part of the Shabad is sung, by its first word when only one part has it, by the next one or two when several do; a word they share moves nothing. The held pankti's part that is sung is bright. After Fateh or Jaap the light doesn't make up for the time. Of titles that begin alike, the closest. Paath and hukams as in 1.24 |
+| 1.26 | r1.143, t137 | It says that it is sung also when that is known from the start, from the singing just before, or ended by Fateh. How it follows is as in 1.25 |
 
 ## Longer notes
 
