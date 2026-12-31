@@ -120,7 +120,7 @@ function paintLit() {
 }
 ["head", "ctx", "fm", "audio:play", "audio:pause", "audio:stopped", "stream:mounted", "stream:changed", "round"].forEach(ev => bus.on(ev, () => { if (ev === "audio:play") unlit = false; paintLit(); }));
 function putOut() { if (!unlit) { unlit = true; paintLit(); } }
-/* a tap while Follow me goes on: the pankti he is at, for a moment, whatever Settings light (SPEC 3.3g). A tapped word is the place by then */
+/* a tap while Follow me goes on: the pankti he is at, for a moment (SPEC 3.3g) */
 let seenEl = null, seenT = 0;
 function seen(n = 0) {
   clearTimeout(seenT); const el = n < 24 && fmOn() && player.paused ? $("stream").querySelector(".fm-line") : null;

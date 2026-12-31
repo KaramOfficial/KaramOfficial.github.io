@@ -807,7 +807,7 @@ One idea: **a hukam is a row of its day**, like a Sehaj Paath's, and nothing els
 - **Taken for one by mistake:** "Not a hukam" takes the row away, with Undo. What was read stays in the day as a reading.
   **Not noticed:** a reading's details have "This was a hukam". One from another day or a gutka: "Add a hukam" at the foot
   of the hukams, by its Ang, its Shabad and the day.
-- **Only the hukams:** the word "Hukams" at the right of History's heading, there from the first one on. The same tiles, a
+- **Only the hukams:** the word "Hukams" (with Kirtan's, 5x) at the right of History's heading, there from the first one on. The same tiles, a
   month to a tile, newest first, each row with its day in place of the hour. The same word, then "All days", goes back.
 - **What makes one:** Follow me with one Shabad on the page, read and not sung (5q), and heard to its end; and two of these
   three: half of it at least, Fateh after its end, its beginning again after its end. So one is known too when Follow me was
@@ -867,6 +867,24 @@ One idea: **the hand can let go.** While it runs there is only the page. No mic;
 Measured in his logs (by hand, no audio, one evening and a morning, some 32 minutes): the four longest readings go at 3.5 to 4 words a second, and
 each keeps to it over its whole length; from one half minute to the next it swings by a tenth to a quarter, more where he paused. So a minute and a half is enough for
 an offer, and the speed has to go on listening to his hand afterwards. The logs have the place only where the page rested, so finer than that isn't known.
+
+### 5x. Kirtan in History (30 December; in the app since r1.144)
+
+Karam: "And a detected Kirtan session should stay in history", "During Sehaj Paath Kirtan can be marked as a sung Shabad
+within the paath", "It's should be an intelligent decision". How it is decided: HISTORY.md.
+
+One idea: **a day shows what it was**. Kirtan is a row like any other; a few panktis sung in the middle of Paath are a line in
+that Paath, not a row.
+
+- **Its own row:** ਕੀਰਤਨ, how long at the right; below, the refrain in `pv`, the Ang and the hour. Several Shabads: "3 Shabads"
+  small beside the name, and the first one's refrain. The pankti opens that Shabad; the rest its details, where each Shabad
+  has its refrain, its Ang and how long.
+- **In a reading:** one more line under that reading's own, the same shape: the refrain, and at the right "ਕੀਰਤਨ · 3 min".
+  No icon, no color of its own. In the reading's details it stands under "Sung".
+- **One row for one thing:** a page that was opened only for that Kirtan shows as Kirtan, not twice. "Not Kirtan" brings the
+  plain row back.
+- **Only these:** the word that was "Hukams" names both when there are both ("Hukams, Kirtan"); inside, two chips. The heading
+  gets no second word.
 
 ## 6. Reading gestures (the reader's own; the empty spot, and a word while listening, are this app's)
 

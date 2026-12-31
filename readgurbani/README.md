@@ -7,7 +7,7 @@ changed by anything here.
 
 ## Starting here
 
-New to it? In this order: this page (how it is put together, how it is changed), [SPEC.md](SPEC.md) (what it does), [DESIGN.md](DESIGN.md) (how it looks), and [FOLLOW.md](FOLLOW.md) before touching Follow me: its goals, what Paath,
+New to it? In this order: this page (how it is put together, how it is changed), [SPEC.md](SPEC.md) (what it does), [DESIGN.md](DESIGN.md) (how it looks), [HISTORY.md](HISTORY.md) before touching how History tells a hukam from Kirtan, and [FOLLOW.md](FOLLOW.md) before touching Follow me: its goals, what Paath,
 a hukam and Kirtan are like, what is live, what is measured and off, and what is only an idea. All four are changed in the same commit as the code.
 
 ## It runs on the reader's own engine
@@ -191,6 +191,7 @@ rg_days        {t, g}                       ticks for each day, since when a goa
 rg_paaths      {id: {d, g, t}}              Sehaj Paaths completed or deleted
                                             (paaths.js): the later word wins
 rg_hukams      {id: {k, i, t, h, p, b, x, u}}  hukams: the Shabad, when, the place's name, the Paath it followed; no spots
+rg_kirtans     {id: {t, e, g, s: [{k, i, r, m, p}], n, h, x, u}}  Kirtan: from, to, the reading it was in, its Shabads (first line, refrain, how long, the panktis when few), n: a part of that reading
 rg_finds       {c, q: {words: [t, on, said]}}  what was searched for, the later word on each; all said up to c is gone
 ```
 
@@ -241,6 +242,8 @@ What some files say at length, kept here so that the app itself stays light (SPE
 - `js/hukams.js`, fetched with ends.js: hukams in History (SPEC 17). It hears of one from Follow me's `fm:at`, `fm:aside` and `fm:sings`, keeps it in
   `rg-hukams` (on the account `rg_hukams`), and hands its rows to histday.js. Where a hukam was stays in `rg-hukam-where`, on the phone alone, as what is still to be
   asked of a Bhog in `rg-bhogs`. The notification is shown by `sw.js`, which leaves what was pressed on it in the cache `rg-kept`.
+- `js/kirtans.js`, fetched after it: Kirtan in History (SPEC 18). It hears `fm:sings`, `fm:at` and `fm:refrain`, keeps what it noted in `rg-kirtans` and what is being sorted out in `rg-sung`, so a page
+  put away in the middle of it loses nothing. `js/around.js` decides what a hukam, a Kirtan or a sung part of a reading is, for all of History; how: HISTORY.md. `histday.js` takes both kinds of notes the same way (`withNotes`); a reading's details are `js/reading.js`, fetched when one is opened
 - `js/ends.js`: The end of a Bani without a goal, once it is complete: the goal's own line under its last pankti (DESIGN 5a). When a Bani is complete is today.js (`sees`, by hand) and goal.js (`complete`, by hand, by ear and with Follow me).
 - `js/paathsheet.js`: A Sehaj Paath's sheets, loaded when one is asked for.
 - `js/paaths.js`: Sehaj Paaths: which are under way, which are complete, which are deleted (DESIGN 5l, SPEC 15). The reader's own list and places stay as they are, since the Gurbani Reader on the same account shows them too: what is said here lies over them, on this device and in a field of its own on the account (goalsync.js). rg-paaths {id: {d: completed when, g: deleted when, t: said when}} 0 is no; the later word on a Paath wins

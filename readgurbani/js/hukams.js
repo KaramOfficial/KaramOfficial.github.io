@@ -10,8 +10,9 @@ import { player } from "gr/audio.js";
 import * as One from "rg/shabad.js";
 import { dayOf, noonOf, said } from "rg/days.js";
 import { showFloat, hideFloat, toast, ico } from "rg/ui.js";
-import { h, read, dayField, refold, show } from "rg/screens.js";
-import { entry, pankti, dayName, withHukams } from "rg/histday.js";
+import { h, read, dayField, show } from "rg/screens.js";
+import { entry, pankti, dayName, withNotes } from "rg/histday.js";
+import * as A from "rg/around.js";
 import { done, gone, completed, nameOf, btn } from "rg/paaths.js";
 
 const MOST = 500, H = 36e5, ok = e => !!e && typeof e.k === "string" && e.i >= 0 && e.t > 0 && e.u > 0, tidy = e => ({ k: e.k, i: +e.i, t: +e.t, ...(e.h ? { h: 1 } : {}), ...(e.p ? { p: String(e.p).slice(0, 60) } : {}), ...(e.b ? { b: String(e.b) } : {}), ...(e.x ? { x: 1 } : {}), u: +e.u });
@@ -24,24 +25,24 @@ export const hukamsState = () => S;
 const drawn = () => { bus.emit("history"); };
 export function takeHukams(x) { const m = merge(S, x); if (JSON.stringify(m) === JSON.stringify(S)) return; S = m; ls.set("rg-hukams", S); drawn(); }
 function put(id, x) { const w = S[id]; S = merge(S, { [id]: { ...w, ...x, u: Math.max(Date.now(), w ? w.u + 1 : 0) } }); ls.set("rg-hukams", S); drawn(); bus.emit("hukams"); }
-const all = () => Object.entries(S).filter(([, e]) => !e.x).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.t - a.t), day = e => dayOf(e.t);
-export const of = d => all().filter(e => day(e) === d), ofPaath = id => all().find(e => e.b === id);
+/* listed once for as long as nothing is written, by day and by Paath: neither the opening nor a day's row goes through years of them */
+const day = e => dayOf(e.t); let had_ = null; const list = () => { if (!had_ || had_.S !== S) { const L = Object.entries(S).filter(([, e]) => !e.x).map(([id, e]) => ({ id, ...e })).sort((a, b) => b.t - a.t), M = new Map(), B = new Map(); for (const e of L) { const d = day(e); M.has(d) ? M.get(d).push(e) : M.set(d, [e]); if (e.b && !B.has(e.b)) B.set(e.b, e); } had_ = { S, L, M, B }; } return had_; };
+const all = () => list().L.slice(); export const of = d => list().M.get(d) || [], ofPaath = id => list().B.get(id);
 
 /* the first hukam after a Bhog is that Sehaj Paath's: within half an hour (Karam, 30 December: "a hukum is usually within the next 30 minutes") of the Japji Sahib read after it, or of the Bhog itself.
    {Paath: {t: its Bhog, heard here; j: the last of that Japji Sahib so far; e: 1 once that was whole; n: 1 the notification was shown; a: 1 he has answered}} */
-const HALF = 18e5; let B = ls.get("rg-bhogs", null) || {}; const putB = (id, x) => { B = { ...B, [id]: { ...B[id], ...x } }; for (const k of Object.keys(B).sort((a, b) => B[b].t - B[a].t).slice(8)) delete B[k]; ls.set("rg-bhogs", B); };
-const from = id => Math.max(done(id) || 0, B[id] && B[id].j || 0), bhogOf = t => { const p = completed().find(p => done(p.id) <= t && t - from(p.id) <= HALF && !ofPaath(p.id)); return p ? p.id : ""; };
+const HALF = A.RULE.HALF; let B = ls.get("rg-bhogs", null) || {}; const putB = (id, x) => { B = { ...B, [id]: { ...B[id], ...x } }; for (const k of Object.keys(B).sort((a, b) => B[b].t - B[a].t).slice(8)) delete B[k]; ls.set("rg-bhogs", B); };
+const from = id => Math.max(done(id) || 0, B[id] && B[id].j || 0), bhogOf = t => A.afterBhog(t, completed().map(p => ({ id: p.id, t: done(p.id), from: from(p.id), has: !!ofPaath(p.id) })));
 bus.on("sampooran", id => { B[id] = {}; putB(id, { t: Date.now() }); });
 bus.on("head", c => {
   const x = c === "bani:japji" && c === activeCtx() && getHead(c), it = x && peekItem("b:japji"); if (!x) return;
   for (const id in B) if (!B[id].e && done(id) && Date.now() - from(id) <= HALF) putB(id, { j: Date.now(), ...(it && x.idx >= it.lines.length - 1 ? { e: 1 } : {}) });
 });
 /* one Shabad at one time is one hukam, also one that was taken away */
-const same = (k, i, t) => Object.entries(S).find(([, e]) => e.k === k && e.i === i && Math.abs(e.t - t) < 2 * H);
+const same = (k, i, t) => Object.entries(S).find(([, e]) => e.k === k && e.i === i && Math.abs(e.t - t) < 2 * H); export const isHukam = (k, i, t) => { const w = same(k, i, t); return !!w && !w[1].x; };
 function add(k, i, t, more = {}) { const w = same(k, i, t); if (w) { if (!w[1].x) return w[0]; if (!more.said) return ""; } const { said: _, ...x } = more, id = w ? w[0] : t.toString(36) + Math.random().toString(36).slice(2, 5), b = x.h ? "" : bhogOf(t); put(id, { k, i, t, ...(b ? { b } : {}), ...x, x: 0 }); return id; }
 
-/* heard: with Follow me on one Shabad, read and not sung, to its last pankti, and two of three: half of it at least, Fateh after its end, its beginning again after its end (5q). So one
-   is known too when Follow me was turned on near its end */
+/* heard: with Follow me on one Shabad. What makes it a hukam: around.js */
 let seen = null, sung = false;
 const flat = P => P.reduce((L, p) => { for (let i = p.from; i <= p.to; i++) { const it = peekItem(p.key), l = it && it.lines[i]; L.push({ k: p.key + ":" + i, hdr: !l || !!l.hdr }); } return L; }, []);
 bus.on("fm:sings", d => { sung = !!(d && d.on); });
@@ -52,7 +53,7 @@ bus.on("fm:at", a => {
 });
 bus.on("fm:aside", d => { if (d && d.is === "fateh" && seen && seen.end) { seen.fateh = 1; heard(); } });
 function heard() {
-  const s = seen; if (!s || !s.end || sung || s.id_ || (s.heard.size >= s.L.filter(x => !x.hdr).length * 0.5) + (s.fateh || 0) + (s.again || 0) < 2) return;
+  const s = seen; if (!s || s.id_ || !A.hukam({ end: s.end, sung, heard: s.heard.size, of: s.L.filter(x => !x.hdr).length, fateh: s.fateh, again: s.again })) return;
   s.id_ = add(s.k, s.i, s.t) || "-"; if (s.id_ !== "-") { fresh = s.id_; where(s.id_); }
 }
 bus.on("fm", f => { if (f && f.on) return; seen = null; sung = false; if (fresh) setTimeout(ask, 900); });
@@ -152,10 +153,13 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 new MutationObserver(() => { clearTimeout(due); due = setTimeout(asks, 700); }).observe(document.body, { attributes: true, attributeFilter: ["data-screen", "class"] }); pressed().then(asks);
 
 /* only the hukams, a month to a tile */
-let only = false; const turn = v => refold("hukams", () => { only = v; });
-withHukams({
-  of, days: () => all().map(day), rows: (c, d) => of(d).forEach(e => row(c, e, clock(e))),
-  head(el) { if (all().length || only) el.appendChild(btn("textbtn", only ? "All days" : "Hukams", () => turn(!only), { "data-k": "hukams" })); return only; },
+withNotes({
+  /* the word at the right of History's heading, for every kind there is, and the page of the one that is shown */
+  top(head, Of, only, turn) {
+    const some = Of.filter(x => x.n() || x.id === only), one = Of.find(x => x.id === only); if (some.length) head.appendChild(btn("textbtn", one ? "All days" : some.map(x => x.name).join(", "), () => turn(one ? "" : some[0].id), { "data-k": "hukams" }));
+    return one && (el => { if (some.length > 1) { const c = h("div", { class: "chips wrap" }); some.forEach(x => c.appendChild(btn("chip" + (x === one ? " on" : ""), x.name, () => turn(x.id), { "data-k": "of:" + x.id }))); el.appendChild(c); } one.all(el); });
+  },
+  id: "hukams", name: "Hukams", n: () => all().length, days: () => [...list().M.keys()], on: d => list().M.has(d), rows: (c, d) => of(d).forEach(e => row(c, e, clock(e))),
   all(el) {
     const L = all(), M = new Map(); L.forEach(e => { const m = day(e).slice(0, 7); M.has(m) ? M.get(m).push(e) : M.set(m, [e]); }); el.appendChild(h("p", { class: "sh-sub" }, L.length ? `${L.length} hukam${L.length === 1 ? "" : "s"}` : "None yet"));
     M.forEach((x, m) => { const t = noonOf(m + "-15"), s = h("section", { class: "day" }, `<h3>${esc(said(t, { month: "long", ...(m.slice(0, 4) === dayOf().slice(0, 4) ? {} : { year: "numeric" }) }))}<small>${x.length}</small></h3>`), c = h("div", { class: "day-c" }); x.forEach(e => row(c, e, day(e) === dayOf() ? "Today" : said(noonOf(day(e)), { weekday: "short", day: "numeric" }))); s.appendChild(c); el.appendChild(s); });
