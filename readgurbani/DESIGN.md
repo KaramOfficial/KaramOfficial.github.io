@@ -790,7 +790,7 @@ the Shabad itself was sung; the page's own pankti was right on coming back 28 ti
 What it can't do: a pankti sung quickly and once can be over before it shows; one that stands in several places shows one of its Angs; a pankti under four words isn't
 found; Bhai Gurdas Ji's Vaaran and Bhai Nand Lal Ji aren't in what Follow me searches, so a Pramaan from them shows nothing. By hand they can be found (js/works.js, SPEC 9.11).
 
-### 5v. Hukams in History (30 December; drawn, not in the app)
+### 5v. Hukams in History (30 December; in the app since r1.140)
 
 Karam: "It should show up in hukum history and app should request location to figure out where the hukum was and should
 show that in history somehow", "request location permission only once so you have it forever then".
@@ -807,16 +807,20 @@ One idea: **a hukam is a row of its day**, like a Sehaj Paath's, and nothing els
   of the hukams, by its Ang, its Shabad and the day.
 - **Only the hukams:** the word "Hukams" at the right of History's heading, there from the first one on. The same tiles, a
   month to a tile, newest first, each row with its day in place of the hour. The same word, then "All days", goes back.
-- **What makes one:** Follow me with one Shabad on the page, read and not sung (5q), and heard to its end: its last pankti,
-  then Fateh, or its beginning again. A Shabad only opened or read in part is none. It is a small note of its own (the Shabad,
+- **What makes one:** Follow me with one Shabad on the page, read and not sung (5q), and heard to its end; and two of these
+  three: half of it at least, Fateh after its end, its beginning again after its end. So one is known too when Follow me was
+  turned on near its end. A Shabad only opened or read in part is none. It is a small note of its own (the Shabad,
   when, the place's name) and adds no time and moves no place.
+
+- **After a Bhog (5l):** the first one within three hours of a Sehaj Paath's Sampooran is that Paath's hukam. The Paath's name stands
+  small beside ਹੁਕਮ, and the hukam stands on the Paath's own sheet. Its details can change or take away the Paath; no new list.
 
 **Where it was**
 
 - **Asked once.** After the first hukam, when Follow me is off and the page is still, a card stands over the pill: "Note where your
   hukams are?". Only its button brings up the phone's own question, so nothing asks during a hukam. "Not now", or no answer:
   the card never comes back. Settings has the same switch, "Note where hukams are".
-- **From then on nothing is asked.** The spot is taken quietly as the hukam ends. If it is near one he has named (some 150 m, wider when
+- **From then on nothing is asked.** The spot is taken quietly as the hukam ends, Follow me still on. If it is near one he has named (some 150 m, wider when
   the phone is unsure) the row has the name. A new spot: the row says "Name this place" in the accent, once pressed a sheet with one field.
 - **Given for one time only, or taken back:** the app looks whether it may, and when it may not it takes nothing and asks
   nothing; the row stands without a place, and its details have "Add a place", by hand. (An iPhone may ask again by itself each time
@@ -825,7 +829,7 @@ One idea: **a hukam is a row of its day**, like a Sehaj Paath's, and nothing els
 - **Kept where:** the hukam and the place's name go with the account, as all of History does. The spots themselves, a name with
   two numbers, stay on the phone: another phone learns a place the first time it is named there. Settings: "Forget the places".
 
-Loaded only when a hukam ends or History has one (js/hukams.js, about 6 KB); what opens first doesn't grow.
+Loaded once the page stands (js/hukams.js); what opens first doesn't grow.
 
 ### 5w. The page goes on at his own speed (30 December; drawn, not in the app)
 

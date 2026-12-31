@@ -23,7 +23,7 @@ export const dayName = day => { const d = new Date(noonOf(day)), now = dayOf(); 
 /* a day */
 /* every sitting under its day, once for a whole list of days */
 export function byDay(list = sessions()) { const m = new Map(); list.forEach(s => { const d = dayOf(s.start + (s.act || 0) / 2); m.has(d) ? m.get(d).push(s) : m.set(d, [s]); }); return m; }
-/* the time of sittings; with their day, 13 minutes for each Japji Sahib counted for its goal, in place of what was measured of it (SPEC 13.12) */
+/* the time of sittings; with their day, 13 minutes for each Japji Sahib counted for its goal instead of what was measured (SPEC 13.12) */
 export function timeOf(list, day) {
   const L = list || [], id = "japji", key = "b:" + id, sum = l => l.reduce((a, s) => a + (s.act || 0), 0), all = sum(L), n = day && aimed(day, id) ? countOf(day, id) : 0; if (!n) return all;
   const own = L.filter(s => s.items && s.items[key]), T = sum(own) || 1, G = day === dayOf() && goal(id), read = own.some(s => (s.items[key].r || []).some(r => r[1] > s.items[key].n - 6));
@@ -35,12 +35,14 @@ export function nitnemOf(day, all = sessions()) {
   return { t, groups: PARTS.map(([part, name]) => ({ part, name, ids: ids.filter(id => partOfBani(id) === part) })).filter(g => g.ids.length), done: mine.filter(done).length, all: mine.length, any: ids.some(done), isDone: done };
 }
 /* the days there is something of, newest first; the last seven also when empty, from the first of all on */
+/* the hukams (hukams.js), once that is here */
+let Hk = null; export const withHukams = x => { Hk = x; };
 function days(map) {
-  const now = dayOf(), T = daysState().t, set = new Set([...map.keys(), ...Object.keys(T).filter(d => Object.values(T[d]).some(e => e[0] > 0)), ...goalDays()].filter(d => d <= now)); const first = [...set].sort()[0];
+  const now = dayOf(), T = daysState().t, set = new Set([...map.keys(), ...(Hk ? Hk.days() : []), ...Object.keys(T).filter(d => Object.values(T[d]).some(e => e[0] > 0)), ...goalDays()].filter(d => d <= now)); const first = [...set].sort()[0];
   if (first) for (let i = 0; i < 7; i++) { const d = dayOn(now, -i); if (d >= first) set.add(d); } if (set.size) set.add(now); picked.forEach(d => set.add(d)); return [...set].sort().reverse();
 }
 
-/* where a reading was that day: runs of Angs (or a folder, a text) with five panktis read at least; the newest sitting's last is where he stood */
+/* where a reading was that day: runs of five panktis read at least; the newest sitting's last is where he stood */
 const ENOUGH = 5;
 export function placesOf(list) {
   const out = [];
@@ -55,7 +57,7 @@ export function placesOf(list) {
 }
 const where = p => p.lo != null ? "ਅੰਗ " + paNum(p.lo) + (p.hi > p.lo ? " – " + paNum(p.hi) : "") : p.key.startsWith("f:") ? p.n + (p.n === 1 ? " pankti" : " panktis") : itemPlace(p.key);
 const pvOf = p => [p.s.to, p.s.from].map(x => x && x.key === p.key && x.idx === p.idx && x.pv).find(Boolean) || "";
-/* its whole text: four at a time, and none any more once the list is gone from sight */
+/* its whole text: four at a time, none once the list is gone from sight */
 const waits = []; let busy = 0;
 function next() { while (busy < 4 && waits.length) { const [el, key, put, idx, pv] = waits.shift(); if (!el.isConnected || document.body.dataset.screen !== "yours") continue; busy++; (key[0] === "f" ? import("rg/folders.js").then(m => m.at(key, idx, pv)) : getItem(key)).then(put, () => {}).then(() => { busy--; next(); }); } }
 /* in a day's row a pankti only says where: its first words, whole ones */
@@ -127,12 +129,12 @@ function details(day, g, name, list, P) {
   import("rg/sheets.js").then(S => S.open("reading", name, b => {
     b.appendChild(h("p", { class: "sh-sub" }, `${esc(dayName(day))} · ${long(timeOf(list))}`)); if (P.main) b.appendChild(btn("cta", "Open where you left off", () => { S.shut(); there(g, P.main); }));
     const rows = (t, ps) => { if (!ps.length) return; b.appendChild(h("h3", {}, t)); const c = h("div", { class: "rows" }); ps.forEach(p => { const r = btn("row pk", `<span class="r-t"><b class="gb"></b><span>${esc(where(p))} · ${clock(p.s.start)}</span></span>`, () => { S.shut(); there(g, p); }); line(r.querySelector("b"), p); c.appendChild(r); }); b.appendChild(c); };
-    rows(P.read.length > 1 ? "Read that day" : "Read", P.read); rows("Passed by", P.passed.slice(0, 12));
+    rows(P.read.length > 1 ? "Read that day" : "Read", P.read); rows("Passed by", P.passed.slice(0, 12)); if (Hk) Hk.was(b, P.main, S.shut);
     b.appendChild(btn("textbtn", ico("trash") + "Take it out of " + (day === dayOf() ? "today" : "this day"), () => { S.shut(); remove(list, day, name + " is out of " + (day === dayOf() ? "today" : dayName(day))); }));
   }));
 }
 
-/* to a day: listed though nothing is there, and open then, to tick or count */
+/* to a day, listed though nothing is there, to tick or count */
 export function goDay(d) {
   const go = () => { const map = byDay(); picked.add(d); const i = days(map).indexOf(d); if (i >= many) many = i + 1; if (!map.has(d) && !nitnemOf(d, []).any && !countedOn(d).length) open.add("nit:" + d); };
   if (document.body.dataset.screen === "yours") refold("pick", go); else go(); toDay(d);
@@ -142,10 +144,9 @@ export function goDay(d) {
 const lastN = () => innerWidth >= 900 ? 14 : innerWidth >= 560 ? 7 : 5, WORDS = { 5: "five", 7: "seven", 14: "fourteen" };
 let drawnN = lastN(); addEventListener("resize", () => { if (lastN() !== drawnN) { drawnN = lastN(); bus.emit("history"); } });
 const brief = ms => { const m = Math.round(ms / 60e3); if (!ms) return ""; if (m < 60) return Math.max(1, m) + "m"; const x = Math.round(m / 30); return (x >> 1) + (x % 2 ? "½" : "") + "h"; };
-/* a number and how much of the day's that is, as a line under it; all of Nitnem is a tick */
+/* a number, and its part of the day's as a line under it; all of Nitnem is a tick */
 const mark = (n, of, pct, tick, live) => { const full = of && n >= of; return `<b${full ? ' class="all"' : ""}>${full && tick ? ico("check") : n || ""}</b>${of ? `<i${full ? ' class="all"' : ""}${live ? ` data-goal="${live}"` : ""} style="--p:${full ? 100 : Math.round(pct)}"></i>` : ""}`; };
-/* the goals of those days: the ones he has now first, then any other Bani counted on one of them, a goal before or counted by hand. A day before
-   a goal began, or one an earlier goal has no count of, says nothing about it */
+/* the goals of those days: his own now first, then any other Bani counted on one of them. A day before a goal began says nothing about it */
 function goalRows(ds) {
   const ids = [...new Set([...goals().map(G => G.bani), ...[...ds].reverse().flatMap(countedOn)])];
   return ids.map(id => { const G = goal(id), mine = !!G, since = mine ? goalSince(id) : "", last = [...ds].reverse().find(d => countOf(d, id) > 0), times = mine ? G.n : goalTimes(last, id);
@@ -171,13 +172,13 @@ export function weekBlock() {
 /* all of it */
 export function renderDays(el) {
   const all = sessions(), map = byDay(all), ds = days(map), all_ = goals(), head = h("h2", {}, "<span>History</span>");
-  head.appendChild(dayField("Pick a day", "", goDay)); el.appendChild(head);
+  const only = Hk && Hk.head(head); if (!only) head.appendChild(dayField("Pick a day", "", goDay)); el.appendChild(head); if (only) { Hk.all(el); return; }
   if (!ds.length) { el.appendChild(h("p", { class: "hist-empty" }, "What you read, listen to or follow gathers here, day by day.")); return; }
   el.appendChild(lastDays(map));
   ds.slice(0, many).forEach(day => {
     const list = map.get(day) || [], ms = timeOf(list, day), s = h("section", { class: "day", "data-day-head": day }, `<h3>${esc(dayName(day))}${ms >= 3e4 ? `<small>${long(ms)}</small>` : ""}</h3>`), c = h("div", { class: "day-c" }), groups = new Map(); list.forEach(x => groups.has(x.g) ? groups.get(x.g).push(x) : groups.set(x.g, [x]));
     const counted = countedOn(day), aims = [...all_.map(G => G.bani).filter(id => !counted.includes(id) && (day === dayOf() || open.has("nit:" + day) && day >= goalSince(id))), ...counted], reads = [...groups].filter(([g]) => g !== "nitnem"), small = reads.filter(([, l]) => timeOf(l) < 12e4 && l.reduce((a, x) => a + Object.values(x.items || {}).reduce((c, it) => c + rangeCount(it.r), 0), 0) < 8), big = reads.filter(x => !small.includes(x));
-    if (counted.length || reads.length) c.dataset.some = "1"; nitnemRow(c, day, groups.get("nitnem") || [], nitnemOf(day, list)); aims.forEach(id => goalRow(c, day, id)); big.forEach(([g, l]) => readingRow(c, day, g, l));
+    if (counted.length || reads.length || Hk && Hk.of(day).length) c.dataset.some = "1"; nitnemRow(c, day, groups.get("nitnem") || [], nitnemOf(day, list)); aims.forEach(id => goalRow(c, day, id)); if (Hk) Hk.rows(c, day); big.forEach(([g, l]) => readingRow(c, day, g, l));
     if (small.length) { const k = "small:" + day, on = open.has(k); c.appendChild(btn("row day-q", `<span class="r-t quiet">${small.length} short ${small.length === 1 ? "stop" : "stops"}</span>${ico("chev-r")}`, fold(k), { "data-k": k, "aria-expanded": on ? "true" : "false" })); if (on) small.forEach(([g, l]) => readingRow(c, day, g, l)); }
     s.appendChild(c); el.appendChild(s);
   });
