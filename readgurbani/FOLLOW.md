@@ -25,18 +25,13 @@ rest: why, what Paath, a hukam and Kirtan are like, what was tried, and what is 
 ## Paath
 
 Read on from pankti to pankti, slowly or at 4 words a second and more. At speed the phone's service goes silent for 5 to 11 s at a time while he reads on. [M] So a silence says "stopped" to a
-slow reader and "not heard" of a fast one. Panktis come again: the nearest one, a little in favor of ahead — both from a cold start and while already following after noise or silence, settling onto another copy within two words if he reads on there (Follow me 1.30, reader t146). **Live**
-
-- **Pause prompt** (from Follow me 1.29, 1.31, `js/cue.js`, reader t145, t147): paused more than 2 s after a pankti while following (2.2 s at a pankti's end, plus pace-scaled time for words left in the same pankti and 0.7 s while an interim phrase is open; reset on every speech result and `speechstart`/`speechend`), the next pankti's audio plays once through Follow me's own Web Audio voice (`sayLine`, mic hushed for its duration + 0.9 s so it never hears itself; place, head and page stay put). Silent in full flow (`flow > 0.25`, where silence is a service dropout), in Kirtan, during Fateh or Jaap, when the mic is down, after a hand scrolls away, when muted, or on a tap/hold. Off switch in Settings under Follow me (on to begin with). **Live**
+slow reader and "not heard" of a fast one. Panktis come again: the nearest one, a little in favor of ahead. **Live** (Follow me 1.32, reverted to 1.21 / reader t131)
 
 ## A hukam
 
 - **Its order** [K]: some mangal panktis; a small mangal, like Waheguru Sahib Ji; the hukam's Shabad, its first line or lines said again, then the whole of it; its last line or lines again, with
   Fateh at the end or before the last repeat; then sometimes the title and the first line or lines once more; then maybe Fateh. "Usually read slowly." "Hukums end with Fateh usually or sometime
   Fateh and then the first line repeated."
-- **Told from Kirtan** by how often [K]: a hukam says its first pankti or two and its last few again, never more than twice, and after its end the first few once more; Kirtan goes on long, one pankti again and
-  again. So the count tells, with one Shabad on the page, and Fateh speaks for a hukam. 6 of 180 made-up hukams were taken for Kirtan at some time, 53 before. What it costs: Kirtan begun in the middle, its
-  refrain two panktis, is known later (some 53 s, 32 before), and 7 of 40 such weren't known in the time played (1 before). [M] **Live** from Follow me 1.22
 - **Fateh** is nearly always the same words: Waheguru Ji Ka Khalsa, Waheguru Ji Ki Fateh. [K] The phone spells them as they are written, in the one recording there is. [M]
 - The Shabad stays the page, whatever is said round it; its title said again brings the page back up. **Live**
 - After Fateh, the first line is likelier and nothing more is just as normal: a leaning, never a jump. **Idea**
@@ -46,17 +41,9 @@ slow reader and "not heard" of a fast one. Panktis come again: the nearest one, 
 
 - **One Shabad, sung round and round.** The refrain (often the Rahao) first, then each part with the refrain after it. [S3, S4] Most panktis are sung twice so the sangat can join. [S2, S5] So any pankti of
   the Shabad is near, and none is asked about. **Live**
-- **Which pankti is sung** [K]: "Differentiation with the first word itself and waiting for confirmation when repetitive matches between panktis so within 1-2 max 3 words it would quickly pick", and "sometimes refrain is a
-  smaller pankti usually based around main vishraams". So, once it is Kirtan, one question and one weighing, in place of the special cases there were (two words for any pankti ahead or back, one word for the next, three for
-  another Shabad's): **which part of this Shabad is it?** A part begins with a pankti or after a main vishraam, the text's own. After a part any other can come; the same again, the next, and those come back to most are likelier.
-  What was heard last is weighed over that Shabad alone, from the start each time. A word that only one part has takes the light there at once; a word that several have moves nothing, and the next word tells. Not known: it stays.
-  In 2,308 Shabads (48,043 parts) the first word tells a part from all others in 78%, two in 95%, three in 98 to 99%; with the phone's misspellings 72, 94 and 98%. [M] In two recordings of real Kirtan: moves to a pankti that
-  wasn't sung, once it was known for Kirtan, 10 before and none now; to the pankti sung in 0.6 s in the middle, 1.4 before. In 270 minutes of made-up Kirtan 77 such moves, 229 before. What it costs: a made-up hukam that
-  is taken for Kirtan is followed right 1 or 2% less of the time. How much likelier each thing is hardly matters: halved or doubled, the numbers stay. [M] `song`, `singing` and `SO` in keeper.js. **Live** from Follow me 1.25
 - **That it is Kirtan** is told by what is said again, and how slowly: no setting. **Live.** By rhythm too: see below.
 - **The refrain is pinned** at the top once it is come back to; two when they come back to both together, never three. **Live** Pinned by hand [K]: hold a pankti; his own win, in Paath too. **Live**
-- **A Pramaan** [K] is a pankti of another Shabad, quoted while this one is sung; the next can be from a third. Found by ear, live since r1.149: 150 of 200 in made-up Kirtan, one shown that nobody sang in 580 panktis. [M] A second follower
-  with all of Gurbani as its text; it never moves the place. Chosen by hand, live since r1.150 (SPEC 3.12e).
+- **A Pramaan** [K] is a pankti of another Shabad, quoted while this one is sung; the next can be from a third. Chosen by hand, live since r1.150 (SPEC 3.12e). Automatic detection by ear was reverted in Follow me 1.32 (back to 1.21).
 - **Jaap** [K]: Waheguru; Dhann Guru Dhann Guru Pyaare; Dhann Dhann Baba Ajit Singh Ji; Dhann Dhann Baba Fateh Singh Ji; Dhann Dhann Sri Guru Naanak Dev Ji, or Naanak Sahib Ji, or Naanak Dev Sahib Ji.
   "Dhann or Dhann Dhann and Sahib and Ji are respect words with Guru Sahib's name"; "their will mostly never be just the name"; a small list, "with some little variations here and there".
   So: names, with respect words round them. The light waits through it. **Live** The other Guru Sahibaan, the other Sahibzade, Mata Gujar Kaur Ji and Baba Deep Singh Ji are on the list too. [I]

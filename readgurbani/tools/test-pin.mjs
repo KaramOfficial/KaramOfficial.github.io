@@ -25,15 +25,6 @@ async function sing(b, plan, read = { wps: 1.3 }) { const seen = [], x = await s
   let hit = null; b.S.lineEl(A, REF).addEventListener("click", e => { hit = e.target.textContent; }); const w = b.d.querySelectorAll("#pin .w")[1]; w.dispatchEvent(new b.w.MouseEvent("click", { bubbles: true, cancelable: true })); ok("a press on a word of it is that word's", hit === w.textContent, String(hit)); await b.pass(1500);
   b.d.querySelector("#followBtn").click(); await b.pass(500); ok("Follow me closed: nothing is left of it", !look(b).on && !look(b).held && !look(b).n); ok("no errors", !b.errs.length, String(b.errs[0] && b.errs[0].stack).slice(0, 300));
 }
-/* ---------- a part of it, from its vishraam on ---------- */
-{
-  const T = items[A].lines[REF].text.split(/\s+/), H = T.findIndex(w => /;$/.test(w)) + 1; ok("(the pankti has a main vishraam)", H > 1 && H < T.length - 2, String(H)); const b = await open(), v = i => S(A, REF + i), r = v(0), h = { ...r, tok: H }, ere = () => [...b.d.querySelectorAll("#pin .line:not(.away) .ere")].map(x => x.textContent.trim().replace(/[;,.]/g, "")).join(" "), seen = [];
-  const x = await speak(b, null, [r, r, v(3), v(3), r, v(9), v(9), v(10), h, h, v(12), v(12), r, r, v(14), h], { wps: 1.3, items }, { live: 1, style: "phone", acts: Array.from({ length: 900 }, (_, i) => [i / 2, async () => { const w = b.T / 1000; seen.push({ t: i / 2, ...look(b), ere: ere() }); }]) }, 5);
-  seen.forEach(s => { const w = x.words.filter(w => w.t0 <= s.t - 1.5).pop(), z = w && x.words.filter(q => q.t0 <= w.t0 && q.key + "/" + q.li !== w.key + "/" + w.li).pop(); s.said = w ? w.key + "/" + w.li : ""; s.first = w && x.words.find(q => q.t0 > (z ? z.t0 : -1)).tok; }); const pins = seen.filter(s => s.on && s.held && s.said === R), first = T.slice(0, H).join(" ").replace(/[;,.]/g, "");
-  if (process.env.V) console.log(pins.map(s => s.t + " " + s.first + " " + s.ere).join("\n")); const part = pins.filter(s => s.first === H), whole = pins.filter(s => !s.first);
-  ok("the part he sings is bright, the words before it dimmed", part.length > 6 && part.filter(s => s.ere === first).length / part.length > 0.8, part.length + " " + part.filter(s => s.ere === first).length); ok("…the pankti whole all the same", pins.every(s => s.text === b.S.lineEl(A, REF).textContent.trim())); ok("sung from its beginning: whole and bright", whole.length > 6 && whole.filter(s => !s.ere).length / whole.length > 0.8, whole.length + " " + whole.filter(s => !s.ere).length);
-  ok("dimmed only what is before a vishraam", seen.every(s => !s.ere || s.ere === first), JSON.stringify(seen.find(s => s.ere && s.ere !== first))); ok("no errors", !b.errs.length, String(b.errs[0] && b.errs[0].stack).slice(0, 300));
-}
 /* ---------- a refrain of two ---------- */
 {
   const b = await open(), v = i => i < 18 ? S(A, REF + i) : S("a:228", i - 18), two = [S(A, REF), S(A, REF + 1)], seen = await sing(b, [...two, v(4), v(4), ...two, v(9), v(9), ...two, v(11), v(11), ...two, v(13), v(13), ...two]);
