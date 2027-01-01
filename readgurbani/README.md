@@ -239,6 +239,7 @@ Karam, 29 December: "just like we're versioning the app, we should also version 
 | 1.27 | r1.148, t140 | It says which Jaap is sung, and that and Fateh show over the pill. How it follows is as in 1.26: every log replays the same |
 | 1.28 | r1.149, t141 | A Pramaan is found by ear and shows over the pill, while a Shabad alone on the page is sung. How it follows is as in 1.27: every log replays the same |
 | 1.29 | r1.157, t145 | Pause prompt: paused more than 2 s on a pankti in Follow mode, the next pankti's audio plays once (with the mic hushed), skipped in fast flow, Kirtan, Fateh/Jaap, hand-off or mic down. Switch in Settings under Follow me (on to begin with). How it follows is as in 1.28: every log replays the same |
+| 1.30 | r1.158, t146 | Repeated panktis while already following: identical copies inside the active text are pooled and resolved to the closest copy (or the one scrolled onto the screen), so a repeated refrain heard after noise or silence is offered, followed or caught up to instead of stalling on split probability; continuing from another copy settles onto it within two words |
 
 ## Longer notes
 
