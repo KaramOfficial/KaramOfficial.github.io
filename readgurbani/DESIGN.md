@@ -389,6 +389,7 @@ gives everything; Copy says so when it could not. Nothing of it shows anywhere e
 what the choice does, as Dim's does. Only what a choice needs comes under it, in the place where it was pressed: Download 41 MB beside Cancel,
 which counts as it comes; and, when TinyASR is on the device and not chosen, one quiet line that removes it. No other names, sizes or
 scores: the listeners are told apart by using them.
+**Play next pankti on pause** (r1.161) sits just above it as a switch (off to begin with); turning it on reveals **Wait before playing** (`Auto`, `1.5 s`, `2 s`, `3 s`, `5 s`). Paused after a confirmed pankti in Follow me (`Auto` adapts to the reader's measured word speed), the next pankti's recitation plays softly once while the page stays put and that pankti holds a gentle tint (`--mark` wash, the same geometry as 9.1c, in every look and layout) for as long as it sounds.
  Over
 the reading page it takes up the lower half, so a change shows on the text as it is made.
 

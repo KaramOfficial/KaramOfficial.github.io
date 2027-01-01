@@ -25,7 +25,9 @@ rest: why, what Paath, a hukam and Kirtan are like, what was tried, and what is 
 ## Paath
 
 Read on from pankti to pankti, slowly or at 4 words a second and more. At speed the phone's service goes silent for 5 to 11 s at a time while he reads on. [M] So a silence says "stopped" to a
-slow reader and "not heard" of a fast one. Panktis come again: the nearest one, a little in favor of ahead. **Live** (Follow me 1.32, reverted to 1.21 / reader t131)
+slow reader and "not heard" of a fast one. Panktis come again: the nearest one, a little in favor of ahead. **Live** (Follow me 1.33, matching as 1.21 / reader t131)
+
+- **Pause prompt** (opt-in, off to begin with; Follow me 1.33, `js/cue.js`, reader t149): driven by confirmation head movement (`fm:head`) and transcribed words (`fm:words`), with zero overhead when off. **Wait before playing** offers `Auto` (adapts between `1.4 s` and `4 s` from the reader's live word speed measured from confirmed lines read so far, `Stayer`'s `pace`, and transcribed word rate) or custom waits (`1.5 s`, `2 s`, `3 s`, `5 s`), plus mid-pankti remaining-word allowance and brief interim grace. Plays the next pankti once through `sayLine` (mic hushed while it sounds + `0.9 s`; place, head and page stay put). Silent in full flow (`flow > 0.25`), Kirtan, Fateh/Jaap, mic down, hand-off, main audio playing, hidden tab, muted, or on a tap. **Live**
 
 ## A hukam
 

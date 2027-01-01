@@ -11,7 +11,7 @@ import * as E from "gr/engine.js";
 import { toAscii } from "gr/ascii.js";
 import { fmLogText, fmLogFile, fmLogSize, clearFmLog, restoreFmLog } from "gr/fmlog.js";
 import { soundCan, soundArmed, armSound, soundMeta, soundFile, clearSound } from "gr/fmsound.js";
-import { fmAvailable } from "gr/followme.js";
+import { fmAvailable, warmAudio } from "gr/followme.js";
 import { FOLLOW_ME } from "rg/follow-config.js";
 import { SOURCES, sourceOf, sourceLine } from "gr/sources.js";
 import { openSurface, closeSurface } from "rg/nav.js";
@@ -232,8 +232,13 @@ export function openName(value, label, save) {
 /* settings */
 const named = () => `ReadGurbani ${window.RG.version}, Follow me ${FOLLOW_ME}, on the reader named below\n`;  // Follow me's log names the reader it runs on in its own first line
 const voiceOf = () => { const s = soundMeta(); return s && s.pieces ? s : null; };
+const CUE_WAIT = [["auto", "Auto"], [1.5, "1.5 s"], [2, "2 s"], [3, "3 s"], [5, "5 s"]];
 function followMe(b) {
-  fmLit(b); bus.emit("ears", b, line, seg); const snd = soundMeta();
+  fmLit(b);
+  const cueOn = own.fmCue === true, cw = own.fmCueWait || "auto";
+  b.appendChild(line("Play next pankti on pause", sw(cueOn, v => { setOwn("fmCue", v); if (v) warmAudio(); bus.emit("fm:cue", v); redo(); }, "Play next pankti on pause"), "Plays the next pankti when you pause in Follow me"));
+  if (cueOn) b.appendChild(line("Wait before playing", seg(CUE_WAIT, cw, v => { setOwn("fmCueWait", v); bus.emit("fm:cue-wait", v); redo(); }, "Wait before playing"), cw === "auto" ? "Adapts automatically to your reading speed" : `Waits ${cw} s after a pankti before playing the next`));
+  bus.emit("ears", b, line, seg); const snd = soundMeta();
   if (soundCan()) b.appendChild(line("Record my next Follow me", sw(soundArmed(), armSound, "Record my next Follow me"), snd && snd.said ? "Last time: " + snd.said : "Your voice beside the words it hears. It stays on this device until you send it."));
 }
 /* the logs: one Send, one Copy, one Clear (SPEC 16) */
