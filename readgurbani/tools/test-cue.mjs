@@ -257,8 +257,55 @@ async function openApp({ own = {}, key = "b:japji", li = 2, spy = null } = {}) {
   ok("fm:words finalization: tightens and plays", dw.audio.plays.length >= 1, String(dw.audio.plays.length));
 }
 
-/* ---------- 6. Safety guards ---------- */
+/* ---------- 6. Fast reading, mic.wake, background noise, and safety guards ---------- */
 {
+  // fast reader (4.5 wps, flow 0.625) DOES fire when paused after confirmation head stops
+  const fr = await openApp({ own: { fmCue: true, fmCueWait: 1.5 } });
+  fr.hit("#followBtn"); await fr.pass(500);
+  fr.bus.emit("fm", { on: true, phase: "follow" });
+  fr.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
+  fr.bus.emit("fm:head", { t: fr.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 4.5, flow: 0.625, sings: false, aside: "", put: false });
+  await fr.pass(2000);
+  ok("fast reader (4.5 wps, flow 0.625): plays cue on pause", fr.audio.plays.length >= 1, String(fr.audio.plays.length));
+
+  // brief mic.wake restart (50 ms down -> up) during a pause still fires the cue cleanly
+  const mw = await openApp({ own: { fmCue: true, fmCueWait: 1.5 } });
+  mw.hit("#followBtn"); await mw.pass(500);
+  mw.bus.emit("fm", { on: true, phase: "follow" });
+  mw.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
+  mw.bus.emit("fm:head", { t: mw.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 4.0, flow: 0, sings: false, aside: "", put: false });
+  await mw.pass(600);
+  mw.bus.emit("fm:mic", { live: false, online: true, fails: 0 });
+  await mw.pass(50);
+  mw.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
+  await mw.pass(1500);
+  ok("brief mic.wake restart during pause: re-arms and fires cue", mw.audio.plays.length >= 1, String(mw.audio.plays.length));
+
+  // low-confidence background noise (sure < 0.5 or waiting) does NOT block the cue
+  const bn = await openApp({ own: { fmCue: true, fmCueWait: 1.5 } });
+  bn.hit("#followBtn"); await bn.pass(500);
+  bn.bus.emit("fm", { on: true, phase: "follow" });
+  bn.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
+  bn.bus.emit("fm:head", { t: bn.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 4.0, flow: 0.5, sings: false, aside: "", put: false });
+  await bn.pass(800);
+  bn.bus.emit("fm:words", { t: bn.T, done: 0, open: 2, final: false, moved: false, waiting: false, sure: 0.16 });
+  await bn.pass(400);
+  bn.bus.emit("fm:words", { t: bn.T, done: 0, open: 3, final: false, moved: false, waiting: true, sure: 0.05 });
+  await bn.pass(1000);
+  ok("low-confidence background noise does not block cue", bn.audio.plays.length >= 1, String(bn.audio.plays.length));
+
+  // active matching interim deferral is capped at 1.5 s past head deadline
+  const cp = await openApp({ own: { fmCue: true, fmCueWait: 1.5 } });
+  cp.hit("#followBtn"); await cp.pass(500);
+  cp.bus.emit("fm", { on: true, phase: "follow" });
+  cp.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
+  cp.bus.emit("fm:head", { t: cp.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 2.0, flow: 0, sings: false, aside: "", put: false });
+  for (let i = 0; i < 8; i++) {
+    await cp.pass(500);
+    cp.bus.emit("fm:words", { t: cp.T, done: 0, open: i + 1, final: false, moved: false, waiting: false, sure: 0.85 });
+  }
+  ok("repeated matching interims cannot block cue past cap", cp.audio.plays.length >= 1, String(cp.audio.plays.length));
+
   const guard = async (name, setup) => {
     const a = await openApp({ own: { fmCue: true, fmCueWait: 1.5 } });
     a.hit("#followBtn"); await a.pass(500);
@@ -268,7 +315,6 @@ async function openApp({ own = {}, key = "b:japji", li = 2, spy = null } = {}) {
     await a.pass(4000);
     ok("guard: " + name, a.audio.plays.length === 0, String(a.audio.plays.length));
   };
-  await guard("full flow > 0.25", a => a.bus.emit("fm:head", { t: a.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 4.5, flow: 0.6, sings: false, aside: "", put: false }));
   await guard("Kirtan sings", a => { a.bus.emit("fm:head", { t: a.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 1.2, flow: 0, sings: true, aside: "", put: false }); });
   await guard("aside (Fateh/Jaap)", a => { a.bus.emit("fm:head", { t: a.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 1.2, flow: 0, sings: false, aside: "fateh", put: false }); });
   await guard("hand scrolled away", a => { a.bus.emit("fm:hand", true); a.bus.emit("fm:head", { t: a.T, key: "b:japji", idx: 2, tok: 4, left: 0, total: 5, pace: 2.0, flow: 0, sings: false, aside: "", put: false }); });

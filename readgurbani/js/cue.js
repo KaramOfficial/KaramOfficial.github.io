@@ -9,7 +9,7 @@ import { flog } from "gr/fmlog.js";
 import { player } from "gr/audio.js";
 import { getItem, peekItem } from "gr/data.js";
 import { stream, nextIn, lineEl } from "gr/stream.js";
-import { fmOn, fmLive, sayLine, warmLine, stopWord } from "gr/followme.js";
+import { fmOn, fmLive, fmHeadState, sayLine, warmLine, stopWord } from "gr/followme.js";
 import { own } from "rg/ui.js";
 import { volume } from "rg/volume.js";
 
@@ -20,8 +20,8 @@ const AUTO_MIN_MS = 1400;
 const AUTO_MAX_MS = 4000;
 const MID_CAP_MS = 3500;
 const INTERIM_MS = 500;
+const DEFER_CAP_MS = 1500;
 const WARM_DELAY_MS = 800;
-const FLOW_MAX = 0.25;
 const WINDOW_MS = 30000;
 const MAX_SAMPLES = 30;
 
@@ -138,13 +138,13 @@ document.head.appendChild(css);
 
 const tracker = createSpeedTracker();
 let on = fmOn(), phase = on && document.body.classList.contains("fm-following") ? "follow" : on ? "search" : "off", live = fmLive();
-let handOff = false, sings = false, aside = "", flow = 0;
+let handOff = false, sings = false, aside = "";
 let cur = null, left = 0, openWords = 0, headAt = 0;
 let cued = false, timer = 0, warmTimer = 0, gen = 0, playing = null, sounding = false, cueEl = null, warmed = "";
 
 const enabled = () => own.fmCue === true;
 const waitSetting = () => own.fmCueWait || "auto";
-const canCue = () => enabled() && on && phase === "follow" && live && !handOff && player.paused && document.visibilityState !== "hidden" && !sings && !aside && flow <= FLOW_MAX && volume() > 0 && !!cur && cur.key != null && cur.idx >= 0;
+const canCue = () => enabled() && on && phase === "follow" && live && !handOff && player.paused && document.visibilityState !== "hidden" && !sings && !aside && volume() > 0 && !!cur && cur.key != null && cur.idx >= 0;
 
 function paintCue(target) {
   if (cueEl) { cueEl.classList.remove("fm-cue"); cueEl = null; }
@@ -251,13 +251,21 @@ bus.on("fm", f => {
   phase = f && f.phase || "off";
   if (!on || phase !== "follow") {
     stopCue(true); cur = null; left = 0; openWords = 0; warmed = "";
-    if (!on) { handOff = false; sings = false; aside = ""; flow = 0; tracker.reset(); }
+    if (!on) { handOff = false; sings = false; aside = ""; tracker.reset(); }
   }
 });
-bus.on("fm:mic", m => { live = !!(m && m.live); if (!live) stopCue(false); });
+bus.on("fm:mic", m => {
+  live = !!(m && m.live);
+  if (!live) {
+    if (playing) stopCue(false);
+    else { clearTimeout(timer); timer = 0; clearTimeout(warmTimer); warmTimer = 0; }
+  } else if (!cued && !playing && canCue() && headAt > 0) {
+    const rem = computeWaitMs({ setting: waitSetting(), wps: tracker.wps(), left, openWords }) - (Date.now() - headAt);
+    arm(Math.max(200, rem));
+  }
+});
 bus.on("fm:head", h => {
   if (!h) return;
-  flow = h.flow || 0;
   sings = !!h.sings;
   aside = h.aside || "";
   cur = { key: h.key, idx: h.idx, tok: h.tok };
@@ -275,18 +283,24 @@ bus.on("fm:words", w => {
   if (!w) return;
   tracker.onWords(w);
   if (w.moved) return;
-  openWords = w.final ? 0 : (w.open || 0);
+  const matching = !w.waiting && (w.sure == null || w.sure >= 0.5);
+  openWords = !w.final && matching ? (w.open || 0) : 0;
   if (sounding) return;
   const now = w.t || Date.now();
-  if (!w.waiting && (w.done > 0 || w.open > 0)) {
-    if (playing) { stopCue(false); cued = false; }
-    if (!cued && canCue()) {
-      const waitLeftFromHead = computeWaitMs({ setting: waitSetting(), wps: tracker.wps(), left, openWords }) - (now - headAt);
-      arm(Math.max(waitLeftFromHead, w.final ? 400 : 900));
+  const baseWait = computeWaitMs({ setting: waitSetting(), wps: tracker.wps(), left, openWords });
+  const headDeadline = headAt + baseWait;
+  if (matching && !w.final && w.open > 0) {
+    if (now - headAt < baseWait + DEFER_CAP_MS) {
+      if (playing) { stopCue(false); cued = false; }
+      if (!cued && canCue()) {
+        const capRem = Math.max(0, (headDeadline + DEFER_CAP_MS) - now);
+        const target = Math.min(capRem, Math.max(headDeadline - now, 900));
+        if (target > 0) arm(target);
+      }
     }
   } else if (w.final && !w.open && !cued && !playing && canCue()) {
     const rem = computeWaitMs({ setting: waitSetting(), wps: tracker.wps(), left, openWords: 0 }) - (now - headAt);
-    arm(Math.max(250, rem));
+    arm(Math.max(200, rem));
   }
 });
 bus.on("fm:at", a => { if (!a) { stopCue(true); cur = null; left = 0; warmed = ""; } });
@@ -306,3 +320,17 @@ bus.on("volume", v => { if (!(v > 0)) stopCue(false); });
 bus.on("audio:play", () => stopCue(true));
 bus.on("stream:changed", () => { if (playing && sounding) paintCue(playing); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") stopCue(true); });
+
+/* if enabled mid-session, seed from the last confirmed head so pausing works at once */
+if (on && phase === "follow") {
+  const h = fmHeadState && fmHeadState();
+  if (h && !h.put) {
+    sings = !!h.sings;
+    aside = h.aside || "";
+    cur = { key: h.key, idx: h.idx, tok: h.tok };
+    left = typeof h.left === "number" ? h.left : 0;
+    headAt = h.t || Date.now();
+    tracker.onHead(h);
+    if (canCue()) { scheduleWarm(); arm(); }
+  }
+}
