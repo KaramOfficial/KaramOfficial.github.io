@@ -34,8 +34,8 @@ const offer = make("roll", "Go on scrolling at my speed", DOWN), cross = make("r
 offer.tabIndex = -1; body.appendChild(offer); document.querySelector("#island .dk-row").prepend(cross); document.getElementById("island").appendChild(more);
 
 /* ---------- his speed ---------- */
-/* SPAN: read so long, in s, at one speed: each third of it within NEAR of the whole; GAP: a longer rest is a pause; SHOW: the offer stays, ms; REST: the page still for so long after the hand, ms; IDLE: with no touch, ms */
-export const T = { SPAN: 75, NEAR: 0.25, GAP: 22, SHOW: 8000, REST: 600, IDLE: 15 * 60e3, SITTING: 30 * 60e3 };
+/* SPAN: read so long, in s, at one speed: each third of it within NEAR of the whole; GAP: a longer rest is a pause; WORDS: window of recent words to learn speed from; SHOW: the offer stays, ms; REST: the page still for so long after the hand, ms; IDLE: with no touch, ms */
+export const T = { SPAN: 75, NEAR: 0.25, GAP: 22, WORDS: 100, SHOW: 8000, REST: 600, IDLE: 15 * 60e3, SITTING: 30 * 60e3 };
 const KEY = "rg-roll", FIRST = 2.4, SLOW = 0.6, FAST = 8, kept = () => ({ v: 0, no: 0, ...(ls.get(KEY, null) || {}) });
 const count = l => { let n = 0; for (const w of l.text.split(/\s+/)) if (/[\u0a05-\u0a39\u0a59-\u0a5e\u0a72-\u0a74]/.test(w)) n++; return n || 1; };
 const between = (key, a, b) => { const it = peekItem(key); let n = 0; if (it) for (let i = Math.max(0, a); i < Math.min(b, it.lines.length); i++) n += count(it.lines[i]); return n; };
@@ -48,6 +48,28 @@ export function settled(R, span = T.SPAN) {
   for (let i = 1; i < n; i++) if (Q[i].t - Q[i - 1].t > T.GAP || Q[i].w < Q[i - 1].w) return 0;
   const a = Q[0].t, len = now - a, v = (Q[n - 1].w - Q[0].w) / len, at = t => { const i = Math.max(1, Q.findIndex(q => q.t >= t - 1e-6)), p = Q[i - 1], q = Q[i]; return p.w + (q.w - p.w) * (t - p.t) / (q.t - p.t); };
   for (let i = 0; i < 3; i++) if (Math.abs((at(a + len * (i + 1) / 3) - at(a + len * i / 3)) / (len / 3) / v - 1) > T.NEAR) return 0;
+  return v >= SLOW && v <= FAST ? v : 0;
+}
+/* reading speed over the last maxWords (default 100) of the current continuous hand-reading stretch */
+export function recent(R, maxWords = T.WORDS) {
+  if (!R || R.length < 2) return 0;
+  const last = R[R.length - 1];
+  let j = R.length - 1;
+  while (j > 0) {
+    if (R[j].t - R[j - 1].t > T.GAP || R[j].w < R[j - 1].w) break;
+    j--;
+    if (last.w - R[j].w >= maxWords) break;
+  }
+  let startW = R[j].w, startT = R[j].t;
+  if (last.w - startW > maxWords && j + 1 < R.length) {
+    const targetW = last.w - maxWords, spanW = R[j + 1].w - R[j].w;
+    const frac = spanW > 0 ? (targetW - R[j].w) / spanW : 0;
+    startT = R[j].t + (R[j + 1].t - R[j].t) * frac;
+    startW = targetW;
+  }
+  const dw = last.w - startW, dt = last.t - startT;
+  if (dw < 20 || dt < 3) return 0;
+  const v = dw / dt;
   return v >= SLOW && v <= FAST ? v : 0;
 }
 const forget = () => { rests = []; hide(); };
@@ -63,9 +85,10 @@ bus.on("head", (c, h, o) => {
 function hide() { clearTimeout(shownT); offer.classList.remove("on"); offer.tabIndex = -1; }
 function propose(v) {
   const k = kept(); if (k.no >= 3 || performance.now() - offered < T.SITTING || One.viewing() || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || /^fav:/.test(stream.sections[0] && stream.sections[0].key)) return;
-  offered = performance.now(); ls.set(KEY, { ...k, v, no: k.no + 1 }); offer.classList.add("on"); offer.tabIndex = 0; rlog("info", "roll.offer", { v: +v.toFixed(2) }); shownT = setTimeout(hide, T.SHOW);
+  const speed = recent(rests) || v;
+  offered = performance.now(); ls.set(KEY, { ...k, v: speed, no: k.no + 1 }); offer.classList.add("on"); offer.tabIndex = 0; rlog("info", "roll.offer", { v: +speed.toFixed(2) }); shownT = setTimeout(hide, T.SHOW);
 }
-offer.addEventListener("click", e => { e.stopPropagation(); start(kept().v); }); more.addEventListener("click", () => start(settled(rests, 45) || kept().v || FIRST)); cross.addEventListener("click", () => { stop("x"); setBars(true); });
+offer.addEventListener("click", e => { e.stopPropagation(); start(recent(rests) || kept().v); }); more.addEventListener("click", () => start(recent(rests) || settled(rests, 45) || kept().v || FIRST)); cross.addEventListener("click", () => { stop("x"); setBars(true); });
 
 /* ---------- the page goes on ---------- */
 let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0;
@@ -92,7 +115,7 @@ function frame(now) {
 }
 /* his hand says faster or slower: a little on or back while it runs, against the words gone by since; a fifth at most */
 function learn(now) {
-  const h = hand, at = place(); hand = null; if (h && h.moved && at && ran > 6) { const w = words(h.at, at), held = Math.min(1.5, (now - h.t) / 1000), go = Math.min(60, ran) * v; if (Math.abs(window.scrollY - h.y) < vh() * 0.6 && Math.abs(w) > 0) { v = Math.max(SLOW, Math.min(FAST, v * Math.max(0.8, Math.min(1.2, 1 + (w - v * held) / go)))); rlog("info", "roll.hand", { w, v: +v.toFixed(2) }); } ran = 0; } else if (h && h.moved) ran = 0;
+  const h = hand, at = place(); hand = null; if (h && h.moved && at && ran > 3) { const w = words(h.at, at), held = Math.min(1.5, (now - h.t) / 1000), go = Math.min(T.WORDS, Math.max(15, ran * v)); if (Math.abs(window.scrollY - h.y) < vh() * 0.6 && Math.abs(w) > 0) { v = Math.max(SLOW, Math.min(FAST, v * Math.max(0.8, Math.min(1.2, 1 + (w - v * held) / go)))); rlog("info", "roll.hand", { w, v: +v.toFixed(2) }); } ran = 0; } else if (h && h.moved) ran = 0;
 }
 const page = e => on && !(e.target.closest && e.target.closest("#island,#top,#way,#sheet,#scrim,#roll,.note")), down = e => { if (!page(e)) return; touched = performance.now(); if (!hand) hand = { t: touched, y: window.scrollY, at: place(), moved: false }; };
 addEventListener("touchstart", e => { if (page(e)) { down(e); finger = e.touches.length || 1; } }, { passive: true });

@@ -31,4 +31,30 @@ if (!part || part === "end") {
 if (!part || part === "shabad") {
   const a = await open(), One = await a.imp("rg/shabad"); a.scr.show("search"); await a.pass(500); a.scr.show("read"); One.fromSearch("a:671", 12); await a.pass(3500); a.Roll.T.SPAN = 5; a.ui.setBars(false); await hand(a, 2.5, 20); ok("a Shabad from Search: no offer", !a.offer()); a.ui.setBars(true, { full: true }); await a.pass(100); a.press("#rollBtn"); let n = 0; while (a.$b("rolling") && n++ < 40) await a.pass(5000); ok("one Shabad: at its end it stops, the controls are there", !a.$b("rolling") && !a.$b("bars-hidden") && One.viewing(), n); ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 300));
 }
+if (!part || part === "recent") {
+  const a = await open(); const r = a.Roll.recent;
+  /* 100 slow words (1.5 wps) followed by 100 fast words (4.0 wps) -> ~4.0 wps */
+  const mix = [
+    { t: 0, w: 0 }, { t: 20, w: 30 }, { t: 40, w: 60 }, { t: 66.67, w: 100 },
+    { t: 74.17, w: 130 }, { t: 81.67, w: 160 }, { t: 91.67, w: 200 },
+  ];
+  const rm = r(mix); ok("recent uses last 100 words after speed change", rm > 3.85 && rm < 4.15, rm);
+  /* stops at pauses > GAP */
+  const gap = [{ t: 0, w: 0 }, { t: 10, w: 20 }, { t: 40, w: 60 }, { t: 50, w: 100 }];
+  const rg = r(gap); ok("recent stops at pauses over GAP", rg > 3.85 && rg < 4.15, rg);
+  /* stops at backward scroll */
+  const back = [{ t: 0, w: 0 }, { t: 10, w: 40 }, { t: 15, w: 35 }, { t: 25, w: 75 }];
+  const rb = r(back); ok("recent stops at backward scroll", rb > 3.85 && rb < 4.15, rb);
+  /* too few words or too short duration -> 0 */
+  ok("recent returns 0 for < 20 words", r([{ t: 0, w: 0 }, { t: 5, w: 19 }]) === 0);
+  ok("recent returns 0 for < 3 s", r([{ t: 0, w: 0 }, { t: 2.5, w: 20 }]) === 0);
+  /* e2e: stale saved 1.5 wps overridden by ~100+ words read at 4.0 wps in current session */
+  a.w.localStorage.setItem("gurbani-reader:rg-roll", JSON.stringify({ v: 1.5, no: 0 }));
+  await hand(a, 4.0, 38);
+  a.ui.setBars(true, { full: true }); await a.pass(200);
+  a.press("#rollBtn"); await a.pass(200);
+  const v = JSON.parse(a.w.localStorage.getItem("gurbani-reader:rg-roll")).v;
+  ok("rollBtn learns last 100 words speed from session (~4.0, not stale 1.5)", a.$b("rolling") && v > 3.2 && v < 4.8, v);
+  ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 300));
+}
 console.log(bad ? bad + " BAD" : "ALL OK"); process.exit(bad ? 1 : 0);
