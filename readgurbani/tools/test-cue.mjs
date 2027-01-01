@@ -155,11 +155,11 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   ok("locked onto recited line 3 (fm:at)", b.d.body.classList.contains("fm-following") && lastAt && lastAt.key === "b:japji" && lastAt.idx === 3, JSON.stringify({ lastAt, head: b.head() }));
 
   env.plays = [];
-  await b.pass(1800);
-  ok("pause 1.8 s: nothing plays yet", env.plays.length === 0 && !cueEl(), JSON.stringify(env.plays));
+  await b.pass(2000);
+  ok("pause 2.0 s: nothing plays yet", env.plays.length === 0 && !cueEl(), JSON.stringify(env.plays));
 
-  await b.pass(400); // now ~2.2s since last word
-  ok("pause > 2 s: plays exact next pankti (line 4)", env.plays.length === 1, JSON.stringify(env.plays));
+  await b.pass(400); // now ~2.4s since last word
+  ok("pause > 2.2 s: plays exact next pankti (line 4)", env.plays.length === 1, JSON.stringify(env.plays));
   const p0 = env.plays[0];
   ok("  exact start offset & duration", p0 && Math.abs(p0.off - nextL.start) < 0.05 && Math.abs(p0.dur - (nextL.end - nextL.start)) < 0.05, JSON.stringify({ p0, start: nextL.start, end: nextL.end }));
   ok("  highlights next pankti with .fm-cue", cueEl() && +cueEl().dataset.i === 4, cueEl() && cueEl().dataset.i);
@@ -184,10 +184,10 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   await b.pass(10000);
   ok("still paused 10 s later: plays only once per pause", env.plays.length === 1, String(env.plays.length));
 
-  // 5. User resumes and reads line 4, then pauses >2s -> cues line 5!
+  // 5. User resumes and reads line 4, then pauses >2.2s -> cues line 5!
   await sayLineWords("b:japji", 4, 350);
-  await b.pass(2300);
-  ok("after reciting line 4 and pausing >2 s: cues line 5", env.plays.length === 2 && Math.abs(env.plays[1].off - it.lines[5].start) < 0.05, JSON.stringify(env.plays[1]));
+  await b.pass(2400);
+  ok("after reciting line 4 and pausing >2.2 s: cues line 5", env.plays.length === 2 && Math.abs(env.plays[1].off - it.lines[5].start) < 0.05, JSON.stringify(env.plays[1]));
   await b.pass(12000);
 
   // 6. Long pankti read slowly (words every 1.2s for >5s): timer resets every word, NEVER fires mid-pankti
@@ -227,7 +227,7 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   b.nav.connection = { saveData: true };
   const m = b.mics[b.mics.length - 1]; m.done = [];
   await sayLineWords("a:700", 5, 300);
-  await b.pass(2100); // fires, begins fetching a:700 (800ms delay)
+  await b.pass(2300); // fires, begins fetching a:700 (800ms delay)
   ok("during slow fetch: nothing playing yet", env.plays.length === 0);
   await say("ਵਾਹਿਗੁਰੂ", { final: false, gap: 100 }); // user resumes mid-fetch!
   await b.pass(1000); // fetch resolves
@@ -277,8 +277,8 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   env.plays = [];
   b.bus.emit("fm", { on: true, phase: "follow" });
   b.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
-  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "a:729", idx: it729.lines.length - 1, flow: 0, aside: "", sings: false });
-  await b.pass(2300);
+  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "a:729", idx: it729.lines.length - 1, left: 0, final: true, changed: true, flow: 0, aside: "", sings: false });
+  await b.pass(2400);
   ok("  plays Ang 730 line 0 audio", env.plays.length === 1 && /730\.mp3/.test(env.plays[0].url) && Math.abs(env.plays[0].off - it730.lines[0].start) < 0.05, JSON.stringify(env.plays));
   ok("no errors (group 4)", !b.errs.length, String(b.errs[0] && b.errs[0].stack));
 }
@@ -338,14 +338,14 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   env.plays = []; emitHeard(); await b.pass(1000); b.bus.emit("fm:hand", true); await b.pass(1500);
   ok("hand scrolled away cancels pending cue", env.plays.length === 0);
   b.bus.emit("fm:hand", false);
-  env.plays = []; emitHeard(); await b.pass(2200);
+  env.plays = []; emitHeard(); await b.pass(2400);
   ok("cue playing before hand-off", env.plays.length === 1 && !env.plays[0].stopped && !!cueEl());
   b.bus.emit("fm:hand", true); await b.pass(100);
   ok("hand scrolled away stops playing cue and removes .fm-cue", env.plays[0].stopped && !cueEl());
   b.bus.emit("fm:hand", false);
 
   // Word tap / fm:put cancels cue and does NOT re-arm after 2.5 s
-  env.plays = []; emitHeard(); await b.pass(2200);
+  env.plays = []; emitHeard(); await b.pass(2400);
   ok("cue playing before fm:put", env.plays.length === 1 && !env.plays[0].stopped);
   b.bus.emit("fm:put", { key: "b:japji", idx: 4 }); await b.pass(100);
   ok("fm:put stops playing cue", env.plays[0].stopped && !cueEl());
@@ -353,14 +353,14 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   ok("no auto-cue after fm:put until user speaks again", env.plays.length === 1);
 
   // Main player playing cancels cue
-  env.plays = []; emitHeard(); await b.pass(2200);
+  env.plays = []; emitHeard(); await b.pass(2400);
   ok("cue playing before audio:play", env.plays.length === 1 && !env.plays[0].stopped);
   b.bus.emit("audio:play"); await b.pass(100);
   ok("audio:play stops playing cue", env.plays[0].stopped && !cueEl());
   b.bus.emit("audio:pause");
 
   // Follow me turned off mid-cue stops cue cleanly
-  env.plays = []; emitHeard(); await b.pass(2200);
+  env.plays = []; emitHeard(); await b.pass(2400);
   ok("cue playing before stop", env.plays.length === 1 && !env.plays[0].stopped);
   hit("#followBtn"); await b.pass(200);
   ok("Follow me stopped mid-cue stops audio and clears .fm-cue", env.plays[0].stopped && !cueEl());
@@ -403,8 +403,8 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   // Restore volume, verify turning setting OFF stops an already-playing cue
   vol.setVolume(100);
   env.plays = [];
-  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "b:japji", idx: 4, flow: 0, aside: "", sings: false });
-  await b.pass(2200);
+  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "b:japji", idx: 4, left: 0, final: true, changed: true, flow: 0, aside: "", sings: false });
+  await b.pass(2400);
   ok("volume restored: cue plays", env.plays.length === 1 && !env.plays[0].stopped);
   b.bus.emit("fm:cue", false); await b.pass(100);
   ok("toggling setting OFF mid-cue stops playback", env.plays[0].stopped && !cueEl());
@@ -463,8 +463,8 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   env.plays = [];
   b.bus.emit("fm", { on: true, phase: "follow" });
   b.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
-  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "b:japji", idx: it.lines.length - 1, flow: 0, aside: "", sings: false });
-  await b.pass(2300);
+  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "b:japji", idx: it.lines.length - 1, left: 0, final: true, changed: true, flow: 0, aside: "", sings: false });
+  await b.pass(2400);
   ok("  plays line 0 audio without highlighting round 1 line 0", env.plays.length === 1 && Math.abs(env.plays[0].off - it.lines[0].start) < 0.05 && !cueEl(), JSON.stringify(env.plays));
   ok("no errors (group 8)", !b.errs.length, String(b.errs[0] && b.errs[0].stack));
 }
@@ -484,16 +484,116 @@ async function setup({ ls = {}, env = makeCtxEnv(), noCtx = false } = {}) {
   const s = await setup({ env });
   const { b, hit, fmLog } = s;
   const fc = await b.imp("rg/follow-config");
-  ok("FOLLOW_ME bumped to 1.29", fc.FOLLOW_ME === "1.29", fc.FOLLOW_ME);
+  ok("FOLLOW_ME bumped to 1.31", fc.FOLLOW_ME === "1.31", fc.FOLLOW_ME);
   await go(b, { key: "b:japji", li: 4 });
   hit("#followBtn"); await b.pass(500);
   b.bus.emit("fm", { on: true, phase: "follow" });
   b.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
-  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "b:japji", idx: 4, flow: 0, aside: "", sings: false });
+  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "b:japji", idx: 4, left: 0, final: true, changed: true, flow: 0, aside: "", sings: false });
   await b.pass(2500);
   const L = await fmLog();
   ok("log records cue.play", / cue\.play /.test(L), L.slice(-300));
   ok("no errors (group 9)", !b.errs.length, String(b.errs[0] && b.errs[0].stack));
+}
+
+/* 24. waitMs unit checks & mid-pankti / speechstart / interim regression tests (Follow me 1.31, t147) */
+{
+  const env = makeCtxEnv();
+  const s = await setup({ env });
+  const { b, hit, mic, cueEl } = s;
+  const cue = await b.imp("rg/cue");
+  ok("waitMs end of pankti, final", cue.waitMs({ left: 0, final: true }) === 2200, cue.waitMs({ left: 0, final: true }));
+  ok("waitMs end of pankti, interim", cue.waitMs({ left: 0, final: false }) === 2900, cue.waitMs({ left: 0, final: false }));
+  ok("waitMs mid-pankti (left=4, pace=2, interim)", cue.waitMs({ left: 4, pace: 2, final: false }) === 4900, cue.waitMs({ left: 4, pace: 2, final: false }));
+  ok("waitMs caps remaining-word allowance at 3500 ms", cue.waitMs({ left: 20, pace: 1.5, final: true }) === 5700, cue.waitMs({ left: 20, pace: 1.5, final: true }));
+
+  await go(b, { key: "b:japji", li: 4 });
+  hit("#followBtn"); await b.pass(500);
+  b.bus.emit("fm", { on: true, phase: "follow" });
+  b.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
+  const emit = (more = {}) => b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "b:japji", idx: 4, left: 0, pace: 2, final: true, changed: true, flow: 0, aside: "", sings: false, ...more });
+
+  // 24a. Mid-pankti speaking (left=4, pace=2, final=false): silent at 2.5s and 4.0s, fires past 4.9s
+  env.plays = [];
+  emit({ left: 4, pace: 2, final: false });
+  await b.pass(2500);
+  ok("mid-pankti (left=4, interim): silent at 2.5 s", env.plays.length === 0);
+  await b.pass(1500); // 4.0 s total
+  ok("mid-pankti (left=4, interim): silent at 4.0 s", env.plays.length === 0);
+  await b.pass(1100); // 5.1 s total (> 4.9 s)
+  ok("mid-pankti (left=4, interim): fires past 4.9 s when truly stuck", env.plays.length === 1);
+  hit("#followBtn"); await b.pass(200); hit("#followBtn"); await b.pass(400);
+  b.bus.emit("fm", { on: true, phase: "follow" });
+  b.bus.emit("fm:mic", { live: true, online: true, fails: 0 });
+
+  // 24b. Mid-pankti then finishes pankti before 4.9s -> resets and fires 2.2s after finish
+  env.plays = [];
+  emit({ left: 4, pace: 2, final: false });
+  await b.pass(3000);
+  ok("mid-pankti: still silent at 3.0 s before finishing", env.plays.length === 0);
+  emit({ left: 0, pace: 2, final: true });
+  await b.pass(1800);
+  ok("after finishing pankti: silent at 1.8 s", env.plays.length === 0);
+  await b.pass(600); // 2.4 s
+  ok("after finishing pankti: fires after 2.2 s", env.plays.length === 1);
+  b.bus.emit("fm:put", { key: "b:japji", idx: 4 }); await b.pass(100);
+
+  // 24c. onspeechstart at 1.9 s after pankti end resets timer; onspeechend counts 2.2 s of real quiet
+  env.plays = [];
+  emit({ left: 0, pace: 2, final: true });
+  await b.pass(1900);
+  ok("before speechstart at 1.9 s: silent", env.plays.length === 0);
+  const m = mic();
+  m.onspeechstart && m.onspeechstart({});
+  await b.pass(500); // 2.4 s since original heardAt, 0.5 s since speechstart
+  ok("onspeechstart at 1.9 s prevents firing at 2.4 s", env.plays.length === 0);
+  await b.pass(1000); // 1.5 s since speechstart, still speaking
+  m.onspeechend && m.onspeechend({});
+  await b.pass(2000); // 2.0 s after speechend
+  ok("onspeechend: silent at 2.0 s of quiet", env.plays.length === 0);
+  await b.pass(400); // 2.4 s after speechend
+  ok("onspeechend: fires after 2.2 s of real quiet", env.plays.length === 1);
+  b.bus.emit("fm:put", { key: "b:japji", idx: 4 }); await b.pass(100);
+
+  // 24d. Repeated/revised interim onresult (changed: false) resets timer and never cuts in
+  env.plays = [];
+  emit({ left: 0, pace: 2, final: false, changed: true });
+  await b.pass(2000);
+  emit({ left: 0, pace: 2, final: false, changed: false });
+  await b.pass(2000); // 4.0 s total, 2.0 s since revision
+  ok("repeated interim revision (changed:false) resets timer", env.plays.length === 0);
+  emit({ left: 0, pace: 2, final: false, changed: false });
+  await b.pass(2000);
+  ok("second interim revision keeps timer silent", env.plays.length === 0);
+
+  // 24e. Late isFinal:true with changed:false tightens wait from 2.9 s interim grace to 2.2 s from original heardAt
+  env.plays = [];
+  emit({ left: 0, pace: 2, final: false, changed: true }); // heardAt = T0, interim timer = T0 + 2900
+  await b.pass(1200); // T0 + 1200
+  emit({ left: 0, pace: 2, final: true, changed: false }); // should tighten to T0 + 2200 (1000 ms left)
+  await b.pass(800); // T0 + 2000
+  ok("late finalization: silent before 2.2 s from original heardAt", env.plays.length === 0);
+  await b.pass(400); // T0 + 2400 (> 2200, < 2900)
+  ok("late finalization: tightens to 2.2 s instead of adding another 2.2 s", env.plays.length === 1);
+  b.bus.emit("fm:put", { key: "b:japji", idx: 4 }); await b.pass(100);
+
+  // 24f. onspeechstart during slow MP3 fetch cancels before playback starts
+  await go(b, { key: "a:701", li: 0 }); await b.pass(400);
+  await b.imp("gr/followme").then(fm => fm.warmLine("a:701", 0)); await b.pass(100);
+  await go(b, { key: "a:702", li: 0 }); await b.pass(400);
+  await b.imp("gr/followme").then(fm => fm.warmLine("a:702", 0)); await b.pass(100);
+  await go(b, { key: "a:700", li: 5 }); await b.pass(400);
+  b.nav.connection = { saveData: true };
+  env.plays = [];
+  env.fetchDelay = 800;
+  b.bus.emit("fm:heard", { t: b.T, phase: "follow", kept: true, key: "a:700", idx: 5, left: 0, pace: 2, final: true, changed: true, flow: 0, aside: "", sings: false });
+  await b.pass(2350); // fetch starts at 2200, still in flight
+  ok("slow fetch started before speechstart", env.plays.length === 0);
+  mic().onspeechstart && mic().onspeechstart({});
+  await b.pass(1000); // fetch finishes
+  ok("onspeechstart during slow fetch cancels playback", env.plays.length === 0 && !cueEl(), JSON.stringify(env.plays));
+
+  ok("no errors (group 10)", !b.errs.length, String(b.errs[0] && b.errs[0].stack));
 }
 
 ok.end();
