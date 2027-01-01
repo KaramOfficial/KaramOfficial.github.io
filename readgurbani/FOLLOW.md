@@ -27,6 +27,8 @@ rest: why, what Paath, a hukam and Kirtan are like, what was tried, and what is 
 Read on from pankti to pankti, slowly or at 4 words a second and more. At speed the phone's service goes silent for 5 to 11 s at a time while he reads on. [M] So a silence says "stopped" to a
 slow reader and "not heard" of a fast one. Panktis come again: the nearest one, a little in favor of ahead. **Live**
 
+- **Pause prompt** (from Follow me 1.29, `js/cue.js`, reader t145): paused more than 2 s on a pankti while following, the next pankti's audio plays once through Follow me's own Web Audio voice (`sayLine`, mic hushed for its duration + 0.9 s so it never hears itself; place, head and page stay put). Silent in full flow (`flow > 0.25`, where silence is a service dropout), in Kirtan, during Fateh or Jaap, when the mic is down, after a hand scrolls away, when muted, or on a tap/hold. Off switch in Settings under Follow me (on to begin with). **Live**
+
 ## A hukam
 
 - **Its order** [K]: some mangal panktis; a small mangal, like Waheguru Sahib Ji; the hukam's Shabad, its first line or lines said again, then the whole of it; its last line or lines again, with
