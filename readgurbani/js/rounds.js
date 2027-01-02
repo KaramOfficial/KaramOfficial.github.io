@@ -13,8 +13,9 @@ let laps = [], at = 0, sec = null, id = "", eye = null;  // laps: {el, pos, no, 
 const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
 /* the goal whose rounds are on the page; and whose they should be: the Bani's being read; else the one there is */
 const mine = () => away || !sec ? null : from(id);
+const done = G => G.reached && (!G.tail || G.done > G.n);
 function ask() {
-  if (away) return null; const here = k => { const G = k && from(k); return G && S.sectionOf("b:" + k) ? G : null; }, live = G => !!G && !(G.reached && !G.tail);
+  if (away) return null; const here = k => { const G = k && from(k); return G && S.sectionOf("b:" + k) ? G : null; }, live = G => !!G && !done(G);
   const c = activeCtx(), a = here(c.startsWith("bani:") ? c.slice(5) : ""); if (live(a)) return a; const s = sec && here(id); if (s) return s;
   return all().map(here).find(live) || a;
 }
@@ -50,8 +51,8 @@ export function sync() {
   const G = ask(), s = G && S.sectionOf("b:" + G.bani);
   if (!s) { quit(); others(); return; }
   if (s !== sec) {
-    quit(); if (G.reached && !G.tail) { others(); return; }
-    id = G.bani; sec = s; plain(s); t0 = null; said = -1; laps = [{ el: s.el, pos: 0, no: G.done + 1, read: false }]; at = 0; again(false);
+    quit(); if (done(G)) { others(); return; }
+    id = G.bani; sec = s; plain(s); t0 = null; said = -1; const no = due(G, { read: G.tail }, getHead("bani:" + id)); laps = [{ el: s.el, pos: 0, no, read: G.tail && no === G.done }]; at = 0; again(false);
   }
   number(G);
 }
@@ -179,10 +180,10 @@ export function counted(p) { const l = sec && laps.find(x => x.pos === p) || sec
 /* opening it */
 /* gone to from anywhere: one round on the page, the one to read now */
 bus.on("ctx:entered", ctx => {
-  const G = away || !ctx.startsWith("bani:") ? null : from(ctx.slice(5)); if (!G) return; const s = S.sectionOf("b:" + G.bani); if (!s || G.reached && !G.tail) { if (G.reached) quit(); return; }
+  const G = away || !ctx.startsWith("bani:") ? null : from(ctx.slice(5)); if (!G) return; const s = S.sectionOf("b:" + G.bani); if (!s || done(G)) { if (G.reached) quit(); return; }
   if (s !== sec) sync(); if (!sec) return; alone(); const h = getHead(ctx);
   while (S.stream.sections[S.stream.sections.length - 1] !== sec) S.stream.sections.pop().el.remove();
-  const c = real(); c.read = G.tail; c.no = due(G, c, h); c.read = c.no === G.done; bus.emit("round:in", id, c.read); number(); soon();
+  const c = real(); c.read = G.tail; c.no = due(G, c, h); c.read = c.no === G.done; bus.emit("round:in", id, c.read); if (G.reached && !c.read) { quit(); return; } number(); soon();
 });
 function alone() {
   const c = real(), h = laps[0].el.querySelector(":scope > .book-head"); laps.forEach(l => { if (l !== c) l.el.remove(); }); laps = [c]; at = 0; headPos = c.pos;

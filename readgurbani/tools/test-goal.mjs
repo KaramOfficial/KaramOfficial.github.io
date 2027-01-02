@@ -113,7 +113,22 @@ await run("by ear", async () => {
 await run("reaching it", async () => {
   const a = await open({ done: 14 }); let s = await a.begin(); ok("the last one: 15/15, Begin", s.sign === "15/15" && s.cta === "Begin"); await a.read(N - 2, 0.7); await a.pass(1500); ok("fifteen", a.done() === 15); const end = a.$("#stream .reached"); ok("the rule is whole, 15/15 with a tick", end && /15\/15/.test(end.textContent) && end.querySelector("svg") && end.style.getPropertyValue("--day") === "1.0000", end && end.outerHTML.slice(0, 300));
   for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500); ok("the page goes on into Jaap Sahib", a.store.activeCtx() === "bani:jaap" && a.eye().key === "b:jaap" && a.title() === "Jaap Sahib", a.store.activeCtx() + a.title()); await a.home(); ok("Home no longer asks", !(await a.slide())); const chip = [...a.d.querySelectorAll(".nitnem .chip, .nitnem .bani")].find(x => /15\/15/.test(x.textContent)); ok("Nitnem has it ticked, 15/15", chip && /i-check/.test(chip.innerHTML), chip && chip.outerHTML.slice(0, 200));
-  a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000); ok("opened again it is the plain Bani", a.title() === "Japji Sahib" && a.seps().length === 0, a.title() + a.seps()); ok("no errors", !a.errs.length, a.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
+  a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000); ok("opened again it is the plain Bani", a.title() === "Japji Sahib" && a.seps().length === 0, a.title() + a.seps());
+  /* reading another Japji Sahib after reaching 15/15 must count as 16, not 17 */
+  await a.read(N - 2, 0.7); await a.pass(1500); for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500);
+  ok("read again past goal and into Jaap Sahib: sixteen, not seventeen", a.done() === 16, a.done());
+  await a.home(); a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000);
+  ok("opened again for a 17th time: plain Bani", a.title() === "Japji Sahib" && a.seps().length === 0, a.title() + a.seps());
+  await a.read(N - 2, 0.7); await a.pass(1500); for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500);
+  ok("17th read: seventeen, not eighteen", a.done() === 17, a.done());
+  ok("no errors", !a.errs.length, a.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
+  /* finishing 15/15, going Home directly (no scroll into Jaap Sahib), reopening and reading again -> 16, not 17 */
+  const b = await open({ done: 14 }); await b.begin(); await b.read(N - 2, 0.7); await b.pass(1500); ok("(direct home) fifteen", b.done() === 15, b.done());
+  await b.home(); b.scr.read(() => b.scr.openBani("japji")); await b.pass(3000);
+  ok("(direct home) reopened as plain Bani at start", b.title() === "Japji Sahib" && b.idx() === 0 && b.seps().length === 0, b.title() + " " + b.idx() + " " + b.seps());
+  await b.read(N - 2, 0.7); await b.pass(1500); for (let i = 0; i < 40 && b.store.activeCtx() === "bani:japji"; i++) await b.scroll(130, 200, 500); await b.pass(1500);
+  ok("(direct home) extra read after 15/15: sixteen, not seventeen", b.done() === 16, b.done());
+  ok("(direct home) no errors", !b.errs.length, b.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
 });
 await run("midnight, and the day's edge at 2", async () => {
   const a = await open({ now: new Date(2026, 11, 26, 23, 50).getTime() }); await a.begin(); await a.read(200, 0.8); a.T = new Date(2026, 11, 27, 0, 10).getTime(); await a.read(N - 2, 0.7); await a.over(); ok("over midnight it is the same day: five, 6/15", a.done() === 5 && a.title() === "6/15", a.done() + a.title()); await a.home(); { const s = await a.slide(); ok("and Home the same", s.sign === "6/15", JSON.stringify(s)); } await a.begin(); a.press("#nextSecBtn"); await a.pass(1500);
