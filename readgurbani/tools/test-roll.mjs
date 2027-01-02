@@ -57,4 +57,26 @@ if (!part || part === "recent") {
   ok("rollBtn learns last 100 words speed from session (~4.0, not stale 1.5)", a.$b("rolling") && v > 3.2 && v < 4.8, v);
   ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 300));
 }
+if (!part || part === "lock") {
+  const a = await open();
+  a.w.localStorage.setItem("gurbani-reader:rg-roll", JSON.stringify({ v: 2.5, no: 0 }));
+  a.ui.setBars(true, { full: true }); await a.pass(200);
+  a.press("#rollBtn"); await a.pass(1000);
+  const setVis = s => { Object.defineProperty(a.d, "visibilityState", { value: s, configurable: true }); a.d.dispatchEvent(new a.w.Event("visibilitychange")); };
+  const p = { ...a.eye() }, y0 = a.y;
+  setVis("hidden"); await a.pass(40e3);
+  ok("while locked: page stays still", a.y === y0, a.y - y0);
+  setVis("visible"); await a.pass(500);
+  const q = a.eye(), w = gone(a, p, q);
+  ok("on unlock: catches up ~100 words (40 s * 2.5 wps)", w > 78 && w < 122, w + " " + p.idx + "-" + q.idx);
+  ok("still rolling after unlock", a.$b("rolling"));
+  const y1 = a.y; await a.pass(3000);
+  ok("continues gliding after catch-up", a.y > y1 + 4, a.y - y1);
+  /* locking while paused does NOT advance */
+  a.press("#stream"); await a.pass(400);
+  const p2 = { ...a.eye() };
+  setVis("hidden"); await a.pass(40e3); setVis("visible"); await a.pass(500);
+  ok("locked while paused: does not advance", a.eye().idx === p2.idx, p2.idx + " " + a.eye().idx);
+  ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 300));
+}
 console.log(bad ? bad + " BAD" : "ALL OK"); process.exit(bad ? 1 : 0);

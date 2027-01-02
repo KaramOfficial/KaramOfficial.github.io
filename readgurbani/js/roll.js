@@ -2,13 +2,14 @@
    A drag moves the page and it goes on from there; a tap brings the controls and holds it, "Scrolling ×" ends it. Fetched after the first screen. Everything it knows of a pankti is asked of the reader's own page. */
 import { bus, ls, rlog } from "gr/util.js";
 import { stream, lineEl, lineAtY, lineTop, vh, nextIn } from "gr/stream.js";
-import { peekItem } from "gr/data.js";
+import { peekItem, getItem, nextKey } from "gr/data.js";
 import { player } from "gr/audio.js";
 import * as E from "gr/engine.js";
 import { fmOn } from "gr/followme.js";
 import { setBars, rolled, toast, own, setOwn } from "rg/ui.js";
 import { still } from "rg/today.js";
 import * as One from "rg/shabad.js";
+import * as Rounds from "rg/rounds.js";
 
 const body = document.body, DOWN = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path style="fill:none;stroke:currentColor" d="M6 6.500l6 5 6-5M6 12.500l6 5 6-5"/></svg>';
 const css = document.createElement("style"); css.textContent = `
@@ -79,7 +80,7 @@ bus.on("head", (c, h, o) => {
   if (!l || !(w > -40 && w < 160)) { rests = [{ t, w: 0, at }]; return; } rests.push({ t, w: l.w + w, at }); if (rests.length > 60) rests.shift();
   const v = settled(rests); if (v) propose(v);
 });
-["fm", "audio:play", "ctx:entered", "landed", "hand:jump"].forEach(e => bus.on(e, () => { if (e === "fm" && !fmOn()) return; if (on && e !== "hand:jump") stop(e); if (!on) forget(); }));
+["fm", "audio:play", "ctx:entered", "landed", "hand:jump"].forEach(e => bus.on(e, () => { if (e === "fm" && !fmOn() || e === "landed" && waking) return; if (on && e !== "hand:jump") stop(e); if (!on) forget(); }));
 
 /* ---------- the offer: once a sitting, and no more once it was left alone three times ---------- */
 function hide() { clearTimeout(shownT); offer.classList.remove("on"); offer.tabIndex = -1; }
@@ -91,20 +92,74 @@ function propose(v) {
 offer.addEventListener("click", e => { e.stopPropagation(); start(recent(rests) || kept().v); }); more.addEventListener("click", () => start(recent(rests) || settled(rests, 45) || kept().v || FIRST)); cross.addEventListener("click", () => { stop("x"); setBars(true); });
 
 /* ---------- the page goes on ---------- */
-let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0;
+let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0, hid = null, waking = false;
 export const rolling = () => on;
 function start(speed) {
-  if (on || !E.handReading()) return; hide(); rests = []; v = Math.max(SLOW, Math.min(FAST, speed || FIRST)); on = true; y = null; px = per = ran = full = 0; hand = null; finger = 0; wordT = 0; handT = -Infinity; touched = last = performance.now(); body.classList.add("rolling"); setBars(false);
+  if (on || !E.handReading()) return; hide(); rests = []; v = Math.max(SLOW, Math.min(FAST, speed || FIRST)); on = true; y = null; px = per = ran = full = 0; hand = null; finger = 0; wordT = 0; handT = -Infinity; hid = null; waking = false; touched = last = performance.now(); body.classList.add("rolling"); setBars(false);
   ls.set(KEY, { ...kept(), v, no: 0 }); rlog("info", "roll", { v: +v.toFixed(2) }); if (!own.toldRoll) { setOwn("toldRoll", 1); toast("Tap the page to pause.", 3500); } cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
-function stop(why) { if (!on) return; on = false; cancelAnimationFrame(raf); body.classList.remove("rolling"); ls.set(KEY, { ...kept(), v }); rlog("info", "roll.end", { why, v: +v.toFixed(2) }); if (/^(x|end|esc)$/.test(why)) { rolled(); still(); } }
+function stop(why) { if (!on) return; on = false; hid = null; waking = false; cancelAnimationFrame(raf); body.classList.remove("rolling"); ls.set(KEY, { ...kept(), v }); rlog("info", "roll.end", { why, v: +v.toFixed(2) }); if (/^(x|end|esc)$/.test(why)) { rolled(); still(); } }
 const place = () => lineAtY(E.readingY());
 /* how high a word is about here: the rows of the panktis at the reading line and after it, by their words */
 function height() {
   const at = place(), it = at && peekItem(at.key); if (!it) return per; const a = Math.max(0, at.idx - 1), A = lineEl(at.key, a); let b = Math.min(it.lines.length - 1, at.idx + 5); const B = lineEl(at.key, b); if (!A || !B || b <= a) return per;
   const h = (lineTop(B) - lineTop(A)) / between(at.key, a, b); return h > 0 ? h : per;
 }
-const held = now => finger || now - handT < T.REST || now < wordT || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || body.classList.contains("row-open") || document.visibilityState === "hidden" || Date.now() < E.app.landingUntil;
+const paused = now => finger || now - handT < T.REST || now < wordT || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || body.classList.contains("row-open") || Date.now() < E.app.landingUntil;
+const held = now => paused(now) || document.visibilityState === "hidden" || waking;
+/* caught up after the screen was locked: walk forward elapsed * v words across lines, Angs, Banis and rounds */
+async function wake(h, dt) {
+  waking = true;
+  try {
+    const startAt = h.at || place(); if (!startAt) return;
+    const idle = dt * 1000 >= T.IDLE, useDt = Math.min(dt, T.IDLE / 1000), wantW = useDt * v;
+    const startKey = startAt.key, startIdx = startAt.idx;
+    let leftW = wantW, key = startKey, idx = startIdx, hitEnd = false, it = peekItem(key) || await getItem(key).catch(() => null);
+    if (stream.only && stream.only.length) {
+      const parts = stream.only; let pi = parts.findIndex(p => p.key === key && idx >= p.from && idx <= p.to); if (pi < 0) pi = 0;
+      while (leftW > 0 && it) {
+        const p = parts[pi], end = Math.min(p.to, it.lines.length - 1);
+        while (idx < end && leftW > 0) { const w = count(it.lines[idx]); if (w > leftW) break; leftW -= w; idx++; }
+        if (idx < end) break;
+        if (pi + 1 < parts.length) { pi++; key = parts[pi].key; idx = parts[pi].from; it = peekItem(key) || await getItem(key).catch(() => null); }
+        else { hitEnd = true; break; }
+      }
+    } else {
+      while (leftW > 0 && it) {
+        const fromIdx = idx, end = it.lines.length - 1;
+        while (idx < end && leftW > 0) { const w = count(it.lines[idx]); if (w > leftW) break; leftW -= w; idx++; }
+        if (idx < end) break;
+        const nk = nextKey(key); if (!nk) { hitEnd = true; break; }
+        if (key.startsWith("b:")) bus.emit("went", key.slice(2), fromIdx, end, it.lines.length, Rounds.pos());
+        if (nk === key && Rounds.on(key)) { const nx = Rounds.near(1); if (nx) { Rounds.to(nx.pos); Rounds.free(); } idx = 0; continue; }
+        it = peekItem(nk) || await getItem(nk).catch(() => null); if (!it) { hitEnd = true; break; }
+        key = nk; idx = 0;
+      }
+    }
+    if (!on || body.dataset.screen !== "read") return;
+    const el = lineEl(key, idx);
+    if (el) {
+      const max = Math.max(0, document.documentElement.scrollHeight - vh()), ty = Math.max(0, Math.min(max, window.scrollY + lineTop(el) - E.readingY()));
+      stream.programmatic = performance.now(); window.scrollTo(0, ty);
+      y = ty; px = v * (height() || per); touched = last = performance.now();
+      if (key.startsWith("b:") && (key !== startKey || idx > startIdx) && it) bus.emit("went", key.slice(2), key === startKey ? startIdx : 0, idx, it.lines.length, Rounds.pos());
+      rolled(); still();
+    } else {
+      await E.land(key, idx, { mark: false, smooth: false });
+      if (!on || body.dataset.screen !== "read") return;
+      E.app.landingUntil = 0; Rounds.free();
+      y = window.scrollY; px = v * (height() || per); touched = last = performance.now();
+      if (key.startsWith("b:") && it) bus.emit("went", key.slice(2), 0, idx, it.lines.length, Rounds.pos());
+      rolled(); still();
+    }
+    rlog("info", "roll.wake", { s: +dt.toFixed(1), w: Math.round(wantW), to: key + "/" + idx, ...(hitEnd ? { end: 1 } : {}) });
+    if (hitEnd) { stop("end"); setBars(true); } else if (idle) setBars(true);
+  } finally { waking = false; }
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { hid = on && body.dataset.screen === "read" && !paused(performance.now()) ? { t: Date.now(), at: place() } : null; }
+  else if (on && hid && body.dataset.screen === "read") { const h = hid; hid = null; const dt = (Date.now() - h.t) / 1000; if (dt >= 0.5) wake(h, dt); }
+});
 function frame(now) {
   if (!on) return; raf = requestAnimationFrame(frame); if (body.dataset.screen !== "read") { stop("left"); return; } const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   if (held(now)) { y = null; px = 0; return; } if (now - touched > T.IDLE) { setBars(true); touched = now; return; }
