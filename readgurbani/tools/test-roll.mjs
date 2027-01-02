@@ -59,7 +59,10 @@ if (!part || part === "recent") {
 }
 if (!part || part === "lock") {
   const a = await open(), notes = []; let closed = 0;
+  const ms = { metadata: null, playbackState: "none", setActionHandler() {} };
   Object.defineProperty(a.w, "Notification", { value: { permission: "granted" }, configurable: true });
+  Object.defineProperty(a.w, "MediaMetadata", { value: function (o) { Object.assign(this, o); }, configurable: true });
+  Object.defineProperty(a.w.navigator, "mediaSession", { value: ms, configurable: true });
   Object.defineProperty(a.w.navigator, "serviceWorker", { value: { ready: Promise.resolve({ showNotification: async (t, o) => { notes.push({ t, ...o }); }, getNotifications: async () => [{ close: () => { closed++; } }] }), addEventListener() {} }, configurable: true });
   a.w.localStorage.setItem("gurbani-reader:rg-roll", JSON.stringify({ v: 2.5, no: 0 }));
   a.ui.setBars(true, { full: true }); await a.pass(200);
@@ -67,10 +70,12 @@ if (!part || part === "lock") {
   const setVis = s => { Object.defineProperty(a.d, "visibilityState", { value: s, configurable: true }); a.d.dispatchEvent(new a.w.Event("visibilitychange")); };
   const p = { ...a.eye() }, y0 = a.y;
   setVis("hidden"); await a.pass(500);
-  const firstNote = notes[0];
+  const firstNote = notes[0], firstMeta = ms.metadata;
+  ok("MediaSession plays with current + next pankti on lock", ms.playbackState === "playing" && !!firstMeta && !!firstMeta.title && !!firstMeta.artist && firstMeta.title !== firstMeta.artist, JSON.stringify(firstMeta));
   ok("lock notification shown immediately with current pankti in title + next 4 lines, quiet", !!firstNote && firstNote.tag === "rg-roll" && firstNote.silent === true && !!firstNote.t && firstNote.body.split("\n").length === 4 && firstNote.body.split("\n")[0] !== firstNote.t, JSON.stringify(firstNote));
   await a.pass(3.5e3);
   const midNote = notes[notes.length - 1];
+  ok("MediaSession updates within 4 s with newer pankti", !!ms.metadata && ms.metadata.title !== firstMeta.title, ms.metadata && ms.metadata.title);
   ok("lock notification updates within 4 s with newer pankti in title + next 4 lines", notes.length >= 2 && !!midNote && midNote.tag === "rg-roll" && midNote.body.split("\n").length === 4 && midNote.t !== firstNote.t, midNote && (midNote.t + " | " + midNote.body));
   await a.pass(36e3);
   ok("while locked: page stays still", a.y === y0, a.y - y0);

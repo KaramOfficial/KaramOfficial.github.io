@@ -657,7 +657,7 @@ document.addEventListener("visibilitychange", keepAwake);
 /* the phone's media notification */
 const MS = navigator.mediaSession;
 function paintMedia() {
-  if (!MS) return;
+  if (!MS || body.classList.contains("rolling")) return;
   const key = player.key || (getHead() && headKey(getHead())); if (!key) return;
   const ctx = activeCtx(), paath = ctx.startsWith("paath:") && key.startsWith("a:"), it = peekItem(key), h = getHead(), l = it && h && headKey(h) === key ? it.lines[h.idx] : null;
   const w = l ? cleanText(l.text).split(" ") : [];
@@ -668,8 +668,8 @@ function paintMedia() {
 }
 let mpT = 0;
 function mediaPosition() { if (!MS || !MS.setPositionState || Date.now() - mpT < 1000) return; mpT = Date.now(); try { const d = player.duration; if (d) MS.setPositionState({ duration: d, playbackRate: player.el.playbackRate || 1, position: Math.min(player.currentTime, d) }); } catch {} }
-bus.on("head", paintMedia);
-if (MS) Object.entries({ play: () => E.togglePlay(), pause: () => player.pause(), seekbackward: () => E.nudge(-5), seekforward: () => E.nudge(5), previoustrack: () => skip(-1), nexttrack: () => skip(1), seekto: d => d && d.seekTime != null && E.seekTo(d.seekTime) })
+bus.on("head", paintMedia); bus.on("roll:end", paintMedia);
+if (MS) Object.entries({ play: () => body.classList.contains("rolling") ? bus.emit("roll:play") : E.togglePlay(), pause: () => body.classList.contains("rolling") ? bus.emit("roll:pause") : player.pause(), seekbackward: () => E.nudge(-5), seekforward: () => E.nudge(5), previoustrack: () => skip(-1), nexttrack: () => skip(1), seekto: d => d && d.seekTime != null && E.seekTo(d.seekTime) })
   .forEach(([a, f]) => { try { MS.setActionHandler(a, f); } catch {} });
 
 /* keyboard */
