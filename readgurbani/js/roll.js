@@ -97,8 +97,9 @@ export const rolling = () => on;
 const canNote = () => "Notification" in window && window.Notification.permission === "granted" && "serviceWorker" in navigator;
 function silentUrl() {
   if (humUrl) return humUrl;
-  const n = 16000, b = new Uint8Array(44 + n), d = new DataView(b.buffer), s = (o, x) => { for (let i = 0; i < x.length; i++) b[o + i] = x.charCodeAt(i); };
-  s(0, "RIFF"); d.setUint32(4, 36 + n, true); s(8, "WAVEfmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); s(36, "data"); d.setUint32(40, n, true); b.fill(128, 44);
+  const sr = 48000, n = sr, bytes = n * 2, b = new Uint8Array(44 + bytes), d = new DataView(b.buffer), s = (o, x) => { for (let i = 0; i < x.length; i++) b[o + i] = x.charCodeAt(i); };
+  s(0, "RIFF"); d.setUint32(4, 36 + bytes, true); s(8, "WAVEfmt "); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, sr, true); d.setUint32(28, sr * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); s(36, "data"); d.setUint32(40, bytes, true);
+  for (let i = 0; i < n; i++) d.setInt16(44 + i * 2, Math.round(24 * Math.sin(2 * Math.PI * 20000 * i / sr)), true);
   return humUrl = URL.createObjectURL(new Blob([b], { type: "audio/wav" }));
 }
 function keepAlive(play) {
@@ -172,17 +173,18 @@ async function nextLines(key, idx, passedIt, n = 5) {
   return out;
 }
 async function getReg() { if (!swReg && "serviceWorker" in navigator) swReg = await navigator.serviceWorker.ready.catch(() => null); return swReg; }
-async function pushNote(pos) {
+const NOTE_GAP = 4000;
+async function pushNote(pos, force = false) {
   if (!pos) return;
-  const sig = pos.key + "/" + pos.idx; if (sig === lastMedia && (!canNote() || sig === lastNote)) return;
+  const sig = pos.key + "/" + pos.idx; if (!force && sig === lastMedia && (!canNote() || sig === lastNote)) return;
   const lines = await nextLines(pos.key, pos.idx, pos.it, 5); if (!lines.length) return;
   if (sig !== lastMedia) { lastMedia = sig; paintRollMedia(pos, lines); }
-  if (!canNote() || sig === lastNote || lastNote && Date.now() - lastNoteT < 1000) return;
+  if (!canNote() || !force && (sig === lastNote || lastNote && Date.now() - lastNoteT < NOTE_GAP)) return;
   lastNote = sig; lastNoteT = Date.now();
   const r = Rounds.on(pos.key) && Rounds.label(), title = (r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "") + lines[0], body_ = lines.slice(1).join("\n") || placeName(pos.key);
   try {
     const reg = await getReg(); if (!reg) return;
-    if (reg.showNotification) await reg.showNotification(title, { tag: "rg-roll", body: body_, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "stop", title: "Stop scrolling" }] });
+    if (reg.showNotification) await reg.showNotification(title, { tag: "rg-roll", body: body_, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
     else if (reg.active) reg.active.postMessage({ rgRoll: { title, body: body_ } });
   } catch {}
 }
@@ -190,11 +192,11 @@ function clearNote() {
   clearTimeout(noteT); noteT = 0; lastNote = ""; lastNoteT = 0; lastMedia = "";
   if ("serviceWorker" in navigator) getReg().then(reg => { if (!reg) return; if (reg.getNotifications) reg.getNotifications({ tag: "rg-roll" }).then(L => L.forEach(n => n.close())).catch(() => {}); else if (reg.active) reg.active.postMessage({ rgRoll: "off" }); }).catch(() => {});
 }
-async function tickNote() {
+async function tickNote(force = false) {
   noteT = 0; if (!on || !hid || document.visibilityState !== "hidden") { clearNote(); return; }
   const dt = (Date.now() - hid.t) / 1000; if (dt * 1000 >= T.IDLE) { keepAlive(false); clearNote(); return; }
   const pos = await walkWords(hid.at, dt * v, false); if (!on || !hid || document.visibilityState !== "hidden") return;
-  if (pos) await pushNote(pos);
+  if (pos) await pushNote(pos, force);
   const wait = pos ? Math.max(v >= 3 ? 250 : 800, Math.min(3000, Math.round(pos.remW / v * 1000))) : 1000;
   if (on && hid && document.visibilityState === "hidden") noteT = setTimeout(tickNote, wait);
 }
@@ -235,7 +237,7 @@ document.addEventListener("visibilitychange", () => {
 });
 bus.on("roll:pause", () => { if (!on) return; if (hid) { const h = hid; hid = null; clearNote(); wake(h, (Date.now() - h.t) / 1000).then(() => { stop("media"); setBars(true); }); } else { stop("media"); setBars(true); } });
 bus.on("roll:play", () => { if (on) keepAlive(true); });
-if ("serviceWorker" in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.rgRollStop && on) { stop("note"); setBars(true); } });
+if ("serviceWorker" in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => { if (!e.data) return; if (e.data.rgRollStop && on) { stop("note"); setBars(true); } else if (e.data.rgRollRefresh && on && hid) { lastNote = ""; lastNoteT = 0; clearTimeout(noteT); tickNote(true); } });
 function frame(now) {
   if (!on) return; raf = requestAnimationFrame(frame); if (body.dataset.screen !== "read") { stop("left"); return; } const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   if (held(now)) { y = null; px = 0; return; } if (now - touched > T.IDLE) { setBars(true); touched = now; return; }

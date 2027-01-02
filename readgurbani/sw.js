@@ -73,10 +73,13 @@ const said = async (id, what) => (await caches.open(KEPT)).put(HOME + "@hukam", 
 /* quiet lock-screen notification showing the next 4 panktis while auto-scrolling with the screen locked (SPEC 3.13b) */
 const ROLL = "rg-roll", rollNote = d => d === "off"
   ? self.registration.getNotifications({ tag: ROLL }).then(L => L.forEach(n => n.close()))
-  : self.registration.showNotification(d.title, { tag: ROLL, body: d.body, silent: true, renotify: false, icon: HOME + "icons/icon-192.png", actions: [{ action: "stop", title: "Stop scrolling" }] });
+  : self.registration.showNotification(d.title, { tag: ROLL, body: d.body, silent: true, renotify: false, icon: HOME + "icons/icon-192.png", actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
 self.addEventListener("notificationclick", e => {
   const n = e.notification;
-  if (n.tag === ROLL) { n.close(); e.waitUntil(here().then(L => e.action === "stop" ? L.forEach(c => c.postMessage({ rgRollStop: 1 })) : L[0] ? L[0].focus() : self.clients.openWindow(HOME))); return; }
+  if (n.tag === ROLL) {
+    if (e.action === "refresh") { e.waitUntil(here().then(L => L.forEach(c => c.postMessage({ rgRollRefresh: 1 })))); return; }
+    n.close(); e.waitUntil(here().then(L => e.action === "stop" ? L.forEach(c => c.postMessage({ rgRollStop: 1 })) : L[0] ? L[0].focus() : self.clients.openWindow(HOME))); return;
+  }
   if (n.tag !== ASK) return; n.close(); const no = e.action === "none";
   e.waitUntil(said(n.data.id, no ? "none" : "add").then(here).then(L => { L.forEach(c => c.postMessage({ rgHukam: 1 })); return no ? null : L[0] ? L[0].focus() : self.clients.openWindow(HOME); }));
 });

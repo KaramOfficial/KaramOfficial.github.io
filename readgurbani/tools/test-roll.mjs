@@ -72,12 +72,13 @@ if (!part || part === "lock") {
   setVis("hidden"); await a.pass(500);
   const firstNote = notes[0], firstMeta = ms.metadata;
   ok("MediaSession plays with current + next pankti on lock", ms.playbackState === "playing" && !!firstMeta && !!firstMeta.title && !!firstMeta.artist && firstMeta.title !== firstMeta.artist, JSON.stringify(firstMeta));
-  ok("lock notification shown immediately with current pankti in title + next 4 lines, quiet", !!firstNote && firstNote.tag === "rg-roll" && firstNote.silent === true && !!firstNote.t && firstNote.body.split("\n").length === 4 && firstNote.body.split("\n")[0] !== firstNote.t, JSON.stringify(firstNote));
-  await a.pass(3.5e3);
+  ok("lock notification shown immediately with current pankti in title + next 4 lines, quiet", !!firstNote && firstNote.tag === "rg-roll" && firstNote.silent === true && !!firstNote.t && firstNote.body.split("\n").length === 4 && firstNote.body.split("\n")[0] !== firstNote.t && firstNote.actions.some(x => x.action === "refresh"), JSON.stringify(firstNote));
+  await a.pass(2e3);
+  ok("MediaSession updates quickly while notification respects 4 s spacing", !!ms.metadata && ms.metadata.title !== firstMeta.title && notes.length === 1, (ms.metadata && ms.metadata.title) + " notes=" + notes.length);
+  await a.pass(3e3);
   const midNote = notes[notes.length - 1];
-  ok("MediaSession updates within 4 s with newer pankti", !!ms.metadata && ms.metadata.title !== firstMeta.title, ms.metadata && ms.metadata.title);
-  ok("lock notification updates within 4 s with newer pankti in title + next 4 lines", notes.length >= 2 && !!midNote && midNote.tag === "rg-roll" && midNote.body.split("\n").length === 4 && midNote.t !== firstNote.t, midNote && (midNote.t + " | " + midNote.body));
-  await a.pass(36e3);
+  ok("lock notification updates after 4 s gap with newer pankti in title + next 4 lines", notes.length >= 2 && !!midNote && midNote.tag === "rg-roll" && midNote.body.split("\n").length === 4 && midNote.t !== firstNote.t, midNote && (midNote.t + " | " + midNote.body));
+  await a.pass(34.5e3);
   ok("while locked: page stays still", a.y === y0, a.y - y0);
   setVis("visible"); await a.pass(500);
   ok("on unlock: notification closed", closed > 0, closed);
