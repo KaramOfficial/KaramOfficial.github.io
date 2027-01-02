@@ -173,14 +173,34 @@ async function nextLines(key, idx, passedIt, n = 5) {
   return out;
 }
 async function getReg() { if (!swReg && "serviceWorker" in navigator) swReg = await navigator.serviceWorker.ready.catch(() => null); return swReg; }
+const pCache = new WeakMap(), PA_DIG = d => String(d).replace(/[\u0a66-\u0a6f]/g, c => c.charCodeAt(0) - 0x0a66);
+const tagLine = p => (p.no ? (/^\d+$/.test(p.no) ? p.no + ". " : p.no + " · ") : "") + p.line;
+const bar = pct => { const f = Math.max(0, Math.min(10, Math.round(pct * 10))); return "▰".repeat(f) + "▱".repeat(10 - f); };
+function paurhisOf(it) {
+  if (!it || !it.sectionStarts || !it.sectionStarts.length) return [];
+  const hit = pCache.get(it); if (hit) return hit;
+  const ss = it.sectionStarts, list = [];
+  for (let i = 0; i < ss.length; i++) {
+    const s = ss[i], end = i + 1 < ss.length ? ss[i + 1] - 1 : it.lines.length - 1;
+    let start = s; while (start <= end && it.lines[start].hdr) start++;
+    if (start > end) continue;
+    let words = 0; for (let j = start; j <= end; j++) words += count(it.lines[j]);
+    const nums = [...it.lines[end].text.matchAll(/॥([\u0a66-\u0a6f]+)(?=॥)/g)].map(m => +PA_DIG(m[1]));
+    let no = "";
+    if (start === 0 && /^ੴ/.test(it.lines[0].text)) no = "";
+    else if (/^ਸਲੋਕ/.test(it.lines[s].text) || end === it.lines.length - 1 && nums[0] === 1 && list.length > 30) no = "Salok";
+    else if (nums.length) no = String(nums[0] === 8 && nums.length > 1 ? nums[1] : nums[0]);
+    else no = String(list.length + 1);
+    list.push({ start, end, words, no, line: cleanText(it.lines[start].text).trim() });
+  }
+  pCache.set(it, list); return list;
+}
 export function paurhiOf(it, idx) {
-  const ss = it && it.sectionStarts;
-  if (!it || !ss || !ss.length) { const start = Math.floor(idx / 8) * 8, end = it ? Math.min(it.lines.length - 1, start + 7) : idx; return { start, end, words: 40, rem: 20, real: false }; }
-  let si = 0; for (let i = 0; i < ss.length && ss[i] <= idx; i++) si = i;
-  const s = ss[si], end = si + 1 < ss.length ? ss[si + 1] - 1 : it.lines.length - 1;
-  let start = s; while (start < end && it.lines[start].hdr) start++;
-  let words = 0, rem = 0; for (let i = start; i <= end; i++) { const w = count(it.lines[i]); words += w; if (i >= idx) rem += w; }
-  return { start, end, words, rem, real: true };
+  const list = paurhisOf(it);
+  if (!list.length) { const start = Math.floor(idx / 8) * 8, end = it ? Math.min(it.lines.length - 1, start + 7) : idx; return { start, end, words: 40, rem: 20, pi: 0, list: [], real: false }; }
+  let pi = 0; for (let i = 0; i < list.length && list[i].start <= idx; i++) pi = i;
+  const p = list[pi]; let rem = 0; for (let j = Math.max(p.start, idx); j <= p.end; j++) rem += count(it.lines[j]);
+  return { ...p, rem, pi, list, real: true };
 }
 function noteDue(pos, now, force) {
   const p = paurhiOf(pos.it, pos.idx), paurhiSig = pos.key + "/" + p.start;
@@ -196,23 +216,31 @@ function noteDue(pos, now, force) {
 async function lockDisplay(pos) {
   const it = pos.it || peekItem(pos.key) || await getItem(pos.key).catch(() => null); if (!it) return null;
   const p = paurhiOf(it, pos.idx), r = Rounds.on(pos.key) && Rounds.label(), pre = r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "";
-  const dur = Math.max(1, p.words / v), lineW = it.lines[pos.idx] ? count(it.lines[pos.idx]) : 0, intoLine = pos.remW != null ? Math.max(0, lineW - pos.remW) : 0, posSec = Math.max(0, Math.min(dur, Math.max(0, p.words - p.rem + intoLine) / v));
-  if (p.real && it.lines[p.start]) {
-    const headLine = cleanText(it.lines[p.start].text).trim(), bodyStart = pos.idx <= p.start ? p.start + 1 : pos.idx;
-    const bodyLines = await nextLines(pos.key, bodyStart, it, 4);
-    return { title: pre + headLine, body: bodyLines.join("\n") || placeName(pos.key), artist: bodyLines[0] || placeName(pos.key), dur, posSec };
+  const dur = Math.max(1, p.words / v), lineW = it.lines[pos.idx] ? count(it.lines[pos.idx]) : 0, intoLine = pos.remW != null ? Math.max(0, lineW - pos.remW) : 0, posSec = Math.max(0, Math.min(dur, Math.max(0, p.words - p.rem + intoLine) / v)), pct = Math.max(0, Math.min(1, posSec / dur));
+  if (p.real) {
+    const curT = tagLine(p), prevP = p.pi > 0 ? p.list[p.pi - 1] : null;
+    let nextP = p.pi + 1 < p.list.length ? p.list[p.pi + 1] : null;
+    if (!nextP) { const nk = nextKey(pos.key), nIt = nk && peekItem(nk), nl = nIt && paurhisOf(nIt); if (nl && nl.length) nextP = nl[0]; }
+    const rows = [];
+    if (prevP) rows.push("↑ " + tagLine(prevP), "────────────");
+    rows.push("▶ " + curT);
+    if (nextP) rows.push("────────────", "↓ " + tagLine(nextP));
+    rows.push(bar(pct));
+    const bodyStart = pos.idx <= p.start ? p.start + 1 : pos.idx, bodyLines = await nextLines(pos.key, bodyStart, it, 1);
+    return { title: pre + curT, body: rows.join("\n"), artist: bodyLines[0] || (nextP ? "↓ " + tagLine(nextP) : placeName(pos.key)), dur, posSec };
   }
   const lines = await nextLines(pos.key, pos.idx, it, 5); if (!lines.length) return null;
-  return { title: pre + lines[0], body: lines.slice(1).join("\n") || placeName(pos.key), artist: lines[1] || placeName(pos.key), dur, posSec };
+  return { title: pre + lines[0], body: [...lines.slice(1, 4), bar(pct)].join("\n"), artist: lines[1] || placeName(pos.key), dur, posSec };
 }
 async function pushNote(pos, force = false) {
   if (!pos) return 0;
-  const sig = pos.key + "/" + pos.idx; if (!force && sig === lastMedia && (!canNote() || sig === lastNote)) return 0;
-  const disp = await lockDisplay(pos); if (!disp) return 0;
-  if (sig !== lastMedia) { lastMedia = sig; paintRollMedia(pos, disp); }
-  if (!canNote() || !force && sig === lastNote) return 0;
+  const sig = pos.key + "/" + pos.idx, disp = await lockDisplay(pos); if (!disp) return 0;
+  if (sig !== lastMedia || force) { lastMedia = sig; paintRollMedia(pos, disp); }
+  else if (disp.dur > 0) paintRollMedia(pos, disp);
+  const noteSig = disp.title + "\n" + disp.body;
+  if (!canNote() || !force && noteSig === lastNote) return 0;
   const now = Date.now(), due = noteDue(pos, now, force); if (!due.send) return due.defer || 0;
-  lastNote = sig; lastNoteT = now; lastPaurhi = due.paurhiSig;
+  lastNote = noteSig; lastNoteT = now; lastPaurhi = due.paurhiSig;
   try {
     const reg = await getReg(); if (!reg) return 0;
     if (reg.showNotification) await reg.showNotification(disp.title, { tag: "rg-roll", body: disp.body, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
