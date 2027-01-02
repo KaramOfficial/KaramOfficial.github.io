@@ -108,22 +108,22 @@ function keepAlive(play) {
     else if (hum) hum.pause();
   } catch {}
 }
-function paintRollMedia(pos, lines) {
-  const ms = navigator.mediaSession; if (!ms || !window.MediaMetadata || !lines || !lines.length) return;
-  const r = Rounds.on(pos.key) && Rounds.label(), title = (r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "") + lines[0];
+function paintRollMedia(pos, disp) {
+  const ms = navigator.mediaSession; if (!ms || !window.MediaMetadata || !disp || !disp.title) return;
   try {
-    ms.metadata = new window.MediaMetadata({ title, artist: lines[1] || placeName(pos.key), album: placeName(pos.key), artwork: [{ src: new URL("icons/icon-192.png", location.href).href, sizes: "192x192", type: "image/png" }] });
+    ms.metadata = new window.MediaMetadata({ title: disp.title, artist: disp.artist, album: placeName(pos.key), artwork: [{ src: new URL("icons/icon-192.png", location.href).href, sizes: "192x192", type: "image/png" }] });
     ms.playbackState = "playing";
+    if (ms.setPositionState && disp.dur > 0) ms.setPositionState({ duration: disp.dur, playbackRate: 1, position: Math.max(0, Math.min(disp.dur, disp.posSec)) });
   } catch {}
 }
 function start(speed) {
   if (on || !E.handReading()) return; clearNote(); hide(); rests = []; v = Math.max(SLOW, Math.min(FAST, speed || FIRST)); on = true; y = null; px = per = ran = full = 0; hand = null; finger = 0; wordT = 0; handT = -Infinity; hid = null; waking = false; touched = last = performance.now(); body.classList.add("rolling"); setBars(false); keepAlive(true);
-  const p0 = place(); if (p0) nextLines(p0.key, p0.idx, null, 2).then(l => on && paintRollMedia(p0, l)).catch(() => {});
+  const p0 = place(); if (p0) lockDisplay(p0).then(d => on && d && paintRollMedia(p0, d)).catch(() => {});
   ls.set(KEY, { ...kept(), v, no: 0 }); rlog("info", "roll", { v: +v.toFixed(2) }); if (!own.toldRoll) { setOwn("toldRoll", 1); toast("Tap the page to pause.", 3500); }
   if ("Notification" in window && window.Notification.permission === "default" && !own.rollNote) { setOwn("rollNote", 1); showFloat([["pl-sec", "Peek panktis on lock screen?"], ["pl-top", "While auto-scrolling with the screen locked, a quiet notification updates with the next 4 panktis."]], [["Allow", () => window.Notification.requestPermission().catch(() => {})], ["Not now", () => {}]], 20000, "rollnote"); }
   cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
-function stop(why) { if (!on) return; on = false; hid = null; waking = false; keepAlive(false); clearNote(); cancelAnimationFrame(raf); body.classList.remove("rolling"); try { if (navigator.mediaSession) navigator.mediaSession.playbackState = "paused"; } catch {} ls.set(KEY, { ...kept(), v }); rlog("info", "roll.end", { why, v: +v.toFixed(2) }); bus.emit("roll:end"); if (/^(x|end|esc)$/.test(why)) { rolled(); still(); } }
+function stop(why) { if (!on) return; on = false; hid = null; waking = false; keepAlive(false); clearNote(); cancelAnimationFrame(raf); body.classList.remove("rolling"); try { if (navigator.mediaSession) { navigator.mediaSession.playbackState = "paused"; if (navigator.mediaSession.setPositionState) navigator.mediaSession.setPositionState(null); } } catch {} ls.set(KEY, { ...kept(), v }); rlog("info", "roll.end", { why, v: +v.toFixed(2) }); bus.emit("roll:end"); if (/^(x|end|esc)$/.test(why)) { rolled(); still(); } }
 const place = () => lineAtY(E.readingY());
 /* how high a word is about here: the rows of the panktis at the reading line and after it, by their words */
 function height() {
@@ -193,19 +193,30 @@ function noteDue(pos, now, force) {
   const chunks = Math.max(2, Math.round(pDurMs / baseGap)), gapMs = Math.max(baseGap, Math.round(pDurMs / chunks));
   return { send: now - lastNoteT >= gapMs, paurhiSig, defer: 0 };
 }
+async function lockDisplay(pos) {
+  const it = pos.it || peekItem(pos.key) || await getItem(pos.key).catch(() => null); if (!it) return null;
+  const p = paurhiOf(it, pos.idx), r = Rounds.on(pos.key) && Rounds.label(), pre = r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "";
+  const dur = Math.max(1, p.words / v), lineW = it.lines[pos.idx] ? count(it.lines[pos.idx]) : 0, intoLine = pos.remW != null ? Math.max(0, lineW - pos.remW) : 0, posSec = Math.max(0, Math.min(dur, Math.max(0, p.words - p.rem + intoLine) / v));
+  if (p.real && it.lines[p.start]) {
+    const headLine = cleanText(it.lines[p.start].text).trim(), bodyStart = pos.idx <= p.start ? p.start + 1 : pos.idx;
+    const bodyLines = await nextLines(pos.key, bodyStart, it, 4);
+    return { title: pre + headLine, body: bodyLines.join("\n") || placeName(pos.key), artist: bodyLines[0] || placeName(pos.key), dur, posSec };
+  }
+  const lines = await nextLines(pos.key, pos.idx, it, 5); if (!lines.length) return null;
+  return { title: pre + lines[0], body: lines.slice(1).join("\n") || placeName(pos.key), artist: lines[1] || placeName(pos.key), dur, posSec };
+}
 async function pushNote(pos, force = false) {
   if (!pos) return 0;
   const sig = pos.key + "/" + pos.idx; if (!force && sig === lastMedia && (!canNote() || sig === lastNote)) return 0;
-  const lines = await nextLines(pos.key, pos.idx, pos.it, 5); if (!lines.length) return 0;
-  if (sig !== lastMedia) { lastMedia = sig; paintRollMedia(pos, lines); }
+  const disp = await lockDisplay(pos); if (!disp) return 0;
+  if (sig !== lastMedia) { lastMedia = sig; paintRollMedia(pos, disp); }
   if (!canNote() || !force && sig === lastNote) return 0;
   const now = Date.now(), due = noteDue(pos, now, force); if (!due.send) return due.defer || 0;
   lastNote = sig; lastNoteT = now; lastPaurhi = due.paurhiSig;
-  const r = Rounds.on(pos.key) && Rounds.label(), title = (r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "") + lines[0], body_ = lines.slice(1).join("\n") || placeName(pos.key);
   try {
     const reg = await getReg(); if (!reg) return 0;
-    if (reg.showNotification) await reg.showNotification(title, { tag: "rg-roll", body: body_, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
-    else if (reg.active) reg.active.postMessage({ rgRoll: { title, body: body_ } });
+    if (reg.showNotification) await reg.showNotification(disp.title, { tag: "rg-roll", body: disp.body, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
+    else if (reg.active) reg.active.postMessage({ rgRoll: { title: disp.title, body: disp.body } });
   } catch {}
   return 0;
 }
@@ -266,7 +277,7 @@ function frame(now) {
   if (y == null) { y = window.scrollY; learn(now); per = height(); asked = taken = now; } if (Math.abs(window.scrollY - y) > 2) y = window.scrollY;      // Angs put in above it: the page was held still
   if (now - asked > 250) { asked = now; const h = height(); if (h) per = h; } const want = v * per; px += (want - px) * Math.min(1, dt * 2.5); y += px * dt; ran += dt;
   const max = document.documentElement.scrollHeight - vh(); if (y >= max - 0.5) { y = max; full = full || now; if (now - full > 1500) { stop("end"); setBars(true); return; } } else full = 0;
-  stream.programmatic = now; window.scrollTo(0, y); if (now - taken > 1000) { taken = now; rolled(); still(); }
+  stream.programmatic = now; window.scrollTo(0, y); if (now - taken > 1000) { taken = now; rolled(); still(); const at = place(); if (at) lockDisplay(at).then(d => on && d && paintRollMedia(at, d)).catch(() => {}); }
 }
 /* his hand says faster or slower: a little on or back while it runs, against the words gone by since; a fifth at most */
 function learn(now) {

@@ -58,8 +58,8 @@ if (!part || part === "recent") {
   ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 300));
 }
 if (!part || part === "lock") {
-  const a = await open(), notes = []; let closed = 0;
-  const ms = { metadata: null, playbackState: "none", setActionHandler() {} };
+  const a = await open(), notes = [], posStates = []; let closed = 0;
+  const ms = { metadata: null, playbackState: "none", setActionHandler() {}, setPositionState: s => { if (s) posStates.push(s); } };
   Object.defineProperty(a.w, "Notification", { value: { permission: "granted" }, configurable: true });
   Object.defineProperty(a.w, "MediaMetadata", { value: function (o) { Object.assign(this, o); }, configurable: true });
   Object.defineProperty(a.w.navigator, "mediaSession", { value: ms, configurable: true });
@@ -73,11 +73,10 @@ if (!part || part === "lock") {
   const firstNote = notes[0], firstMeta = ms.metadata;
   ok("MediaSession plays with current + next pankti on lock", ms.playbackState === "playing" && !!firstMeta && !!firstMeta.title && !!firstMeta.artist && firstMeta.title !== firstMeta.artist, JSON.stringify(firstMeta));
   ok("lock notification shown immediately with current pankti in title + next 4 lines, quiet", !!firstNote && firstNote.tag === "rg-roll" && firstNote.silent === true && !!firstNote.t && firstNote.body.split("\n").length === 4 && firstNote.body.split("\n")[0] !== firstNote.t && firstNote.actions.some(x => x.action === "refresh"), JSON.stringify(firstNote));
-  await a.pass(2e3);
-  ok("MediaSession updates quickly while locked", !!ms.metadata && ms.metadata.title !== firstMeta.title, ms.metadata && ms.metadata.title);
-  await a.pass(3e3);
+  await a.pass(5e3);
+  ok("MediaSession updates quickly while locked", !!ms.metadata && (ms.metadata.title !== firstMeta.title || ms.metadata.artist !== firstMeta.artist), ms.metadata && (ms.metadata.title + " | " + ms.metadata.artist));
   const midNote = notes[notes.length - 1];
-  ok("lock notification updates with newer pankti in title + next 4 lines", notes.length >= 2 && !!midNote && midNote.tag === "rg-roll" && midNote.body.split("\n").length === 4 && midNote.t !== firstNote.t, midNote && (midNote.t + " | " + midNote.body));
+  ok("lock notification updates with newer body lines (paurhi start in title)", notes.length >= 2 && !!midNote && midNote.tag === "rg-roll" && midNote.body.split("\n").length === 4 && (midNote.t !== firstNote.t || midNote.body !== firstNote.body), midNote && (midNote.t + " | " + midNote.body));
   await a.pass(34.5e3);
   ok("while locked: page stays still", a.y === y0, a.y - y0);
   setVis("visible"); await a.pass(500);
@@ -93,9 +92,12 @@ if (!part || part === "lock") {
   setVis("hidden"); await a.pass(40e3); setVis("visible"); await a.pass(500);
   ok("locked while paused: does not advance", a.eye().idx === p2.idx, p2.idx + " " + a.eye().idx);
   ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 300));
-  /* Japji Sahib at 4.5 wps: never misses a paurhi start, spaces long paurhis, skips paurhi ends */
-  const j = await open("japji"), jnotes = [];
+  /* Japji Sahib at 4.5 wps: never misses a paurhi start, spaces long paurhis, skips paurhi ends, progress bar resets per paurhi */
+  const j = await open("japji"), jnotes = [], jpos = [];
+  const jms = { metadata: null, playbackState: "none", setActionHandler() {}, setPositionState: s => { if (s) jpos.push({ title: jms.metadata && jms.metadata.title, ...s }); } };
   Object.defineProperty(j.w, "Notification", { value: { permission: "granted" }, configurable: true });
+  Object.defineProperty(j.w, "MediaMetadata", { value: function (o) { Object.assign(this, o); }, configurable: true });
+  Object.defineProperty(j.w.navigator, "mediaSession", { value: jms, configurable: true });
   Object.defineProperty(j.w.navigator, "serviceWorker", { value: { ready: Promise.resolve({ showNotification: async (t, o) => { jnotes.push({ t, at: Date.now(), ...o }); }, getNotifications: async () => [] }), addEventListener() {} }, configurable: true });
   j.w.localStorage.setItem("gurbani-reader:rg-roll", JSON.stringify({ v: 4.5, no: 0 }));
   j.ui.setBars(true, { full: true }); await j.pass(200);
@@ -106,12 +108,16 @@ if (!part || part === "lock") {
   ok("japji paurhi 1 start never missed", titles.some(t => /ਸੋਚੈ/.test(t)), titles.join(" | "));
   ok("japji paurhi 2 start never missed", titles.some(t => /ਹੁਕਮੀ/.test(t)), titles.join(" | "));
   ok("japji paurhi 3 start never missed", titles.some(t => /ਗਾਵੈ ਕੋ ਤਾਣੁ/.test(t)), titles.join(" | "));
-  const itJ = j.data.peekItem("b:japji"), p3Lines = itJ.lines.slice(16, 30).map(l => l.text.replace(/[;,.]/g, "").slice(0, 12));
-  const p3Notes = titles.filter(t => p3Lines.some(x => t.includes(x)));
-  ok("japji long paurhi 3 spaced with multiple updates", p3Notes.length >= 2, p3Notes.join(" | "));
+  const itJ = j.data.peekItem("b:japji"), p3Lines = itJ.lines.slice(17, 30).map(l => l.text.replace(/[;,.]/g, "").slice(0, 12));
+  const p3Notes = jnotes.filter(n => /ਗਾਵੈ ਕੋ ਤਾਣੁ/.test(n.t) && p3Lines.some(x => n.body.split("\n")[0].includes(x)));
+  ok("japji long paurhi 3 keeps paurhi start in title while body scrolls", p3Notes.length >= 2 && jnotes.filter(n => /ਗਾਵੈ ਕੋ ਤਾਣੁ/.test(n.t)).length >= 2, jnotes.map(n => n.t + " -> " + n.body.split("\n")[0]).join(" | "));
   const endLines = [itJ.lines[9], itJ.lines[15], itJ.lines[29]].map(l => l.text.replace(/[;,.]/g, "").trim().slice(0, 14));
-  ok("japji paurhi end lines skipped", !titles.some(t => endLines.some(x => t.includes(x))), titles.join(" | "));
+  const firstBodyLines = jnotes.map(n => n.body.split("\n")[0]);
+  ok("japji paurhi end lines skipped", !firstBodyLines.some(b => endLines.some(x => b.includes(x))), firstBodyLines.join(" | "));
   ok("japji total updates stay well under rate limit", jnotes.length <= 28, jnotes.length);
+  const validPos = jpos.length > 5 && jpos.every(s => s.duration > 0 && s.position >= 0 && s.position <= s.duration);
+  const resets = jpos.filter((s, i) => i > 0 && s.title !== jpos[i - 1].title && s.position < 1.5);
+  ok("japji MediaSession progress bar valid, advances, and resets at paurhi changes", validPos && jpos.some(s => s.position > 1.5) && resets.length >= 2, JSON.stringify({ n: jpos.length, resets: resets.length, sample: jpos.slice(0, 4) }));
   setJVis("visible"); await j.pass(300);
   ok("japji no errors", !j.errs.length, String(j.errs[0] && j.errs[0].stack).slice(0, 300));
 }
