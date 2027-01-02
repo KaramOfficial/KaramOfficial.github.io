@@ -92,7 +92,7 @@ function propose(v) {
 offer.addEventListener("click", e => { e.stopPropagation(); start(recent(rests) || kept().v); }); more.addEventListener("click", () => start(recent(rests) || settled(rests, 45) || kept().v || FIRST)); cross.addEventListener("click", () => { stop("x"); setBars(true); });
 
 /* ---------- the page goes on ---------- */
-let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0, hid = null, waking = false, noteT = 0, lastNote = "", lastNoteT = 0, lastMedia = "", swReg = null, hum = null, humUrl = "";
+let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0, hid = null, waking = false, noteT = 0, lastNote = "", lastNoteT = 0, lastPaurhi = "", lastMedia = "", swReg = null, hum = null, humUrl = "";
 export const rolling = () => on;
 const canNote = () => "Notification" in window && window.Notification.permission === "granted" && "serviceWorker" in navigator;
 function silentUrl() {
@@ -173,31 +173,53 @@ async function nextLines(key, idx, passedIt, n = 5) {
   return out;
 }
 async function getReg() { if (!swReg && "serviceWorker" in navigator) swReg = await navigator.serviceWorker.ready.catch(() => null); return swReg; }
-const NOTE_GAP = 4000;
+export function paurhiOf(it, idx) {
+  const ss = it && it.sectionStarts;
+  if (!it || !ss || !ss.length) { const start = Math.floor(idx / 8) * 8, end = it ? Math.min(it.lines.length - 1, start + 7) : idx; return { start, end, words: 40, rem: 20, real: false }; }
+  let si = 0; for (let i = 0; i < ss.length && ss[i] <= idx; i++) si = i;
+  const s = ss[si], end = si + 1 < ss.length ? ss[si + 1] - 1 : it.lines.length - 1;
+  let start = s; while (start < end && it.lines[start].hdr) start++;
+  let words = 0, rem = 0; for (let i = start; i <= end; i++) { const w = count(it.lines[i]); words += w; if (i >= idx) rem += w; }
+  return { start, end, words, rem, real: true };
+}
+function noteDue(pos, now, force) {
+  const p = paurhiOf(pos.it, pos.idx), paurhiSig = pos.key + "/" + p.start;
+  if (force || !lastNote) return { send: true, paurhiSig, defer: 0 };
+  const baseGap = Math.max(2000, Math.min(3500, Math.round(9 / v * 1000)));
+  if (p.real && pos.idx >= p.start && paurhiSig !== lastPaurhi) return now - lastNoteT >= 400 ? { send: true, paurhiSig, defer: 0 } : { send: false, paurhiSig, defer: 400 - (now - lastNoteT) };
+  if (p.real && (pos.idx >= p.end - 1 || p.rem / v * 1000 < baseGap * 1.05)) return { send: false, paurhiSig, defer: 0 };
+  const pDurMs = p.words / v * 1000;
+  if (p.real && pDurMs <= baseGap * 1.8) return { send: false, paurhiSig, defer: 0 };
+  const chunks = Math.max(2, Math.round(pDurMs / baseGap)), gapMs = Math.max(baseGap, Math.round(pDurMs / chunks));
+  return { send: now - lastNoteT >= gapMs, paurhiSig, defer: 0 };
+}
 async function pushNote(pos, force = false) {
-  if (!pos) return;
-  const sig = pos.key + "/" + pos.idx; if (!force && sig === lastMedia && (!canNote() || sig === lastNote)) return;
-  const lines = await nextLines(pos.key, pos.idx, pos.it, 5); if (!lines.length) return;
+  if (!pos) return 0;
+  const sig = pos.key + "/" + pos.idx; if (!force && sig === lastMedia && (!canNote() || sig === lastNote)) return 0;
+  const lines = await nextLines(pos.key, pos.idx, pos.it, 5); if (!lines.length) return 0;
   if (sig !== lastMedia) { lastMedia = sig; paintRollMedia(pos, lines); }
-  if (!canNote() || !force && (sig === lastNote || lastNote && Date.now() - lastNoteT < NOTE_GAP)) return;
-  lastNote = sig; lastNoteT = Date.now();
+  if (!canNote() || !force && sig === lastNote) return 0;
+  const now = Date.now(), due = noteDue(pos, now, force); if (!due.send) return due.defer || 0;
+  lastNote = sig; lastNoteT = now; lastPaurhi = due.paurhiSig;
   const r = Rounds.on(pos.key) && Rounds.label(), title = (r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "") + lines[0], body_ = lines.slice(1).join("\n") || placeName(pos.key);
   try {
-    const reg = await getReg(); if (!reg) return;
+    const reg = await getReg(); if (!reg) return 0;
     if (reg.showNotification) await reg.showNotification(title, { tag: "rg-roll", body: body_, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
     else if (reg.active) reg.active.postMessage({ rgRoll: { title, body: body_ } });
   } catch {}
+  return 0;
 }
 function clearNote() {
-  clearTimeout(noteT); noteT = 0; lastNote = ""; lastNoteT = 0; lastMedia = "";
+  clearTimeout(noteT); noteT = 0; lastNote = ""; lastNoteT = 0; lastPaurhi = ""; lastMedia = "";
   if ("serviceWorker" in navigator) getReg().then(reg => { if (!reg) return; if (reg.getNotifications) reg.getNotifications({ tag: "rg-roll" }).then(L => L.forEach(n => n.close())).catch(() => {}); else if (reg.active) reg.active.postMessage({ rgRoll: "off" }); }).catch(() => {});
 }
 async function tickNote(force = false) {
   noteT = 0; if (!on || !hid || document.visibilityState !== "hidden") { clearNote(); return; }
   const dt = (Date.now() - hid.t) / 1000; if (dt * 1000 >= T.IDLE) { keepAlive(false); clearNote(); return; }
   const pos = await walkWords(hid.at, dt * v, false); if (!on || !hid || document.visibilityState !== "hidden") return;
-  if (pos) await pushNote(pos, force);
-  const wait = pos ? Math.max(v >= 3 ? 250 : 800, Math.min(3000, Math.round(pos.remW / v * 1000))) : 1000;
+  const defer = pos ? await pushNote(pos, force) : 0;
+  const minW = pos && pos.it && paurhiOf(pos.it, pos.idx).end === pos.idx ? 250 : v >= 3 ? 250 : 800;
+  const wait = defer > 0 ? Math.max(100, defer) : pos ? Math.max(minW, Math.min(3000, Math.round(pos.remW / v * 1000))) : 1000;
   if (on && hid && document.visibilityState === "hidden") noteT = setTimeout(tickNote, wait);
 }
 /* caught up after the screen was locked: walk forward elapsed * v words across lines, Angs, Banis and rounds */
