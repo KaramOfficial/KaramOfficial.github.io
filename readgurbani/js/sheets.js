@@ -264,14 +264,16 @@ function logs(b) {
   }));
   b.appendChild(p);
 }
+const LEARN_MAX = [[1, "1"], [2, "2"], [3, "3"], [5, "5"], [10, "10"]];
 export function openSettings() {
-  /* everything in one place, as in the reader's Menu */
   open("settings", "Settings", b => {
     const k = installKind();
     if (k && screen() !== "read") b.appendChild(btn("row big", `<span class="r-t"><b>${k === "ios" ? "Add to Home Screen" : "Install the app"}</b><span>Its own icon and window</span></span>${ico("chev-r")}`, async () => { if (k === "ios") toast("In Safari, tap Share, then “Add to Home Screen”.", 7000); else { await promptInstall(); redo(); } }));
     look(b);
     b.appendChild(h("h3", {}, "Listening")); b.appendChild(line("Volume", volumeRow())); follow(b);
     if (fmAvailable) followMe(b);
+    b.appendChild(h("h3", {}, "Learn mode"));
+    b.appendChild(line("Max panktis a day", seg(LEARN_MAX, own.learnMax || 2, v => { setOwn("learnMax", v); bus.emit("learn:max", v); bus.emit("learn"); }, "Max panktis a day"), "New panktis per Bani each day"));
     b.appendChild(h("h3", {}, "Opening the app"));
     b.appendChild(line("Start on", seg([["home", "Home"], ["read", "The page"]], own.openTo, v => setOwn("openTo", v), "Start on")));
     b.appendChild(h("h3", {}, "Your devices"));

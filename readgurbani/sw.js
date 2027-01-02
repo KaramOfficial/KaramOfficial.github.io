@@ -70,10 +70,10 @@ self.addEventListener("fetch", e => {
 /* after a Sehaj Paath's Bhog, as he leaves the app: which hukam came after it? (SPEC 17.9). One, quiet, and it stays. What he presses is left for the app to read (js/hukams.js) */
 const ASK = "rg-hukam", ask = a => self.registration.showNotification("Which hukam came after the Bhog?", { tag: ASK, body: a.name, silent: true, requireInteraction: true, icon: HOME + "icons/icon-192.png", data: { id: a.id }, actions: [{ action: "add", title: "Add it" }, { action: "none", title: "No hukam" }] });
 const said = async (id, what) => (await caches.open(KEPT)).put(HOME + "@hukam", new Response(JSON.stringify({ id, do: what }))), here = () => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(L => L.filter(c => new URL(c.url).pathname.startsWith(HOME)));
-/* quiet lock-screen notification showing the next 4 panktis while auto-scrolling with the screen locked (SPEC 3.13b) */
+/* quiet lock-screen notification showing the current paurhi card and VLC progress bar while auto-scrolling with the screen locked (SPEC 3.13b) */
 const ROLL = "rg-roll", rollNote = d => d === "off"
   ? self.registration.getNotifications({ tag: ROLL }).then(L => L.forEach(n => n.close()))
-  : self.registration.showNotification(d.title, { tag: ROLL, body: d.body, silent: true, renotify: false, icon: HOME + "icons/icon-192.png", actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
+  : self.registration.showNotification(d.title, { tag: ROLL, body: d.body, silent: true, renotify: false, icon: HOME + "icons/icon-192.png", ...(d.image ? { image: d.image } : {}), actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
 self.addEventListener("notificationclick", e => {
   const n = e.notification;
   if (n.tag === ROLL) {

@@ -1,6 +1,6 @@
 /* Home, Library, Search and Yours, and the way between them and the page. */
 
-import { $, bus, esc, paNum, latinNum, cleanText, clamp } from "gr/util.js";
+import { $, bus, esc, paNum, latinNum, cleanText, clamp, ls } from "gr/util.js";
 import { player } from "gr/audio.js";
 import { BANIS, ANG_MAX, baniById } from "gr/config.js";
 import { WORKS, SGGS_BANIS } from "gr/texts.js";
@@ -13,12 +13,12 @@ import { drawYours } from "rg/yours.js";
 import { openSearchPanel, closeSearchPanel } from "gr/search.js";
 import { SOURCES, DEFAULT_SOURCE, sourceName } from "gr/sources.js";
 import { openSurface, closeSurface, resetTo } from "rg/nav.js";
-import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand } from "rg/ui.js";
+import { ico, toast, showFloat, setBars, placeName, ctxName, playToggle, paintThemeColor, paintTitle, keepAwake, letSleep, takeReading, nextTheme, paintThemeBtn, hintFull, holdHand, own } from "rg/ui.js";
 import { toPankti, toLatest } from "rg/arrive.js";
 import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
 import { keep as keepText, viewOf } from "rg/keep.js";
-import { placeOf, today, dayState, dayId, plan, part, tick, mySet, setMine, nextBani, fromStart, begin, over, waits, dayStart } from "rg/today.js";
+import { placeOf, today, dayState, dayId, plan, part, partOfBani, tick, mySet, setMine, nextBani, fromStart, begin, over, waits, dayStart } from "rg/today.js";
 import { goal, goals, changeDone, countOf, goalTimes, goalSince, aimed, timesRead, setRead } from "rg/goal.js";
 import { dayOf, noonOf, isDay, said } from "rg/days.js";
 import { textOf, keepText as keepLine, later, load } from "rg/front.js";
@@ -64,8 +64,6 @@ export function show(name, { keep = false } = {}) {
   }
   paintMini(); paintThemeColor();
 }
-/* go somewhere, then the page, one way in for all: it opens on what was pressed, never on the old place first. A pankti pressed
-   (from) travels to its own line there */
 let going = false;
 export async function read(run, { from, key, idx } = {}) {
   if (going) return; going = true; const free = holdHand();
@@ -82,13 +80,11 @@ export async function read(run, { from, key, idx } = {}) {
     await vt.ready.catch(() => {});
   } finally { going = false; if (from) from.style.viewTransitionName = ""; }
 }
-/* the pankti's own line where it can be seen, else the one at reading height */
 function meet(key, idx) {
   const el = lineEl(key, idx), r = el && el.getBoundingClientRect(); if (r && r.bottom > 60 && r.top < innerHeight - 60) return el;
   const at_ = lineAtY(E.readingY()); return at_ && lineEl(at_.key, at_.idx);
 }
 document.querySelectorAll("#tabs [data-tab]").forEach(b => { b.onclick = () => show(b.dataset.tab); });
-/* a page opened from a result: Back is the results, as they were */
 const onePage = () => ($("topBack").setAttribute("aria-label", One.fromResults() ? One.last ? "Search results" : "Search" : "Home"), resetTo("read", () => show(One.fromResults() ? "search" : "home")));
 One.init({ settled: () => { if (now === "read") { onePage(); paintTitle(); setBars(true); } } });
 function sameSearch() {
@@ -96,15 +92,11 @@ function sameSearch() {
   let n = 0; const t = setInterval(() => { if (now !== "search" || ++n > 60) { clearInterval(t); return; } if ($("searchResults").children.length) { clearInterval(t); $("scrSearch").scrollTop = was.y; } }, 100);
 }
 $("topBack").onclick = () => show(One.fromResults() ? "search" : "home");
-/* the small search found nothing here: the whole one, with the same words */
-/* the page's small search comes once the page stands, or with the first press on it */
 let Find = null, coming = null; const everywhere = q => { show("search"); const i = $("searchInput"); if (i) { i.value = q; i.dispatchEvent(new Event("input", { bubbles: true })); } };
 const finder = () => coming || (coming = import("rg/find.js").then(m => { Find = m; m.init(everywhere); return m; }, () => { coming = null; })), openFind = () => { if (Find) Find.open(); else finder().then(m => { if (m && now === "read") m.open(); }); };
 $("topSearch").onclick = openFind; bus.on("booted", () => { finder(); import("rg/recent.js").catch(() => {}); import("rg/listen.js").catch(() => {}); });
 function render(n) { ({ home: renderHome, library: renderLibrary, search: renderSearch, yours: renderYours })[n]($(EL[n])); }
 const again = n => { if (now === n && !document.activeElement.matches("#screens input")) redraw($(EL[n]), () => render(n)); };
-/* A list drawn again keeps its place, each row's own and the key's. What changed goes over to its new state: a switch
-   slides, a choice fades, a tick lands (DESIGN 7) */
 const keyOf = b => b.dataset.k || ((b.closest("[role=group]") || b).getAttribute("aria-label") || "") + "|" + (b.getAttribute("aria-label") || b.textContent);
 export function redraw(el, draw) {
   const ROWS = ".carousel,.chips,.fonts", y = el.scrollTop, side = [...el.querySelectorAll(ROWS)].map(r => r.scrollLeft), was = new Map(), foc = el.contains(document.activeElement) && document.activeElement !== el ? keyOf(document.activeElement) : null, all = () => el.querySelectorAll(".switch,.seg button,.tickbox");
@@ -115,19 +107,17 @@ export function redraw(el, draw) {
   if (sw.length + sg.length) { sw.forEach(b => b.setAttribute("aria-checked", was.get(keyOf(b)))); sg.forEach(b => b.classList.toggle("on")); void el.offsetWidth; sw.forEach(b => b.setAttribute("aria-checked", was.get(keyOf(b)) === "true" ? "false" : "true")); sg.forEach(b => b.classList.toggle("on")); }
   if (foc && !el.contains(document.activeElement)) { const b = [...el.querySelectorAll("button,a,[tabindex]")].find(x => keyOf(x) === foc); if (b) b.focus({ preventScroll: true }); }
 }
-/* the same two buttons at the top of every screen: the theme, and Settings */
 function tools(box) {
   const t = btn("ic theme-btn", "", nextTheme); paintThemeBtn(t);
   box.append(t, btn("ic", ico("gear"), () => import("rg/sheets.js").then(m => m.openSettings()), { "aria-label": "Settings" })); return box;
 }
 const header = title => { const r = h("div", { class: "ttl-row" }, `<h1 class="ttl">${title}</h1>`); r.appendChild(tools(h("div", { class: "tools" }))); return r; };
-/* a new day starts at 2 in the morning (today.js), with the app open or not */
 let dayWas = dayId() + part();  // and what Home puts forward changes with the part of the day
 const newDay = () => { const d = dayId() + part(); if (d !== dayWas) { dayWas = d; slid = 0; again("home"); again("library"); again("yours"); } };
 setInterval(newDay, 30e3); document.addEventListener("visibilitychange", newDay);
 bus.on("today:len", () => again("home"));
-bus.on("goal", () => { again("home"); again("library"); again("yours"); });  // counted, or changed: the page says it itself (rounds.js)
-/* the round under way has come further: only the figure and the circle change, so a press under way is not taken with it */
+bus.on("goal", () => { again("home"); again("library"); again("yours"); });
+bus.on("learn", () => again("home"));
 bus.on("goal:part", id => {
   const G = goal(id), x = G && goalOf(id), el = EL[now] && $(EL[now]), f = el ? el.querySelectorAll(`.pt[data-g="${id}"]`) : []; if (!x || !el) return;
   if (!f.length || !G.part) { again("home"); again("yours"); return; }
@@ -143,15 +133,11 @@ export async function openBani(id) {
   const h = fromStart(id) && !(!player.paused && player.key === baniKey(id)) && getHead("bani:" + id); if (h) begin(id);  // its last panktis are being played: to them
   await E.openBani(id); if (h) bus.emit("anew", id, h);
 }
-/* a Bani and its day: the circle says how far it has been read today and, pressed,
-   ticks it (read from a gutka, heard elsewhere) or takes the tick back */
 function mark(ids, on, said, day) { const undo = on ? tick(ids, on, day) : setRead(0, day, ids[0]); showFloat(said, [["Undo", undo]], 6000, "nitnem"); }
-/* no goal, and complete that day: "Complete", then "2 complete", the same piece everywhere (DESIGN 5a) */
 export const timesOf = (id, day, s, from = 1) => { const n = timesRead(id, day, s); return n >= from ? numOf(id, day, Rounds.saysDone(n)) : ""; };
 const numOf = (id, day, t) => `<span class="cnt"${day ? ` data-day="${day}"` : ""} data-bani="${id}">${t}</span>`;
 function oneBack(b, day) { const n = timesRead(b.id, day), un = setRead(n - 1, day, b.id); showFloat(`${b.en}, ${n - 1} complete`, [["Undo", un]], 6000, "nitnem"); }
 const tickBtn = (b, done, pct = 0, day) => btn("tickbox", done ? ico("check") : pct ? `<i class="ring" style="--p:${pct}"></i>` : "<i></i>", () => done ? timesRead(b.id, day) > 1 ? oneBack(b, day) : mark([b.id], false, b.en + " is open again", day) : mark([b.id], true, b.en + (day ? " ticked" : " ticked for today"), day), { "data-k": "tick:" + (day || "") + b.id, "aria-pressed": done ? "true" : "false", "aria-label": (done ? day ? "Read: " : "Read today: " : day ? "Tick as read: " : "Tick as read today: ") + b.en });
-/* the goal's Bani: its circle is the day, and pressed it counts one read elsewhere. Beside 5/15, how far that round is */
 const goalOf = (id, day) => {
   if (day && day !== dayOf()) { const G = goal(id), done = countOf(day, id), n = goalTimes(day, id); return aimed(day, id) && (done || G && day >= goalSince(id)) ? { bani: id, n: n || done, done, reached: !n || done >= n, part: 0, pct: n && done && done < n ? Math.max(3, done / n * 100) : 0, sign: n ? `${done}/${n}` : done + (done === 1 ? " time" : " times") } : null; }
   const G = goal(id); return G ? { ...G, pct: G.reached || !(G.done + G.part) ? 0 : Math.max(3, (G.done + G.part / 100) / G.n * 100), sign: `${G.reached ? Math.max(G.done, G.n) : G.round}/${G.n}` } : null;
@@ -169,8 +155,6 @@ export function baniRow(b, t, day) {
   return w;
 }
 const NOW = { morning: "This morning", evening: "This evening", night: "Before sleep" };
-/* Home: the Bani that comes first now, then the others in a row that slides, each
-   with its tick or how far it is. What is read goes to the end of the row */
 let slid = 0;
 function nitnem(t) {
   const P = plan(t), first = P.first, box = h("section", { class: "blk nitnem" }, `<h2><span class="pa">ਨਿਤਨੇਮ</span><small>${P.done ? `${P.done} of ${P.all} today` : NOW[part()] || "Today"}</small></h2>`), chips = h("div", { class: "chips" });
@@ -193,7 +177,6 @@ export function nitnemList(c, day, groups, t) {
   });
   if (now) c.appendChild(btn("row add", `${ico("edit")}<span class="r-t">Choose your Banis</span>`, editNitnem));
 }
-/* a part that folds: what is pressed stays under the finger (data-k names it) */
 export function refold(k, change) {
   const el = $(EL.yours), of = () => el.querySelector(`[data-k="${k}"]`), a = of(), y = a ? a.getBoundingClientRect().top : 0; redraw(el, () => { change(); render("yours"); }); const b = of(); if (b && a) el.scrollTop += b.getBoundingClientRect().top - y;
 }
@@ -213,31 +196,44 @@ const greeted = new Set();
 let slideBy = () => {};
 let drawn = ""; const homeSays = (n, w) => n.outerHTML + (w ? w.outerHTML : "") + JSON.stringify(places().map(x => [x.id, x.key, x.idx, x.first, x.cta, x.count, x.times]));
 let lucky = null, luckyP = null, at = "", heldTill = 0, turnT = 0, stopHero = () => {};
+function learnPlaces() {
+  const raw = ls.get("rg-learn", null), B = raw && raw.banis; if (!B) return [];
+  const d0 = dayOf(), lim = Math.max(1, +own.learnMax || 2), pNow = part();
+  const list = Object.entries(B).filter(([id, r]) => r && !r.done && r.nextText && baniById(id)).sort((a, b) => (b[1].ts || 0) - (a[1].ts || 0)).slice(0, 5)
+    .map(([id, r]) => { const todayN = r.day === d0 ? (r.todayN || 0) : 0; return { id, r, todayN, open: todayN < lim }; });
+  if (!list.length) return [];
+  const due = list.filter(x => x.open), doneToday = list.filter(x => !x.open);
+  const slot = ({ morning: 0, afternoon: 1, evening: 2, night: 3 }[pNow] || 0) % (due.length || 1);
+  const rot = due.slice(slot).concat(due.slice(0, slot));
+  rot.sort((a, b) => (partOfBani(b.id) === pNow) - (partOfBani(a.id) === pNow));
+  return [...rot, ...doneToday].map(x => ({ id: "learn:" + x.id, learn: true, bani: x.id, key: "b:" + x.id, idx: x.r.nextIdx || 0, text: x.r.nextText, by: Array.isArray(x.r.lastFew) ? x.r.lastFew.slice(-3).join("\n") : "", up: true, open: x.open, names: [placeName("b:" + x.id), x.open ? `Learn · ${x.todayN}/${lim} today` : `Learned ${lim}/${lim} today`], cta: x.open ? "Learn" : "Practice" }));
+}
 function places() {
   const c_ = activeCtx(), now_ = c_.startsWith("paath:") && !under().some(p => "paath:" + p.id === c_) ? "free" : c_, t = today(), ids = ["free", ...under().map(p => "paath:" + p.id), ...BANIS.map(b => "bani:" + b.id), ...getFavs().folders.map(f => "fav:" + f.id), ...WORKS.map(w => "text:" + w.id)];
   const later = (id, hd) => id.startsWith("bani:") && waits(id.slice(5), t) && !(hd && hd.ts >= dayStart());
   const read_ = ids.filter(id => id !== now_).map(id => ({ id, hd: getHead(id) })).filter(x => x.hd && x.hd.ts > 1 && (!x.id.startsWith("paath:") || begun(x.hd))).sort((a, b) => b.hd.ts - a.hd.ts);
   const out = [], seen = new Set(), G = goal(), aims = goals().filter(x => !x.reached).sort((a, b) => (b.bani === G.bani) - (a.bani === G.bani)), aim = id => aims.find(x => "bani:" + x.bani === id), done = id => id.startsWith("bani:") && !aim(id) && over(id.slice(5), t);
-  /* a Bani opens as its name in the list does: at its place, or the screen it was left on */
+  const lrn = learnPlaces(), cap = MAX_PLACES + lrn.length;
   const at_ = id => { const { idx, pv } = placeOf(id, t), on = idx > 0; return { id: "bani:" + id, bani: id, key: "b:" + id, idx, first: !on, pv, names: [placeName("b:" + id), ctxName("bani:" + id)], cta: on ? "Continue" : "Begin" }; };
   if (done(now_)) { const n = nextBani(now_.slice(5), t); if (n) { const x = at_(n); seen.add(x.key + ":" + x.idx); out.push(x); } }
   [{ id: now_, hd: getHead(now_) }, ...read_].forEach(({ id, hd }) => {
     if (done(id) || later(id, hd) || out.some(x => x.id === id)) return;
     const key = hd ? headKey(hd) : angKey(1), idx = hd ? hd.idx : 0, k = key + ":" + idx;
-    if (seen.has(k) || out.length >= MAX_PLACES) return; seen.add(k);
+    if (seen.has(k) || out.length >= cap) return; seen.add(k);
     const fresh = !hd || !(hd.ts > 1), raag = id === "free" && key.startsWith("a:") ? partOf(+key.slice(2))[1] : ctxName(id);
     out.push({ id, key, idx, first: fresh, pv: hd && hd.pv, names: [placeName(key), raag], cta: fresh ? "Begin" : id === "fav:" + REVIEW ? "Go to Review" : "Continue" });
   });
   const nx = plan(t).first, bx = nx && "bani:" + nx;
   if (nx && !out.some(x => x.id === bx)) out.splice(1, 0, at_(nx));
-  /* each daily goal, till the day's number is reached; the one under way first */
   aims.filter(g => !waits(g.bani, t)).reverse().forEach(g => { if (!out.some(x => x.id === "bani:" + g.bani)) out.splice(1, 0, at_(g.bani)); });
   out.forEach(x => { const g = aim(x.id); if (g) Object.assign(x, at_(g.bani), { count: [g.round, g.n, g.part] }); else if (x.id.startsWith("bani:")) x.times = timesOf(x.id.slice(5), undefined, t[x.id.slice(5)]); });
+  if (lrn.length) {
+    if (lrn[0].open && (part() === "afternoon" || !nx)) { out.unshift(lrn[0]); out.splice(Math.min(2, out.length), 0, ...lrn.slice(1)); }
+    else out.splice(Math.min(1, out.length), 0, ...lrn);
+  }
   if (!out.length) out.push({ id: "free", key: angKey(1), idx: 0, first: true, names: [placeName(angKey(1)), partOf(1)[1]], cta: "Begin" });
   return out;
 }
-/* a personal hukam: a shabad from anywhere in Sri Guru Granth Sahib Ji, whole (in a Vaar the saloks with
-   their pauri), opened by itself at its beginning as a Search result is; its first pankti stands on Home */
 function draw() {
   return luckyP || (luckyP = (async () => {
     for (let n = 0; n < 8; n++) {
@@ -282,13 +278,11 @@ function renderHome(el) {
     else { if (had) { s.j = had[1]; put(s, had[0], [], { by: had[2], up: had[3] === 3 }); if (had.length > 2 && !fav) return; }
       else if (d.pv) put(s, d.pv); const get = () => (fav ? Fo().then(async m => await m.at(d.key, d.idx, d.pv) || m.ready()) : Promise.resolve()).then(x => x || getItem(d.key)).then(x => { if (s.d === d) show_(x); }).catch(() => {}); slides.length ? later(s.box, get) : get(); }
   }
-  /* in Review, the words marked there: each as its text and which of the same words it is */
-  function marked(l) {
+    function marked(l) {
     const W = l.mw && l.mw.length ? (l.words || []).map(w => cleanText(w.word)) : [];
     return W.length ? l.mw.filter(n => W[n]).map(n => W[n] + "/" + W.slice(0, n).filter(x => x === W[n]).length) : [];
   }
-  /* what is noted with it (note.js) stands over or under it, quieter */
-  function put(s, text, marks = [], n = {}) {
+    function put(s, text, marks = [], n = {}) {
     const ws = cleanText(text).replace(/ (?=[॥।੦-੯]+( |$))/g, "\u00a0").split(" "), seen = {}, html = ws.map(w => { const t = w.split("\u00a0")[0], n = seen[t] = (seen[t] ?? -1) + 1, on = marks.includes(t + "/" + n); return `<span>${(on ? `<mark>${esc(t)}</mark>` + esc(w.slice(t.length)) : esc(w)).replace(/\u00a0(\S+)$/, '\u00a0<i class="dn">$1</i>')}</span>`; }).join(" ");
     const by = n.by ? n.by.split("\n").map(x => `<small>${esc(cleanText(x))}</small>`).join("") : "", all = by ? (n.up ? by : "") + `<span class="own">${html}</span>` + (n.up ? "" : by) : html, len = ws.length + (by ? Math.round(n.by.split(/\s/).length / 2) : 0);
     if (s.html === all) return; s.html = all; s.words = len;
@@ -297,10 +291,9 @@ function renderHome(el) {
     if (by) requestAnimationFrame(() => trim(s));
     if (slides[i] === s) { arrive(s); wait(); }
   }
-  /* no room for all: under his line it is cut at its end, over it left off whole (SPEC 7.6) */
   function trim(s) {
     const e = s.line, full = () => e.clientHeight && e.scrollHeight > e.clientHeight + 2, up = e.firstChild.tagName === "SMALL"; let x;
-    while (full() && (x = e.querySelector("small:last-of-type"))) { const w = x.textContent.replace(/ …$/, "").split(" "); w.pop(); if (up) e.querySelectorAll("small").forEach(y => y.remove()); else if (w.length) x.textContent = w.join(" ") + " …"; else { x.remove(); const l = e.querySelector("small:last-of-type"); if (l) l.textContent += " …"; } }
+    while (full() && (x = e.querySelector(up && s.d.learn ? "small" : "small:last-of-type"))) { const w = x.textContent.replace(/ …$/, "").split(" "); w.pop(); if (up) { if (s.d.learn) x.remove(); else e.querySelectorAll("small").forEach(y => y.remove()); } else if (w.length) x.textContent = w.join(" ") + " …"; else { x.remove(); const l = e.querySelector("small:last-of-type"); if (l) l.textContent += " …"; } }
   }
   /* a pankti comes a word at a time, once */
   function arrive(s) {
@@ -309,10 +302,9 @@ function renderHome(el) {
     /* the first, as the app opens, is all there within a third of a second */
     const all = [...s.line.querySelectorAll(":scope>:not(.own),.own>*")], first = greeted.size === 1; if (first) s.line.classList.add("at-once"); all.forEach((w, n) => { w.classList.add("come"); w.style.animationDelay = (first ? n * Math.min(12, 120 / all.length) : 120 + n * 90) + "ms"; });
   }
-  /* the button carries the pankti to its own place on the page, every time: the
-     place is made ready first where it is not already there */
   function carry() {
-    const s = slides[i], { d, line } = s, here = d.id === activeCtx() && !(d.bani && d.first), hd = here && getHead(), key = hd ? headKey(hd) : d.key, idx = () => hd ? getHead().idx : s.j; hold();
+    const s = slides[i], { d, line } = s; if (d.learn) { hold(); read(() => openBani(d.bani).then(() => import("rg/learn.js").then(m => m.startLearn(d.bani))), { from: line.querySelector(".own") || line, key: d.key, idx: () => d.idx }); return; }
+    const here = d.id === activeCtx() && !(d.bani && d.first), hd = here && getHead(), key = hd ? headKey(hd) : d.key, idx = () => hd ? getHead().idx : s.j; hold();
     const run = !here ? () => d.id === "any" ? openHukam(d) : d.bani ? openBani(d.bani) : E.enterCtx(d.id) : null;
     read(run, { from: line.querySelector(".own") || line, key: d.bani && !here ? null : key, idx }).then(() => { if (here) E.evaluate(); });
   }
@@ -321,10 +313,7 @@ function renderHome(el) {
     slides.forEach((x, k) => { x.dot.classList.toggle("on", k === i); x.dot.setAttribute("aria-current", k === i ? "true" : "false"); });
     go.textContent = s.d.cta; arrive(s); wait();
   }
-  /* by itself: the pankti fades, the next one arrives. Never while a hand is on
-     it, soon after one, while Home is covered or scrolled away, or with reduced
-     motion asked for */
-  const free = () => slides.length > 1 && !calm() && now === "home" && !document.hidden && !body.classList.contains("sheet-on") && el.scrollTop < 60;
+    const free = () => slides.length > 1 && !calm() && now === "home" && !document.hidden && !body.classList.contains("sheet-on") && el.scrollTop < 60;
   function wait() {
     clearTimeout(turnT); dots.classList.remove("auto");
     if (!free()) return;
@@ -396,8 +385,6 @@ function below(page, nit) {
   page.appendChild(h("p", { class: "foot" }, "ReadGurbani, on the Gurbani Reader’s texts, audio and word timings."));
 }
 const TIE = [/ (?=(<\w+>)?[॥।])/g, "\u00a0"];      // a dandi never begins a row (tie.js, for all the rest)
-/* the pankti a Sehaj Paath stands at: two rows at most, cut after a whole word,
-   with the words Review has marked in it */
 async function paathLine(el, key, idx, pv) {
   const fit = () => { if (!el.clientHeight || el.scrollHeight <= el.clientHeight + 2) return; const all = [...el.childNodes]; el.append("…"); while (all.length && el.scrollHeight > el.clientHeight + 2) all.pop().remove(); const l = el.childNodes[el.childNodes.length - 2]; if (l && l.nodeType === 3 && !l.data.trim()) l.remove(); };
   const put = text => { const rv = favById(REVIEW), e = rv && rv.items.find(x => x.parts.some(p => p.key === key && p.from <= idx && idx <= p.to)), it = peekItem(key), l = it && it.lines[idx], ws = e && l && e.parts[0].from === idx ? entryWords(e).map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")) : [];
@@ -406,9 +393,7 @@ async function paathLine(el, key, idx, pv) {
   if (peekItem(key)) { all(peekItem(key)); return; } if (had) put(asOne({ text: had[0], by: had[2], up: had[3] === 3 })); else if (pv) put(pv); if (!had || had.length < 3 || marked) later(el, () => load(key).then(all));
 }
 const Fo = () => import("rg/folders.js");
-/* a saved pankti in its folder; in Review the set that has it */
 export const openAt = (id, eid) => Fo().then(m => id === REVIEW && m.turn(eid)).catch(() => {}).then(() => E.openFavAt(id, eid));
-/* a saved pankti with the words marked in it lit, here and in a folder's list */
 export function fillEntry(el, e, when = (x, f) => f()) {
   const p = e.parts[0], marks = e.parts.reduce((a, x) => a + x.to - x.from + 1, 0) === 1 ? entryWords(e) : [];
   const put = it => { const at = it.lines.findIndex((x, i) => i >= p.from && i <= p.to && !x.hdr), i = at < 0 ? p.from : at, l = it.lines[i]; if (!l) return; const w = marks.map(i => l.words[i] && l.words[i].word.replace(/[;,.]$/, "")); el.innerHTML = cleanText(w.length ? l.text : asOne(noted(p.key, i, it))).split(" ").map(x => w.includes(x) ? `<mark>${esc(x)}</mark>` : esc(x)).join(" ").replace(...TIE); };
@@ -488,8 +473,7 @@ function renderSearch(el) {
   const inp = el.querySelector("#searchInput"), mic = el.querySelector("#searchMic"), st = all.querySelector("#searchStatus"), nums = h("div", { id: "numBox" }), put = q => { inp.value = q; inp.dispatchEvent(new Event("input", { bubbles: true })); };
   inp.placeholder = "A line, or an Ang number"; inp.enterKeyHint = "search"; mic.innerHTML = ico("mic"); const x = btn("ic sx", ico("close"), () => { put(""); inp.focus(); }, { "aria-label": "Clear" }); mic.before(x); mic.parentNode.insertAdjacentHTML("afterbegin", ico("search"));
   st.before(nums); const count = () => import("rg/numbers.js").then(m => { all.classList.toggle("by-n", m.show(nums, inp.value, small)); }).catch(() => {}); inp.addEventListener("input", count); count();
-  /* before anything is typed: a personal hukam, and what was searched for lately */
-  const first = h("div"), c = h("div", { class: "day-c hukam" }), late = h("section", { class: "blk" }); c.appendChild(btn("row", `<span class="r-t"><b>Personal hukam</b><span>A shabad from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam)); first.append(c, late); pg.appendChild(first);
+    const first = h("div"), c = h("div", { class: "day-c hukam" }), late = h("section", { class: "blk" }); c.appendChild(btn("row", `<span class="r-t"><b>Personal hukam</b><span>A shabad from Sri Guru Granth Sahib Ji</span></span>${ico("chev-r")}`, hukam)); first.append(c, late); pg.appendChild(first);
   import("rg/recent.js").then(m => m.recent(late, put)).catch(() => {});
   import("rg/listen.js").then(m => m.attach(all, el)).catch(() => {});  // until it is there the mic is the reader's own
   const see = () => { const v = inp.dataset.heard; first.hidden = !!(inp.value.trim() || v || mic.classList.contains("listening")); x.hidden = !(inp.value || v); st.hidden = !st.textContent || !inp.value.trim() && /^(Type a few|Loading)/.test(st.textContent); }; inp.addEventListener("input", see); inp.addEventListener("heard", see); see(); if (window.MutationObserver) new MutationObserver(see).observe(st, { childList: true });
@@ -497,7 +481,6 @@ function renderSearch(el) {
   if (matchMedia("(hover:hover)").matches) inp.focus();
 }
 
-/* keys, on a computer: left and right move Home's preview, Ctrl or Cmd with F opens Search */
 export function keyFor(e, { screen, sheet }) {
   const t = e.target, mod = e.ctrlKey || e.metaKey, k = String(e.key).toLowerCase();
   if (e.defaultPrevented || sheet || screen === "boot" || e.altKey || e.shiftKey || t && t.matches && t.matches("input, textarea, select, [contenteditable]")) return "";

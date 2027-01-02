@@ -174,8 +174,128 @@ async function nextLines(key, idx, passedIt, n = 5) {
 }
 async function getReg() { if (!swReg && "serviceWorker" in navigator) swReg = await navigator.serviceWorker.ready.catch(() => null); return swReg; }
 const pCache = new WeakMap(), PA_DIG = d => String(d).replace(/[\u0a66-\u0a6f]/g, c => c.charCodeAt(0) - 0x0a66);
-const tagLine = p => (p.no ? (/^\d+$/.test(p.no) ? p.no + ". " : p.no + " · ") : "") + p.line;
-const bar = pct => { const f = Math.max(0, Math.min(10, Math.round(pct * 10))); return "▰".repeat(f) + "▱".repeat(10 - f); };
+const numPre = p => p.no ? (/^\d+$/.test(p.no) ? p.no + ". " : p.no + " · ") : "";
+const tagLine = p => numPre(p) + p.line;
+const fmtSec = s => { const n = Math.max(0, Math.round(s || 0)); return Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0"); };
+const vlcBar = (pct, posSec, dur) => { const N = 12, k = Math.max(0, Math.min(N, Math.round(Math.max(0, Math.min(1, pct)) * N))); return fmtSec(posSec) + "  " + "━".repeat(k) + "●" + "─".repeat(N - k) + "  " + fmtSec(dur); };
+const hasImgApi = () => typeof window.Notification === "function" && window.Notification.prototype && "image" in window.Notification.prototype;
+let cardCv = null;
+function pill(ctx, x, y, w, h, r) {
+  const rad = Math.min(r, w / 2, h / 2);
+  ctx.beginPath(); ctx.moveTo(x + rad, y); ctx.arcTo(x + w, y, x + w, y + h, rad); ctx.arcTo(x + w, y + h, x, y + h, rad); ctx.arcTo(x, y + h, x, y, rad); ctx.arcTo(x, y, x + w, y, rad); ctx.closePath();
+}
+function cardPalette() {
+  const cl = document.documentElement.classList, cs = getComputedStyle(document.documentElement);
+  const v = (k, fb) => (cs.getPropertyValue(k) || "").trim() || fb;
+  const gurFont = v("--gur-font", '"Noto Sans Gurmukhi","Anek Gurmukhi",sans-serif');
+  const uiFont = v("--ui", 'system-ui,-apple-system,Roboto,"Segoe UI",sans-serif');
+  if (cl.contains("night")) {
+    const ink = v("--ink", "#5c564a"), mark = v("--mark", "#928876"), acc = v("--headu", "#b3883b");
+    return { gurFont, uiFont, bg: "#000000", cur: mark, muted: ink, next: ink, meta: ink, rule: "rgba(190,175,150,0.14)", accent: acc, track: "rgba(190,175,150,0.18)", pillBg: "rgba(190,175,150,0.12)" };
+  }
+  if (cl.contains("sepia")) return cl.contains("sepia-2")
+    ? { gurFont, uiFont, bg: "#17120B", cur: "#F2E7D3", muted: "rgba(205,189,160,0.56)", next: "rgba(205,189,160,0.66)", meta: "#A9987B", rule: "rgba(238,227,205,0.14)", accent: "#E6A94E", track: "rgba(238,227,205,0.18)", pillBg: "rgba(230,169,78,0.15)" }
+    : { gurFont, uiFont, bg: "#F7F2E9", cur: "#241A0E", muted: "rgba(77,63,45,0.60)", next: "rgba(77,63,45,0.70)", meta: "#6E5B43", rule: "rgba(74,56,28,0.14)", accent: "#A86200", track: "rgba(74,56,28,0.16)", pillBg: "rgba(156,98,0,0.12)" };
+  if (cl.contains("legacy")) return cl.contains("dark")
+    ? { gurFont, uiFont, bg: "#202020", cur: "#FFFFFF", muted: "rgba(255,255,255,0.56)", next: "rgba(255,255,255,0.66)", meta: "#BDBDBD", rule: "rgba(255,255,255,0.16)", accent: "#F3D43A", track: "rgba(255,255,255,0.20)", pillBg: "rgba(243,212,58,0.15)" }
+    : { gurFont, uiFont, bg: "#0C48A9", cur: "#FFFFFF", muted: "rgba(255,255,255,0.62)", next: "rgba(255,255,255,0.70)", meta: "#CDDCF5", rule: "rgba(255,255,255,0.18)", accent: "#F3D43A", track: "rgba(255,255,255,0.22)", pillBg: "rgba(243,212,58,0.16)" };
+  if (cl.contains("dark")) return { gurFont, uiFont, bg: "#0D1B38", cur: "#EEF2FA", muted: "rgba(182,199,232,0.58)", next: "rgba(182,199,232,0.68)", meta: "#9AB0DA", rule: "rgba(200,216,255,0.15)", accent: "#FFDE49", track: "rgba(200,216,255,0.18)", pillBg: "rgba(255,222,73,0.15)" };
+  return { gurFont, uiFont, bg: "#1E4A96", cur: "#FFFFFF", muted: "rgba(255,255,255,0.60)", next: "rgba(255,255,255,0.68)", meta: "rgba(211,222,241,0.86)", rule: "rgba(255,255,255,0.16)", accent: "#FFDE49", track: "rgba(255,255,255,0.22)", pillBg: "rgba(255,222,73,0.16)" };
+}
+function fitOne(ctx, text, maxW) {
+  if (!text || ctx.measureText(text).width <= maxW) return text || "";
+  const chars = [...text]; while (chars.length > 1 && ctx.measureText(chars.join("").trimEnd() + "…").width > maxW) chars.pop();
+  return chars.join("").trimEnd() + "…";
+}
+function splitTwo(ctx, text, maxW) {
+  const raw = (text || "").trim().split(/\s+/).filter(Boolean), words = [];
+  for (const w of raw) { if (words.length && /^॥[\u0a66-\u0a6f]*॥?$/.test(w)) words[words.length - 1] += " " + w; else words.push(w); }
+  if (words.length < 2) return [fitOne(ctx, text, maxW)];
+  let best = null, bestDiff = Infinity;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" "), b = words.slice(i).join(" "), wa = ctx.measureText(a).width, wb = ctx.measureText(b).width;
+    if (wa <= maxW && wb <= maxW) { const d = Math.abs(wa - wb); if (d < bestDiff) { bestDiff = d; best = [a, b]; } }
+  }
+  if (best) return best;
+  let a = words[0], k = 1;
+  while (k < words.length - 1 && ctx.measureText(a + " " + words[k]).width <= maxW) a += " " + words[k++];
+  return [fitOne(ctx, a, maxW), fitOne(ctx, words.slice(k).join(" "), maxW)];
+}
+export function renderCard(disp) {
+  if (!disp || typeof document === "undefined" || !document.createElement) return "";
+  try {
+    if (!cardCv) { cardCv = document.createElement("canvas"); cardCv.width = 720; cardCv.height = 360; }
+    const ctx = cardCv.getContext && cardCv.getContext("2d"); if (!ctx || !cardCv.toDataURL) return "";
+    const W = 720, H = 360, P = cardPalette(), pct = Math.max(0, Math.min(1, disp.pct != null ? disp.pct : disp.dur > 0 ? disp.posSec / disp.dur : 0));
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
+    ctx.textBaseline = "middle";
+    // Top strip: place on left, optional paurhi label + round pill on right
+    let rightX = 676;
+    if (disp.round) {
+      ctx.font = `600 13px ${P.uiFont}`;
+      const rw = Math.max(46, Math.ceil(ctx.measureText(disp.round).width) + 20), rx = rightX - rw;
+      ctx.fillStyle = P.pillBg; pill(ctx, rx, 24, rw, 24, 12); ctx.fill();
+      ctx.fillStyle = P.accent; ctx.textAlign = "center"; ctx.fillText(disp.round, rx + rw / 2, 36.5);
+      rightX = rx - 12;
+    }
+    if (disp.paurhiNo) {
+      const lbl = /^\d+$/.test(disp.paurhiNo) ? "Paurhi " + disp.paurhiNo : disp.paurhiNo;
+      ctx.font = `600 14px ${P.uiFont}`; ctx.fillStyle = P.meta; ctx.textAlign = "right"; ctx.fillText(lbl, rightX, 36.5);
+      rightX -= ctx.measureText(lbl).width + 16;
+    }
+    if (disp.place) {
+      ctx.font = `600 15px ${P.gurFont}`; ctx.fillStyle = P.meta; ctx.textAlign = "left";
+      ctx.fillText(fitOne(ctx, disp.place, Math.max(120, rightX - 44)), 44, 36);
+    }
+    // Previous paurhi + hairline
+    if (disp.prevText) {
+      ctx.font = `500 18px ${P.gurFont}`; ctx.fillStyle = P.muted; ctx.textAlign = "center";
+      ctx.fillText(fitOne(ctx, disp.prevText, 620), 360, 84);
+      ctx.fillStyle = P.rule; ctx.fillRect(220, 112, 280, 1);
+    }
+    // Current paurhi (hero middle)
+    const pre = disp.curPre || "", line = disp.curLine || "", full = pre + line, maxHero = 628;
+    const drawMixed = (text, cy, drawPre) => {
+      const wp = drawPre && pre ? ctx.measureText(pre).width : 0, wl = ctx.measureText(text).width, x0 = 360 - (wp + wl) / 2;
+      ctx.textAlign = "left";
+      if (wp) { ctx.fillStyle = P.accent; ctx.fillText(pre, x0, cy); }
+      ctx.fillStyle = P.cur; ctx.fillText(text, x0 + wp, cy);
+    };
+    ctx.font = `700 32px ${P.gurFont}`;
+    if (ctx.measureText(full).width <= maxHero) drawMixed(line, 174, true);
+    else {
+      ctx.font = `700 27px ${P.gurFont}`;
+      if (ctx.measureText(full).width <= maxHero) drawMixed(line, 174, true);
+      else {
+        ctx.font = `700 24px ${P.gurFont}`;
+        const rows = splitTwo(ctx, full, maxHero);
+        if (rows.length === 1) drawMixed(line, 174, true);
+        else {
+          const r0 = rows[0], hasPre = pre && r0.startsWith(pre);
+          drawMixed(hasPre ? r0.slice(pre.length) : r0, 156, hasPre);
+          ctx.fillStyle = P.cur; ctx.textAlign = "center"; ctx.fillText(rows[1], 360, 194);
+        }
+      }
+    }
+    // Hairline + next paurhi
+    if (disp.nextText) {
+      ctx.fillStyle = P.rule; ctx.fillRect(220, 232, 280, 1);
+      ctx.font = `500 18px ${P.gurFont}`; ctx.fillStyle = P.next; ctx.textAlign = "center";
+      ctx.fillText(fitOne(ctx, disp.nextText, 620), 360, 260);
+    }
+    // VLC-style scrubber progress bar
+    const by = 316, x0 = 98, x1 = 622, bw = x1 - x0, bh = 5, kx = x0 + pct * bw;
+    ctx.font = `600 14px ${P.uiFont}`; ctx.fillStyle = P.meta;
+    ctx.textAlign = "left"; ctx.fillText(fmtSec(disp.posSec), 44, by + 0.5);
+    ctx.textAlign = "right"; ctx.fillText(fmtSec(disp.dur), 676, by + 0.5);
+    ctx.fillStyle = P.track; pill(ctx, x0, by - bh / 2, bw, bh, bh / 2); ctx.fill();
+    if (kx > x0 + 0.5) { ctx.fillStyle = P.accent; pill(ctx, x0, by - bh / 2, Math.max(bh, kx - x0), bh, bh / 2); ctx.fill(); }
+    ctx.fillStyle = P.bg; ctx.beginPath(); ctx.arc(kx, by, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = P.accent; ctx.beginPath(); ctx.arc(kx, by, 6.5, 0, Math.PI * 2); ctx.fill();
+    return cardCv.toDataURL("image/png");
+  } catch { return ""; }
+}
 function paurhisOf(it) {
   if (!it || !it.sectionStarts || !it.sectionStarts.length) return [];
   const hit = pCache.get(it); if (hit) return hit;
@@ -215,36 +335,44 @@ function noteDue(pos, now, force) {
 }
 async function lockDisplay(pos) {
   const it = pos.it || peekItem(pos.key) || await getItem(pos.key).catch(() => null); if (!it) return null;
-  const p = paurhiOf(it, pos.idx), r = Rounds.on(pos.key) && Rounds.label(), pre = r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "";
+  const p = paurhiOf(it, pos.idx), r = Rounds.on(pos.key) && Rounds.label(), round = r ? (r.n ? r.no + "/" + r.n : String(r.no)) : "", pre = round ? round + " · " : "";
   const dur = Math.max(1, p.words / v), lineW = it.lines[pos.idx] ? count(it.lines[pos.idx]) : 0, intoLine = pos.remW != null ? Math.max(0, lineW - pos.remW) : 0, posSec = Math.max(0, Math.min(dur, Math.max(0, p.words - p.rem + intoLine) / v)), pct = Math.max(0, Math.min(1, posSec / dur));
+  const compactBody = vlcBar(pct, posSec, dur), place = placeName(pos.key);
   if (p.real) {
-    const curT = tagLine(p), prevP = p.pi > 0 ? p.list[p.pi - 1] : null;
+    const curPre = numPre(p), curT = curPre + p.line, prevP = p.pi > 0 ? p.list[p.pi - 1] : null;
     let nextP = p.pi + 1 < p.list.length ? p.list[p.pi + 1] : null;
     if (!nextP) { const nk = nextKey(pos.key), nIt = nk && peekItem(nk), nl = nIt && paurhisOf(nIt); if (nl && nl.length) nextP = nl[0]; }
+    const prevText = prevP ? tagLine(prevP) : "", nextText = nextP ? tagLine(nextP) : "";
     const rows = [];
-    if (prevP) rows.push("↑ " + tagLine(prevP), "────────────");
-    rows.push("▶ " + curT);
-    if (nextP) rows.push("────────────", "↓ " + tagLine(nextP));
-    rows.push(bar(pct));
+    if (prevText) rows.push(prevText, "────────");
+    rows.push("▸ " + curT);
+    if (nextText) rows.push("────────", nextText);
+    rows.push(compactBody);
     const bodyStart = pos.idx <= p.start ? p.start + 1 : pos.idx, bodyLines = await nextLines(pos.key, bodyStart, it, 1);
-    return { title: pre + curT, body: rows.join("\n"), artist: bodyLines[0] || (nextP ? "↓ " + tagLine(nextP) : placeName(pos.key)), dur, posSec };
+    return { title: pre + curT, body: rows.join("\n"), compactBody, textBody: rows.join("\n"), artist: bodyLines[0] || (nextText || place), dur, posSec, pct, place, round, paurhiNo: p.no || "", prevText, curPre, curLine: p.line, nextText };
   }
   const lines = await nextLines(pos.key, pos.idx, it, 5); if (!lines.length) return null;
-  return { title: pre + lines[0], body: [...lines.slice(1, 4), bar(pct)].join("\n"), artist: lines[1] || placeName(pos.key), dur, posSec };
+  const prevText = pos.idx > 0 && it.lines[pos.idx - 1] ? cleanText(it.lines[pos.idx - 1].text).trim() : "", curLine = lines[0], nextText = lines[1] || "";
+  const textBody = [...lines.slice(1, 4), compactBody].join("\n");
+  return { title: pre + curLine, body: textBody, compactBody, textBody, artist: nextText || place, dur, posSec, pct, place, round, paurhiNo: "", prevText, curPre: "", curLine, nextText };
 }
 async function pushNote(pos, force = false) {
   if (!pos) return 0;
   const sig = pos.key + "/" + pos.idx, disp = await lockDisplay(pos); if (!disp) return 0;
   if (sig !== lastMedia || force) { lastMedia = sig; paintRollMedia(pos, disp); }
   else if (disp.dur > 0) paintRollMedia(pos, disp);
-  const noteSig = disp.title + "\n" + disp.body;
+  const noteSig = disp.title + "\n" + disp.compactBody;
   if (!canNote() || !force && noteSig === lastNote) return 0;
   const now = Date.now(), due = noteDue(pos, now, force); if (!due.send) return due.defer || 0;
   lastNote = noteSig; lastNoteT = now; lastPaurhi = due.paurhiSig;
   try {
     const reg = await getReg(); if (!reg) return 0;
-    if (reg.showNotification) await reg.showNotification(disp.title, { tag: "rg-roll", body: disp.body, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }] });
-    else if (reg.active) reg.active.postMessage({ rgRoll: { title: disp.title, body: disp.body } });
+    const img = hasImgApi() ? renderCard(disp) : "", body = img ? disp.compactBody : disp.textBody;
+    const icon = new URL("icons/icon-192.png", location.href).href, actions = [{ action: "refresh", title: "Refresh" }, { action: "stop", title: "Stop scrolling" }];
+    if (reg.showNotification) {
+      try { await reg.showNotification(disp.title, { tag: "rg-roll", body, silent: true, renotify: false, icon, ...(img ? { image: img } : {}), actions }); }
+      catch { if (img) await reg.showNotification(disp.title, { tag: "rg-roll", body: disp.textBody, silent: true, renotify: false, icon, actions }); }
+    } else if (reg.active) reg.active.postMessage({ rgRoll: { title: disp.title, body, ...(img ? { image: img } : {}) } });
   } catch {}
   return 0;
 }
