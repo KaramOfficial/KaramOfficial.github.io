@@ -107,7 +107,7 @@ async function goRound({ pos, idx }) {
 }
 bus.on("round:cross", () => {
   if (E.handReading() && !covered()) { const p = Rounds.place(), at = lineAtY(E.readingY()); if (p && at && !tooFar(p.el)) nextRound(p, at); }
-  const r = Rounds.label(); if (r && hidden && !covered()) whisper(placeName(headKey(getHead())) + " " + r.no + "/" + r.n);
+  const r = Rounds.label(); if (r && hidden && !covered()) whisper(placeName(headKey(getHead())) + " " + (r.n ? r.no + "/" + r.n : r.no));
 });
 /* the place is where the voice stopped, or a jump landed, until a hand moves the page: just
    over a Bani's end the page still shows the last lines of the one before */
@@ -151,7 +151,7 @@ export function ctxName(ctx = activeCtx()) {
 let viewed = null, whisperT = 0;
 export function paintTitle(key = E.viewedItemKey() || (getHead() && headKey(getHead()))) {
   if (!key) return;
-  const r = Rounds.on(key) && Rounds.label(); $("ttPlace").textContent = placeName(key); { const t = One.viewing() ? "Shabad" : r ? r.no + "/" + r.n : ctxName(), e = $("ttName"); if (e.textContent !== t) e.textContent = t; e.classList.toggle("cnt", !!r && !One.viewing()); }
+  const r = Rounds.on(key) && Rounds.label(); $("ttPlace").textContent = placeName(key); { const t = One.viewing() ? "Shabad" : r ? (r.n ? r.no + "/" + r.n : String(r.no)) : ctxName(), e = $("ttName"); if (e.textContent !== t) e.textContent = t; e.classList.toggle("cnt", !!r && !One.viewing()); }
 }
 /* crossing into another Ang or Bani with the controls away: its name, softly, for a moment */
 function trackView() {

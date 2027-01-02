@@ -6,17 +6,14 @@ import { getHead } from "gr/store.js";
 import { peekItem } from "gr/data.js";
 import { walking } from "gr/engine.js";
 import { addRange, rangeCount } from "gr/history.js";
-import { dayStart, closed, today, dayState, tick, lenOf, setCounts, atEnd, ended, setEnd, leapt, noLeap } from "rg/today.js";
+import { dayStart, closed, today, dayState, tick, lenOf, setCounts, atEnd, ended, setEnd, leapt, noLeap, part, mySet } from "rg/today.js";
 import { dayOf, dayOn, sinceOf, setSince, timesOn, timesFrom, setTimes, markOf, setMark } from "rg/days.js";
 import * as Rounds from "rg/rounds.js";
 
-const MAX = 108, OLD = 6 * 3600e3;  // a round left longer than this over a day's edge is not gone on with
-/* {bani: {n, at, ts}}. n: how many a day, 0 once stopped; at: since when, its place among them; ts: the last change;
-   old: the one goal of r1.72 and before, not yet spoken of with the account */
+const MAX = 108, OLD = 6 * 3600e3;
 let changed = ls.get("rg-goal-ts", ls.get("rg-goal", null) ? 1 : 0) || 0, L = ls.get("rg-goals", null);
 if (!L || typeof L !== "object") { const g = ls.get("rg-goal", null); L = g && g.bani ? { [g.bani]: { n: g.n, at: changed, ts: changed, old: 1 } } : {}; ls.set("rg-goals", L); }
-let days = ls.get("rg-goal-days", {}) || {}, others = ls.get("rg-goal-others", {}) || {};  // {day:{bani:n}}: counted here, and by each other device; every Bani, a goal or not (from r1.112)
-/* {bani: {d, r:[[from,to]], b, at, tail}}: gone by of each Bani's round under way since its last one; b: when it began; tail: it is counted, its last panktis still run */
+let days = ls.get("rg-goal-days", {}) || {}, others = ls.get("rg-goal-others", {}) || {};
 let R = ls.get("rg-goal-rounds", null); if (!R || typeof R !== "object") { const r = ls.get("rg-goal-round", null); R = r && r.bani ? { [r.bani]: r } : {}; }
 export { dayOf };
 const isOn = id => !!(id && L[id] && L[id].n > 0 && baniById(id)), ids = () => Object.keys(L).filter(isOn).sort((a, b) => L[a].at - L[b].at || (a < b ? -1 : 1));
@@ -125,12 +122,12 @@ let last = null;
 bus.on("head", (c, h, o) => { if (!last || c !== "bani:" + last.id || o && (o.follow || o.remote) || !walking() || !(h.idx < last.idx - 3)) return; const un = last.un; last = null; noLeap(); un(); });
 /* a round counts once: at its end, or as he goes on into the next, however he got there (DESIGN 5e) */
 function over(id, pos, begun, idx) {
-  if (!isOn(id)) { const m = markOf(dayOf(), id), had = !countOf(dayOf(), id) && m && m[0] > 0 && m[1] < begun; saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), tail: true }); const d = dayOf(), k = had ? 2 : 1; last = leapt(id) ? { id, idx: idx ?? lenOf(id), un: () => { setEnd(id); saveRound(id, null); setMark(d, id, m ? m[0] : 0); addRound(-k, d, id); } } : null; setMark(d, id, 2); addRound(k, d, id); return; }  // ticked before it: that was the first
+  if (!isOn(id)) { const m = markOf(dayOf(), id), had = !countOf(dayOf(), id) && m && m[0] > 0 && m[1] < begun; saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), tail: true }); const d = dayOf(), k = had ? 2 : 1; last = leapt(id) ? { id, idx: idx ?? lenOf(id), un: () => { setEnd(id); saveRound(id, null); setMark(d, id, m ? m[0] : 0); addRound(-k, d, id); } } : null; if (Rounds.on("b:" + id)) Rounds.counted(pos); setMark(d, id, 2); addRound(k, d, id); return; }  // ticked before it: that was the first
   saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), tail: true }); if (Rounds.on("b:" + id)) Rounds.counted(pos); addRound(1, dayOf(), id);
 }
-bus.on("round:over", id => { if (isOn(id)) over(id, Rounds.pos()); });
+bus.on("round:over", id => { if (baniById(id)) over(id, Rounds.pos()); });
 /* the round he is in from here, and whether that one is counted */
-bus.on("round:in", (id, read) => { const r = R[id]; if (isOn(id) && !!(r && r.tail) !== read) saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), ...(read ? { tail: true } : {}) }); });
+bus.on("round:in", (id, read) => { const r = R[id]; if (baniById(id) && !!(r && r.tail) !== read) saveRound(id, { bani: id, d: dayOf(), r: [], at: Date.now(), ...(read ? { tail: true } : {}) }); });
 /* past the day's last one, into the Bani after it */
 bus.on("past", (id, pos) => { if (!isOn(id) || Rounds.on("b:" + id)) complete(id, pos, Math.max(0, lenOf(id) - 1)); });
 bus.on("at", Rounds.settle);
@@ -167,5 +164,14 @@ export function takeGoal(c, more, part, all, ps) {
 }
 
 /* the page and the voice */
-Rounds.init(id => state(id), ids);
+const isDone = b => isOn(b) ? countOf(dayOf(), b) >= L[b].n : !!(today()[b] && today()[b].done);
+const justFinished = b => { const r = R[b], t = !!(r && r.tail && r.d === dayOf()); return isOn(b) ? countOf(dayOf(), b) === L[b].n && t : countOf(dayOf(), b) <= 1 && t && ended(b) && !Rounds.on("b:" + b); };
+function roundOf(id) {
+  const next = Rounds.after("b:" + id);
+  if (isOn(id)) { const G = state(id); return { ...G, repeat: G.reached && !next }; }
+  if (!(today()[id] && today()[id].done) || next || justFinished(id)) return null;
+  const done = Math.max(1, countOf(dayOf(), id));
+  return { bani: id, n: 0, done, round: done + 1, reached: false, repeat: true, tail: !!(R[id] && R[id].tail && R[id].d === dayOf()) };
+}
+Rounds.init(roundOf, ids, { isDone, justFinished, part, mySet, hasGoal: isOn });
 const was = player.loopFn; player.loopFn = key => (was ? was(key) : false) || Rounds.more(key);

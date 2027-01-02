@@ -113,22 +113,24 @@ await run("by ear", async () => {
 await run("reaching it", async () => {
   const a = await open({ done: 14 }); let s = await a.begin(); ok("the last one: 15/15, Begin", s.sign === "15/15" && s.cta === "Begin"); await a.read(N - 2, 0.7); await a.pass(1500); ok("fifteen", a.done() === 15); const end = a.$("#stream .reached"); ok("the rule is whole, 15/15 with a tick", end && /15\/15/.test(end.textContent) && end.querySelector("svg") && end.style.getPropertyValue("--day") === "1.0000", end && end.outerHTML.slice(0, 300));
   for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500); ok("the page goes on into Jaap Sahib", a.store.activeCtx() === "bani:jaap" && a.eye().key === "b:jaap" && a.title() === "Jaap Sahib", a.store.activeCtx() + a.title()); await a.home(); ok("Home no longer asks", !(await a.slide())); const chip = [...a.d.querySelectorAll(".nitnem .chip, .nitnem .bani")].find(x => /15\/15/.test(x.textContent)); ok("Nitnem has it ticked, 15/15", chip && /i-check/.test(chip.innerHTML), chip && chip.outerHTML.slice(0, 200));
-  a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000); ok("opened again it is the plain Bani", a.title() === "Japji Sahib" && a.seps().length === 0, a.title() + a.seps());
-  /* reading another Japji Sahib after reaching 15/15 must count as 16, not 17 */
+  a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000); ok("opened again in evening with Rehraas undone: plain Bani", a.title() === "Japji Sahib" && a.seps().length === 0, a.title() + a.seps());
+  /* reading another Japji Sahib after reaching 15/15 in evening chains into undone Rehraas and counts 16, not 17 */
   await a.read(N - 2, 0.7); await a.pass(1500); for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500);
-  ok("read again past goal and into Jaap Sahib: sixteen, not seventeen", a.done() === 16, a.done());
+  ok("read again past goal in evening: chains into Rehraas, sixteen not seventeen", a.store.activeCtx() === "bani:rehraas" && a.done() === 16, a.store.activeCtx() + " " + a.done());
+  /* with Rehraas done (no timed Bani due), reopening Japji (now at 16) repeats itself as 17/15 -> 18/15 -> 19/15 */
+  (await a.imp("rg/today")).tick(["rehraas"], true); await a.pass(300);
   await a.home(); a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000);
-  ok("opened again for a 17th time: plain Bani", a.title() === "Japji Sahib" && a.seps().length === 0, a.title() + a.seps());
-  await a.read(N - 2, 0.7); await a.pass(1500); for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500);
-  ok("17th read: seventeen, not eighteen", a.done() === 17, a.done());
+  ok("Rehraas done, reopened after 16: opens as 17/15 with 18/15 ready below", a.title() === "17/15" && a.seps().join() === "17/15,18/15", a.title() + " " + a.seps().join());
+  await a.read(N - 2, 0.7); await a.pass(1500); await a.over();
+  ok("read past 17/15: seventeen, title 18/15, 19/15 below", a.done() === 17 && a.title() === "18/15" && a.seps().pop() === "19/15", a.done() + " " + a.title() + " " + a.seps().join());
   ok("no errors", !a.errs.length, a.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
-  /* finishing 15/15, going Home directly (no scroll into Jaap Sahib), reopening and reading again -> 16, not 17 */
-  const b = await open({ done: 14 }); await b.begin(); await b.read(N - 2, 0.7); await b.pass(1500); ok("(direct home) fifteen", b.done() === 15, b.done());
+  /* daytime (10:00), finishing 15/15, going Home directly, reopening -> repeats as 16/15, counts 16 not 17 */
+  const b = await open({ done: 14, now: new Date(2026, 11, 26, 10, 0).getTime() }); await b.begin(); await b.read(N - 2, 0.7); await b.pass(1500); ok("(daytime direct home) fifteen", b.done() === 15, b.done());
   await b.home(); b.scr.read(() => b.scr.openBani("japji")); await b.pass(3000);
-  ok("(direct home) reopened as plain Bani at start", b.title() === "Japji Sahib" && b.idx() === 0 && b.seps().length === 0, b.title() + " " + b.idx() + " " + b.seps());
-  await b.read(N - 2, 0.7); await b.pass(1500); for (let i = 0; i < 40 && b.store.activeCtx() === "bani:japji"; i++) await b.scroll(130, 200, 500); await b.pass(1500);
-  ok("(direct home) extra read after 15/15: sixteen, not seventeen", b.done() === 16, b.done());
-  ok("(direct home) no errors", !b.errs.length, b.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
+  ok("(daytime direct home) reopened as 16/15 at start with 17/15 below", b.title() === "16/15" && b.idx() === 0 && b.seps().join() === "16/15,17/15", b.title() + " " + b.idx() + " " + b.seps().join());
+  await b.read(N - 2, 0.7); await b.pass(1500); await b.over();
+  ok("(daytime direct home) extra read after 15/15: sixteen, now 17/15", b.done() === 16 && b.title() === "17/15", b.done() + " " + b.title());
+  ok("(daytime direct home) no errors", !b.errs.length, b.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
 });
 await run("midnight, and the day's edge at 2", async () => {
   const a = await open({ now: new Date(2026, 11, 26, 23, 50).getTime() }); await a.begin(); await a.read(200, 0.8); a.T = new Date(2026, 11, 27, 0, 10).getTime(); await a.read(N - 2, 0.7); await a.over(); ok("over midnight it is the same day: five, 6/15", a.done() === 5 && a.title() === "6/15", a.done() + a.title()); await a.home(); { const s = await a.slide(); ok("and Home the same", s.sign === "6/15", JSON.stringify(s)); } await a.begin(); a.press("#nextSecBtn"); await a.pass(1500);
@@ -144,7 +146,31 @@ await run("other Banis, layouts, taps", async () => {
   const a = await open(); await a.begin(); await a.read(100, 0.8); await a.pass(900); const p = a.idx(); a.ui.setLayoutChoice("para"); await a.pass(1500); ok("Paragraphs: same place, same signs", Math.abs(a.eye().idx - p) < 10 && a.seps().join() === "5/15,6/15", a.eye().idx + " " + p + " " + a.seps()); a.ui.stepFont(1); await a.pass(1200); a.ui.setLayoutChoice("lines"); await a.pass(1500); ok("and Lines again", Math.abs(a.eye().idx - p) < 10 && a.seps().join() === "5/15,6/15" && a.idx() === p, a.eye().idx + " " + p + " " + a.seps()); a.ui.setOwn("align", "centre"); await a.pass(500); ok("Centred", a.d.documentElement.classList.contains("centred") && Math.abs(a.eye().idx - p) < 10);
   await a.E.openTarget("b:japji", 380); await a.pass(2500); const w = a.d.querySelectorAll("#stream section")[1].querySelectorAll("p.line")[4].querySelector(".w"); w.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true, clientX: 50, clientY: 700 })); await a.pass(100); w.dispatchEvent(new a.w.MouseEvent("click", { bubbles: true, clientX: 50, clientY: 700 })); await a.pass(1500); ok("a word tapped in the next round plays there", !a.player.paused && a.R.pos() === 1 && a.idx() === 4, a.player.paused + " " + a.R.pos() + " " + a.head()); a.player.pause(); await a.pass(500);
   /* counted by hand, and stopped */
-  const d0 = a.done();   a.scr.show("yours"); await a.pass(400); a.$('#scrYours [data-k="gl:japji"]').click(); await a.pass(500); const st = () => a.d.querySelectorAll("#shBody .step .ic"); st()[1].click(); await a.pass(300); ok("Read today counts one read elsewhere", a.done() === d0 + 1); st()[0].click(); await a.pass(300); ok("and takes it back", a.done() === d0, a.done()); [...a.d.querySelectorAll("#shBody .textbtn")].find(x => /Stop/.test(x.textContent)).click(); await a.pass(300); ok("stopped", !a.G.goal() && !a.R.on()); ok("the order of the Banis is the reader's again", (await a.imp("gr/config")).BANI_CHAIN.join() === "japji,jaap,tav,chaupai,anand,sukhmani"); ok("no errors", !a.errs.length, a.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
+  const d0 = a.done();   a.scr.show("yours"); await a.pass(400); a.$('#scrYours [data-k="gl:japji"]').click(); await a.pass(500); const st = () => a.d.querySelectorAll("#shBody .step .ic"); st()[1].click(); await a.pass(300); ok("Read today counts one read elsewhere", a.done() === d0 + 1); st()[0].click(); await a.pass(300); ok("and takes it back", a.done() === d0, a.done()); [...a.d.querySelectorAll("#shBody .textbtn")].find(x => /Stop/.test(x.textContent)).click(); await a.pass(300); ok("stopped", !a.G.goal() && !a.R.on()); ok("the order of the Banis is the remaining queue (done japji chains into evening rehraas)", (await a.imp("gr/config")).BANI_CHAIN.join() === "jaap,tav,chaupai,anand,sukhmani,,japji,rehraas", (await a.imp("gr/config")).BANI_CHAIN.join()); ok("no errors", !a.errs.length, a.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
+});
+await run("dynamic Nitnem queue, evening/night, repeat-self", async () => {
+  /* morning (9:00): jaap ticked -> japji skips jaap and chains straight into tav */
+  const m = await open({ now: new Date(2026, 11, 26, 9, 0).getTime(), ls: { "rg-goal": null, "rg-goal-ts": 0, "rg-goal-days": {} } });
+  (await m.imp("rg/today")).tick(["jaap"], true); await m.pass(200);
+  await m.scr.read(() => m.scr.openBani("japji")); await m.pass(2500);
+  ok("morning queue skips done jaap", m.R.after("b:japji") === "b:tav", m.R.after("b:japji"));
+  ok("morning BANI_CHAIN drops jaap", (await m.imp("gr/config")).BANI_CHAIN.join() === "japji,tav,chaupai,anand,sukhmani", (await m.imp("gr/config")).BANI_CHAIN.join());
+  ok("no errors", !m.errs.length, String(m.errs[0] && m.errs[0].stack));
+  /* night (22:00): japji already done, sohila undone -> chains into sohila */
+  const nt = await open({ done: 15, now: new Date(2026, 11, 26, 22, 0).getTime() });
+  await nt.scr.read(() => nt.scr.openBani("japji")); await nt.pass(2500);
+  ok("night: done japji chains into undone sohila", nt.R.after("b:japji") === "b:sohila" && nt.title() === "Japji Sahib", nt.R.after("b:japji") + " " + nt.title());
+  ok("no errors", !nt.errs.length, String(nt.errs[0] && nt.errs[0].stack));
+  /* daytime (10:00): non-goal tav done once, reopened -> repeats as 2, 3 */
+  const d = await open({ now: new Date(2026, 11, 26, 10, 0).getTime(), ls: { "rg-goal": null, "rg-goal-ts": 0, "rg-goal-days": {} } });
+  await d.scr.read(() => d.scr.openBani("tav")); await d.pass(2500);
+  const T = (await d.data.getItem("b:tav")).lines.length;
+  await d.read(T - 2, 0.7); await d.pass(1500);
+  await d.home(); await d.scr.read(() => d.scr.openBani("tav")); await d.pass(2500);
+  ok("non-goal done tav reopens as 2 with 3 below", d.title() === "2" && d.seps().join() === "2,3", d.title() + " " + d.seps().join());
+  await d.read(T - 2, 0.7); await d.pass(1500); await d.over();
+  ok("non-goal tav read again -> 3, count 2", d.G.countOf(day, "tav") === 2 && d.title() === "3", d.G.countOf(day, "tav") + " " + d.title());
+  ok("no errors", !d.errs.length, String(d.errs[0] && d.errs[0].stack));
 });
 /* a tap on the number, from everywhere it stands (DESIGN 5e) */
 await run("the number done, by a tap", async () => {

@@ -109,17 +109,19 @@ addEventListener("storage", e => { if (!e.key || e.key === "gurbani-reader:histo
 /* a round of the goal read or counted is that Bani read (goal.js says how many) */
 let countOn = () => 0, toRead = () => [], aimed = () => false; export const setCounts = (f, g, on) => { countOn = f; toRead = g; aimed = on; };
 export const today = (list = sessions(), now = Date.now()) => dayState(dayOf(now), list);
+const STATIC_CHAIN = ["japji", "jaap", "tav", "chaupai", "anand", "sukhmani"];
+const afterHist = k => { const i = STATIC_CHAIN.indexOf(k.slice(2)); return i >= 0 && STATIC_CHAIN[i + 1] ? "b:" + STATIC_CHAIN[i + 1] : null; };
 export function dayState(day, list = sessions()) {
   const b = day === dayOf() ? book() : {}, got = {}, out = {}, from = startOf(day), till = startOf(dayOn(day, 1)), then = s => { const m = s.start + (s.act || 0) / 2; return m >= from && m < till; };
   const put = (id, n, r, at) => { const g = got[id] || (got[id] = { n: 0, r: [], at: 0, on: false }); g.n = Math.max(g.n, n || 0); g.at = Math.max(g.at, at); r.forEach(([x, y]) => { g.r = addRange(g.r, x, y); }); return g; };
   list.filter(then).concat(reader().filter(s => then(s) && !list.some(x => x.id === s.id))).forEach(s => Object.entries(s.items || {}).forEach(([k, it]) => {
     const id = k.slice(2); if (!k.startsWith("b:") || !it.r.length) return; const m = markOf(day, id); if (m && m[0] === -1 && s.start <= m[1]) return;
-    const g = put(id, it.n, it.r, s.end), nx = after(k), next = nx && s.items[nx];
+    const g = put(id, it.n, it.r, s.end), nx = afterHist(k), next = nx && s.items[nx];
     if (it.n && it.r[it.r.length - 1][1] >= it.n - 2 && next && next.r.length && next.r[0][0] <= 1) g.on = true;
   }));
   for (const id in b.went || {}) {
     const m = markOf(day, id); if (m && m[0] === -1 && !(b.went[id].t > m[1])) continue;
-    const W = b.went, g = put(id, W[id].n, W[id].r, 0), nx = after("b:" + id), next = nx && W[nx.slice(2)];
+    const W = b.went, g = put(id, W[id].n, W[id].r, 0), nx = afterHist("b:" + id), next = nx && W[nx.slice(2)];
     if (W[id].r[W[id].r.length - 1][1] >= W[id].n - 2 && next && next.r[0][0] <= 1) g.on = true;
   }
   for (const id in got) {

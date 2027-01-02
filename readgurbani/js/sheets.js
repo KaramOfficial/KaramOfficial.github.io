@@ -73,8 +73,8 @@ export function openJump() {
     if (from && E.canUndo()) b.appendChild(btn("chip way-back", ico("undo") + "Back to " + esc(placeName(from.key)), () => { shut(); E.undo(); }));
     if (k.kind === "ang") b.appendChild(angPicker(k.id, a => go(angKey(a)), { word: "Go to" }));
     else if (Rounds.on(key) && Rounds.label()) {
-      const r = h("div", { class: "pair" }), l = Rounds.label(), nx = Rounds.after(key);
-      r.append(btn("chip", ico("chev-l") + `${l.no - 1}/${l.n}`, () => { shut(); toRound(-1); }, { hidden: l.no < 2 }), l.no < l.n ? btn("chip", `${l.no + 1}/${l.n}` + ico("chev-r"), () => { shut(); toRound(1); }) : btn("chip pa", nx ? esc(placeName(nx)) + ico("chev-r") : "", () => go(nx), { hidden: !nx }));
+      const r = h("div", { class: "pair" }), l = Rounds.label(), nx = Rounds.after(key), tag = (no, n) => n ? `${no}/${n}` : String(no);
+      r.append(btn("chip", ico("chev-l") + tag(l.no - 1, l.n), () => { shut(); toRound(-1); }, { hidden: l.no < 2 }), !l.n || l.no < l.n || Rounds.more(key) ? btn("chip", tag(l.no + 1, l.n) + ico("chev-r"), () => { shut(); toRound(1); }) : btn("chip pa", nx ? esc(placeName(nx)) + ico("chev-r") : "", () => go(nx), { hidden: !nx }));
       b.appendChild(r);
     }
     else if (!solo && (prevKey(key) || nextKey(key))) {

@@ -1,28 +1,35 @@
-/* The rounds of a daily goal on the page (DESIGN 5e; README, "Longer notes"). Loaded before the engine: the next round has to be the real one before it moves the page. */
+/* Rounds of a daily goal and dynamic Nitnem queue (DESIGN 5e; README). Loaded before the engine. */
 import { bus } from "gr/util.js";
 import { BANI_CHAIN, baniById } from "gr/config.js";
 import { activeCtx, getHead } from "gr/store.js";
 import * as S from "gr/stream.js";
 import { player } from "gr/audio.js";
 
-let from = () => null, all = () => [], away = false; export const init = (f, ids) => { from = f; all = ids; sync(); };
+let from = () => null, all = () => [], away = false;
+let ctx_ = { isDone: () => false, justFinished: () => false, part: () => "morning", mySet: () => [], hasGoal: () => false };
+export const init = (f, ids, h) => { from = f; all = ids; if (h) ctx_ = h; sync(); };
 export const standing = () => away;
-/* one Shabad of the Bani is on the page (shabad.js): no rounds meanwhile */
 export function stand(on) { away = on; sync(); }
-let laps = [], at = 0, sec = null, id = "", eye = null;  // laps: {el, pos, no, read} from the top down; at: the real one
-const order = [...BANI_CHAIN], key = () => "b:" + id, len = () => sec.item.lines.length;
+let laps = [], at = 0, sec = null, id = "", eye = null;
+const MORNING = ["japji", "jaap", "tav", "chaupai", "anand"], key = () => "b:" + id, len = () => sec.item.lines.length;
+const curBani = () => { const c = activeCtx(); return c.startsWith("bani:") ? c.slice(5) : ""; };
+const inQueue = (b, cur) => !ctx_.isDone(b) || b === cur && ctx_.justFinished(b);
+const openMorning = cur => { const o = MORNING.filter(b => inQueue(b, cur)); if (inQueue("sukhmani", cur) && (o.length || ctx_.mySet().includes("sukhmani") || ctx_.hasGoal("sukhmani") || cur === "sukhmani")) o.push("sukhmani"); return o; };
+const dueTime = () => { const p = ctx_.part(); return p === "evening" && !ctx_.isDone("rehraas") ? "rehraas" : p === "night" && !ctx_.isDone("sohila") ? "sohila" : null; };
+const baseChain = cur => { const o = openMorning(cur), t = dueTime(); return cur && !o.includes(cur) ? (t && t !== cur ? (o.length ? [...o, null, cur, t] : [cur, t]) : t && !o.includes(t) ? [...o, t] : o) : t && !o.includes(t) ? [...o, t] : o; };
 /* the goal whose rounds are on the page; and whose they should be: the Bani's being read; else the one there is */
 const mine = () => away || !sec ? null : from(id);
-const done = G => G.reached && (!G.tail || G.done > G.n);
+const done = G => G.reached && !G.repeat && (!G.tail || G.done > G.n);
 function ask() {
   if (away) return null; const here = k => { const G = k && from(k); return G && S.sectionOf("b:" + k) ? G : null; }, live = G => !!G && !done(G);
   const c = activeCtx(), a = here(c.startsWith("bani:") ? c.slice(5) : ""); if (live(a)) return a; const s = sec && here(id); if (s) return s;
   return all().map(here).find(live) || a;
 }
-/* the Bani after this one in the Nitnem order, whatever rounds there are */
-export const after = k => { const i = order.indexOf(k.slice(2)); return i >= 0 && order[i + 1] ? "b:" + order[i + 1] : null; };
+/* the Bani after this one in the current Nitnem / time-of-day queue */
+export const after = k => { const b = k.slice(2), c = baseChain(b), i = c.indexOf(b); return i >= 0 && c[i + 1] ? "b:" + c[i + 1] : null; };
 function again(on) {
-  const want = !on ? order : order.includes(id) ? order.flatMap(x => x === id ? [x, x] : [x]) : [...order, null, id, id];
+  const b = sec ? id : curBani(), base = baseChain(b);
+  const want = !on ? base : base.includes(id) ? base.flatMap(x => x === id ? [x, x] : [x]) : [...base, null, id, id];
   if (want.join() !== BANI_CHAIN.join()) BANI_CHAIN.splice(0, BANI_CHAIN.length, ...want);
 }
 const real = () => laps[at];
@@ -31,16 +38,13 @@ export const pos = () => sec ? real().pos : 0;
 export const ofBani = () => sec ? id : "";
 export const more = k => on(k) && left();
 /* rounds to come after the real one, and nothing else of the page below it already */
-const left = () => { const G = mine(); return !!G && G.bani === id && real().no < G.n && S.stream.sections[S.stream.sections.length - 1] === sec; };
-export const label = () => { const G = on() && mine(); return G && real().no <= G.n ? { no: real().no, n: G.n } : null; };
-export const sign = (no, n, k = id) => `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>`;
-
-/* which rounds, and their numbers (DESIGN 5e, SPEC 8.1; README) */
+const left = () => { const G = mine(); return !!G && G.bani === id && (G.repeat || real().no < G.n) && S.stream.sections[S.stream.sections.length - 1] === sec; };
+export const label = () => { const G = on() && mine(); return G && (G.repeat || real().no <= G.n) ? { no: real().no, n: G.n } : null; };
+export const sign = (no, n, k = id) => n ? `<b class="rd" data-bani="${k}">${no}<i>/${n}</i></b>` : `<b class="rd" data-bani="${k}">${no}</b>`;
 const seen = () => !document.body.classList.contains("bars-hidden") || laps.some(l => { const t = l.el.getBoundingClientRect().top; return t < innerHeight && t > -160; });
 export function settle(k) {
   const G = k === id && mine(); if (!G) return; const by = G.done + (real().read ? 0 : 1) - real().no; if (by && !(real().read && !G.done) && !seen()) shift(by);
 }
-/* back up in one that is counted, or at its end, it is that one still; at its beginning it is the next */
 const due = (G, c, h) => c.read && G.done && h && h.item === id && h.idx > 2 ? G.done : G.done + 1;
 export function fresh() {
   const G = mine(); if (!G) return; const c = real(), no = due(G, c, getHead("bani:" + id)); if (c.no === no) return; const read = no === G.done;
@@ -49,9 +53,9 @@ export function fresh() {
 export const wasRead = p => { const l = sec && laps.find(x => x.pos === p); return !!l && l.read; };
 export function sync() {
   const G = ask(), s = G && S.sectionOf("b:" + G.bani);
-  if (!s) { quit(); others(); return; }
+  if (!s) { quit(); others(); again(false); return; }
   if (s !== sec) {
-    quit(); if (done(G)) { others(); return; }
+    quit(); if (done(G)) { others(); again(false); return; }
     id = G.bani; sec = s; plain(s); t0 = null; said = -1; const no = due(G, { read: G.tail }, getHead("bani:" + id)); laps = [{ el: s.el, pos: 0, no, read: G.tail && no === G.done }]; at = 0; again(false);
   }
   number(G);
@@ -64,7 +68,7 @@ function quit() {
 }
 function number(G = mine()) {
   if (!sec || !G) return;
-  while (laps.length > at + 1 && laps[laps.length - 1].no > G.n) laps.pop().el.remove();
+  if (!G.repeat) while (laps.length > at + 1 && laps[laps.length - 1].no > G.n) laps.pop().el.remove();
   const go = left() || laps.length > at + 1; again(go);
   if (go) { S.stream.mode = "chain"; S.stream.ended.tail = true; } else if (S.stream.ended.tail && after(key()) && S.stream.sections[S.stream.sections.length - 1] === sec) S.stream.ended.tail = false;
   laps.forEach((l, i) => paint(l, G)); others(); bus.emit("round");
@@ -82,20 +86,19 @@ function plain(s) {
 }
 /* what stands over a round, and under the last one once it is read */
 function paint(l, G) {
-  const b = baniById(id), en = l.el.querySelector(":scope > .book-head .en-title"), sp = l.el.querySelector(":scope > .ang-sep:not(.reached)"), ok = l.no > 0 && l.no <= G.n;
+  const b = baniById(id), en = l.el.querySelector(":scope > .book-head .en-title"), sp = l.el.querySelector(":scope > .ang-sep:not(.reached)"), ok = l.no > 0 && (G.repeat || l.no <= G.n);
   if (en) { const t = ok ? sign(l.no, G.n, id) : b.en; if (en.innerHTML !== t) en.innerHTML = t; }
   if (sp) round(sp, b, l.no, G, Math.min(l.no - 1, G.done));
-  let end = l.el.querySelector(":scope > .reached"); const want = l.read && G.reached && l === laps[at] || !!end && l.read && G.reached;
+  let end = l.el.querySelector(":scope > .reached"); const want = G.n > 0 && l.no === G.n && l.read && G.reached && (l === laps[at] || !!end);
   if (want && !end) { end = document.createElement("div"); end.innerHTML = S.sepHTML(sec.item); end = end.firstChild; end.removeAttribute("id"); end.classList.add("reached"); round(end, b, G.n, G, G.n - 1); l.el.appendChild(end); void end.offsetWidth; }
   if (end) want ? round(end, b, G.n, G, G.n) : end.remove();
 }
-export const saysDone = n => n > 1 ? n + " complete" : "Complete";  // how many times a Bani without a goal was read
+export const saysDone = n => n > 1 ? n + " complete" : "Complete";
 function round(el, b, no, G, done) {
-  const ok = no > 0 && no <= G.n; el.classList.toggle("round", ok); el.style.setProperty("--day", Math.min(1, done / G.n).toFixed(4));
+  const ok = no > 0 && (G.repeat || no <= G.n); el.classList.toggle("round", ok); el.style.setProperty("--day", G.n ? Math.min(1, done / G.n).toFixed(4) : "1.0000");
   const t = `<b>${b.pa}</b>` + (ok ? sign(no, G.n, G.bani) : "") + (el.classList.contains("reached") ? '<svg aria-hidden="true"><use href="#i-check"/></svg>' : ""), x = el.querySelector(".ang-sep-label");
-  if (x.dataset.t !== t) { x.dataset.t = t; x.innerHTML = t; el.setAttribute("aria-label", b.en + (ok ? `, ${no} of ${G.n}` : "")); }
+  if (x.dataset.t !== t) { x.dataset.t = t; x.innerHTML = t; el.setAttribute("aria-label", b.en + (ok ? G.n ? `, ${no} of ${G.n}` : `, round ${no}` : "")); }
 }
-/* a copy of the Bani as it stands, without what is lit in it (r1.103) */
 const MARKS = ["mark", "read", "lit", "out", "cur", "lite", "found", "playing", "fm-here", "fm-line", "fm-said", "fm-now", "fm-next", "fm-tap"];
 function copy() {
   const el = real().el.cloneNode(true); el.querySelectorAll(":scope > .reached").forEach(x => x.remove());
@@ -151,39 +154,33 @@ bus.on("audio:time", t => {
   if (!jumped && t0 > player.duration * 0.9 && t < player.duration * 0.1 && below()) { take(at + 1); tidy(); bus.emit("round:ear"); }
   t0 = t; jumped = false; ending = t > player.duration * 0.9;
 });
-/* the pankti Follow me is about to light (follow-stream.js): over the end it is the next round's first */
 let said = -1; bus.on("fm:at", p => { if (!p) said = -1; });
 export function lit(k, i) {
   if (!sec || k !== key()) { said = -1; return; } const was = said, end = len() - 12; said = i;
   if (was > end && i < 12 && below()) { take(at + 1); tidy(); } else if (was >= 0 && was < 12 && i > end && end > 12 && above()) take(at - 1);
 }
-/* the light runs ahead of the voice: around a round's end the pankti heard last is the copy nearest to the light. Its round's place
-   in the order, and the pankti itself */
 const holds = i => { const d = i - said, n = len() / 2, l = said < 0 ? null : d > n ? laps[at - 1] : d < -n ? laps[at + 1] : null; return l || real(); };
 export const posOf = p => sec && p.key === key() ? holds(p.idx).pos : pos();
 export const heardEl = p => { const l = sec && p.key === key() ? holds(p.idx) : null; return l && l !== real() ? l.el.querySelectorAll("p.line")[p.idx] : S.lineEl(p.key, p.idx); };
-/* Next at a round's end, Previous at its beginning: where to, or null when it is inside the round */
 export function step(dir) {
   const h = getHead(), ss = sec && sec.item.sectionStarts; if (!sec || activeCtx() !== "bani:" + id || !h || h.item !== id) return null;
-  if (dir > 0) { if (ss.some(i => i > h.idx)) return null; if (below()) return { pos: laps[at + 1].pos, idx: 0 }; bus.emit("went", id, h.idx, len() - 1, len(), pos()); return null; }  // the day's last: this is its end
+  if (dir > 0) { if (ss.some(i => i > h.idx)) return null; if (below()) return { pos: laps[at + 1].pos, idx: 0 }; bus.emit("went", id, h.idx, len() - 1, len(), pos()); return null; }
   return h.idx > 0 || !above() ? null : { pos: laps[at - 1].pos, idx: ss[ss.length - 1] };
 }
-/* sent to a round: that one is it, whatever passes on the way there, until a hand moves the page */
 let steered = false; export const sent = () => steered; export const free = () => { steered = false; }; bus.on("landed", () => { steered = true; });
 export const to = p => { steered = true; said = -1; take(laps.findIndex(l => l.pos === p)); };
-/* the count was changed by hand: the page's numbers go along (count.js) */
 export function shift(by) { if (sec) { laps.forEach(l => { l.no += by; }); number(); } }
 export function unread() { if (sec) real().read = false; }
-/* it has been read: which one */
 export function counted(p) { const l = sec && laps.find(x => x.pos === p) || sec && real(); if (l) l.read = true; }
 
 /* opening it */
 /* gone to from anywhere: one round on the page, the one to read now */
 bus.on("ctx:entered", ctx => {
-  const G = away || !ctx.startsWith("bani:") ? null : from(ctx.slice(5)); if (!G) return; const s = S.sectionOf("b:" + G.bani); if (!s || done(G)) { if (G.reached) quit(); return; }
+  const G = away || !ctx.startsWith("bani:") ? null : from(ctx.slice(5)); if (!G) return; const s = S.sectionOf("b:" + G.bani); if (!s || done(G)) { if (G.reached) quit(); again(false); return; }
   if (s !== sec) sync(); if (!sec) return; alone(); const h = getHead(ctx);
   while (S.stream.sections[S.stream.sections.length - 1] !== sec) S.stream.sections.pop().el.remove();
-  const c = real(); c.read = G.tail; c.no = due(G, c, h); c.read = c.no === G.done; bus.emit("round:in", id, c.read); if (G.reached && !c.read) { quit(); return; } number(); soon();
+  const c = real(); c.read = G.tail; c.no = due(G, c, h); c.read = c.no === G.done; bus.emit("round:in", id, c.read);
+  const G2 = from(id); if (!G2 || G2.reached && !G2.repeat && !c.read) { quit(); return; } number(G2); soon();
 });
 function alone() {
   const c = real(), h = laps[0].el.querySelector(":scope > .book-head"); laps.forEach(l => { if (l !== c) l.el.remove(); }); laps = [c]; at = 0; headPos = c.pos;
@@ -193,6 +190,6 @@ let soonT = 0; const soon = () => { clearTimeout(soonT); soonT = setTimeout(rest
 bus.on("stream:changed", () => { const was = sec; sync(); if (sec && sec !== was) { headPos = 0; soon(); } });
 /* gone on into another Bani: if that is a goal, the rounds are its own from here */
 bus.on("ctx", c => { if (c !== "bani:" + id && S.stream.sections.length) setTimeout(() => { if (activeCtx() === c) { const G = ask(); if (G && G.bani !== id || G && !sec) { sync(); if (sec) soon(); } } }, 0); });
-bus.on("goal", () => { sync(); if (sec) soon(); }); bus.on("audio:pause", soon);
+bus.on("goal", () => { sync(); if (sec) soon(); }); bus.on("nitnem", () => { sync(); if (sec) soon(); }); bus.on("audio:pause", soon);
 /* the layout or the text size changed: the copies are made again from the real one */
 export function again_() { if (!sec) return; laps.forEach(l => { if (l === real()) return; const n = copy(), h = l.el.querySelector(":scope > .book-head"); l.el.className = n.className; if (h) n.firstChild.replaceWith(h); l.el.replaceChildren(...n.childNodes); }); number(); }
