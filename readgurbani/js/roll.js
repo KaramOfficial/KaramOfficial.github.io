@@ -1,12 +1,12 @@
 /* The page goes on at his own speed (SPEC 3.13, DESIGN 5w; Karam, 30 December). Read by hand at a settled speed for over a minute, a round button offers it once; pressed, the page scrolls at that speed, in words.
    A drag moves the page and it goes on from there; a tap brings the controls and holds it, "Scrolling ×" ends it. Fetched after the first screen. Everything it knows of a pankti is asked of the reader's own page. */
-import { bus, ls, rlog } from "gr/util.js";
+import { bus, ls, rlog, cleanText } from "gr/util.js";
 import { stream, lineEl, lineAtY, lineTop, vh, nextIn } from "gr/stream.js";
 import { peekItem, getItem, nextKey } from "gr/data.js";
 import { player } from "gr/audio.js";
 import * as E from "gr/engine.js";
 import { fmOn } from "gr/followme.js";
-import { setBars, rolled, toast, own, setOwn } from "rg/ui.js";
+import { setBars, rolled, toast, own, setOwn, placeName, showFloat } from "rg/ui.js";
 import { still } from "rg/today.js";
 import * as One from "rg/shabad.js";
 import * as Rounds from "rg/rounds.js";
@@ -92,13 +92,16 @@ function propose(v) {
 offer.addEventListener("click", e => { e.stopPropagation(); start(recent(rests) || kept().v); }); more.addEventListener("click", () => start(recent(rests) || settled(rests, 45) || kept().v || FIRST)); cross.addEventListener("click", () => { stop("x"); setBars(true); });
 
 /* ---------- the page goes on ---------- */
-let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0, hid = null, waking = false;
+let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0, hid = null, waking = false, noteT = 0, lastNote = "";
 export const rolling = () => on;
+const canNote = () => "Notification" in window && window.Notification.permission === "granted" && "serviceWorker" in navigator;
 function start(speed) {
-  if (on || !E.handReading()) return; hide(); rests = []; v = Math.max(SLOW, Math.min(FAST, speed || FIRST)); on = true; y = null; px = per = ran = full = 0; hand = null; finger = 0; wordT = 0; handT = -Infinity; hid = null; waking = false; touched = last = performance.now(); body.classList.add("rolling"); setBars(false);
-  ls.set(KEY, { ...kept(), v, no: 0 }); rlog("info", "roll", { v: +v.toFixed(2) }); if (!own.toldRoll) { setOwn("toldRoll", 1); toast("Tap the page to pause.", 3500); } cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
+  if (on || !E.handReading()) return; clearNote(); hide(); rests = []; v = Math.max(SLOW, Math.min(FAST, speed || FIRST)); on = true; y = null; px = per = ran = full = 0; hand = null; finger = 0; wordT = 0; handT = -Infinity; hid = null; waking = false; touched = last = performance.now(); body.classList.add("rolling"); setBars(false);
+  ls.set(KEY, { ...kept(), v, no: 0 }); rlog("info", "roll", { v: +v.toFixed(2) }); if (!own.toldRoll) { setOwn("toldRoll", 1); toast("Tap the page to pause.", 3500); }
+  if ("Notification" in window && window.Notification.permission === "default" && !own.rollNote) { setOwn("rollNote", 1); showFloat([["pl-sec", "Peek panktis on lock screen?"], ["pl-top", "While auto-scrolling with the screen locked, a quiet notification updates with the next 4 panktis."]], [["Allow", () => window.Notification.requestPermission().catch(() => {})], ["Not now", () => {}]], 20000, "rollnote"); }
+  cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
-function stop(why) { if (!on) return; on = false; hid = null; waking = false; cancelAnimationFrame(raf); body.classList.remove("rolling"); ls.set(KEY, { ...kept(), v }); rlog("info", "roll.end", { why, v: +v.toFixed(2) }); if (/^(x|end|esc)$/.test(why)) { rolled(); still(); } }
+function stop(why) { if (!on) return; on = false; hid = null; waking = false; clearNote(); cancelAnimationFrame(raf); body.classList.remove("rolling"); ls.set(KEY, { ...kept(), v }); rlog("info", "roll.end", { why, v: +v.toFixed(2) }); if (/^(x|end|esc)$/.test(why)) { rolled(); still(); } }
 const place = () => lineAtY(E.readingY());
 /* how high a word is about here: the rows of the panktis at the reading line and after it, by their words */
 function height() {
@@ -107,6 +110,61 @@ function height() {
 }
 const paused = now => finger || now - handT < T.REST || now < wordT || !body.classList.contains("bars-hidden") || body.classList.contains("sheet-open") || body.classList.contains("finding") || body.classList.contains("row-open") || Date.now() < E.app.landingUntil;
 const held = now => paused(now) || document.visibilityState === "hidden" || waking;
+/* walk forward wantW words across lines, Angs, Banis and rounds; emit=false is read-only for lock-screen notification */
+async function walkWords(startAt, wantW, emit = false) {
+  let leftW = wantW, key = startAt.key, idx = startAt.idx, hitEnd = false, it = peekItem(key) || await getItem(key).catch(() => null);
+  if (stream.only && stream.only.length) {
+    const parts = stream.only; let pi = parts.findIndex(p => p.key === key && idx >= p.from && idx <= p.to); if (pi < 0) pi = 0;
+    while (leftW > 0 && it) {
+      const p = parts[pi], end = Math.min(p.to, it.lines.length - 1);
+      while (idx < end && leftW > 0) { const w = count(it.lines[idx]); if (w > leftW) break; leftW -= w; idx++; }
+      if (idx < end) break;
+      if (pi + 1 < parts.length) { pi++; key = parts[pi].key; idx = parts[pi].from; it = peekItem(key) || await getItem(key).catch(() => null); }
+      else { hitEnd = true; break; }
+    }
+  } else {
+    while (leftW > 0 && it) {
+      const fromIdx = idx, end = it.lines.length - 1;
+      while (idx < end && leftW > 0) { const w = count(it.lines[idx]); if (w > leftW) break; leftW -= w; idx++; }
+      if (idx < end) break;
+      const nk = nextKey(key); if (!nk) { hitEnd = true; break; }
+      if (emit && key.startsWith("b:")) bus.emit("went", key.slice(2), fromIdx, end, it.lines.length, Rounds.pos());
+      if (nk === key && Rounds.on(key)) { if (emit) { const nx = Rounds.near(1); if (nx) { Rounds.to(nx.pos); Rounds.free(); } } idx = 0; continue; }
+      it = peekItem(nk) || await getItem(nk).catch(() => null); if (!it) { hitEnd = true; break; }
+      key = nk; idx = 0;
+    }
+  }
+  return { key, idx, it, hitEnd };
+}
+async function fourLines(key, idx, passedIt) {
+  const out = []; let k = key, i = idx, it = passedIt || peekItem(k) || await getItem(k).catch(() => null);
+  const parts = stream.only && stream.only.length ? stream.only : null;
+  let pi = parts ? Math.max(0, parts.findIndex(p => p.key === k && i >= p.from && i <= p.to)) : -1;
+  while (out.length < 4 && it) {
+    const end = parts ? Math.min(parts[pi].to, it.lines.length - 1) : it.lines.length - 1;
+    while (out.length < 4 && i <= end) { const t = cleanText(it.lines[i].text).trim(); if (t) out.push(t); i++; }
+    if (out.length >= 4) break;
+    if (parts) { if (++pi < parts.length) { k = parts[pi].key; i = parts[pi].from; it = peekItem(k) || await getItem(k).catch(() => null); } else break; }
+    else { const nk = nextKey(k); if (!nk) break; k = nk; i = 0; it = peekItem(k) || await getItem(k).catch(() => null); }
+  }
+  return out.join("\n");
+}
+const noteTitle = key => { const r = Rounds.on(key) && Rounds.label(); return placeName(key) + (r ? " · " + (r.n ? r.no + "/" + r.n : r.no) : ""); };
+async function pushNote(pos) {
+  if (!canNote() || !pos) return;
+  const sig = pos.key + "/" + pos.idx; if (sig === lastNote) return; lastNote = sig;
+  const body_ = await fourLines(pos.key, pos.idx, pos.it); if (!body_) return;
+  const title = noteTitle(pos.key);
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    if (reg.active) reg.active.postMessage({ rgRoll: { title, body: body_ } });
+    else if (reg.showNotification) await reg.showNotification(title, { tag: "rg-roll", body: body_, silent: true, renotify: false });
+  } catch {}
+}
+function clearNote() {
+  clearInterval(noteT); noteT = 0; lastNote = "";
+  if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ rgRoll: "off" }); else if (reg.getNotifications) reg.getNotifications({ tag: "rg-roll" }).then(L => L.forEach(n => n.close())); }).catch(() => {});
+}
 /* caught up after the screen was locked: walk forward elapsed * v words across lines, Angs, Banis and rounds */
 async function wake(h, dt) {
   waking = true;
@@ -114,28 +172,7 @@ async function wake(h, dt) {
     const startAt = h.at || place(); if (!startAt) return;
     const idle = dt * 1000 >= T.IDLE, useDt = Math.min(dt, T.IDLE / 1000), wantW = useDt * v;
     const startKey = startAt.key, startIdx = startAt.idx;
-    let leftW = wantW, key = startKey, idx = startIdx, hitEnd = false, it = peekItem(key) || await getItem(key).catch(() => null);
-    if (stream.only && stream.only.length) {
-      const parts = stream.only; let pi = parts.findIndex(p => p.key === key && idx >= p.from && idx <= p.to); if (pi < 0) pi = 0;
-      while (leftW > 0 && it) {
-        const p = parts[pi], end = Math.min(p.to, it.lines.length - 1);
-        while (idx < end && leftW > 0) { const w = count(it.lines[idx]); if (w > leftW) break; leftW -= w; idx++; }
-        if (idx < end) break;
-        if (pi + 1 < parts.length) { pi++; key = parts[pi].key; idx = parts[pi].from; it = peekItem(key) || await getItem(key).catch(() => null); }
-        else { hitEnd = true; break; }
-      }
-    } else {
-      while (leftW > 0 && it) {
-        const fromIdx = idx, end = it.lines.length - 1;
-        while (idx < end && leftW > 0) { const w = count(it.lines[idx]); if (w > leftW) break; leftW -= w; idx++; }
-        if (idx < end) break;
-        const nk = nextKey(key); if (!nk) { hitEnd = true; break; }
-        if (key.startsWith("b:")) bus.emit("went", key.slice(2), fromIdx, end, it.lines.length, Rounds.pos());
-        if (nk === key && Rounds.on(key)) { const nx = Rounds.near(1); if (nx) { Rounds.to(nx.pos); Rounds.free(); } idx = 0; continue; }
-        it = peekItem(nk) || await getItem(nk).catch(() => null); if (!it) { hitEnd = true; break; }
-        key = nk; idx = 0;
-      }
-    }
+    const { key, idx, it, hitEnd } = await walkWords(startAt, wantW, true);
     if (!on || body.dataset.screen !== "read") return;
     const el = lineEl(key, idx);
     if (el) {
@@ -157,9 +194,21 @@ async function wake(h, dt) {
   } finally { waking = false; }
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") { hid = on && body.dataset.screen === "read" && !paused(performance.now()) ? { t: Date.now(), at: place() } : null; }
-  else if (on && hid && body.dataset.screen === "read") { const h = hid; hid = null; const dt = (Date.now() - h.t) / 1000; if (dt >= 0.5) wake(h, dt); }
+  if (document.visibilityState === "hidden") {
+    hid = on && body.dataset.screen === "read" && !paused(performance.now()) ? { t: Date.now(), at: place() } : null;
+    if (hid && canNote()) {
+      pushNote(hid.at);
+      clearInterval(noteT);
+      noteT = setInterval(async () => {
+        if (!on || !hid || document.visibilityState !== "hidden") { clearNote(); return; }
+        const dt = (Date.now() - hid.t) / 1000; if (dt * 1000 >= T.IDLE) { clearNote(); return; }
+        const pos = await walkWords(hid.at, dt * v, false); if (pos) pushNote(pos);
+      }, 3000);
+    }
+  } else if (on && hid && body.dataset.screen === "read") { const h = hid; hid = null; clearNote(); const dt = (Date.now() - h.t) / 1000; if (dt >= 0.5) wake(h, dt); }
+  else clearNote();
 });
+if ("serviceWorker" in navigator && navigator.serviceWorker.addEventListener) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.rgRollStop && on) { stop("note"); setBars(true); } });
 function frame(now) {
   if (!on) return; raf = requestAnimationFrame(frame); if (body.dataset.screen !== "read") { stop("left"); return; } const dt = Math.min(0.05, Math.max(0, (now - last) / 1000)); last = now;
   if (held(now)) { y = null; px = 0; return; } if (now - touched > T.IDLE) { setBars(true); touched = now; return; }

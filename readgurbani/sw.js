@@ -57,7 +57,7 @@ async function trim(c) { const k = (await c.keys()).filter(r => /\.json/.test(r.
 
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
-self.addEventListener("message", e => { if (e.data && e.data.rgAsk) { e.waitUntil(ask(e.data.rgAsk)); return; } const p = e.ports[0], q = e.data && e.data.rg; if (!p || !q) return; e.waitUntil(look(q === "latest").then(n => p.postMessage({ ok: true, v: n.v, t: n.t }), x => p.postMessage({ ok: false, why: x.why || "room" }))); });
+self.addEventListener("message", e => { if (e.data && e.data.rgAsk) { e.waitUntil(ask(e.data.rgAsk)); return; } if (e.data && e.data.rgRoll) { e.waitUntil(rollNote(e.data.rgRoll)); return; } const p = e.ports[0], q = e.data && e.data.rg; if (!p || !q) return; e.waitUntil(look(q === "latest").then(n => p.postMessage({ ok: true, v: n.v, t: n.t }), x => p.postMessage({ ok: false, why: x.why || "room" }))); });
 self.addEventListener("fetch", e => {
   const q = e.request, u = new URL(q.url), p = u.pathname; if (q.method !== "GET" || u.origin !== location.origin) return;
   if (q.mode === "navigate") { if (p === HOME || p === HOME + "index.html") { e.waitUntil(wait(9000).then(() => look()).catch(() => {})); e.respondWith(page(e)); } return; }
@@ -70,8 +70,14 @@ self.addEventListener("fetch", e => {
 /* after a Sehaj Paath's Bhog, as he leaves the app: which hukam came after it? (SPEC 17.9). One, quiet, and it stays. What he presses is left for the app to read (js/hukams.js) */
 const ASK = "rg-hukam", ask = a => self.registration.showNotification("Which hukam came after the Bhog?", { tag: ASK, body: a.name, silent: true, requireInteraction: true, icon: HOME + "icons/icon-192.png", data: { id: a.id }, actions: [{ action: "add", title: "Add it" }, { action: "none", title: "No hukam" }] });
 const said = async (id, what) => (await caches.open(KEPT)).put(HOME + "@hukam", new Response(JSON.stringify({ id, do: what }))), here = () => self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(L => L.filter(c => new URL(c.url).pathname.startsWith(HOME)));
+/* quiet lock-screen notification showing the next 4 panktis while auto-scrolling with the screen locked (SPEC 3.13b) */
+const ROLL = "rg-roll", rollNote = d => d === "off"
+  ? self.registration.getNotifications({ tag: ROLL }).then(L => L.forEach(n => n.close()))
+  : self.registration.showNotification(d.title, { tag: ROLL, body: d.body, silent: true, renotify: false, icon: HOME + "icons/icon-192.png", actions: [{ action: "stop", title: "Stop scrolling" }] });
 self.addEventListener("notificationclick", e => {
-  const n = e.notification; if (n.tag !== ASK) return; n.close(); const no = e.action === "none";
+  const n = e.notification;
+  if (n.tag === ROLL) { n.close(); e.waitUntil(here().then(L => e.action === "stop" ? L.forEach(c => c.postMessage({ rgRollStop: 1 })) : L[0] ? L[0].focus() : self.clients.openWindow(HOME))); return; }
+  if (n.tag !== ASK) return; n.close(); const no = e.action === "none";
   e.waitUntil(said(n.data.id, no ? "none" : "add").then(here).then(L => { L.forEach(c => c.postMessage({ rgHukam: 1 })); return no ? null : L[0] ? L[0].focus() : self.clients.openWindow(HOME); }));
 });
 /* swiped away it is no answer: the app asks by its own card */

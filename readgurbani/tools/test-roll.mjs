@@ -58,15 +58,24 @@ if (!part || part === "recent") {
   ok("no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack).slice(0, 300));
 }
 if (!part || part === "lock") {
-  const a = await open();
+  const a = await open(), notes = []; let closed = 0;
+  Object.defineProperty(a.w, "Notification", { value: { permission: "granted" }, configurable: true });
+  Object.defineProperty(a.w.navigator, "serviceWorker", { value: { ready: Promise.resolve({ showNotification: async (t, o) => { notes.push({ t, ...o }); }, getNotifications: async () => [{ close: () => { closed++; } }] }), addEventListener() {} }, configurable: true });
   a.w.localStorage.setItem("gurbani-reader:rg-roll", JSON.stringify({ v: 2.5, no: 0 }));
   a.ui.setBars(true, { full: true }); await a.pass(200);
   a.press("#rollBtn"); await a.pass(1000);
   const setVis = s => { Object.defineProperty(a.d, "visibilityState", { value: s, configurable: true }); a.d.dispatchEvent(new a.w.Event("visibilitychange")); };
   const p = { ...a.eye() }, y0 = a.y;
-  setVis("hidden"); await a.pass(40e3);
+  setVis("hidden"); await a.pass(500);
+  const firstNote = notes[0];
+  ok("lock notification shown immediately with 4 lines, quiet", !!firstNote && firstNote.tag === "rg-roll" && firstNote.silent === true && firstNote.body.split("\n").length === 4, JSON.stringify(firstNote));
+  await a.pass(12e3);
+  const midNote = notes[notes.length - 1];
+  ok("lock notification updates after 12 s with newer 4 lines", !!midNote && midNote.tag === "rg-roll" && midNote.body.split("\n").length === 4 && midNote.body !== firstNote.body, midNote && midNote.body);
+  await a.pass(27.5e3);
   ok("while locked: page stays still", a.y === y0, a.y - y0);
   setVis("visible"); await a.pass(500);
+  ok("on unlock: notification closed", closed > 0, closed);
   const q = a.eye(), w = gone(a, p, q);
   ok("on unlock: catches up ~100 words (40 s * 2.5 wps)", w > 78 && w < 122, w + " " + p.idx + "-" + q.idx);
   ok("still rolling after unlock", a.$b("rolling"));
