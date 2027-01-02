@@ -92,7 +92,7 @@ function propose(v) {
 offer.addEventListener("click", e => { e.stopPropagation(); start(recent(rests) || kept().v); }); more.addEventListener("click", () => start(recent(rests) || settled(rests, 45) || kept().v || FIRST)); cross.addEventListener("click", () => { stop("x"); setBars(true); });
 
 /* ---------- the page goes on ---------- */
-let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0, hid = null, waking = false, noteT = 0, lastNote = "";
+let on = false, v = 0, raf = 0, y = null, px = 0, last = 0, asked = 0, taken = 0, touched = 0, finger = 0, handT = -Infinity, wordT = 0, full = 0, ran = 0, hand = null, per = 0, hid = null, waking = false, noteT = 0, lastNote = "", swReg = null;
 export const rolling = () => on;
 const canNote = () => "Notification" in window && window.Notification.permission === "granted" && "serviceWorker" in navigator;
 function start(speed) {
@@ -134,36 +134,45 @@ async function walkWords(startAt, wantW, emit = false) {
       key = nk; idx = 0;
     }
   }
-  return { key, idx, it, hitEnd };
+  const remW = it && it.lines[idx] ? Math.max(0.5, count(it.lines[idx]) - leftW) : 2;
+  return { key, idx, it, hitEnd, remW };
 }
-async function fourLines(key, idx, passedIt) {
+async function nextLines(key, idx, passedIt, n = 5) {
   const out = []; let k = key, i = idx, it = passedIt || peekItem(k) || await getItem(k).catch(() => null);
   const parts = stream.only && stream.only.length ? stream.only : null;
   let pi = parts ? Math.max(0, parts.findIndex(p => p.key === k && i >= p.from && i <= p.to)) : -1;
-  while (out.length < 4 && it) {
+  while (out.length < n && it) {
     const end = parts ? Math.min(parts[pi].to, it.lines.length - 1) : it.lines.length - 1;
-    while (out.length < 4 && i <= end) { const t = cleanText(it.lines[i].text).trim(); if (t) out.push(t); i++; }
-    if (out.length >= 4) break;
+    while (out.length < n && i <= end) { const t = cleanText(it.lines[i].text).trim(); if (t) out.push(t); i++; }
+    if (out.length >= n) break;
     if (parts) { if (++pi < parts.length) { k = parts[pi].key; i = parts[pi].from; it = peekItem(k) || await getItem(k).catch(() => null); } else break; }
     else { const nk = nextKey(k); if (!nk) break; k = nk; i = 0; it = peekItem(k) || await getItem(k).catch(() => null); }
   }
-  return out.join("\n");
+  return out;
 }
-const noteTitle = key => { const r = Rounds.on(key) && Rounds.label(); return placeName(key) + (r ? " · " + (r.n ? r.no + "/" + r.n : r.no) : ""); };
+async function getReg() { if (!swReg && "serviceWorker" in navigator) swReg = await navigator.serviceWorker.ready.catch(() => null); return swReg; }
 async function pushNote(pos) {
   if (!canNote() || !pos) return;
   const sig = pos.key + "/" + pos.idx; if (sig === lastNote) return; lastNote = sig;
-  const body_ = await fourLines(pos.key, pos.idx, pos.it); if (!body_) return;
-  const title = noteTitle(pos.key);
+  const lines = await nextLines(pos.key, pos.idx, pos.it, 5); if (!lines.length) return;
+  const r = Rounds.on(pos.key) && Rounds.label(), title = (r ? (r.n ? r.no + "/" + r.n : r.no) + " · " : "") + lines[0], body_ = lines.slice(1).join("\n") || placeName(pos.key);
   try {
-    const reg = await navigator.serviceWorker.ready;
-    if (reg.active) reg.active.postMessage({ rgRoll: { title, body: body_ } });
-    else if (reg.showNotification) await reg.showNotification(title, { tag: "rg-roll", body: body_, silent: true, renotify: false });
+    const reg = await getReg(); if (!reg) return;
+    if (reg.showNotification) await reg.showNotification(title, { tag: "rg-roll", body: body_, silent: true, renotify: false, icon: new URL("icons/icon-192.png", location.href).href, actions: [{ action: "stop", title: "Stop scrolling" }] });
+    else if (reg.active) reg.active.postMessage({ rgRoll: { title, body: body_ } });
   } catch {}
 }
 function clearNote() {
-  clearInterval(noteT); noteT = 0; lastNote = "";
-  if ("serviceWorker" in navigator) navigator.serviceWorker.ready.then(reg => { if (reg.active) reg.active.postMessage({ rgRoll: "off" }); else if (reg.getNotifications) reg.getNotifications({ tag: "rg-roll" }).then(L => L.forEach(n => n.close())); }).catch(() => {});
+  clearTimeout(noteT); noteT = 0; lastNote = "";
+  if ("serviceWorker" in navigator) getReg().then(reg => { if (!reg) return; if (reg.getNotifications) reg.getNotifications({ tag: "rg-roll" }).then(L => L.forEach(n => n.close())).catch(() => {}); else if (reg.active) reg.active.postMessage({ rgRoll: "off" }); }).catch(() => {});
+}
+async function tickNote() {
+  noteT = 0; if (!on || !hid || document.visibilityState !== "hidden") { clearNote(); return; }
+  const dt = (Date.now() - hid.t) / 1000; if (dt * 1000 >= T.IDLE) { clearNote(); return; }
+  const pos = await walkWords(hid.at, dt * v, false); if (!on || !hid || document.visibilityState !== "hidden") return;
+  if (pos) await pushNote(pos);
+  const wait = pos ? Math.max(v >= 3 ? 250 : 800, Math.min(3000, Math.round(pos.remW / v * 1000))) : 1000;
+  if (on && hid && document.visibilityState === "hidden") noteT = setTimeout(tickNote, wait);
 }
 /* caught up after the screen was locked: walk forward elapsed * v words across lines, Angs, Banis and rounds */
 async function wake(h, dt) {
@@ -196,15 +205,7 @@ async function wake(h, dt) {
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") {
     hid = on && body.dataset.screen === "read" && !paused(performance.now()) ? { t: Date.now(), at: place() } : null;
-    if (hid && canNote()) {
-      pushNote(hid.at);
-      clearInterval(noteT);
-      noteT = setInterval(async () => {
-        if (!on || !hid || document.visibilityState !== "hidden") { clearNote(); return; }
-        const dt = (Date.now() - hid.t) / 1000; if (dt * 1000 >= T.IDLE) { clearNote(); return; }
-        const pos = await walkWords(hid.at, dt * v, false); if (pos) pushNote(pos);
-      }, 1000);
-    }
+    if (hid && canNote()) { clearTimeout(noteT); tickNote(); }
   } else if (on && hid && body.dataset.screen === "read") { const h = hid; hid = null; clearNote(); const dt = (Date.now() - h.t) / 1000; if (dt >= 0.5) wake(h, dt); }
   else clearNote();
 });
