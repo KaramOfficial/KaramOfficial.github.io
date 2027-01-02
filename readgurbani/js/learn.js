@@ -54,7 +54,7 @@ export const maxPerDay = () => Math.max(1, +own.learnMax || 2);
 export const isLearnPankti = l => !!(l && !l.link && !(l.hdr && !/^ੴ/.test(l.text)) && cleanText(l.text).trim());
 const readStore = () => { const s = ls.get(KEY, null); return s && typeof s === "object" && s.banis && typeof s.banis === "object" ? s : { banis: {} }; };
 const writeStore = st => { ls.set(KEY, st); bus.emit("learn"); };
-const getRec = id => { const st = readStore(); return st.banis[id] ? { ...st.banis[id] } : { upTo: -1, day: dayOf(), todayN: 0, ts: 0, nextIdx: 0, nextText: "", lastFew: [], learned: 0, total: 0, done: false }; };
+const getRec = id => { const st = readStore(); return st.banis[id] ? { from: 0, ...st.banis[id] } : { from: 0, upTo: -1, day: dayOf(), todayN: 0, ts: 0, nextIdx: 0, nextText: "", lastFew: [], learned: 0, total: 0, done: false }; };
 
 export function learnState() { return readStore(); }
 export function mergeLearn(a, b) {
@@ -67,7 +67,8 @@ export function mergeLearn(a, b) {
     const xDay = x.day || "", yDay = y.day || "";
     const day = yDay > xDay ? yDay : xDay;
     const todayN = xDay === yDay ? Math.max(x.todayN || 0, y.todayN || 0) : (yDay > xDay ? (y.todayN || 0) : (x.todayN || 0));
-    out[id] = { ...win, upTo: Math.max(xUp, yUp), day, todayN, ts: Math.max(x.ts || 0, y.ts || 0) };
+    const from = xUp === yUp ? Math.min(x.from || 0, y.from || 0) : (win.from || 0);
+    out[id] = { ...win, from, upTo: Math.max(xUp, yUp), day, todayN, ts: Math.max(x.ts || 0, y.ts || 0) };
   }
   return { banis: out };
 }
@@ -79,14 +80,15 @@ export function takeLearn(remote) {
 function syncSnapshot(id, item, rec) {
   const d0 = dayOf();
   if (rec.day !== d0) { rec.day = d0; rec.todayN = 0; }
-  const real = [];
-  for (let i = 0; i < item.lines.length; i++) if (isLearnPankti(item.lines[i])) real.push(i);
-  const learnedIdxs = real.filter(i => i <= rec.upTo);
-  rec.total = real.length;
+  const floor = Math.max(0, rec.from || 0), allReal = [];
+  for (let i = 0; i < item.lines.length; i++) if (isLearnPankti(item.lines[i])) allReal.push(i);
+  const real = allReal.filter(i => i >= floor), use = real.length ? real : allReal;
+  const learnedIdxs = use.filter(i => i <= rec.upTo);
+  rec.total = use.length;
   rec.learned = learnedIdxs.length;
-  rec.done = real.length > 0 && learnedIdxs.length >= real.length;
-  const nextIdx = real.find(i => i > rec.upTo);
-  rec.nextIdx = nextIdx != null ? nextIdx : (real.length ? real[real.length - 1] : 0);
+  rec.done = use.length > 0 && learnedIdxs.length >= use.length;
+  const nextIdx = use.find(i => i > rec.upTo);
+  rec.nextIdx = nextIdx != null ? nextIdx : (use.length ? use[use.length - 1] : 0);
   rec.nextText = item.lines[rec.nextIdx] ? cleanText(item.lines[rec.nextIdx].text).trim() : "";
   rec.lastFew = learnedIdxs.slice(-3).map(i => cleanText(item.lines[i].text).trim());
   const st = readStore(); st.banis[id] = rec; writeStore(st);
@@ -146,7 +148,28 @@ function paintPill() {
   } else label.textContent = atCap ? "Learned" : !locked ? "Listening" : "Learning";
 }
 
+function activeLine(key, item) {
+  let idx = 0;
+  const hd = getHead();
+  if (hd && headKey(hd) === key) {
+    const el = lineEl(key, hd.idx), r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+    if (el && (!r || !r.height || (r.bottom > 48 && r.top < innerHeight - 60))) idx = hd.idx;
+    else { const at = lineAtY(E.readingY()); idx = at && at.key === key ? at.idx : hd.idx; }
+  } else {
+    const at = lineAtY(E.readingY());
+    idx = at && at.key === key ? at.idx : 0;
+  }
+  if (One.viewing() && stream.only) {
+    const p = stream.only.find(x => x.key === key) || stream.only[0];
+    if (p && p.key === key) idx = Math.max(p.from, Math.min(p.to, idx));
+  }
+  let t = Math.max(0, Math.min(item.lines.length - 1, idx));
+  while (t < item.lines.length - 1 && !isLearnPankti(item.lines[t])) t++;
+  return t;
+}
+
 export async function startLearn(forBani = "") {
+  const fromPage = !forBani;
   const key = forBani ? "b:" + forBani : (E.viewedItemKey() || (getHead() && headKey(getHead())) || "");
   if (!key || key.startsWith("f:")) return;
   const item = peekItem(key) || await getItem(key).catch(() => null);
@@ -156,23 +179,51 @@ export async function startLearn(forBani = "") {
   if (baniId) {
     const rec = getRec(baniId), d0 = dayOf();
     if (rec.day !== d0) { rec.day = d0; rec.todayN = 0; }
-    rec.ts = Date.now();
+    const floor = Math.max(0, rec.from || 0);
+    if (fromPage) {
+      const t = activeLine(key, it);
+      let nextUnlearned = it.lines.length;
+      for (let i = Math.max(floor, (rec.upTo ?? -1) + 1); i < it.lines.length; i++) {
+        if (isLearnPankti(it.lines[i])) { nextUnlearned = i; break; }
+      }
+      if (!rec.ts || t > nextUnlearned) {
+        rec.from = t; rec.upTo = t - 1; rec.day = d0; rec.todayN = 0;
+        shownIdx = t - 1;
+      } else if (t <= (rec.upTo ?? -1)) {
+        if (t < floor) rec.from = t;
+        shownIdx = t - 1;
+      } else if ((rec.todayN || 0) < maxPerDay()) {
+        shownIdx = t - 1;
+      } else {
+        const learnedReal = [];
+        for (let i = floor; i <= rec.upTo && i < it.lines.length; i++) if (isLearnPankti(it.lines[i])) learnedReal.push(i);
+        shownIdx = learnedReal.length ? learnedReal[Math.max(0, learnedReal.length - 3)] - 1 : t - 1;
+      }
+      rec.ts = Date.now();
+    } else {
+      rec.ts = Date.now();
+      const learnedReal = [];
+      for (let i = floor; i <= rec.upTo && i < it.lines.length; i++) if (isLearnPankti(it.lines[i])) learnedReal.push(i);
+      shownIdx = learnedReal.length <= 8 ? floor - 1 : learnedReal[Math.max(0, learnedReal.length - 3)] - 1;
+    }
     syncSnapshot(baniId, it, rec);
-    const learnedReal = [];
-    for (let i = 0; i <= rec.upTo && i < it.lines.length; i++) if (isLearnPankti(it.lines[i])) learnedReal.push(i);
-    shownIdx = learnedReal.length <= 8 ? -1 : learnedReal[Math.max(0, learnedReal.length - 3)] - 1;
     capIdx = computeCap(it, rec);
     if (capIdx < 0) capIdx = 0;
   } else {
-    const at = One.viewing() && stream.only ? { key, idx: stream.only[0].from } : (lineAtY(E.readingY()) || { key, idx: 0 });
-    shownIdx = (at.key === key ? at.idx : 0) - 1;
+    const t = activeLine(key, it);
+    shownIdx = t - 1;
     capIdx = One.viewing() && stream.only ? stream.only[0].to : it.lines.length - 1;
   }
   body.classList.add("learning");
   paintStream(); paintPill();
   const goIdx = Math.max(0, Math.min(it.lines.length - 1, shownIdx + 1));
-  if (!lineEl(learnKey, goIdx)) await E.land(learnKey, goIdx, { mark: false, smooth: false });
-  else placeLine(learnKey, goIdx, { smooth: false });
+  const el = lineEl(learnKey, goIdx);
+  if (!el) await E.land(learnKey, goIdx, { mark: false, smooth: false });
+  else if (!fromPage) placeLine(learnKey, goIdx, { smooth: false });
+  else if (el.getBoundingClientRect) {
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && (r.top < 56 || r.top > innerHeight * 0.62)) placeLine(learnKey, goIdx, { smooth: false });
+  }
   if (!on) return;
   paintStream();
   setBars(false);

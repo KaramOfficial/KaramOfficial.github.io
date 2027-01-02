@@ -122,5 +122,25 @@ const peeked = (a, key, i) => { const el = a.S.lineEl(key, i); return !!(el && e
   ok("Home preview no errors", !a1.errs.length && !a2.errs.length, String((a1.errs[0] || a2.errs[0]) && (a1.errs[0] || a2.errs[0]).stack));
 }
 
+/* 4. Starting Learn mode from current active position mid-Bani */
+{
+  const a = await open("japji");
+  const it = a.data.peekItem("b:japji");
+  const real = [];
+  for (let i = 0; i < it.lines.length; i++) if (a.Learn.isLearnPankti(it.lines[i])) real.push(i);
+  const start = real[10], next = real[11], before = real[9];
+  await a.E.openTarget("b:japji", start); await a.pass(2000);
+  const yBefore = a.y;
+  a.ui.setBars(true, { full: true }); await a.pass(200);
+  a.press("#learnBtn"); await a.pass(500);
+  ok("mid-Bani start keeps prior lines visible and hides active position onward", shown(a, "b:japji", before) && !shown(a, "b:japji", start) && !shown(a, "b:japji", next), `before=${shown(a,"b:japji",before)} start=${shown(a,"b:japji",start)} next=${shown(a,"b:japji",next)}`);
+  ok("mid-Bani start does not jump back to line 0", Math.abs(a.y - yBefore) < 200, `${yBefore} -> ${a.y}`);
+  a.bus.emit("fm:at", { key: "b:japji", idx: next }); await a.pass(150);
+  const st = JSON.parse(a.w.localStorage.getItem(P + "rg-learn") || "null");
+  const rec = st && st.banis && st.banis.japji;
+  ok("confirming mid-Bani line reveals it and tracks from=start", shown(a, "b:japji", start) && !shown(a, "b:japji", next) && rec && rec.from === start && rec.upTo === start && rec.todayN === 1 && rec.lastFew.length === 1, JSON.stringify(rec));
+  ok("mid-Bani start no errors", !a.errs.length, String(a.errs[0] && a.errs[0].stack));
+}
+
 console.log(bad ? bad + " BAD" : "ALL OK");
 process.exit(bad ? 1 : 0);
