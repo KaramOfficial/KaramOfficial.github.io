@@ -203,7 +203,7 @@ document.addEventListener("visibilitychange", () => {
         if (!on || !hid || document.visibilityState !== "hidden") { clearNote(); return; }
         const dt = (Date.now() - hid.t) / 1000; if (dt * 1000 >= T.IDLE) { clearNote(); return; }
         const pos = await walkWords(hid.at, dt * v, false); if (pos) pushNote(pos);
-      }, 3000);
+      }, 1000);
     }
   } else if (on && hid && body.dataset.screen === "read") { const h = hid; hid = null; clearNote(); const dt = (Date.now() - h.t) / 1000; if (dt >= 0.5) wake(h, dt); }
   else clearNote();
