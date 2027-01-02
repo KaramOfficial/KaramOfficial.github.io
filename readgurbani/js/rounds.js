@@ -16,7 +16,7 @@ const curBani = () => { const c = activeCtx(); return c.startsWith("bani:") ? c.
 const inQueue = (b, cur) => !ctx_.isDone(b) || b === cur && ctx_.justFinished(b);
 const openMorning = cur => { const o = MORNING.filter(b => inQueue(b, cur)); if (inQueue("sukhmani", cur) && (o.length || ctx_.mySet().includes("sukhmani") || ctx_.hasGoal("sukhmani") || cur === "sukhmani")) o.push("sukhmani"); return o; };
 const dueTime = () => { const p = ctx_.part(); return p === "evening" && !ctx_.isDone("rehraas") ? "rehraas" : p === "night" && !ctx_.isDone("sohila") ? "sohila" : null; };
-const baseChain = cur => { const o = openMorning(cur), t = dueTime(); return cur && !o.includes(cur) ? (t && t !== cur ? (o.length ? [...o, null, cur, t] : [cur, t]) : t && !o.includes(t) ? [...o, t] : o) : t && !o.includes(t) ? [...o, t] : o; };
+const baseChain = cur => { const o = openMorning(cur), t = dueTime(); return cur && !o.includes(cur) ? (t && t !== cur && !ctx_.hasGoal(cur) ? (o.length ? [...o, null, cur, t] : [cur, t]) : t && !o.includes(t) ? [...o, t] : o) : t && !o.includes(t) && !(cur && o[o.length - 1] === cur && ctx_.hasGoal(cur)) ? [...o, t] : o; };
 /* the goal whose rounds are on the page; and whose they should be: the Bani's being read; else the one there is */
 const mine = () => away || !sec ? null : from(id);
 const done = G => G.reached && !G.repeat && (!G.tail || G.done > G.n);
@@ -76,9 +76,9 @@ function number(G = mine()) {
 /* another goal's Bani on the page: its heading says which round it is, as it will when reached */
 function others() {
   S.stream.sections.forEach(s => {
-    if (s === sec || !s.key.startsWith("b:")) return; const G = away ? null : from(s.key.slice(2)); if (!G || G.reached) { plain(s); return; }
-    const b = baniById(G.bani), en = s.el.querySelector(":scope > .book-head .en-title"), sp = s.el.querySelector(":scope > .ang-sep"), t = sign(G.round, G.n, G.bani);
-    if (en && en.innerHTML !== t) en.innerHTML = t; if (sp) round(sp, b, G.round, G, G.done); s.numbered = true; if (sp) s.dressed = s.el.firstChild;
+    if (s === sec || !s.key.startsWith("b:")) return; const G = away ? null : from(s.key.slice(2)); if (!G || G.reached && !G.repeat) { plain(s); return; }
+    const b = baniById(G.bani), no = G.reached ? G.done + 1 : G.round, en = s.el.querySelector(":scope > .book-head .en-title"), sp = s.el.querySelector(":scope > .ang-sep"), t = sign(no, G.n, G.bani);
+    if (en && en.innerHTML !== t) en.innerHTML = t; if (sp) round(sp, b, no, G, G.done); s.numbered = true; if (sp) s.dressed = s.el.firstChild;
   });
 }
 function plain(s) {

@@ -113,16 +113,10 @@ await run("by ear", async () => {
 await run("reaching it", async () => {
   const a = await open({ done: 14 }); let s = await a.begin(); ok("the last one: 15/15, Begin", s.sign === "15/15" && s.cta === "Begin"); await a.read(N - 2, 0.7); await a.pass(1500); ok("fifteen", a.done() === 15); const end = a.$("#stream .reached"); ok("the rule is whole, 15/15 with a tick", end && /15\/15/.test(end.textContent) && end.querySelector("svg") && end.style.getPropertyValue("--day") === "1.0000", end && end.outerHTML.slice(0, 300));
   for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500); ok("the page goes on into Jaap Sahib", a.store.activeCtx() === "bani:jaap" && a.eye().key === "b:jaap" && a.title() === "Jaap Sahib", a.store.activeCtx() + a.title()); await a.home(); ok("Home no longer asks", !(await a.slide())); const chip = [...a.d.querySelectorAll(".nitnem .chip, .nitnem .bani")].find(x => /15\/15/.test(x.textContent)); ok("Nitnem has it ticked, 15/15", chip && /i-check/.test(chip.innerHTML), chip && chip.outerHTML.slice(0, 200));
-  a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000); ok("opened again in evening with Rehraas undone: plain Bani", a.title() === "Japji Sahib" && a.seps().length === 0, a.title() + a.seps());
-  /* reading another Japji Sahib after reaching 15/15 in evening chains into undone Rehraas and counts 16, not 17 */
-  await a.read(N - 2, 0.7); await a.pass(1500); for (let i = 0; i < 40 && a.store.activeCtx() === "bani:japji"; i++) await a.scroll(130, 200, 500); await a.pass(1500);
-  ok("read again past goal in evening: chains into Rehraas, sixteen not seventeen", a.store.activeCtx() === "bani:rehraas" && a.done() === 16, a.store.activeCtx() + " " + a.done());
-  /* with Rehraas done (no timed Bani due), reopening Japji (now at 16) repeats itself as 17/15 -> 18/15 -> 19/15 */
-  (await a.imp("rg/today")).tick(["rehraas"], true); await a.pass(300);
-  await a.home(); a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000);
-  ok("Rehraas done, reopened after 16: opens as 17/15 with 18/15 ready below", a.title() === "17/15" && a.seps().join() === "17/15,18/15", a.title() + " " + a.seps().join());
+  a.scr.read(() => a.scr.openBani("japji")); await a.pass(3000);
+  ok("opened again in evening with Rehraas undone: goal loops as 16/15 with 17/15 below", a.title() === "16/15" && a.seps().join() === "16/15,17/15", a.title() + " " + a.seps().join());
   await a.read(N - 2, 0.7); await a.pass(1500); await a.over();
-  ok("read past 17/15: seventeen, title 18/15, 19/15 below", a.done() === 17 && a.title() === "18/15" && a.seps().pop() === "19/15", a.done() + " " + a.title() + " " + a.seps().join());
+  ok("read past 16/15 in evening: stays in japji (not Rehraas), sixteen, title 17/15, 18/15 below", a.store.activeCtx() === "bani:japji" && a.done() === 16 && a.title() === "17/15" && a.seps().pop() === "18/15", a.store.activeCtx() + " " + a.done() + " " + a.title() + " " + a.seps().join());
   ok("no errors", !a.errs.length, a.errs.map(e => String(e && e.stack || e)).join("\n").slice(0, 800));
   /* daytime (10:00), finishing 15/15, going Home directly, reopening -> repeats as 16/15, counts 16 not 17 */
   const b = await open({ done: 14, now: new Date(2026, 11, 26, 10, 0).getTime() }); await b.begin(); await b.read(N - 2, 0.7); await b.pass(1500); ok("(daytime direct home) fifteen", b.done() === 15, b.done());
@@ -156,11 +150,16 @@ await run("dynamic Nitnem queue, evening/night, repeat-self", async () => {
   ok("morning queue skips done jaap", m.R.after("b:japji") === "b:tav", m.R.after("b:japji"));
   ok("morning BANI_CHAIN drops jaap", (await m.imp("gr/config")).BANI_CHAIN.join() === "japji,tav,chaupai,anand,sukhmani", (await m.imp("gr/config")).BANI_CHAIN.join());
   ok("no errors", !m.errs.length, String(m.errs[0] && m.errs[0].stack));
-  /* night (22:00): japji already done, sohila undone -> chains into sohila */
+  /* night (22:00): goal japji loops (16/15, not sohila); non-goal done japji chains into undone sohila */
   const nt = await open({ done: 15, now: new Date(2026, 11, 26, 22, 0).getTime() });
   await nt.scr.read(() => nt.scr.openBani("japji")); await nt.pass(2500);
-  ok("night: done japji chains into undone sohila", nt.R.after("b:japji") === "b:sohila" && nt.title() === "Japji Sahib", nt.R.after("b:japji") + " " + nt.title());
+  ok("night: goal japji loops as 16/15 instead of sohila", nt.R.after("b:japji") === null && nt.title() === "16/15", nt.R.after("b:japji") + " " + nt.title());
   ok("no errors", !nt.errs.length, String(nt.errs[0] && nt.errs[0].stack));
+  const nt2 = await open({ now: new Date(2026, 11, 26, 22, 0).getTime(), ls: { "rg-goal": null, "rg-goal-ts": 0, "rg-goal-days": {} } });
+  (await nt2.imp("rg/today")).tick(["japji"], true); await nt2.pass(200);
+  await nt2.scr.read(() => nt2.scr.openBani("japji")); await nt2.pass(2500);
+  ok("night: non-goal done japji chains into undone sohila", nt2.R.after("b:japji") === "b:sohila" && nt2.title() === "Japji Sahib", nt2.R.after("b:japji") + " " + nt2.title());
+  ok("no errors", !nt2.errs.length, String(nt2.errs[0] && nt2.errs[0].stack));
   /* daytime (10:00): non-goal tav done once, reopened -> repeats as 2, 3 */
   const d = await open({ now: new Date(2026, 11, 26, 10, 0).getTime(), ls: { "rg-goal": null, "rg-goal-ts": 0, "rg-goal-days": {} } });
   await d.scr.read(() => d.scr.openBani("tav")); await d.pass(2500);
